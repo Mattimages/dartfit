@@ -22,7 +22,8 @@
   --red: #e3122c;
   --red-ink: #c10f25;
   --red-soft: #fdecee;
-  --green: #0a8f5a;
+  /* Match green, dark enough for text on cream, white and the stage (≥ 4.5 : 1). */
+  --green: #077a4b;
   --green-soft: #e3f4ec;
   --focus: #1f5fd6;
   --navy: #0f1b2d;
@@ -779,6 +780,9 @@ input:focus-visible {
   color: var(--ink-2);
   text-decoration: none;
   white-space: nowrap;
+  /* A full-size tap target without moving the line. */
+  padding-block: 0.65rem;
+  margin-block: -0.65rem;
 }
 .section-head a:hover {
   color: var(--ink);
@@ -4751,7 +4755,7 @@ a.card {
 }
 .twin-link.has-art .pro-photo figcaption {
   padding: 1.2rem 0.45rem 0.35rem;
-  font-size: 0.56rem;
+  font-size: 0.65rem;
 }
 .hs-twin .pro-art.pro-photo {
   border-radius: 50%;
@@ -5087,7 +5091,7 @@ a.card {
 .save-fit .alert-fine {
   margin: 0;
   text-align: center;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .save-fit .alert-msg:empty {
   display: none;

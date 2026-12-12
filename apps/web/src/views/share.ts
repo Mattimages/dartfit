@@ -332,7 +332,7 @@ async function resultCard(o: {
     const pctX = W - M - 32;
     // Match %.
     g.textAlign = 'right';
-    g.fillStyle = '#0a8f5a';
+    g.fillStyle = '#077a4b';
     g.font = font(650, 76);
     g.fillText(`${Math.round(x.pct)}%`, pctX, y + cardH / 2 + 26);
     const pctW = g.measureText('100%').width;
