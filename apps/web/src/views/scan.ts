@@ -1,4 +1,4 @@
-import { cardPicture, doors, giftPicture, noCardPicture } from '../draw/doors';
+import { doors, giftPicture } from '../draw/doors';
 import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
 import { checkHandFrame, type Landmark, type Pt } from '@dartfit/engine';
@@ -53,7 +53,22 @@ function cover(src: { w: number; h: number }, box: DOMRect) {
  * sizes relative to each other (a card is 85.6 mm wide, a hand about 185 mm long). The hand is the
  * same skin-toned drawing as the landing film.
  */
-function setupDiagram(): SVGElement {
+function setupDiagram(withCard = true): SVGElement {
+  // Without a card (the default since 12 Dec) only the hand, centred.
+  if (!withCard) {
+    const hand = handArt({ lengthMm: 185 });
+    hand.setAttribute('x', '95');
+    hand.setAttribute('y', '16');
+    hand.setAttribute('width', '150');
+    hand.setAttribute('height', '176');
+    hand.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+    return s(
+      'svg',
+      { class: 'drawing', viewBox: '0 0 340 200', role: 'img', 'aria-label': t('scan.setup.free') },
+      s('rect', { x: 20, y: 8, width: 300, height: 184, rx: 24, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 }),
+      hand,
+    );
+  }
   // Side by side (owner, 18 Nov: shorter): the pasje on the left, the drawn hand on the right,
   // both at about real scale (a 185 mm hand is a little over twice the card's 85.6 mm).
   const cardW = 112;
@@ -154,21 +169,25 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   );
   const tapBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true }, t('scan.tap_fallback'));
 
-  // The flow (owner, 22 Nov: only a third of visitors got through the scan, so fewer taps): the two
-  // picture buttons sit on the page itself. "With a card" opens the camera straight away (the
-  // cover-your-details line is in the viewfinder, on the card guide); "no card" opens its "the card
-  // is our ruler" pop-up. A photo is one tap aside.
-  const photoIntro = h('label', { class: 'btn ghost block', for: 'photo' }, t('scan.photo'));
-  const choice = doors([
-    { label: t('scan.with'), picture: cardPicture(), onclick: () => withCard() },
-    { label: t('scan.without'), picture: noCardPicture(), onclick: () => withoutDlg.showModal() },
-  ]);
+  // The flow (owner, 12 Dec: people weren't doing the scan): no card by default. One button opens
+  // the camera straight into the no-card scan; a pasje is an optional extra for more precision,
+  // here (with the photo route, which needs the card for scale) and in the viewfinder itself.
+  const startBtn = h('button', { class: 'btn block', type: 'button' }, t('scan.start'));
+  startBtn.addEventListener('click', () => void startCamera(false));
+  const cardBtn = h('button', { class: 'btn ghost', type: 'button' }, t('scan.extra.btn'));
+  cardBtn.addEventListener('click', () => void startCamera(true));
+  const photoIntro = h('label', { class: 'btn link', for: 'photo' }, t('scan.photo'));
   const startRow = h(
     'div',
     { class: 'stack scan-start' },
-    h('h2', null, t('scan.choose')),
-    choice,
-    photoIntro,
+    startBtn,
+    h('p', { class: 'scan-start-sub' }, t('scan.go.sub')),
+  );
+  const extra = h(
+    'div',
+    { class: 'scan-extra' },
+    h('p', null, t('scan.extra')),
+    h('div', { class: 'scan-extra-actions' }, cardBtn, photoIntro),
   );
   const giftOnly = doors([{ label: t('start.gift'), picture: giftPicture(), href: '#/gift' }]);
   const photoInput = h('input', {
@@ -179,25 +198,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   }) as HTMLInputElement;
   const photoBtn = h('label', { class: 'btn ghost', for: 'photo' }, t('scan.photo'));
 
-  const popup = (id: string, title: string, body: string, ...actions: HTMLElement[]) => {
-    const d = h(
-      'dialog',
-      { class: 'pop-dialog', 'aria-labelledby': id },
-      h(
-        'div',
-        { class: 'pop' },
-        h('h2', { id }, title),
-        h('p', null, body),
-        h('div', { class: 'pop-actions' }, ...actions),
-      ),
-    ) as HTMLDialogElement;
-    // A tap on the dimmed backdrop closes it, like Esc.
-    d.addEventListener('click', (e) => e.target === d && d.close());
-    return d;
-  };
-  const getCard = h('button', { class: 'btn', type: 'button' }, t('scan.nocard.back'));
-  const noCardGo = h('button', { class: 'btn ghost', type: 'button' }, t('scan.nocard.go'));
-  const withoutDlg = popup('nocard-title', t('scan.nocard.title'), t('scan.nocard.warn'), getCard, noCardGo);
+  // In the viewfinder of the no-card scan: add a pasje after all, for a more precise measurement.
+  const addCard = h('button', { class: 'vf-addcard', type: 'button', hidden: true }, t('scan.vf.addcard'));
+  camera.append(addCard);
   // Stuck in the viewfinder for a while: tips, and a photo as the way out (not a dead end).
   const stuckPhoto = h('label', { class: 'btn ghost', for: 'photo' }, t('scan.photo'));
   const stuck = h('div', { class: 'scan-stuck', hidden: true, role: 'note' }, h('p', null, t('scan.stuck')), stuckPhoto);
@@ -216,8 +219,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     : h(
         'div',
         { class: 'stack scan-intro' },
-        h('figure', { class: 'sheet narrow' }, setupDiagram()),
+        h('figure', { class: 'sheet narrow' }, setupDiagram(false)),
         startRow,
+        extra,
         giftOnly,
       );
 
@@ -232,7 +236,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       status,
       h('div', { class: 'actions' }, tapBtn),
       photoInput,
-      withoutDlg,
     ),
   );
   meter.hidden = true;
@@ -373,29 +376,16 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   tapBtn.addEventListener('click', enterTapMode);
 
   // ── Start ───────────────────────────────────────────────────────────
-  let noCard = false;
+  let noCard = true;
   let stuckTimer: ReturnType<typeof setTimeout> | undefined;
-  getCard.addEventListener('click', () => {
-    withoutDlg.close();
-    noCard = false;
-    void startCamera();
-  });
-  // From an old "No bank card?" link: straight to that pop-up.
-  if (query?.get('nocard') === '1' && !NO_CAMERA) withoutDlg.showModal();
-  noCardGo.addEventListener('click', () => {
-    noCard = true;
-    withoutDlg.close();
-    void startCamera();
-  });
-  function withCard() {
-    noCard = false;
-    void startCamera();
-  }
+  let detector: Awaited<ReturnType<typeof loadDetector>> | null = null;
   let starting = false;
-  const startCamera = async () => {
+  // Old links (#/scan?nocard=1) land on the same page: no card is the default now.
+  const startCamera = async (card: boolean) => {
     // One camera at a time: a second tap while the permission prompt is up does nothing.
     if (starting) return;
     starting = true;
+    noCard = !card;
     await askOrientation();
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -405,7 +395,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     } catch {
       say('scan.no_camera');
       starting = false;
-      noCard = false;
       intro.hidden = false;
       return;
     }
@@ -421,12 +410,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         ? r(null)
         : video.addEventListener('loadedmetadata', () => r(null), { once: true }),
     );
-    vfHint.textContent = t(noCard ? 'scan.vf.free' : 'scan.vf.table');
-    if (noCard) {
-      guide.hidden = true;
-      camera.classList.add('nocard-live');
-    } else placeGuide();
-    let detector;
+    setMode();
     try {
       detector = await loadDetector();
     } catch {
@@ -436,6 +420,35 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (disposed) return;
     // Which backend runs is for debugging only, so it lives on the element, not on screen.
     camera.dataset.detector = detector.kind;
+    runScanner();
+  };
+
+  /** Viewfinder dressing for the current mode: the card guide, or the free-hand hint. */
+  const setMode = () => {
+    vfHint.textContent = t(noCard ? 'scan.vf.free' : 'scan.vf.table');
+    vfHint.hidden = false;
+    stuck.hidden = true;
+    addCard.hidden = !noCard;
+    camera.classList.toggle('nocard-live', noCard);
+    guide.hidden = noCard;
+    if (!noCard) placeGuide();
+  };
+
+  // The optional extra, mid-scan: switch to the card scan without leaving the viewfinder.
+  addCard.addEventListener('click', () => {
+    if (!detector || !noCard) return;
+    scanner?.stop();
+    clearTimeout(stuckTimer);
+    noCard = false;
+    lastLm = null;
+    drawOverlay();
+    setMode();
+    runScanner();
+  });
+
+  const runScanner = () => {
+    if (!detector) return;
+    bar.style.width = '0%';
     scanner = new Scanner(
       video,
       detector,
@@ -469,6 +482,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       noCard,
     );
     scanner.start();
+    clearTimeout(stuckTimer);
     stuckTimer = setTimeout(() => {
       if (disposed || camera.hidden) return;
       // A photo needs the card for its scale, so without one only the tips show.
@@ -530,6 +544,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     }
     enterTapMode();
   });
+
+  // "Scan again with a card" (from the result) opens the camera straight into the card scan.
+  if (query?.get('card') === '1' && !NO_CAMERA) void startCamera(true);
 
   const onResize = () => {
     if (!camera.hidden) {

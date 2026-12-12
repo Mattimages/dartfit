@@ -51,7 +51,7 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
       ],
       [
         'Which of these darts fits me?',
-        'The one that fits your hand and grip. DartFit measures your hand next to a bank card and ranks all {darts} darts for you, free, in about a minute.',
+        'The one that fits your hand and grip. DartFit scans your hand with your phone and ranks all {darts} darts for you, free, in about a minute.',
       ],
     ],
     link: 'All {darts} darts compared',
@@ -78,7 +78,7 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
       ],
       [
         'Welke van deze darts past bij mij?',
-        'De dart die bij je hand en grip past. DartFit meet je hand naast een pasje en zet alle {darts} darts voor je op volgorde, gratis en in ongeveer een minuut.',
+        'De dart die bij je hand en grip past. DartFit scant je hand met je telefoon en zet alle {darts} darts voor je op volgorde, gratis en in ongeveer een minuut.',
       ],
     ],
     link: 'Alle {darts} darts vergeleken',
@@ -105,7 +105,7 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
       ],
       [
         'Welcher dieser Darts passt zu mir?',
-        'Der, der zu deiner Hand und deinem Griff passt. DartFit misst deine Hand neben einer Bankkarte und ordnet alle {darts} Darts für dich, kostenlos und in etwa einer Minute.',
+        'Der, der zu deiner Hand und deinem Griff passt. DartFit scannt deine Hand mit dem Handy und ordnet alle {darts} Darts für dich, kostenlos und in etwa einer Minute.',
       ],
     ],
     link: 'Alle {darts} Darts im Vergleich',

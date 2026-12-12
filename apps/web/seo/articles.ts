@@ -55,7 +55,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'When should I fit darts to my hand?',
           p: [
-            'Once you have thrown for a few weeks and your grip repeats. Then your hold, the fingers you use and the size of your hand say a lot about the barrel that suits you. DartFit measures your hand next to a bank card and works it out in about two minutes, for free.',
+            'Once you have thrown for a few weeks and your grip repeats. Then your hold, the fingers you use and the size of your hand say a lot about the barrel that suits you. DartFit scans your hand with your phone and works it out in about two minutes, for free.',
           ],
         },
       ],
@@ -295,7 +295,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'How does my hand decide?',
           p: [
-            'The length of your fingers against your palm tells whether you spread along the barrel or hold it compact; the size of your hand tells how much barrel you can hold. DartFit measures both next to a bank card and draws your ideal barrel in millimetres.',
+            'The length of your fingers against your palm tells whether you spread along the barrel or hold it compact; the size of your hand tells how much barrel you can hold. DartFit measures both from a scan of your hand and draws your ideal barrel in millimetres.',
           ],
         },
       ],
@@ -480,7 +480,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wanneer laat je darts passen bij je hand?',
           p: [
-            'Als je een paar weken gooit en je grip zich herhaalt. Dan zeggen je grip, het aantal vingers en de grootte van je hand veel over de barrel die bij je past. DartFit meet je hand naast een pasje en rekent het in ongeveer twee minuten uit, gratis.',
+            'Als je een paar weken gooit en je grip zich herhaalt. Dan zeggen je grip, het aantal vingers en de grootte van je hand veel over de barrel die bij je past. DartFit scant je hand met je telefoon en rekent het in ongeveer twee minuten uit, gratis.',
           ],
         },
       ],
@@ -720,7 +720,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Hoe bepaalt je hand het?',
           p: [
-            'De lengte van je vingers ten opzichte van je handpalm zegt of je je over de barrel spreidt of compact vasthoudt; de grootte van je hand zegt hoeveel barrel je vastpakt. DartFit meet allebei naast een pasje en tekent je ideale barrel in millimeters.',
+            'De lengte van je vingers ten opzichte van je handpalm zegt of je je over de barrel spreidt of compact vasthoudt; de grootte van je hand zegt hoeveel barrel je vastpakt. DartFit meet allebei met een scan van je hand en tekent je ideale barrel in millimeters.',
           ],
         },
       ],
@@ -905,7 +905,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wann passt man Darts an die Hand an?',
           p: [
-            'Wenn du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit misst deine Hand neben einer Bankkarte und rechnet es in etwa zwei Minuten aus, kostenlos.',
+            'Wenn du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit scannt deine Hand mit dem Handy und rechnet es in etwa zwei Minuten aus, kostenlos.',
           ],
         },
       ],
@@ -1145,7 +1145,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wie bestimmt deine Hand das?',
           p: [
-            'Die Länge deiner Finger im Verhältnis zur Handfläche zeigt, ob du dich über das Barrel verteilst oder kompakt greifst; die Größe deiner Hand zeigt, wie viel Barrel du hältst. DartFit misst beides neben einer Bankkarte und zeichnet dein ideales Barrel in Millimetern.',
+            'Die Länge deiner Finger im Verhältnis zur Handfläche zeigt, ob du dich über das Barrel verteilst oder kompakt greifst; die Größe deiner Hand zeigt, wie viel Barrel du hältst. DartFit misst beides mit einem Scan deiner Hand und zeichnet dein ideales Barrel in Millimetern.',
           ],
         },
       ],

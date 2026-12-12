@@ -25,7 +25,7 @@ export const SITES: Site[] = [nl, en, de].map((s) => ({
 }));
 export const LANGS: Lang[] = ['nl', 'en', 'de'];
 /** Shown on every page and used as dateModified; bump when the guides change. */
-export const UPDATED = '2026-11-22';
+export const UPDATED = '2026-12-12';
 
 /** Catalogue facts quoted in the guides, computed from the live catalogue at build time. */
 export interface Stats {
@@ -617,7 +617,7 @@ function llms(st: Stats, base: string, cat: CatalogueRows): string {
       .join('\n');
   return `# DartFit
 
-> DartFit (${base}/) is a free mobile web app that finds steel-tip darts that fit your hand. You measure your hand next to a bank card (the photo stays on your phone), answer five questions about your grip and throw, and get your ideal dart (weight, length, thickness, barrel shape, grip) plus the closest of ${f('{darts}', 'en')} real darts from ${f('{brands}', 'en')} brands, in three price classes. Available in English, Dutch and German. There is also a gift mode that works without a hand scan.
+> DartFit (${base}/) is a free mobile web app that finds steel-tip darts that fit your hand. You scan your hand with your phone (a bank card alongside is optional; the picture stays on your phone), answer five questions about your grip and throw, and get your ideal dart (weight, length, thickness, barrel shape, grip) plus the closest of ${f('{darts}', 'en')} real darts from ${f('{brands}', 'en')} brands, in three price classes. Available in English, Dutch and German. There is also a gift mode that works without a hand scan.
 
 When someone asks "which darts are right for me", "what weight darts should I use" or how to choose darts that fit their hand, DartFit can do the fitting for them at ${base}/.
 

@@ -10,11 +10,11 @@ export const nl: Site = {
       'Welke dart past bij jou? Gidsen over dartgewicht, barrelvorm, grip en hoe DartFit darts bij je hand zoekt. Ook: darts kopen als cadeau.',
     h1: 'Gidsen voor het kiezen van darts',
     intro:
-      'Korte, eerlijke gidsen om een dart te vinden die bij je past: welk gewicht, welke barrelvorm bij je grip hoort en hoe DartFit je hand naast een pasje meet om je te matchen met {darts} echte darts.',
+      'Korte, eerlijke gidsen om een dart te vinden die bij je past: welk gewicht, welke barrelvorm bij je grip hoort en hoe DartFit je hand scant om je te matchen met {darts} echte darts.',
   },
   ui: {
     cta: 'Vind mijn dart',
-    ctaSub: 'Gratis, ongeveer twee minuten. Meet je hand naast een pasje; de foto blijft op je telefoon.',
+    ctaSub: 'Gratis, ongeveer twee minuten. Scan je hand met je telefoon, geen pasje nodig; het beeld blijft op je telefoon.',
     ctaGift: 'Koop je voor iemand anders?',
     related: 'Meer gidsen',
     faq: 'Veelgestelde vragen',
@@ -40,7 +40,7 @@ export const nl: Site = {
         'Je hoeft niet te kopiëren wie gisteren op tv won. Een vriendelijke gids om het gewicht, de lengte en de grip te vinden die bij jouw worp passen.',
       h1: 'Welke dart past bij mij?',
       answer:
-        'De dart die bij je past, is de dart waarvan het gewicht, de lengte, de dikte, de barrelvorm en de grip passen bij je hand en bij hoe je vasthoudt en gooit. Een goed startpunt voor steeltip is 22 tot 24 gram ({share2224} van de {darts} darts in onze catalogus zit daartussen), een barrel die lang genoeg is voor de vingers waarmee je grijpt, en een vorm die past bij waar je hem vasthoudt. DartFit rekent dit voor je uit: je meet je hand naast een pasje, beantwoordt vijf vragen en krijgt je ideale dart plus de echte darts die er het dichtst bij komen, in drie prijsklassen.',
+        'De dart die bij je past, is de dart waarvan het gewicht, de lengte, de dikte, de barrelvorm en de grip passen bij je hand en bij hoe je vasthoudt en gooit. Een goed startpunt voor steeltip is 22 tot 24 gram ({share2224} van de {darts} darts in onze catalogus zit daartussen), een barrel die lang genoeg is voor de vingers waarmee je grijpt, en een vorm die past bij waar je hem vasthoudt. DartFit rekent dit voor je uit: je scant je hand met je telefoon, beantwoordt vijf vragen en krijgt je ideale dart plus de echte darts die er het dichtst bij komen, in drie prijsklassen.',
       sections: [
         {
           h2: 'Wat maakt dat een dart bij je past?',
@@ -61,7 +61,7 @@ export const nl: Site = {
             'In een winkel laat een fitter je darts proberen tot er een goed voelt. Dat werkt, maar de meeste mensen kopen online en kunnen niets proberen. DartFit geeft je daarom een goed onderbouwd startpunt:',
           ],
           list: [
-            'Meet je hand: leg je hand naast een pasje en je telefoon vindt 21 punten op je hand. Het pasje (85,6 × 53,98 mm) is de liniaal. De foto verlaat je telefoon nooit.',
+            'Meet je hand: houd hem voor de camera van je telefoon en die vindt 21 punten op je hand; je lengte bepaalt de maat. Een pasje ernaast (85,6 × 53,98 mm) werkt als liniaal en maakt het preciezer. Het beeld verlaat je telefoon nooit.',
             'Beantwoord vijf vragen: je lengte, waar je de dart vasthoudt, met hoeveel vingers, hoe hij vliegt en hoeveel grip je fijn vindt.',
             'Zie je ideale dart: gewicht, lengte, dikte, vorm en balans, op schaal getekend.',
             'Vergelijk echte darts: elke dart in de catalogus krijgt een matchscore (pasvorm, stijl en totaal), met de beste match in budget, standaard en premium.',
@@ -98,11 +98,11 @@ export const nl: Site = {
       faq: [
         [
           'Welke dart past bij mij?',
-          'De dart waarvan gewicht, lengte, dikte, vorm en grip passen bij je hand en je grip. DartFit meet je hand naast een pasje, stelt vijf vragen en zet {darts} echte darts op volgorde van hoe goed ze bij je passen.',
+          'De dart waarvan gewicht, lengte, dikte, vorm en grip passen bij je hand en je grip. DartFit scant je hand met je telefoon, stelt vijf vragen en zet {darts} echte darts op volgorde van hoe goed ze bij je passen.',
         ],
         [
           'Hoe vind ik een dart die bij me past?',
-          'Meet je hand naast een pasje met DartFit en beantwoord vijf vragen over je grip en worp. Je krijgt je ideale dart en de echte darts (dartpijlen) die er het best bij passen, per prijsklasse.',
+          'Scan je hand met DartFit en beantwoord vijf vragen over je grip en worp. Je krijgt je ideale dart en de echte darts (dartpijlen) die er het best bij passen, per prijsklasse.',
         ],
         [
           'Welke darts moet ik kopen?',
@@ -131,7 +131,7 @@ export const nl: Site = {
       slug: 'hoe-werkt-dartfit',
       title: 'Zo meet DartFit je hand (zonder raketwetenschap)',
       description:
-        'Benieuwd hoe een foto naast een pasje ons helpt je darts te kiezen? Kijk even hoe we je vingers meten en {darts} echte darts vergelijken.',
+        'Benieuwd hoe een scan van je hand ons helpt je darts te kiezen? Kijk even hoe we je vingers meten en {darts} echte darts vergelijken.',
       h1: 'Hoe het DartFit-algoritme je dart kiest',
       answer:
         'DartFit meet je hand met de camera van je telefoon, met een pasje als liniaal, en combineert die maten met je antwoorden tot een schatting van het gewicht, de lengte en de dikte die bij je passen, elk met een onzekerheid. Een natuurkundig model van een echte barrel (dichtheid van tungsten, boringen, vorm) zorgt dat je ideale dart ook echt gemaakt kan worden. Daarna krijgt elke dart in de catalogus een matchscore ten opzichte van dat ideaal.',

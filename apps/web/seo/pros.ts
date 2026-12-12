@@ -57,7 +57,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     similarH2: 'Darts like the {model}',
     similarIntro: 'The closest darts in the DartFit catalogue by weight, length, thickness and shape:',
     fitH2: 'Does {name}’s dart fit me?',
-    fitP: 'A pro picks a dart around their own grip, so the right dart for you is the one that fits your hand. DartFit measures your hand next to a bank card, asks five questions and shows the darts that fit you best, and which pro throws the same type of dart as you.',
+    fitP: 'A pro picks a dart around their own grip, so the right dart for you is the one that fits your hand. DartFit scans your hand with your phone, asks five questions and shows the darts that fit you best, and which pro throws the same type of dart as you.',
     faq: [
       ['How heavy is {name}’s dart?', 'The {model} weighs {w} g.'],
       [
@@ -134,7 +134,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     similarIntro:
       'De darts in de DartFit-catalogus die er qua gewicht, lengte, dikte en vorm het dichtst bij komen:',
     fitH2: 'Past de dart van {name} bij mij?',
-    fitP: 'Een prof kiest een dart rond de eigen grip, dus de juiste dart voor jou is de dart die bij jouw hand past. DartFit meet je hand naast een pasje, stelt vijf vragen en laat zien welke darts het best bij je passen, en welke prof hetzelfde type dart gooit als jij.',
+    fitP: 'Een prof kiest een dart rond de eigen grip, dus de juiste dart voor jou is de dart die bij jouw hand past. DartFit scant je hand met je telefoon, stelt vijf vragen en laat zien welke darts het best bij je passen, en welke prof hetzelfde type dart gooit als jij.',
     faq: [
       ['Hoe zwaar is de dart van {name}?', 'De {model} weegt {w} gram.'],
       [
@@ -210,7 +210,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     similarH2: 'Darts wie der {model}',
     similarIntro: 'Die Darts im DartFit-Katalog, die nach Gewicht, Länge, Dicke und Form am nächsten kommen:',
     fitH2: 'Passt der Dart von {name} zu mir?',
-    fitP: 'Profis wählen ihren Dart um den eigenen Griff, deshalb ist der richtige Dart für dich der, der zu deiner Hand passt. DartFit misst deine Hand neben einer Bankkarte, stellt fünf Fragen und zeigt, welche Darts am besten zu dir passen, und welcher Profi denselben Typ Dart wirft wie du.',
+    fitP: 'Profis wählen ihren Dart um den eigenen Griff, deshalb ist der richtige Dart für dich der, der zu deiner Hand passt. DartFit scannt deine Hand mit dem Handy, stellt fünf Fragen und zeigt, welche Darts am besten zu dir passen, und welcher Profi denselben Typ Dart wirft wie du.',
     faq: [
       ['Wie schwer ist der Dart von {name}?', 'Der {model} wiegt {w} Gramm.'],
       [

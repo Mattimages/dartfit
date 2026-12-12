@@ -10,12 +10,12 @@ export const de: Site = {
       'Welcher Dart passt zu dir? Ratgeber zu Dartgewicht, Barrelform, Grip und wie DartFit Darts zu deiner Hand findet. Auch: Darts als Geschenk.',
     h1: 'Ratgeber zur Wahl deiner Darts',
     intro:
-      'Kurze, ehrliche Ratgeber, um einen Dart zu finden, der zu dir passt: welches Gewicht, welche Barrelform zu deinem Griff gehört und wie DartFit deine Hand neben einer Bankkarte misst, um dich mit {darts} echten Darts abzugleichen.',
+      'Kurze, ehrliche Ratgeber, um einen Dart zu finden, der zu dir passt: welches Gewicht, welche Barrelform zu deinem Griff gehört und wie DartFit deine Hand scannt, um dich mit {darts} echten Darts abzugleichen.',
   },
   ui: {
     cta: 'Meinen Dart finden',
     ctaSub:
-      'Kostenlos, etwa zwei Minuten. Miss deine Hand neben einer Bankkarte; das Foto bleibt auf deinem Handy.',
+      'Kostenlos, etwa zwei Minuten. Scanne deine Hand mit dem Handy, keine Karte nötig; das Bild bleibt auf deinem Handy.',
     ctaGift: 'Kaufst du für jemand anderen?',
     related: 'Weitere Ratgeber',
     faq: 'Häufige Fragen',
@@ -41,7 +41,7 @@ export const de: Site = {
         'So findest du Darts, die zu dir passen: Gewicht, Länge, Dicke, Barrelform und Grip, abgestimmt auf deine Hand und deinen Griff. Kostenlos mit DartFit.',
       h1: 'Welcher Dart passt zu mir?',
       answer:
-        'Zu dir passt der Dart, dessen Gewicht, Länge, Dicke, Barrelform und Grip zu deiner Hand und zu deinem Griff und Wurf passen. Ein guter Start für Steeldarts sind 22 bis 24 Gramm ({share2224} der {darts} Darts in unserem Katalog liegen in diesem Bereich), ein Barrel, das lang genug für die Finger ist, mit denen du greifst, und eine Form, die dazu passt, wo du ihn hältst. DartFit rechnet das für dich aus: Du misst deine Hand neben einer Bankkarte, beantwortest fünf Fragen und bekommst deinen idealen Dart plus die echten Darts, die ihm am nächsten kommen, in drei Preisklassen.',
+        'Zu dir passt der Dart, dessen Gewicht, Länge, Dicke, Barrelform und Grip zu deiner Hand und zu deinem Griff und Wurf passen. Ein guter Start für Steeldarts sind 22 bis 24 Gramm ({share2224} der {darts} Darts in unserem Katalog liegen in diesem Bereich), ein Barrel, das lang genug für die Finger ist, mit denen du greifst, und eine Form, die dazu passt, wo du ihn hältst. DartFit rechnet das für dich aus: Du scannst deine Hand mit dem Handy, beantwortest fünf Fragen und bekommst deinen idealen Dart plus die echten Darts, die ihm am nächsten kommen, in drei Preisklassen.',
       sections: [
         {
           h2: 'Was macht einen passenden Dart aus?',
@@ -99,11 +99,11 @@ export const de: Site = {
       faq: [
         [
           'Welcher Dart passt zu mir?',
-          'Der Dart, dessen Gewicht, Länge, Dicke, Form und Grip zu deiner Hand und deinem Griff passen. DartFit misst deine Hand neben einer Bankkarte, stellt fünf Fragen und sortiert {darts} echte Darts danach, wie gut sie zu dir passen.',
+          'Der Dart, dessen Gewicht, Länge, Dicke, Form und Grip zu deiner Hand und deinem Griff passen. DartFit scannt deine Hand mit dem Handy, stellt fünf Fragen und sortiert {darts} echte Darts danach, wie gut sie zu dir passen.',
         ],
         [
           'Wie finde ich Darts, die zu meiner Hand passen?',
-          'Miss deine Hand mit DartFit neben einer Bankkarte und beantworte fünf Fragen zu Griff und Wurf. Du bekommst deinen idealen Dart und die echten Dartpfeile, die am besten dazu passen, in jeder Preisklasse.',
+          'Scanne deine Hand mit DartFit und beantworte fünf Fragen zu Griff und Wurf. Du bekommst deinen idealen Dart und die echten Dartpfeile, die am besten dazu passen, in jeder Preisklasse.',
         ],
         [
           'Welche Dartpfeile soll ich kaufen?',
@@ -128,7 +128,7 @@ export const de: Site = {
       slug: 'wie-dartfit-funktioniert',
       title: 'Wie DartFit funktioniert: der Dart-Fitting-Algorithmus',
       description:
-        'Wie DartFit aus einem Foto deiner Hand neben einer Bankkarte deinen idealen Dart macht: Handmessung, Unsicherheit, Barrel-Physik und Match-Werte.',
+        'Wie DartFit aus einem Scan deiner Hand deinen idealen Dart macht: Handmessung, Unsicherheit, Barrel-Physik und Match-Werte.',
       h1: 'Wie der DartFit-Algorithmus deinen Dart wählt',
       answer:
         'DartFit misst deine Hand mit der Handykamera, mit einer Bankkarte als Lineal, und verbindet diese Maße mit deinen Antworten zu einer Schätzung von Gewicht, Länge und Dicke, die zu dir passen, jeweils mit einer Unsicherheit. Ein physikalisches Modell eines echten Barrels (Dichte von Wolfram, Bohrungen, Form) sorgt dafür, dass dein idealer Dart auch gebaut werden kann. Danach bekommt jeder Dart im Katalog einen Match-Wert im Vergleich zu diesem Ideal.',

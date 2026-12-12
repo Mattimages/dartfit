@@ -278,7 +278,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
         { class: 'unscaled-warn', role: 'note' },
         t('r.unscaled'),
         ' ',
-        h('a', { href: '#/scan' }, t('r.unscaled.again')),
+        h('a', { href: '#/scan?card=1' }, t('r.unscaled.again')),
       )
     : null;
   const parts: Array<HTMLElement | null> = [

@@ -174,7 +174,7 @@ const EXTRA: Record<
     simIntro:
       'The closest darts of other models in the DartFit catalogue, with the difference from the {model} in brackets:',
     guidePrice: 'guide price',
-    cta: 'Does {name}’s dart suit your hand? Measure it next to a bank card and see, in about a minute, for free.',
+    cta: 'Does {name}’s dart suit your hand? Scan your hand with your phone and see, in about a minute, for free.',
   },
   nl: {
     titles: ['Darts van {name}: specs, grip en alternatieven', 'Darts van {name}: specs en alternatieven', 'Darts van {name}: specs'],
@@ -192,7 +192,7 @@ const EXTRA: Record<
     simCols: ['Dart', 'Gewicht · lengte · dikte · tungsten', 'Prijsklasse'],
     simIntro: 'De dichtstbijzijnde darts van andere modellen in de DartFit-catalogus, met tussen haakjes het verschil met de {model}:',
     guidePrice: 'richtprijs',
-    cta: 'Past de dart van {name} bij jouw hand? Meet je hand naast een pasje en zie het in ongeveer een minuut, gratis.',
+    cta: 'Past de dart van {name} bij jouw hand? Scan je hand met je telefoon en zie het in ongeveer een minuut, gratis.',
   },
   de: {
     titles: ['{name} Darts: Specs, Grip und Alternativen', '{name} Darts: Specs und Alternativen', '{name} Darts: Specs'],
@@ -210,7 +210,7 @@ const EXTRA: Record<
     simCols: ['Dart', 'Gewicht · Länge · Dicke · Wolfram', 'Preisklasse'],
     simIntro: 'Die nächsten Darts anderer Modelle im DartFit-Katalog, in Klammern der Unterschied zum {model}:',
     guidePrice: 'Richtpreis',
-    cta: 'Passt der Dart von {name} zu deiner Hand? Miss sie neben einer Bankkarte und sieh es in etwa einer Minute, kostenlos.',
+    cta: 'Passt der Dart von {name} zu deiner Hand? Scanne sie mit dem Handy und sieh es in etwa einer Minute, kostenlos.',
   },
 };
 

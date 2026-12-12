@@ -12,7 +12,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'guide:0':
       'Five things decide whether a dart fits you: its weight, its barrel length, its thickness, the barrel shape and the grip. Colour, brand and the pro on the box are taste. Most steel-tip darts weigh 18 to 26 g, and the middle of our catalogue sits at {medW} g, with barrels around {medL} mm long.',
     'guide:1':
-      'You find a dart that fits your hand by trying darts until one feels right, or by measuring. DartFit measures your hand next to a bank card on your phone, asks five questions about how you hold and throw, draws your ideal dart and scores every dart in the catalogue against it.',
+      'You find a dart that fits your hand by trying darts until one feels right, or by measuring. DartFit scans your hand with your phone camera, asks five questions about how you hold and throw, draws your ideal dart and scores every dart in the catalogue against it.',
     'guide:2':
       'Where you hold the dart points to its shape. A grip at the front suits a torpedo or a front-weighted barrel, a grip in the middle a straight barrel, and a grip at the back a tapered one. Short fingers and a compact grip lean towards a bomb; long fingers spread along the barrel lean straight.',
     'guide:3':
@@ -114,7 +114,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'guide:0':
       'Vijf dingen bepalen of een dart bij je past: het gewicht, de lengte van de barrel, de dikte, de barrelvorm en de grip. Kleur, merk en de prof op de doos zijn smaak. De meeste steeltip darts wegen 18 tot 26 gram; het midden van onze catalogus ligt op {medW} gram, met barrels van ongeveer {medL} mm.',
     'guide:1':
-      'Een dart die bij je hand past vind je door darts te proberen tot er een goed voelt, of door te meten. DartFit meet je hand naast een pasje op je telefoon, stelt vijf vragen over hoe je de dart vasthoudt en gooit, tekent je ideale dart en geeft elke dart in de catalogus daar een score op.',
+      'Een dart die bij je hand past vind je door darts te proberen tot er een goed voelt, of door te meten. DartFit scant je hand met je telefooncamera, stelt vijf vragen over hoe je de dart vasthoudt en gooit, tekent je ideale dart en geeft elke dart in de catalogus daar een score op.',
     'guide:2':
       'Waar je de dart vasthoudt, wijst de vorm aan. Een grip voorin past bij een torpedo of een barrel met het gewicht naar voren, een grip in het midden bij een rechte barrel en een grip achterin bij een taps toelopende. Korte vingers en een compacte grip neigen naar een bomb, lange vingers naar recht.',
     'guide:3':
@@ -218,7 +218,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'guide:0':
       'Fünf Dinge entscheiden, ob ein Dart zu dir passt: das Gewicht, die Länge des Barrels, die Dicke, die Barrelform und der Grip. Farbe, Marke und der Profi auf der Packung sind Geschmackssache. Die meisten Steeldarts wiegen 18 bis 26 Gramm; die Mitte unseres Katalogs liegt bei {medW} Gramm, mit Barrels von etwa {medL} mm.',
     'guide:1':
-      'Einen Dart, der zu deiner Hand passt, findest du durch Ausprobieren, bis sich einer richtig anfühlt, oder durch Messen. DartFit misst deine Hand neben einer Bankkarte auf deinem Handy, stellt fünf Fragen dazu, wie du hältst und wirfst, zeichnet deinen idealen Dart und bewertet jeden Dart im Katalog danach.',
+      'Einen Dart, der zu deiner Hand passt, findest du durch Ausprobieren, bis sich einer richtig anfühlt, oder durch Messen. DartFit scannt deine Hand mit der Handykamera, stellt fünf Fragen dazu, wie du hältst und wirfst, zeichnet deinen idealen Dart und bewertet jeden Dart im Katalog danach.',
     'guide:2':
       'Wo du den Dart greifst, gibt die Form vor. Ein Griff vorne passt zu einem Torpedo oder einem frontlastigen Barrel, ein Griff in der Mitte zu einem geraden Barrel und ein Griff hinten zu einem konischen. Kurze Finger und ein kompakter Griff tendieren zur Bomb, lange Finger entlang des Barrels zu gerade.',
     'guide:3':
@@ -250,7 +250,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'beginners:4':
       'Neben den Darts braucht ein Anfänger Ersatz-Flights und -Schäfte, denn die gehen kaputt, und ein verbogener Flight verändert den Flug. Dazu kommen eine Sisalscheibe mit dem Bull auf 1,73 m und der Abwurflinie in 2,37 m Abstand sowie eine Checkout-Tabelle, um zu lernen, welches Doppel man stehen lässt.',
     'beginners:5':
-      'Passe Darts an deine Hand an, sobald du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen deine Griffposition, die Zahl deiner Finger am Barrel und die Größe deiner Hand viel über den Barrel, der zu dir passt. DartFit misst deine Hand neben einer Bankkarte und rechnet es kostenlos aus.',
+      'Passe Darts an deine Hand an, sobald du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen deine Griffposition, die Zahl deiner Finger am Barrel und die Größe deiner Hand viel über den Barrel, der zu dir passt. DartFit scannt deine Hand mit dem Handy und rechnet es kostenlos aus.',
     'setup:0':
       'Die meisten Spieler fangen mit einem mittleren Schaft von etwa 45 bis 48 mm an. Ein kurzer Schaft von rund 35 mm macht einen kompakten Dart für einen flachen, schnellen Wurf, ein langer ab 50 mm gibt hinten mehr Führung für einen Bogenwurf oder einen wackelnden Dart. Vergleiche Millimeter, denn Marken benennen Längen unterschiedlich.',
     'setup:2':

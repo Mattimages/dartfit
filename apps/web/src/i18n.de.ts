@@ -9,14 +9,14 @@ export const de: Partial<Record<Key, string>> = {
   'nav.darts.short': 'Darts',
 
   'home.title': 'Finde den Dart, der zu deiner Hand passt.',
-  'home.lead': 'Scanne deine Hand neben einer Bankkarte. Wir vergleichen {n} echte Darts.',
+  'home.lead': 'Scanne deine Hand mit dem Handy. Wir vergleichen {n} echte Darts.',
   'home.start': 'Hand scannen',
   'home.skip': 'Ohne Scan',
   'home.shelf': '{n} Darts zur Auswahl',
   'home.shelf.all': 'Alle ansehen',
   'home.how': 'So funktioniert’s',
   'home.how1': 'Hand scannen',
-  'home.how1.s': 'Neben einer Bankkarte. Das Foto bleibt auf deinem Handy.',
+  'home.how1.s': 'Mit der Handykamera, keine Karte nötig. Das Bild bleibt auf deinem Handy.',
   'home.how2': '9 Antworten tippen',
   'home.how2.s': 'Griff, Wurf, Budget. Eine halbe Minute.',
   'home.how3': 'Deinen Match bekommen',
@@ -36,6 +36,11 @@ export const de: Partial<Record<Key, string>> = {
     'Mit einer Karte im Bild messen wir deine Hand in echten Millimetern, und dann passen deine Treffer ein gutes Stück genauer.',
   'scan.nocard.go': 'Ohne Karte weitermachen',
   'scan.start': 'Scan starten',
+  'scan.go.sub': 'Kostenlos · das Bild bleibt auf deinem Handy',
+  'scan.extra': 'Hast du eine Karte zur Hand? Leg sie neben deine Hand, dann messen wir noch genauer.',
+  'scan.extra.btn': 'Mit Karte scannen',
+  'scan.vf.addcard': '+ Karte dazu (genauer)',
+  'scan.setup.free': 'Deine Hand, flach und mit gespreizten Fingern vor der Kamera',
   'scan.stuck':
     'Klappt es noch nicht? Sorg für gutes Licht, leg die Hand flach neben die Karte und halte das Handy gerade darüber, mit der ganzen Hand und der ganzen Karte im Bild. Oder mach einfach ein Foto.',
   'scan.stuck.free':
@@ -49,14 +54,14 @@ export const de: Partial<Record<Key, string>> = {
   'scan.back': 'Zurück',
   'scan.nocard.back': 'Ich hole eine Karte',
   'analyse.unscaled':
-    'Ohne Karte gemessen: Wir wissen, wie deine Hand gebaut ist, aber nicht, wie groß sie ist. Im nächsten Schritt schätzen wir das aus deiner Körpergröße. Das ist deutlich ungenauer als mit Karte.',
+    'Ohne Karte gemessen: Wir wissen, wie deine Hand gebaut ist. Wie groß sie ist, schätzen wir im nächsten Schritt aus deiner Körpergröße. Noch genauer? Dann scanne mit einer Karte daneben.',
   'analyse.ratio.long': 'Deine Finger sind {n}% länger als üblich für deine Handfläche.',
   'analyse.ratio.short': 'Deine Finger sind {n}% kürzer als üblich für deine Handfläche.',
   'analyse.ratio.avg': 'Deine Finger sind für deine Handfläche durchschnittlich lang.',
   'q.body.unscaled':
     'Du hast ohne Karte gescannt. Gib deine Körpergröße ein: Damit schätzen wir, wie groß deine Hand ist.',
   'r.unscaled':
-    'Ohne Karte gescannt, also deutlich ungenauer. Mit einer Bankkarte messen wir die echte Größe deiner Hand.',
+    'Ohne Karte gescannt: Die Größe deiner Hand ist aus deiner Körpergröße geschätzt. Mit einer Karte daneben messen wir sie wirklich, und deine Empfehlung wird noch genauer.',
   'r.unscaled.again': 'Noch einmal mit Karte scannen',
   'why.hand_unscaled':
     'Ohne Karte gescannt: Wir kennen die Proportionen deiner Hand, nicht ihre Größe. Wir gehen von einer durchschnittlichen Hand aus ({handLengthMm} mm).',
@@ -217,7 +222,7 @@ export const de: Partial<Record<Key, string>> = {
   'land.title': 'Finde Darts, die richtig gut in deiner Hand liegen',
   'land.sticky.sub': 'Kostenlos · etwa eine Minute',
   'land.lead':
-    'Neue Darts auszusuchen sollte kein Glücksspiel sein, und du musst auch nicht ein halbes Monatsgehalt für einen berühmten Namen ausgeben. Mach ein schnelles Foto deiner Hand neben einer Bankkarte, beantworte ein paar einfache Fragen dazu, wie du deine Pfeile hältst, und wir zeigen dir echte Steeldarts in drei ehrlichen Preisklassen, dazu den Profi, dessen Setup deinem am nächsten kommt.',
+    'Neue Darts auszusuchen sollte kein Glücksspiel sein, und du musst auch nicht ein halbes Monatsgehalt für einen berühmten Namen ausgeben. Scanne deine Hand mit dem Handy (eine Karte daneben hilft, muss aber nicht), beantworte ein paar einfache Fragen dazu, wie du deine Pfeile hältst, und wir zeigen dir echte Steeldarts in drei ehrlichen Preisklassen, dazu den Profi, dessen Setup deinem am nächsten kommt.',
   'land.cta': 'Hand messen',
   'land.cta.manual': 'Keine Kamera? Maße eingeben',
   'land.chip.match': 'Match',
@@ -230,7 +235,7 @@ export const de: Partial<Record<Key, string>> = {
   'land.tier.upto': 'bis {price}',
   'land.tier.top': 'ab {price}',
   'land.how.title': 'So helfen wir dir, deine nächsten Lieblingsdarts zu finden',
-  'land.how1': 'Fotografiere deine Hand neben einer Bankkarte.',
+  'land.how1': 'Halte deine Hand vor die Kamera.',
   'land.how1.s':
     'Jede Karte in Bankkartengröße ist ein praktisches kleines Lineal, und alles passiert in deinem Browser, dein Foto bleibt also auf deinem eigenen Handy.',
   'land.how2': 'Erzähl uns ein bisschen, wie du wirfst.',
@@ -458,7 +463,7 @@ export const de: Partial<Record<Key, string>> = {
   'shared.like': 'Dein Freund wirft wie {pro}',
   'shared.title': 'Der Dart deines Freundes',
   'shared.lead':
-    'Gemessen mit DartFit: die Hand neben einer Karte, ein paar Fragen, und dieser Dart kam am besten heraus.',
+    'Gemessen mit DartFit: ein Handscan, ein paar Fragen, und dieser Dart kam am besten heraus.',
   'shared.gift.kicker': 'Für dein Geschenk',
   'shared.gift.title': 'Dieser Dart passt zum Spieler',
   'shared.gift.lead':
@@ -548,7 +553,7 @@ export const de: Partial<Record<Key, string>> = {
   'shelf.shape.scalloped': 'tailliertes',
   'meta.title': 'DartFit: Steeldarts finden, die gut in deiner Hand liegen',
   'meta.desc':
-    'Fotografiere deine Hand neben einer Bankkarte, beantworte ein paar Fragen und finde kostenlos Darts, die zu dir passen. Dein Foto bleibt auf dem Handy.',
+    'Scanne deine Hand mit dem Handy, beantworte ein paar Fragen und finde kostenlos Darts, die zu dir passen. Das Bild bleibt auf dem Handy.',
   // Filled in on 19 Nov (play test): everything the German pages still showed in English.
   'home.brands.title': 'Echte Darts, echte Maße',
   'home.brands.all': 'Alle {n} Darts ansehen',

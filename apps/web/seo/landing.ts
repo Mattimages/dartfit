@@ -32,10 +32,10 @@ export const LANDING: Record<Lang, LandingCopy> = {
   en: {
     title: 'Free dart finder: darts that fit your hand | DartFit',
     description:
-      'Photograph your hand next to a bank card, answer a few questions and see which of {darts} steel-tip darts fit you. Free, and your photo stays on your phone.',
+      'Scan your hand with your phone, answer a few questions and see which of {darts} steel-tip darts fit you. Free, and the picture stays on your phone.',
     h1: 'Find darts that fit your hand',
     answer:
-      'DartFit is a free dart finder for your phone. You photograph your hand next to a bank card, answer a few questions about how you hold and throw, and get your ideal dart (weight, length, thickness and barrel shape) plus the closest of {darts} real steel-tip darts from {brands} brands, in three price classes. The photo never leaves your phone.',
+      'DartFit is a free dart finder for your phone. You scan your hand with your phone (a bank card alongside is optional), answer a few questions about how you hold and throw, and get your ideal dart (weight, length, thickness and barrel shape) plus the closest of {darts} real steel-tip darts from {brands} brands, in three price classes. The photo never leaves your phone.',
     stepsH2: 'How does DartFit measure your hand?',
     steps: [
       'Lay your hand flat next to any bank card and take a photo. The card is 85.6 mm wide, so it gives the scale; your phone finds 21 points on your hand and measures your fingers and palm in millimetres. No card? DartFit then sizes your hand from your height, less precisely.',
@@ -69,9 +69,9 @@ export const LANDING: Record<Lang, LandingCopy> = {
       ],
     ],
     appDescription:
-      'Free dart fitting on your phone: measures your hand next to a bank card, asks how you hold and throw, and ranks {darts} steel-tip darts in three price classes.',
+      'Free dart fitting on your phone: scans your hand with the phone camera, asks how you hold and throw, and ranks {darts} steel-tip darts in three price classes.',
     features: [
-      'Hand measurement from a photo next to a bank card, on the device',
+      'Hand measurement with the phone camera, on the device (a bank card makes it more precise)',
       'Questions on hold, fingers, throw and grip',
       'Ideal weight, barrel length and thickness, each with a range',
       'Ranking of {darts} steel-tip darts in three price classes',
@@ -82,10 +82,10 @@ export const LANDING: Record<Lang, LandingCopy> = {
   nl: {
     title: 'Dartfinder: gratis darts die bij je hand passen | DartFit',
     description:
-      'Maak een foto van je hand naast een pasje, beantwoord een paar vragen en zie welke van {darts} darts bij je passen. Gratis; je foto blijft op je telefoon.',
+      'Scan je hand met je telefoon, beantwoord een paar vragen en zie welke van {darts} darts bij je passen. Gratis; het beeld blijft op je telefoon.',
     h1: 'Vind darts die bij je hand passen',
     answer:
-      'DartFit is een gratis dartfinder voor je telefoon. Je maakt een foto van je hand naast een pasje, beantwoordt een paar vragen over hoe je de dart vasthoudt en gooit, en krijgt je ideale dart (gewicht, lengte, dikte en barrelvorm) plus de best passende van {darts} echte steeltip darts van {brands} merken, in drie prijsklassen. De foto verlaat je telefoon nooit.',
+      'DartFit is een gratis dartfinder voor je telefoon. Je scant je hand met je telefoon (een pasje erbij mag, hoeft niet), beantwoordt een paar vragen over hoe je de dart vasthoudt en gooit, en krijgt je ideale dart (gewicht, lengte, dikte en barrelvorm) plus de best passende van {darts} echte steeltip darts van {brands} merken, in drie prijsklassen. De foto verlaat je telefoon nooit.',
     stepsH2: 'Hoe meet DartFit je hand?',
     steps: [
       'Leg je hand plat naast een gewoon pasje en maak een foto. Het pasje is 85,6 mm breed en geeft zo de maat; je telefoon vindt 21 punten op je hand en meet je vingers en handpalm in millimeters. Geen pasje? Dan schat DartFit je hand uit je lengte, minder precies.',
@@ -119,9 +119,9 @@ export const LANDING: Record<Lang, LandingCopy> = {
       ],
     ],
     appDescription:
-      'Gratis dartfitting op je telefoon: meet je hand naast een pasje, vraagt hoe je de dart vasthoudt en gooit, en zet {darts} steeltip darts op volgorde in drie prijsklassen.',
+      'Gratis dartfitting op je telefoon: scant je hand met de telefooncamera, vraagt hoe je de dart vasthoudt en gooit, en zet {darts} steeltip darts op volgorde in drie prijsklassen.',
     features: [
-      'Je hand meten op een foto naast een pasje, op je eigen telefoon',
+      'Je hand meten met de telefooncamera, op je eigen telefoon (een pasje maakt het preciezer)',
       'Vragen over vasthouden, vingers, worp en grip',
       'Ideaal gewicht, barrellengte en dikte, elk met een bereik',
       'Rangorde van {darts} steeltip darts in drie prijsklassen',
@@ -132,10 +132,10 @@ export const LANDING: Record<Lang, LandingCopy> = {
   de: {
     title: 'Dart-Finder: Darts, die zu deiner Hand passen | DartFit',
     description:
-      'Fotografiere deine Hand neben einer Bankkarte, beantworte ein paar Fragen und sieh, welche von {darts} Darts passen. Kostenlos; das Foto bleibt bei dir.',
+      'Scanne deine Hand mit dem Handy, beantworte ein paar Fragen und sieh, welche von {darts} Darts passen. Kostenlos; das Bild bleibt bei dir.',
     h1: 'Finde Darts, die zu deiner Hand passen',
     answer:
-      'DartFit ist ein kostenloser Dart-Finder fürs Handy. Du fotografierst deine Hand neben einer Bankkarte, beantwortest ein paar Fragen dazu, wie du den Dart hältst und wirfst, und bekommst deinen idealen Dart (Gewicht, Länge, Dicke und Barrelform) plus die passendsten von {darts} echten Steeldarts von {brands} Marken, in drei Preisklassen. Das Foto verlässt dein Handy nie.',
+      'DartFit ist ein kostenloser Dart-Finder fürs Handy. Du scannst deine Hand mit dem Handy (eine Karte daneben ist optional), beantwortest ein paar Fragen dazu, wie du den Dart hältst und wirfst, und bekommst deinen idealen Dart (Gewicht, Länge, Dicke und Barrelform) plus die passendsten von {darts} echten Steeldarts von {brands} Marken, in drei Preisklassen. Das Foto verlässt dein Handy nie.',
     stepsH2: 'Wie misst DartFit deine Hand?',
     steps: [
       'Leg deine Hand flach neben eine beliebige Bankkarte und mach ein Foto. Die Karte ist 85,6 mm breit und liefert so den Maßstab; dein Handy findet 21 Punkte an deiner Hand und misst Finger und Handfläche in Millimetern. Keine Karte? Dann schätzt DartFit deine Hand aus deiner Körpergröße, weniger genau.',
@@ -169,9 +169,9 @@ export const LANDING: Record<Lang, LandingCopy> = {
       ],
     ],
     appDescription:
-      'Kostenloses Dart-Fitting auf dem Handy: misst deine Hand neben einer Bankkarte, fragt, wie du den Dart hältst und wirfst, und ordnet {darts} Steeldarts in drei Preisklassen.',
+      'Kostenloses Dart-Fitting auf dem Handy: scannt deine Hand mit der Handykamera, fragt, wie du den Dart hältst und wirfst, und ordnet {darts} Steeldarts in drei Preisklassen.',
     features: [
-      'Handmessung auf einem Foto neben einer Bankkarte, auf dem eigenen Gerät',
+      'Handmessung mit der Handykamera, auf dem eigenen Gerät (eine Karte macht sie genauer)',
       'Fragen zu Griffposition, Fingern, Wurf und Grip',
       'Ideales Gewicht, Barrellänge und Dicke, jeweils mit Bereich',
       'Rangfolge von {darts} Steeldarts in drei Preisklassen',

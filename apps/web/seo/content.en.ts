@@ -10,11 +10,11 @@ export const en: Site = {
       'Which darts are right for you? Guides on dart weight, barrel shape, grip and how DartFit matches darts to your hand, plus buying darts as a gift.',
     h1: 'Guides to choosing darts',
     intro:
-      'Short, honest guides to finding darts that fit you: what weight to pick, which barrel shape suits your grip, and how DartFit measures your hand next to a bank card to match you to {darts} real darts.',
+      'Short, honest guides to finding darts that fit you: what weight to pick, which barrel shape suits your grip, and how DartFit scans your hand to match you to {darts} real darts.',
   },
   ui: {
     cta: 'Find my dart',
-    ctaSub: 'Free, about two minutes. Measure your hand next to a bank card; the photo stays on your phone.',
+    ctaSub: 'Free, about two minutes. Scan your hand with your phone, no card needed; the picture stays on your phone.',
     ctaGift: 'Buying for someone else?',
     related: 'More guides',
     faq: 'Frequently asked questions',
@@ -40,7 +40,7 @@ export const en: Site = {
         'You don’t need to copy whoever won on the telly last night. Here’s a friendly guide to finding the barrel weight, length and grip that suit your throw.',
       h1: 'Which darts are right for me?',
       answer:
-        'The darts that suit you are the ones whose weight, length, thickness, barrel shape and grip match your hand and the way you hold and throw. A good start for steel tip is 22 to 24 g ({share2224} of the {darts} darts in our catalogue sit in that range), a barrel long enough for the fingers you grip with, and a shape that matches where you hold it. DartFit works this out for you: you measure your hand next to a bank card, answer five questions and get your ideal dart plus the closest real darts in three price classes.',
+        'The darts that suit you are the ones whose weight, length, thickness, barrel shape and grip match your hand and the way you hold and throw. A good start for steel tip is 22 to 24 g ({share2224} of the {darts} darts in our catalogue sit in that range), a barrel long enough for the fingers you grip with, and a shape that matches where you hold it. DartFit works this out for you: you scan your hand with your phone, answer five questions and get your ideal dart plus the closest real darts in three price classes.',
       sections: [
         {
           h2: 'What makes a dart fit you?',
@@ -61,7 +61,7 @@ export const en: Site = {
             'In a shop, a fitter lets you try darts until one feels right. That works, but most people buy online and cannot try. DartFit gives you a well-reasoned starting point instead:',
           ],
           list: [
-            'Measure your hand: put your hand next to a bank card and your phone finds 21 points on your hand. The card (85.6 × 53.98 mm) is the ruler. The photo never leaves your phone.',
+            'Measure your hand: hold it up to your phone’s camera and it finds 21 points on your hand; your height sets the size. A bank card alongside (85.6 × 53.98 mm) works as a ruler and makes it more precise. The picture never leaves your phone.',
             'Answer five questions: your height, where you hold the dart, how many fingers you use, how the dart flies and how much grip you like.',
             'See your ideal dart: weight, length, thickness, shape and balance, drawn to scale.',
             'Compare real darts: every dart in the catalogue gets a match score (shape match, style match and total), with the best match in budget, standard and premium.',
@@ -94,11 +94,11 @@ export const en: Site = {
       faq: [
         [
           'Which dart is right for me?',
-          'The one whose weight, length, thickness, shape and grip suit your hand and grip. DartFit measures your hand next to a bank card, asks five questions and ranks {darts} real darts by how well they match you.',
+          'The one whose weight, length, thickness, shape and grip suit your hand and grip. DartFit scans your hand with your phone, asks five questions and ranks {darts} real darts by how well they match you.',
         ],
         [
           'How do I find darts that fit my hand?',
-          'Measure your hand next to a bank card with DartFit and answer five questions about your grip and throw. You get your ideal dart and the real darts that match it best, in each price class.',
+          'Scan your hand with DartFit and answer five questions about your grip and throw. You get your ideal dart and the real darts that match it best, in each price class.',
         ],
         [
           'What darts should I buy?',
@@ -127,7 +127,7 @@ export const en: Site = {
       slug: 'how-dartfit-works',
       title: 'How DartFit measures your hand (without rocket science)',
       description:
-        'Wondering how a photo next to a bank card helps us pick your darts? Take a peek at how we size your fingers and match {darts} real darts.',
+        'Wondering how a scan of your hand helps us pick your darts? Take a peek at how we size your fingers and match {darts} real darts.',
       h1: 'How the DartFit algorithm picks your dart',
       answer:
         'DartFit measures your hand with your phone camera, using a bank card as the ruler, and combines those measurements with your answers into an estimate of the weight, length and thickness that suit you, each with an uncertainty. A physics model of a real barrel (tungsten density, bores, shape) makes sure the ideal dart can actually be made. Every dart in the catalogue then gets a match score against that ideal.',

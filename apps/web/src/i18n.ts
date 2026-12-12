@@ -37,7 +37,7 @@ const nl = {
   'land.title': 'Vind darts die echt lekker in je hand liggen',
   'land.sticky.sub': 'Gratis · ongeveer een minuut',
   'land.lead':
-    'Nieuwe darts kiezen hoeft geen gok te zijn, en je hoeft ook geen half salaris neer te leggen voor een bekende naam op de barrel. Maak een foto van je hand naast een pasje, beantwoord een paar makkelijke vragen over hoe je gooit, en wij zoeken echte steeltip darts voor je in drie eerlijke prijsklassen, met erbij de prof die net zo gooit als jij.',
+    'Nieuwe darts kiezen hoeft geen gok te zijn, en je hoeft ook geen half salaris neer te leggen voor een bekende naam op de barrel. Scan je hand met je telefoon (een pasje erbij mag, maar hoeft niet), beantwoord een paar makkelijke vragen over hoe je gooit, en wij zoeken echte steeltip darts voor je in drie eerlijke prijsklassen, met erbij de prof die net zo gooit als jij.',
   'land.cta': 'Meet mijn hand',
   'land.cta.manual': 'Geen camera? Vul je maten in',
   'land.chip.match': 'match',
@@ -50,7 +50,7 @@ const nl = {
   'land.tier.upto': 'tot {price}',
   'land.tier.top': 'vanaf {price}',
   'land.how.title': 'Zo vinden we samen je nieuwe lievelingsdarts',
-  'land.how1': 'Leg je hand naast een pasje.',
+  'land.how1': 'Houd je hand voor de camera.',
   'land.how1.s':
     'Elk pasje van bankpasformaat werkt als handig liniaaltje, en alles gebeurt in je browser, dus je foto blijft gewoon op je eigen telefoon.',
   'land.how2': 'Vertel ons hoe je gooit.',
@@ -68,7 +68,7 @@ const nl = {
   'land.end.sub':
     'Het duurt ongeveer een minuut, het is helemaal gratis en je hebt geen account nodig om je matches te zien.',
   'home.title': 'Vind de dart die bij je hand past.',
-  'home.lead': 'Scan je hand naast een pasje. Wij vergelijken {n} echte darts.',
+  'home.lead': 'Scan je hand met je telefoon. Wij vergelijken {n} echte darts.',
   'home.start': 'Scan mijn hand',
   'home.skip': 'Zonder scan',
   'home.brands.title': 'Echte darts, echte specs',
@@ -100,6 +100,11 @@ const nl = {
     'Met een pasje in beeld meten we je hand in echte millimeters, en dan kloppen je matches een stuk beter.',
   'scan.nocard.go': 'Toch verder zonder pasje',
   'scan.start': 'Start de scan',
+  'scan.go.sub': 'Gratis · het beeld blijft op je telefoon',
+  'scan.extra': 'Heb je een pasje bij de hand? Leg het naast je hand, dan meten we nog nauwkeuriger.',
+  'scan.extra.btn': 'Scan met pasje',
+  'scan.vf.addcard': '+ Pasje erbij (nauwkeuriger)',
+  'scan.setup.free': 'Je hand, plat en met gespreide vingers voor de camera',
   'scan.stuck':
     'Lukt het nog niet? Zorg voor goed licht, leg je hand plat naast het pasje en houd je telefoon recht erboven, met je hele hand en het hele pasje in beeld. Of maak gewoon een foto.',
   'scan.stuck.free':
@@ -113,14 +118,14 @@ const nl = {
   'scan.back': 'Terug',
   'scan.nocard.back': 'Ik pak even een pasje',
   'analyse.unscaled':
-    'Gemeten zonder pasje: we weten hoe je hand is gebouwd, maar niet hoe groot hij is. In de volgende stap gebruiken we je lengte om dat te schatten. Dit is veel minder precies dan met een pasje.',
+    'Gemeten zonder pasje: we weten hoe je hand is gebouwd. Hoe groot hij is, schatten we in de volgende stap uit je lengte. Wil je het nog preciezer? Scan dan met een pasje erbij.',
   'analyse.ratio.long': 'Je vingers zijn {n}% langer dan gemiddeld voor je handpalm.',
   'analyse.ratio.short': 'Je vingers zijn {n}% korter dan gemiddeld voor je handpalm.',
   'analyse.ratio.avg': 'Je vingers hebben een gemiddelde lengte voor je handpalm.',
   'q.body.unscaled':
     'Je hebt zonder pasje gescand. Vul je lengte in: daarmee schatten we hoe groot je hand is.',
   'r.unscaled':
-    'Gescand zonder pasje, dus veel minder precies. Met een pasje meten we de grootte van je hand echt.',
+    'Gescand zonder pasje: de grootte van je hand is geschat uit je lengte. Met een pasje erbij meten we die echt, en wordt je advies nog scherper.',
   'r.unscaled.again': 'Opnieuw scannen met een pasje',
   'why.hand_unscaled':
     'Gescand zonder pasje: we kennen de verhoudingen van je hand, niet de grootte. We gaan uit van een gemiddelde hand ({handLengthMm} mm).',
@@ -519,7 +524,7 @@ const nl = {
   'r.disclosure.short': 'Winkellinks kunnen DartFit commissie opleveren. Dat verandert de ranglijst niet.',
   'home.shelf': '{n} darts om uit te kiezen',
   'home.shelf.all': 'Bekijk alle',
-  'home.how1.s': 'Naast een pasje. De foto blijft op je telefoon.',
+  'home.how1.s': 'Met je telefooncamera, geen pasje nodig. Het beeld blijft op je telefoon.',
   'home.how2.s': 'Grip, worp, budget. Een halve minuut.',
   'home.how3.s': 'Met de pro die hetzelfde type gooit.',
   'q.pc.budget': 'Budget',
@@ -606,7 +611,7 @@ const nl = {
   'shared.like': 'Je vriend gooit als {pro}',
   'shared.title': 'De dart van je vriend',
   'shared.lead':
-    'Gemeten met DartFit: de hand naast een pasje, een paar vragen, en deze dart kwam er het best uit.',
+    'Gemeten met DartFit: een handscan, een paar vragen, en deze dart kwam er het best uit.',
   'shared.gift.kicker': 'Voor je cadeau',
   'shared.gift.title': 'Deze dart past bij de speler',
   'shared.gift.lead':
@@ -699,7 +704,7 @@ const nl = {
   'shelf.shape.scalloped': 'getailleerde',
   'meta.title': 'DartFit: vind steeltip darts die lekker in je hand liggen',
   'meta.desc':
-    'Maak een foto van je hand naast een pasje, beantwoord een paar vragen en vind gratis darts die bij je hand passen. Je foto blijft op je telefoon.',
+    'Scan je hand met je telefoon, beantwoord een paar vragen en vind gratis darts die bij je hand passen. Het beeld blijft op je telefoon.',
 };
 
 type Key = keyof typeof nl;
@@ -739,7 +744,7 @@ const en: Record<Key, string> = {
   'land.title': 'Find darts that actually feel right in your hand',
   'land.sticky.sub': 'Free · about a minute',
   'land.lead':
-    'Picking new darts shouldn’t feel like a lucky dip, and you shouldn’t have to spend half your wages on a famous name either. Snap a quick photo of your hand next to a bank card, answer a few easy questions about how you hold your arrows, and we’ll match you with real steel-tip darts in three honest price brackets, along with the pro who throws a setup a lot like yours.',
+    'Picking new darts shouldn’t feel like a lucky dip, and you shouldn’t have to spend half your wages on a famous name either. Scan your hand with your phone (a bank card alongside helps, but you don’t need one), answer a few easy questions about how you hold your arrows, and we’ll match you with real steel-tip darts in three honest price brackets, along with the pro who throws a setup a lot like yours.',
   'land.cta': 'Measure my hand',
   'land.cta.manual': 'No camera? Type in your sizes',
   'land.chip.match': 'match',
@@ -752,7 +757,7 @@ const en: Record<Key, string> = {
   'land.tier.upto': 'up to {price}',
   'land.tier.top': 'from {price}',
   'land.how.title': 'How we help you find your next favourite set of arrows',
-  'land.how1': 'Snap your hand next to any bank card.',
+  'land.how1': 'Hold your hand up to the camera.',
   'land.how1.s':
     'Any card the size of a bank card works as a handy little ruler, and everything happens inside your browser, so your photo stays private on your own phone.',
   'land.how2': 'Tell us a little about how you throw.',
@@ -770,7 +775,7 @@ const en: Record<Key, string> = {
   'land.end.sub':
     'It takes about a minute, it’s completely free, and you don’t need an account to see your matches.',
   'home.title': 'Find the dart that fits your hand.',
-  'home.lead': 'Scan your hand next to a bank card. We compare {n} real darts.',
+  'home.lead': 'Scan your hand with your phone. We compare {n} real darts.',
   'home.start': 'Scan my hand',
   'home.skip': 'Skip the scan',
   'home.brands.title': 'Real darts, real specs',
@@ -801,6 +806,11 @@ const en: Record<Key, string> = {
     'With a card in the picture we can measure your hand in real millimetres, which makes your matches a good deal more accurate.',
   'scan.nocard.go': 'Carry on without a card',
   'scan.start': 'Start the scan',
+  'scan.go.sub': 'Free · the picture stays on your phone',
+  'scan.extra': 'Got a bank card handy? Lay it next to your hand and we’ll measure even more precisely.',
+  'scan.extra.btn': 'Scan with a card',
+  'scan.vf.addcard': '+ Add a card (more precise)',
+  'scan.setup.free': 'Your hand, flat with the fingers spread, in front of the camera',
   'scan.stuck':
     'Not working yet? Find good light, lay your hand flat next to the card and hold your phone straight above, with your whole hand and the whole card in view. Or simply take a photo.',
   'scan.stuck.free':
@@ -814,14 +824,14 @@ const en: Record<Key, string> = {
   'scan.back': 'Back',
   'scan.nocard.back': 'I’ll grab a card',
   'analyse.unscaled':
-    'Measured without a card: we know how your hand is built, but not how big it is. In the next step we use your height to estimate that. This is much less precise than with a card.',
+    'Measured without a card: we know how your hand is built. How big it is, we estimate from your height in the next step. Want it even more precise? Scan again with a card next to your hand.',
   'analyse.ratio.long': 'Your fingers are {n}% longer than average for your palm.',
   'analyse.ratio.short': 'Your fingers are {n}% shorter than average for your palm.',
   'analyse.ratio.avg': 'Your fingers are of average length for your palm.',
   'q.body.unscaled':
     'You scanned without a card. Enter your height: we use it to estimate how big your hand is.',
   'r.unscaled':
-    "Scanned without a card, so much less precise. With a bank card we measure your hand's real size.",
+    'Scanned without a card: your hand’s size is estimated from your height. With a card next to it we measure it for real, and your advice gets even sharper.',
   'r.unscaled.again': 'Scan again with a card',
   'why.hand_unscaled':
     "Scanned without a card: we know your hand's proportions, not its size. We assume an average hand ({handLengthMm} mm).",
@@ -1218,7 +1228,7 @@ const en: Record<Key, string> = {
   'r.disclosure.short': 'Shop links may earn DartFit a commission. It never changes the ranking.',
   'home.shelf': '{n} darts to choose from',
   'home.shelf.all': 'See all',
-  'home.how1.s': 'Next to a bank card. The photo stays on your phone.',
+  'home.how1.s': 'With your phone camera, no card needed. The picture stays on your phone.',
   'home.how2.s': 'Grip, throw, budget. Half a minute.',
   'home.how3.s': 'Plus the pro who throws the same type.',
   'q.pc.budget': 'Budget',
@@ -1304,7 +1314,7 @@ const en: Record<Key, string> = {
   'shared.like': 'Your friend throws like {pro}',
   'shared.title': 'Your friend’s dart',
   'shared.lead':
-    'Measured with DartFit: a hand next to a bank card, a few questions, and this dart came out on top.',
+    'Measured with DartFit: a hand scan, a few questions, and this dart came out on top.',
   'shared.gift.kicker': 'For your gift',
   'shared.gift.title': 'This dart fits the player',
   'shared.gift.lead':
@@ -1397,7 +1407,7 @@ const en: Record<Key, string> = {
   'shelf.shape.scalloped': 'scalloped',
   'meta.title': 'DartFit: find steel-tip darts that feel right in your hand',
   'meta.desc':
-    'Snap your hand next to a bank card, answer a few questions and find steel-tip darts that suit your hand and grip. Free; your photo stays on your phone.',
+    'Scan your hand with your phone, answer a few questions and find steel-tip darts that suit your hand and grip. Free; the picture stays on your phone.',
 };
 
 const tables: Record<Lang, Partial<Record<Key, string>>> = { nl, en, de };
