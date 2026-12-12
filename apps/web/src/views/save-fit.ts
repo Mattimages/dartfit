@@ -10,6 +10,7 @@ import { h } from '../h';
 import { t, type Key } from '../i18n';
 import { DEMO, requestLogin } from '../api';
 import { session, update } from '../store';
+import { shake, successMark } from '../motion';
 
 const LOCAL = 'df_fits';
 
@@ -67,6 +68,7 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
   const go = h('button', { class: 'btn block', type: 'submit' }, t('save.go'));
   const later = h('button', { class: 'btn link', type: 'button' }, t('save.later'));
   later.addEventListener('click', finish);
+  email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
   const form = h(
     'form',
     { class: 'pop save-fit', novalidate: true },
@@ -100,9 +102,11 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.classList.remove('error');
-    const fail = (key: Key, el: HTMLElement) => {
+    const fail = (key: Key, el: HTMLInputElement) => {
       msg.classList.add('error');
       msg.textContent = t(key);
+      if (el.type === 'email') el.setAttribute('aria-invalid', 'true');
+      shake(el.closest('.save-field, .check') ?? el);
       el.focus();
     };
     if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) return fail('r.alert.bad', email);
@@ -124,7 +128,8 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
       if (remember.checked && fitId) rememberLocally(fitId, label);
       // The "keep me posted" box at the end of the result then only says it's on.
       if (alerts.checked && !session().alertsSent) update({ alertsSent: true });
-      msg.textContent = t(alerts.checked ? 'save.check.alerts' : 'save.check');
+      msg.classList.add('ok');
+      msg.replaceChildren(successMark(), h('span', null, t(alerts.checked ? 'save.check.alerts' : 'save.check')));
       later.remove();
       setTimeout(finish, 2200);
     } catch {

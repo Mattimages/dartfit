@@ -6,6 +6,7 @@
  *  - a gift buyer can send the player a link to measure their own hand; the player's result page
  *    then offers to send the dart back to the buyer.
  */
+import { softSwap } from '../motion';
 import type { Variant } from '@dartfit/engine';
 import { h } from '../h';
 import { num, t } from '../i18n';
@@ -55,7 +56,7 @@ function shareButtons(text: string, url: string, card?: () => Promise<Blob | nul
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(url);
-      msg.textContent = t('share.copied');
+      softSwap(msg, t('share.copied'));
     } catch {
       msg.textContent = url;
     }
@@ -461,7 +462,7 @@ export function shareResultButton(o: ShareInput, onUse?: () => void): HTMLElemen
     }
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);
-      btn.textContent = t('share.copied');
+      softSwap(btn, t('share.copied'));
     } catch {
       /* clipboard blocked */
     }

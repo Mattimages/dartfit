@@ -2,6 +2,7 @@ import { h } from '../h';
 import { t } from '../i18n';
 import { DEMO, requestLogin, setOptins } from '../api';
 import { session, update } from '../store';
+import { shake, successMark } from '../motion';
 
 /**
  * "Keep me posted" box (start of the fitting film, end of a result). Direct opt-in: the address
@@ -44,7 +45,7 @@ export function alertSignup(
       try {
         await setOptins({ alertsEmail: true });
         box.classList.add('done');
-        msg.textContent = t('r.alert.on');
+        msg.replaceChildren(successMark(), h('span', null, t('r.alert.on')));
         on.remove();
       } catch {
         on.removeAttribute('disabled');
@@ -81,23 +82,27 @@ export function alertSignup(
       h('a', { href: '#/privacy' }, t('signin.privacy')),
     ),
   );
+  email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.classList.remove('error');
     if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
       msg.classList.add('error');
       msg.textContent = t('r.alert.bad');
+      email.setAttribute('aria-invalid', 'true');
+      shake(email);
       email.focus();
       return;
     }
     if (!age.checked) {
       msg.classList.add('error');
       msg.textContent = t('r.alert.needage');
+      shake(age.closest('.check') ?? age);
       age.focus();
       return;
     }
     if (DEMO) {
-      msg.textContent = t('r.alert.check');
+      msg.replaceChildren(successMark(), h('span', null, t('r.alert.check')));
       update({ alertsSent: true });
       finish();
       return;
@@ -113,7 +118,7 @@ export function alertSignup(
         confirmsAge16: true,
       });
       box.classList.add('sent');
-      msg.textContent = t('r.alert.check');
+      msg.replaceChildren(successMark(), h('span', null, t('r.alert.check')));
       update({ alertsSent: true });
       finish();
     } catch {

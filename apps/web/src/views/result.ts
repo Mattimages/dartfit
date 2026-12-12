@@ -6,6 +6,7 @@ import {
   type Pick as RecPick,
   type Variant,
 } from '@dartfit/engine';
+import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
 import { num, range, t, type Key } from '../i18n';
 import { go } from '../router';
@@ -38,11 +39,14 @@ function offerLink(o: Offer, fitId: string | null, primary: boolean): HTMLElemen
       o.kind === 'search' ? t('r.search', { shop: o.retailerName }) : t('r.buy', { shop: o.retailerName }),
     ),
     o.price !== null && o.currency === 'USD' ? h('span', { class: 'price' }, priceText(o.price)) : null,
+    // A chevron that opens into an arrow on hover: "this takes you to the shop".
+    h('i', { class: 'go-arrow', 'aria-hidden': 'true' }),
   );
 }
 
-const spec = (value: string, unit: string, label: string) =>
-  h('div', null, h('b', null, value, h('small', null, unit)), h('span', null, label));
+/** One of the three sizes; `pop` > 0 makes its digits pop in after that many characters. */
+const spec = (value: string, unit: string, label: string, pop = 0) =>
+  h('div', null, h('b', null, pop ? popNumber(value, pop) : value, h('small', null, unit)), h('span', null, label));
 
 function altCard(r: FitResult, p: FullPick): HTMLElement {
   const v = p.variant;
@@ -160,8 +164,10 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
         ),
       );
       b.addEventListener('click', () => {
+        if (cur === x) return;
         cur = x;
         show();
+        replay(panel, 'soft-in');
       });
       return b;
     }),
@@ -171,6 +177,7 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
     const i = available.indexOf(cur);
     cur = available[(i + (e.key === 'ArrowRight' ? 1 : available.length - 1)) % available.length]!;
     show();
+    replay(panel, 'soft-in');
     tabs.querySelector<HTMLElement>(`#tab-${cur}`)?.focus();
   });
   const show = () => {
@@ -187,15 +194,21 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
       productMedia(r.fit, v),
       // Price and shop first, then the sizes, then why it fits (owner, 19 Nov).
       v.priceUsd
-        ? h('p', { class: 'price-line' }, h('b', null, priceText(v.priceUsd)), h('span', null, t('r.guide')))
+        ? h(
+            'p',
+            { class: 'price-line' },
+            h('b', null, popNumber(priceText(v.priceUsd))),
+            h('span', null, t('r.guide')),
+          )
         : null,
       h('div', { class: 'offers' }, ...sv.offers.slice(0, 2).map((o, i) => offerLink(o, r.id, i === 0))),
       h(
         'div',
         { class: 'specs3' },
-        spec(num(v.weightG), 'g', t('fit.r.weight')),
-        spec(num(v.lengthMm), 'mm', t('fit.r.length')),
-        spec(num(v.diameterMm, 1), 'mm', t('fit.r.diameter')),
+        // The digits pop in one after another, after the price.
+        spec(num(v.weightG), 'g', t('fit.r.weight'), 4),
+        spec(num(v.lengthMm), 'mm', t('fit.r.length'), 7),
+        spec(num(v.diameterMm, 1), 'mm', t('fit.r.diameter'), 10),
       ),
       fitNotes(sv, r.fit.barrel, !!session().gift),
     ];
@@ -250,7 +263,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   copyBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(location.href);
-      copyBtn.textContent = t('r.copied');
+      softSwap(copyBtn, t('r.copied'));
     } catch {
       /* clipboard blocked: the address bar still has the link */
     }

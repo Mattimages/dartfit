@@ -57,7 +57,7 @@ function waiting(): HTMLElement {
     g.append(inner);
     board.append(g);
   });
-  return h('div', { class: 'fit-wait' }, board, h('p', { class: 'fw-text' }, t('fit.working')));
+  return h('div', { class: 'fit-wait' }, board, h('p', { class: 'fw-text shimmer' }, t('fit.working')));
 }
 
 export async function fittingView(root: HTMLElement) {

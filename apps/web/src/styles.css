@@ -49,6 +49,8 @@
   --r-tile: 16px;
   --r-ctl: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A little overshoot, then settle. */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --col: 36rem;
 }
 
@@ -429,11 +431,47 @@ input:focus-visible {
   gap: var(--s2);
   align-items: start;
 }
+/* Our own box, so the tick can draw itself (short stroke, then the long one). */
 .check input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
   width: 1.25rem;
   height: 1.25rem;
-  margin-top: 0.2rem;
-  accent-color: var(--red);
+  margin: 0.2rem 0 0;
+  border: 1.5px solid var(--chk-line, #b9b2a6);
+  border-radius: 6px;
+  background: var(--chk-ground, #fff);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 160ms var(--spring);
+}
+.check input::before {
+  content: '';
+  width: 0.34rem;
+  height: 0.64rem;
+  border: solid var(--chk-tick, #fff);
+  border-width: 0 2.25px 2.25px 0;
+  border-radius: 0 0 1px 0;
+  transform: translateY(-1.5px) rotate(45deg);
+  opacity: 0;
+}
+.check input:checked {
+  background: var(--chk, var(--cta));
+  border-color: var(--chk, var(--cta));
+}
+.check input:checked::before {
+  opacity: 1;
+}
+.check input:active {
+  transform: scale(0.9);
+}
+.check input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .error {
   color: var(--red-ink);
@@ -2030,8 +2068,8 @@ code {
   height: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .media.has-photo[data-view='photo'] > .media-photo {
-    animation: fade 0.3s ease both;
+  .media.has-photo[data-view='photo'] > .media-photo.ph-in {
+    animation: photo-in 0.5s var(--ease) both;
   }
 }
 .view-toggle {
@@ -3029,7 +3067,10 @@ a.card {
   color: rgb(255 255 255 / 0.85);
 }
 .alert-signup .check input {
-  accent-color: #fff;
+  --chk: #fff;
+  --chk-tick: var(--navy);
+  --chk-line: rgb(255 255 255 / 0.55);
+  --chk-ground: transparent;
 }
 .alert-msg {
   margin: 0;
@@ -5199,4 +5240,281 @@ a.card {
 /* The title index.html paints before the app (public/pre.js shows it once Geist has loaded). */
 #pre-h1:not(.ready) {
   visibility: hidden;
+}
+
+/* ── Small motions (motion.ts; owner, 12 Dec) ─────────────────────── */
+/* Photo placeholder: a dart-shaped bar with a soft sweep until the shop photo is in. */
+.media.ph-wait[data-view='photo']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72%;
+  height: 11%;
+  translate: -50% -50%;
+  rotate: -8deg;
+  border-radius: 999px;
+  background: var(--stage-2);
+  opacity: 0.7;
+}
+.media.ph-wait[data-view='photo'] > .media-photo {
+  visibility: hidden;
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.shimmer {
+  --sh-a: currentColor;
+}
+.status {
+  --sh-a: var(--ink);
+}
+.status[data-ok='true'] {
+  --sh-a: var(--green);
+}
+.fw-text {
+  --sh-a: #c9d4e3;
+  --sh-b: #fff;
+}
+/* Shop button: a chevron that opens into an arrow. */
+.go-arrow {
+  position: relative;
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-left: -0.35rem;
+}
+.go-arrow::before,
+.go-arrow::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+}
+.go-arrow::before {
+  left: 0;
+  right: 0.1rem;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms var(--ease);
+}
+.go-arrow::after {
+  right: 0.1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  border-radius: 0 1px 0 0;
+  transform: translate(-0.2rem, -50%) rotate(45deg);
+  transform-origin: 70% 30%;
+  transition: transform 220ms var(--ease);
+}
+.btn:hover .go-arrow::before,
+.btn:focus-visible .go-arrow::before,
+.btn:active .go-arrow::before {
+  transform: none;
+}
+.btn:hover .go-arrow::after,
+.btn:focus-visible .go-arrow::after,
+.btn:active .go-arrow::after {
+  transform: translate(0, -50%) rotate(45deg);
+}
+/* Done: a check in a circle that draws itself. */
+.ok-mark {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alert-msg:has(> .ok-mark) {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.save-fit .alert-msg.ok {
+  color: var(--green);
+}
+/* The pop-up is light: the sign-up box's pale error pink was hard to read there. */
+.save-fit .alert-msg.error {
+  color: var(--red-ink);
+}
+.save-fit input[aria-invalid='true'],
+.alert-signup input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.alert-signup input[aria-invalid='true'] {
+  border-color: #ff8a98;
+}
+.pn-c {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Text swaps: the old words blur away, the new ones come into focus. */
+  .swap-out {
+    animation: swap-out 130ms ease-in both;
+  }
+  .swap-in {
+    animation: swap-in 220ms var(--ease) both;
+  }
+  /* "Working" words: a soft-edged light sweeps across them. */
+  .shimmer {
+    background: linear-gradient(
+        100deg,
+        var(--sh-a) 0%,
+        var(--sh-a) 38%,
+        var(--sh-b, #fff) 50%,
+        var(--sh-a) 62%,
+        var(--sh-a) 100%
+      )
+      0 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 2.4s linear infinite;
+  }
+  .shimmer.swap-out {
+    animation:
+      swap-out 130ms ease-in both,
+      shimmer 2.4s linear infinite;
+  }
+  .shimmer.swap-in {
+    animation:
+      swap-in 220ms var(--ease) both,
+      shimmer 2.4s linear infinite;
+  }
+  .media.ph-wait[data-view='photo']::after {
+    background: linear-gradient(100deg, var(--stage-2) 30%, #fff 50%, var(--stage-2) 70%) 0 0 / 300% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  /* Digits pop in one after another, with a little overshoot. */
+  .pn-c {
+    animation: pn-in 420ms var(--spring) both;
+    animation-delay: calc(var(--i, 0) * 34ms + 60ms);
+  }
+  /* Another price class: the panel comes into focus out of a soft blur. */
+  .tier-body.soft-in {
+    animation: swap-in 300ms var(--ease) both;
+  }
+  .check input:checked::before {
+    animation: tick-draw 300ms ease-out both;
+  }
+  .shake {
+    animation: shake 460ms ease-out;
+  }
+  .ok-ring {
+    stroke-dasharray: 1;
+    animation: ok-draw 420ms var(--ease) both;
+  }
+  .ok-tick {
+    stroke-dasharray: 1;
+    animation: ok-draw 280ms ease-out 300ms both;
+  }
+  /* Cards lift on hover, with a spring. */
+  @media (hover: hover) {
+    /* Room above the cards for the lift: the rail scrolls sideways, so it clips. */
+    .rail {
+      padding-top: 6px;
+      margin-top: -6px;
+    }
+    .rail .card {
+      transition: transform 380ms var(--spring);
+    }
+    .rail .card:hover {
+      transform: translateY(-4px);
+    }
+  }
+}
+@keyframes swap-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes pn-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) scale(0.85);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes tick-draw {
+  0% {
+    clip-path: inset(calc(100% - 2.5px) 100% 0 0);
+  }
+  40% {
+    clip-path: inset(calc(100% - 2.5px) 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Each shake smaller than the one before. */
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: translateX(-9px);
+  }
+  30% {
+    transform: translateX(7px);
+  }
+  46% {
+    transform: translateX(-5px);
+  }
+  62% {
+    transform: translateX(3px);
+  }
+  78% {
+    transform: translateX(-1.5px);
+  }
+}
+@keyframes ok-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }

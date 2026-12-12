@@ -1,4 +1,5 @@
 import { cardPicture, doors, giftPicture, noCardPicture } from '../draw/doors';
+import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
 import { checkHandFrame, type Landmark, type Pt } from '@dartfit/engine';
 import { h, s } from '../h';
@@ -236,9 +237,17 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   );
   meter.hidden = true;
 
+  // A new hint blurs in over the old one; the measuring counter just ticks. While we look for the
+  // hand or measure, the words shimmer so it reads as working, not stuck.
+  let lastKey = '';
+  const WORKING = new Set<string>(['scan.loading', 'scan.status.no_hand', 'scan.status.no_hand.free', 'scan.status.measuring']);
   const say = (key: Key, vars: Record<string, string | number> = {}, ok = false) => {
-    status.textContent = t(key, vars);
+    const text = t(key, vars);
+    if (key === lastKey) setText(status, text);
+    else softSwap(status, text);
+    lastKey = key;
     status.dataset.ok = String(ok);
+    status.classList.toggle('shimmer', WORKING.has(key));
   };
 
   let lastLm: Landmark[] | null = null;

@@ -117,7 +117,15 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
   }) as HTMLImageElement;
   box.append(img);
   box.classList.add('has-photo');
+  // Until the photo is in: a dart-shaped placeholder with a soft sweep; then the photo comes into
+  // focus out of a blur.
+  const loaded = () => {
+    box.classList.remove('ph-wait');
+    img.classList.add('ph-in');
+  };
+  img.addEventListener('load', loaded);
   img.addEventListener('error', () => {
+    box.classList.remove('ph-wait');
     img.remove();
     box.classList.remove('has-photo');
     box.querySelector('.view-toggle')?.remove();
@@ -125,7 +133,11 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
   if (o.toggle) box.append(viewToggle(o.modelLabel));
   follow(box, () => {
     box.dataset.view = view;
-    if (view === 'photo' && !img.getAttribute('src')) img.src = src;
+    if (view === 'photo' && !img.getAttribute('src')) {
+      box.classList.add('ph-wait');
+      img.src = src;
+      if (img.complete && img.naturalWidth) loaded();
+    }
   });
   return box;
 }
