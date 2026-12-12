@@ -50,8 +50,8 @@
   --r-tile: 16px;
   --r-ctl: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* A little overshoot, then settle. */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Moves (something going from A to B): ease-in-out. Entrances use --ease (ease-out). */
+  --move: cubic-bezier(0.65, 0, 0.35, 1);
   /* Surfaces that aren't flat (owner, 12 Dec): a paper tooth on the cream page, film grain on the
      night panels (it also hides gradient banding). Small tiles from public/textures. */
   --tex-paper: url('/textures/paper.png') 0 0 / 100px 100px;
@@ -344,8 +344,10 @@ section + .twin-link,
   background: var(--cta-ink);
   border-color: var(--cta-ink);
 }
-.btn:active {
-  transform: scale(0.98);
+.btn:active,
+.door:active,
+.tab:active {
+  transform: scale(0.97);
 }
 .btn.ghost {
   background: var(--ground);
@@ -452,7 +454,7 @@ input:focus-visible {
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    transform 160ms var(--spring);
+    transform 150ms var(--ease);
 }
 .check input::before {
   content: '';
@@ -1878,12 +1880,30 @@ code {
 
 /* ── Price classes ────────────────────────────────────────────────── */
 .tabs {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   padding: 3px;
   border-radius: 14px;
   background: var(--stage);
+}
+/* The selected chip: one element that slides to the chosen price class. */
+.tabs::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 11px;
+  background: var(--ground);
+  box-shadow:
+    0 1px 2px rgb(13 22 38 / 0.08),
+    0 0 0 0.5px rgb(13 22 38 / 0.06);
+  transform: translateX(calc(var(--tab, 0) * (100% + 2px)));
 }
 .tab {
   font: inherit;
@@ -1900,11 +1920,7 @@ code {
   padding: var(--s1) var(--s2);
 }
 .tab[aria-selected='true'] {
-  background: var(--ground);
   color: var(--ink);
-  box-shadow:
-    0 1px 2px rgb(13 22 38 / 0.08),
-    0 0 0 0.5px rgb(13 22 38 / 0.06);
 }
 .tab[disabled] {
   opacity: 0.45;
@@ -4096,7 +4112,7 @@ a.card {
 @keyframes rp-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: scale(0.95);
   }
 }
 .rp {
@@ -5441,8 +5457,8 @@ a.card {
   }
   /* Digits pop in one after another, with a little overshoot. */
   .pn-c {
-    animation: pn-in 420ms var(--spring) both;
-    animation-delay: calc(var(--i, 0) * 34ms + 60ms);
+    animation: pn-in 360ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 30ms + 60ms);
   }
   /* Another price class: the panel comes into focus out of a soft blur. */
   .tier-body.soft-in {
@@ -5462,7 +5478,33 @@ a.card {
     stroke-dasharray: 1;
     animation: ok-draw 280ms ease-out 300ms both;
   }
-  /* Cards lift on hover, with a spring. */
+  /* Done: once drawn, the check gives one pulse. */
+  .ok-mark {
+    animation: ok-pulse 360ms var(--ease) 600ms;
+  }
+  /* Pop-ups leave a little quicker than they came, and the dimming fades with them. */
+  .pop-dialog.closing,
+  .region-dialog.closing {
+    animation: rp-out 180ms ease-in forwards;
+  }
+  .pop-dialog[open]::backdrop,
+  .region-dialog[open]::backdrop {
+    animation: fade-in 220ms var(--ease);
+  }
+  .pop-dialog.closing::backdrop,
+  .region-dialog.closing::backdrop {
+    animation: fade-out 180ms ease-in forwards;
+  }
+  .tabs::before {
+    transition: transform 260ms var(--move);
+  }
+  .btn,
+  .door,
+  .tab {
+    transition-property: background, border-color, transform, color;
+    transition-duration: 150ms;
+  }
+  /* Cards lift on hover (ease-out, no bounce: everyday UI). */
   @media (hover: hover) {
     /* Room above the cards for the lift: the rail scrolls sideways, so it clips. */
     .rail {
@@ -5470,7 +5512,7 @@ a.card {
       margin-top: -6px;
     }
     .rail .card {
-      transition: transform 380ms var(--spring);
+      transition: transform 240ms var(--ease);
     }
     .rail .card:hover {
       transform: translateY(-4px);
@@ -5504,7 +5546,7 @@ a.card {
 @keyframes pn-in {
   from {
     opacity: 0;
-    transform: translateY(0.45em) scale(0.85);
+    transform: translateY(0.35em);
     filter: blur(3px);
   }
   to {
@@ -5544,6 +5586,27 @@ a.card {
   }
   78% {
     transform: translateX(-1.5px);
+  }
+}
+@keyframes ok-pulse {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes rp-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 @keyframes ok-draw {

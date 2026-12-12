@@ -3,6 +3,7 @@
  * yet) and from the globe in the header. The country decides which shops are linked; the language
  * is separate.
  */
+import { closeDialog } from '../motion';
 import { h } from '../h';
 import { getLang, LANGS, setLang, t, type Lang } from '../i18n';
 import { COUNTRIES, getCountry, setCountry } from '../region';
@@ -52,10 +53,7 @@ export function openRegionPicker(onDone: () => void, first = false) {
     class: 'region-dialog',
     'aria-labelledby': 'region-title',
   }) as HTMLDialogElement;
-  const close = () => {
-    dialog.close();
-    dialog.remove();
-  };
+  const close = () => closeDialog(dialog, () => dialog.remove());
 
   const langRow = h(
     'div',

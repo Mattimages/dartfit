@@ -108,10 +108,19 @@ Surfaces are not dead flat either (12 Dec):
 
 Purposeful and short, all under `prefers-reduced-motion: no-preference`:
 the landing film; soft-blur text swaps; shimmering "working" words while something loads; digits
-that pop in one after another; spring lift on shelf cards (hover devices only); a self-drawing
-check on success. Easing: `--ease` `cubic-bezier(0.2, 0.8, 0.2, 1)`; `--spring`
-`cubic-bezier(0.34, 1.56, 0.64, 1)` for small overshoots only. No looping decoration outside the
-films and loaders.
+that rise in one after another (30ms apart); a lift on shelf cards (hover devices only); a
+self-drawing check that gives one pulse on success; one selected chip that slides between the
+price-class tabs. No looping decoration outside the films and loaders.
+
+Rules (owner 12 Dec, "20 ways to make AI animations beautiful"):
+- Entrances ease out (`--ease` `cubic-bezier(0.2, 0.8, 0.2, 1)`); moves from A to B ease in and
+  out (`--move` `cubic-bezier(0.65, 0, 0.35, 1)`).
+- No bounce or overshoot on everyday UI.
+- Pop-ups open from scale 0.95 in about 220ms and leave about 20% quicker (180ms); the dimmed
+  backdrop fades with them.
+- Pressed buttons, picture buttons and tabs scale to 0.97.
+- Old and new states overlap (blur out, blur in) rather than leaving a blank beat.
+- When something changes place, move the same element (the tab chip) rather than swapping two.
 
 ## 8. Voice
 

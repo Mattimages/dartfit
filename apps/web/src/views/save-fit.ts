@@ -10,7 +10,7 @@ import { h } from '../h';
 import { t, type Key } from '../i18n';
 import { DEMO, requestLogin } from '../api';
 import { session, update } from '../store';
-import { shake, successMark } from '../motion';
+import { closeDialog, shake, successMark } from '../motion';
 
 const LOCAL = 'df_fits';
 
@@ -39,9 +39,10 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
   const finish = () => {
     if (finished) return;
     finished = true;
-    dialog.close();
-    dialog.remove();
-    done();
+    closeDialog(dialog, () => {
+      dialog.remove();
+      done();
+    });
   };
   const field = (id: string, label: string, input: HTMLElement) =>
     h('div', { class: 'save-field' }, h('label', { class: 'label', for: id }, label), input);

@@ -181,6 +181,8 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
     tabs.querySelector<HTMLElement>(`#tab-${cur}`)?.focus();
   });
   const show = () => {
+    // One selected chip that slides between the price classes (the same object moves).
+    tabs.style.setProperty('--tab', String(TIERS.indexOf(cur)));
     tabs.querySelectorAll('button').forEach((b) => {
       const on = b.id === `tab-${cur}`;
       b.setAttribute('aria-selected', String(on));

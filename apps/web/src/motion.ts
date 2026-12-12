@@ -92,6 +92,21 @@ export function successMark(): SVGElement {
   );
 }
 
+/**
+ * Close a pop-up with a short exit (scale down a little and fade, about 20% quicker than it came
+ * in), then run `after`. With reduced motion it closes at once.
+ */
+export function closeDialog(d: HTMLDialogElement, after?: () => void): void {
+  const done = () => {
+    d.classList.remove('closing');
+    d.close();
+    after?.();
+  };
+  if (reduced() || !d.open) return done();
+  d.classList.add('closing');
+  setTimeout(done, 180);
+}
+
 /** Replay a one-off entrance class on an element (a panel whose content was just swapped). */
 export function replay(el: HTMLElement, cls: string): void {
   if (reduced()) return;
