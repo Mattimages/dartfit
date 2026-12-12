@@ -717,7 +717,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:'Geist Varia
 .logo{width:22px;height:22px}.logo-r{fill:var(--red)}.logo-k{fill:var(--ink)}
 .langs{display:flex;gap:.25rem}.langs a,.langs span{display:inline-flex;align-items:center;min-height:2.75rem;min-width:2.75rem;justify-content:center;padding:.35rem .6rem;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--ink-2);text-decoration:none}
 .langs span{background:var(--stage);color:var(--ink)}
-.welcome{background:var(--navy);color:#fff;padding-block:1.4rem 1.5rem;background-image:radial-gradient(120% 140% at 100% 0,rgb(227 18 44/.28),transparent 55%)}
+.welcome{background:var(--navy);color:#fff;padding-block:1.4rem 1.5rem;background-image:url(/textures/grain.png),radial-gradient(120% 140% at 100% 0,rgb(227 18 44/.28),transparent 55%);background-size:110px 110px,auto}
 .welcome .wrap{display:grid;gap:.45rem;justify-items:start}
 .welcome p{margin:0;max-width:34rem}
 .welcome-kicker{display:inline-block;padding:.25rem .7rem;border-radius:999px;background:var(--red);font-size:.8rem;font-weight:600;letter-spacing:-.005em}

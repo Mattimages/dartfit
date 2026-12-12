@@ -52,6 +52,10 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* A little overshoot, then settle. */
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Surfaces that aren't flat (owner, 12 Dec): a paper tooth on the cream page, film grain on the
+     night panels (it also hides gradient banding). Small tiles from public/textures. */
+  --tex-paper: url('/textures/paper.png') 0 0 / 100px 100px;
+  --tex-grain: url('/textures/grain.png') 0 0 / 110px 110px;
   --col: 36rem;
 }
 
@@ -69,7 +73,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--ground);
+  background: var(--tex-paper), var(--ground);
   color: var(--ink);
   font-family: var(--font);
   font-size: 1rem;
@@ -1270,7 +1274,10 @@ input:focus-visible {
   opacity: 0.85;
 }
 .twin {
-  background: radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.07), transparent 60%), var(--navy);
+  background:
+    var(--tex-grain),
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    var(--navy);
   color: #fff;
   border-radius: var(--r-card);
   padding: var(--s5) var(--s5) var(--s5) var(--s4);
@@ -2133,9 +2140,27 @@ code {
 
 /* Model match: this dart over the player's ideal barrel, in the product box. */
 .match-view {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: var(--s2);
   width: 100%;
+}
+/* The ideal barrel is a technical drawing: it sits on drafting paper, a fine grid every 8px with
+   a stronger line every 40px, fading out towards the edges. */
+.match-view::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.5rem -0.75rem;
+  background:
+    linear-gradient(to right, rgb(29 46 72 / 0.09) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(to bottom, rgb(29 46 72 / 0.09) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(to right, rgb(29 46 72 / 0.04) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(to bottom, rgb(29 46 72 / 0.04) 1px, transparent 1px) 0 0 / 8px 8px;
+  -webkit-mask-image: radial-gradient(75% 70% at 50% 55%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(75% 70% at 50% 55%, #000 40%, transparent 100%);
+  pointer-events: none;
 }
 .match-view .drawing {
   width: 100%;
@@ -2387,7 +2412,10 @@ code {
   gap: var(--s3);
   padding: var(--s6) var(--s5);
   border-radius: var(--r-stage);
-  background: radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%), var(--navy);
+  background:
+    var(--tex-grain),
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%),
+    var(--navy);
   color: #fff;
 }
 .land-end h2 {
@@ -2701,6 +2729,7 @@ a.card {
 /* ── Livelier pass (22 Oct): arena stage for the film, colour where it means something ── */
 .hs {
   background:
+    var(--tex-grain),
     radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
     radial-gradient(120% 100% at 50% 0%, #1d3762 0%, #0f1b2d 58%, #0a121f 100%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
@@ -2857,6 +2886,7 @@ a.card {
 /* The close: a sisal-green band with a warm brass glow. */
 .land-end {
   background:
+    var(--tex-grain),
     radial-gradient(120% 140% at 100% 0%, rgb(180 83 9 / 0.45), transparent 55%),
     linear-gradient(150deg, #24604a 0%, #163a2c 100%);
 }
@@ -3010,6 +3040,7 @@ a.card {
   overflow: hidden;
   isolation: isolate;
   background:
+    var(--tex-grain),
     radial-gradient(90% 120% at 100% 0%, rgb(227 18 44 / 0.28), transparent 60%),
     linear-gradient(160deg, #16243a 0%, var(--navy) 70%);
   color: #fff;
@@ -3670,6 +3701,7 @@ a.card {
   min-height: 30rem;
   border-radius: var(--r-stage);
   background:
+    var(--tex-grain),
     radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
     radial-gradient(120% 100% at 50% 0%, #1d3762 0%, #0f1b2d 58%, #0a121f 100%);
   position: relative;

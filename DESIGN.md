@@ -94,6 +94,16 @@ Mostly flat: hairlines and tinted surfaces rather than shadows. Shadows are smal
 things you press or that float (buttons, the selected tab, pop-ups with a navy-tinted 30px blur).
 No glassmorphism and no glow borders.
 
+Surfaces are not dead flat either (12 Dec):
+- **Paper tooth** on the cream page: `--tex-paper`, a 100px tile of warm brown specks at a few
+  percent opacity (`public/textures/paper.png`, 9 KB).
+- **Film grain** on every night panel (the films, the loader, the pro card, the alerts box, the
+  closing band, the guides' welcome banner): `--tex-grain`, light and dark specks that also hide
+  gradient banding (`public/textures/grain.png`, 9 KB).
+- **Drafting paper** behind the ideal barrel in "Model match": a navy grid every 8px with a
+  stronger line every 40px, fading out at the edges. Only behind technical drawings.
+- Product photo stages stay clean (no texture), so the darts read.
+
 ## 7. Motion
 
 Purposeful and short, all under `prefers-reduced-motion: no-preference`:
