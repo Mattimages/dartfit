@@ -57,6 +57,18 @@ export const ExplainRequest = z.object({
   lang: z.enum(['nl', 'en', 'de']).optional(),
 });
 
+/**
+ * A fit's name is shown in its owner's "Mijn fits". Anyone can type someone else's address into
+ * "save your fit", so the name may only be plain words: no links, addresses or odd characters
+ * (a stranger's account must never show a phishing line). Anything link-like drops the name.
+ */
+export function cleanFitName(v: string | undefined): string | undefined {
+  if (!v) return undefined;
+  if (/https?:|www\.|@|\.[a-z]{2,}(\/|$|\s)|\d{6,}/i.test(v)) return undefined;
+  const out = v.replace(/[^\p{L}\p{N} .,'’&()!?+-]/gu, '').replace(/\s+/g, ' ').trim();
+  return out || undefined;
+}
+
 export const LoginRequest = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   lang: z.enum(['nl', 'en', 'de']).default('nl'),
@@ -65,7 +77,7 @@ export const LoginRequest = z.object({
    *  the fitting film (no alerts). Both subscribe/attach at once and mail a 24-hour confirm link. */
   purpose: z.enum(['login', 'alerts', 'save']).default('login'),
   /** A name for this fit, shown under "Mijn fits". */
-  fitName: z.string().trim().max(60).optional(),
+  fitName: z.string().trim().max(60).optional().transform(cleanFitName),
   /** "Stay signed in on this browser": false makes the session end when the browser closes. */
   remember: z.boolean().optional(),
   alertsEmail: z.boolean().default(false),

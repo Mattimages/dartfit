@@ -154,6 +154,30 @@ export function createApp(deps: AppDeps) {
       .catch(next);
   });
 
+  /**
+   * Site-wide cap on sign-in/confirm link mails per hour. The per-IP limiter lives in one server
+   * instance's memory (Vercel runs many), so a spammer spreading requests could still make us mail
+   * strangers; this count lives in the database. Over the cap the answer stays the same.
+   */
+  const MAIL_CAP_PER_HOUR = env.MAIL_CAP_PER_HOUR;
+  const mailBudgetLeft = async () =>
+    Number(
+      (
+        await db.query<{ n: number }>(
+          `SELECT count(*)::int AS n FROM login_tokens WHERE created_at > now() - interval '1 hour'`,
+        )
+      )[0]?.n ?? 0,
+    ) < MAIL_CAP_PER_HOUR;
+  /** Find or create the user for an address; safe when two requests for a new address race. */
+  const userFor = async (email: string, lang: Lang) => {
+    await db.query('INSERT INTO users(id, email, lang) VALUES ($1,$2,$3) ON CONFLICT (email) DO NOTHING', [
+      randomUUID(),
+      email,
+      lang,
+    ]);
+    return (await db.query<{ id: string }>('SELECT id FROM users WHERE email=$1', [email]))[0]!;
+  };
+
   const limiter = (windowMin: number, max: number) =>
     rateLimit({ windowMs: windowMin * 60_000, limit: max, standardHeaders: 'draft-8', legacyHeaders: false });
 
@@ -430,16 +454,9 @@ export function createApp(deps: AppDeps) {
       // "Save your fit" works the same way; its alerts box (unticked by default) turns alerts on too.
       if (body.purpose === 'alerts' || body.purpose === 'save') {
         const alerts = body.purpose === 'alerts' || body.alertsEmail === true;
-        let user = (await db.query<{ id: string }>('SELECT id FROM users WHERE email=$1', [body.email]))[0];
-        const isNew = !user;
-        if (!user) {
-          user = { id: randomUUID() };
-          await db.query('INSERT INTO users(id, email, lang) VALUES ($1,$2,$3)', [
-            user.id,
-            body.email,
-            body.lang,
-          ]);
-        }
+        const existed = (await db.query('SELECT 1 FROM users WHERE email=$1', [body.email])).length > 0;
+        const user = await userFor(body.email, body.lang);
+        const isNew = !existed;
         if (alerts) await setOptins(user.id, { alertsEmail: true }, body.consentVersion, true);
         if (isNew && body.fitId)
           await db.query('UPDATE fits SET user_id=$1, label=$3 WHERE id=$2 AND user_id IS NULL', [
@@ -453,7 +470,7 @@ export function createApp(deps: AppDeps) {
           `SELECT 1 FROM login_tokens WHERE email=$1 AND expires_at > now() + interval '23 hours'`,
           [body.email],
         );
-        if (sent.length < 3) {
+        if (sent.length < 3 && (await mailBudgetLeft())) {
           const token = randomToken();
           await db.query(
             `INSERT INTO login_tokens(token_hash, email, payload, expires_at) VALUES ($1,$2,$3, now() + interval '24 hours')`,
@@ -489,7 +506,7 @@ export function createApp(deps: AppDeps) {
         [body.email],
       );
       // Same answer either way, so the endpoint does not reveal who has an account.
-      if (recent.length < 3) {
+      if (recent.length < 3 && (await mailBudgetLeft())) {
         const token = randomToken();
         await db.query(
           `INSERT INTO login_tokens(token_hash, email, payload, expires_at) VALUES ($1,$2,$3, now() + interval '20 minutes')`,
@@ -541,15 +558,7 @@ export function createApp(deps: AppDeps) {
       )[0];
       if (!row) return res.redirect(302, '/#/signin?error=expired');
       const p = row.payload;
-      let user = (await db.query<{ id: string }>('SELECT id FROM users WHERE email=$1', [row.email]))[0];
-      if (!user) {
-        user = { id: randomUUID() };
-        await db.query('INSERT INTO users(id, email, lang) VALUES ($1,$2,$3)', [
-          user.id,
-          row.email,
-          p.lang ?? 'nl',
-        ]);
-      }
+      const user = await userFor(row.email, p.lang ?? 'nl');
       await setOptins(
         user.id,
         { alertsEmail: p.alertsEmail, feedbackEmail: p.feedbackEmail },

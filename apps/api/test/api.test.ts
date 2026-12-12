@@ -624,3 +624,54 @@ describe('anonymous hand samples', () => {
     expect(first!.split(',').length).toBe(head!.split(',').length);
   });
 });
+
+describe('abuse protection (security check, 12 Dec)', () => {
+  it('a fit name is plain words only: link-like names are dropped, odd characters removed', async () => {
+    const { cleanFitName } = await import('../src/schemas.js');
+    expect(cleanFitName('Mijn nieuwe darts!')).toBe('Mijn nieuwe darts!');
+    expect(cleanFitName('  Kroeg <b>darts</b> ')).toBe('Kroeg bdartsb');
+    expect(cleanFitName('Win a prize at evil.com/claim')).toBeUndefined();
+    expect(cleanFitName('https://x.y')).toBeUndefined();
+    expect(cleanFitName('mail me@x.nl')).toBeUndefined();
+    expect(cleanFitName('Bel 0612345678')).toBeUndefined();
+    const agent = request.agent(app);
+    const fit = await agent.post('/api/fit').send({ measurements, answers }).expect(200);
+    await agent
+      .post('/api/auth/request')
+      .send({ email: 'named@example.com', fitId: fit.body.id, purpose: 'save', fitName: 'Claim at www.x.io', confirmsAge16: true })
+      .expect(200);
+    const [f] = await db.query<{ label: string | null }>('SELECT label FROM fits WHERE id=$1', [fit.body.id]);
+    expect(f!.label).toBeNull();
+  });
+
+  it('two sign-ups for the same new address at once both succeed, with one account', async () => {
+    const mail = 'race@example.com';
+    // A fresh app: the per-IP limiter of the shared one is spent by the tests above.
+    const fresh = createApp({ db, env, mailer: createMailer(db, env), explainClient: client });
+    const send = () =>
+      request(fresh).post('/api/auth/request').send({ email: mail, purpose: 'alerts', confirmsAge16: true });
+    const [a, b] = await Promise.all([send(), send()]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(await db.query('SELECT id FROM users WHERE email=$1', [mail])).toHaveLength(1);
+  });
+
+  it('a site-wide hourly cap stops link mails, with the same answer', async () => {
+    const n = Number(
+      (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM login_tokens WHERE created_at > now() - interval '1 hour'`))[0]!.n,
+    );
+    const capped = createApp({
+      db,
+      env: { ...env, MAIL_CAP_PER_HOUR: n + 2 },
+      mailer: createMailer(db, env),
+      explainClient: client,
+    });
+    for (const i of [1, 2, 3])
+      await request(capped)
+        .post('/api/auth/request')
+        .send({ email: `cap${i}@example.com`, purpose: 'alerts', confirmsAge16: true })
+        .expect(200);
+    expect(await outbox('cap1@example.com')).toHaveLength(1);
+    expect(await outbox('cap2@example.com')).toHaveLength(1);
+    expect(await outbox('cap3@example.com')).toHaveLength(0);
+  });
+});

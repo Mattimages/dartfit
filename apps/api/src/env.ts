@@ -28,6 +28,8 @@ export const EnvSchema = z
     DEFAULT_COUNTRY: z.string().length(2).default('NL'),
     RUN_WORKER: bool.default(true),
     TRUST_PROXY: bool.default(false),
+    /** Site-wide cap on sign-in/confirm link mails per hour (anti mail-bombing). */
+    MAIL_CAP_PER_HOUR: z.coerce.number().int().positive().default(300),
     /** Show every product photo in photos.csv, also those not from an affiliate feed (default on). */
     PREVIEW_PHOTOS: bool.default(true),
     /** Link affiliate shops whose ID is not set yet, untagged (launch before the sign-ups). */
