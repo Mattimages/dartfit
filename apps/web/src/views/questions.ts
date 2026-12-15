@@ -14,7 +14,11 @@ interface Opt {
   big?: string;
 }
 
-/** One question: a fieldset of picture tiles backed by real radio inputs. */
+/**
+ * One question: a fieldset of picture tiles backed by real radio inputs. Show the apple or the
+ * word apple, never both (owner, 16 Dec): where a tile has a picture, the picture is the answer and
+ * its words are for screen readers only. Tiles without a picture (the countries) keep their words.
+ */
 function tiles(
   name: string,
   legend: string,
@@ -31,17 +35,21 @@ function tiles(
       'div',
       { class: pics ? 'tiles' : 'tiles short', style: `--cols:${cols}` },
       ...opts.map((o) =>
-        h(
-          'label',
-          { class: 'tile' },
-          h('input', { type: 'radio', name, value: o.value, checked: o.value === value }),
-          o.big
+        {
+          const pic = o.big
             ? h('span', { class: 'big', 'aria-hidden': 'true' }, o.big)
             : pics
               ? pictogram(name, o.value)
-              : null,
-          o.label ? h('span', null, o.label) : h('span', { class: 'visually-hidden' }, o.big ?? o.value),
-        ),
+              : null;
+          const words = o.label ?? o.big ?? o.value;
+          return h(
+            'label',
+            { class: pic ? 'tile pic-only' : 'tile' },
+            h('input', { type: 'radio', name, value: o.value, checked: o.value === value }),
+            pic,
+            h('span', { class: pic ? 'visually-hidden' : undefined }, words),
+          );
+        },
       ),
     ),
   );
@@ -108,8 +116,9 @@ export function questionsView(root: HTMLElement) {
     h(
       'div',
       { class: 'scale-ends', 'aria-hidden': 'true' },
-      h('span', null, pictogram('gripFeel', '1'), t('q.grip.1')),
-      h('span', null, pictogram('gripFeel', '5'), t('q.grip.5')),
+      // The ends are pictures only: a smooth barrel and a deeply cut one.
+      h('span', null, pictogram('gripFeel', '1')),
+      h('span', null, pictogram('gripFeel', '5')),
     ),
   );
 

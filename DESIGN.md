@@ -130,6 +130,13 @@ over adjectives. No hype words ("revolutionary", "cutting-edge", "seamless").
 
 ## 9. Do and don't
 
+**The apple rule** (owner, 16 Dec): show an apple, or write the word "apple", never an apple with
+"apple" under it. Our audience isn't stupid. Where a picture and its words say the same thing, the
+picture stays and the words become screen-reader text only (`visually-hidden`): the questionnaire's
+answer tiles (hold spot, fingers, throw, hand type, "?"), the grip scale's ends and the gift button
+are pictures only. Words that add what the picture can't show stay: a pro's name under a face, a
+dart's name, price and sizes, photo credits, the legend of a chart.
+
 Do:
 - Show the player's own numbers in red and how well a dart fits in green.
 - Use real product photos and credited pro photos.

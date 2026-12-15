@@ -52,7 +52,7 @@ const nl = {
   'land.how.title': 'Zo vinden we samen je nieuwe lievelingsdarts',
   'land.how1': 'Houd je hand voor de camera.',
   'land.how1.s':
-    'Elk pasje van bankpasformaat werkt als handig liniaaltje, en alles gebeurt in je browser, dus je foto blijft gewoon op je eigen telefoon.',
+    'Je telefoon ziet hoe je hand is gebouwd; leg je er een pasje naast, dan wordt het nog preciezer. Alles gebeurt in je browser, dus het beeld blijft gewoon op je eigen telefoon.',
   'land.how2': 'Vertel ons hoe je gooit.',
   'land.how2.s':
     'Een paar tikjes over waar je de dart vasthoudt, met hoeveel vingers en hoeveel grip je fijn vindt, en je hoeft er geen dartjargon voor te kennen.',
@@ -759,7 +759,7 @@ const en: Record<Key, string> = {
   'land.how.title': 'How we help you find your next favourite set of arrows',
   'land.how1': 'Hold your hand up to the camera.',
   'land.how1.s':
-    'Any card the size of a bank card works as a handy little ruler, and everything happens inside your browser, so your photo stays private on your own phone.',
+    'Your phone sees how your hand is built; lay a bank card next to it and it gets even more precise. Everything happens inside your browser, so the picture stays private on your own phone.',
   'land.how2': 'Tell us a little about how you throw.',
   'land.how2.s':
     'A few friendly taps about where you hold the dart, how many fingers you use and how much grip you like, and you won’t need any darts jargon to answer them.',

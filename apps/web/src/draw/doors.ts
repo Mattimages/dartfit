@@ -1,4 +1,7 @@
 /**
+ * Show the apple or the word apple, never both (owner, 16 Dec): a door is its picture; the label
+ * is for screen readers only.
+ *
  * Picture buttons for the side doors into the fit ("Geen pasje?", "Koop je voor iemand anders?"):
  * a drawing on top, the label under it. The hand is the same skin-toned drawing as the landing
  * film; the gift box matches the gift ads. Drawn locally, nothing is fetched.
@@ -85,13 +88,13 @@ export function doors(list: Door[]): HTMLElement {
             'a',
             { class: 'door', href: d.href },
             h('span', { class: 'door-pic' }, d.picture),
-            h('span', null, d.label),
+            h('span', { class: 'visually-hidden' }, d.label),
           )
         : h(
             'button',
             { class: 'door', type: 'button', onclick: d.onclick },
             h('span', { class: 'door-pic' }, d.picture),
-            h('span', null, d.label),
+            h('span', { class: 'visually-hidden' }, d.label),
           ),
     ),
   );

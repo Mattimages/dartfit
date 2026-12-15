@@ -38,7 +38,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'DartFit is a free dart finder for your phone. You scan your hand with your phone (a bank card alongside is optional), answer a few questions about how you hold and throw, and get your ideal dart (weight, length, thickness and barrel shape) plus the closest of {darts} real steel-tip darts from {brands} brands, in three price classes. The photo never leaves your phone.',
     stepsH2: 'How does DartFit measure your hand?',
     steps: [
-      'Lay your hand flat next to any bank card and take a photo. The card is 85.6 mm wide, so it gives the scale; your phone finds 21 points on your hand and measures your fingers and palm in millimetres. No card? DartFit then sizes your hand from your height, less precisely.',
+      'Hold your hand flat to your phone’s camera. Your phone finds 21 points on your hand and measures how your fingers and palm are built; DartFit sizes the hand from your height. Got a bank card? Lay it alongside: at 85.6 mm wide it gives the exact scale, in millimetres.',
       'Answer a few questions: where you hold the dart, how many fingers touch it, how you throw and how much grip you like.',
       'The model turns that into a range for weight, length and thickness, checks that a real barrel can be made to it and scores every dart in the catalogue. You see the best one per price class, and the pro whose dart is closest.',
     ],
@@ -88,7 +88,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'DartFit is een gratis dartfinder voor je telefoon. Je scant je hand met je telefoon (een pasje erbij mag, hoeft niet), beantwoordt een paar vragen over hoe je de dart vasthoudt en gooit, en krijgt je ideale dart (gewicht, lengte, dikte en barrelvorm) plus de best passende van {darts} echte steeltip darts van {brands} merken, in drie prijsklassen. De foto verlaat je telefoon nooit.',
     stepsH2: 'Hoe meet DartFit je hand?',
     steps: [
-      'Leg je hand plat naast een gewoon pasje en maak een foto. Het pasje is 85,6 mm breed en geeft zo de maat; je telefoon vindt 21 punten op je hand en meet je vingers en handpalm in millimeters. Geen pasje? Dan schat DartFit je hand uit je lengte, minder precies.',
+      'Houd je hand plat voor de camera van je telefoon. Je telefoon vindt 21 punten op je hand en meet hoe je vingers en handpalm zijn gebouwd; de maat haalt DartFit uit je lengte. Heb je een pasje? Leg het ernaast: met 85,6 mm breedte geeft het de exacte maat, in millimeters.',
       'Beantwoord een paar vragen: waar je de dart vasthoudt, met hoeveel vingers, hoe je gooit en hoeveel grip je fijn vindt.',
       'Het model maakt daar een bereik van voor gewicht, lengte en dikte, controleert of een echte barrel zo gemaakt kan worden en geeft elke dart in de catalogus een score. Je ziet de beste per prijsklasse, en de prof met de dart die het dichtst in de buurt komt.',
     ],
@@ -138,7 +138,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'DartFit ist ein kostenloser Dart-Finder fürs Handy. Du scannst deine Hand mit dem Handy (eine Karte daneben ist optional), beantwortest ein paar Fragen dazu, wie du den Dart hältst und wirfst, und bekommst deinen idealen Dart (Gewicht, Länge, Dicke und Barrelform) plus die passendsten von {darts} echten Steeldarts von {brands} Marken, in drei Preisklassen. Das Foto verlässt dein Handy nie.',
     stepsH2: 'Wie misst DartFit deine Hand?',
     steps: [
-      'Leg deine Hand flach neben eine beliebige Bankkarte und mach ein Foto. Die Karte ist 85,6 mm breit und liefert so den Maßstab; dein Handy findet 21 Punkte an deiner Hand und misst Finger und Handfläche in Millimetern. Keine Karte? Dann schätzt DartFit deine Hand aus deiner Körpergröße, weniger genau.',
+      'Halte deine Hand flach vor die Handykamera. Dein Handy findet 21 Punkte an deiner Hand und misst, wie Finger und Handfläche gebaut sind; die Größe schätzt DartFit aus deiner Körpergröße. Hast du eine Karte? Leg sie daneben: Mit 85,6 mm Breite liefert sie den exakten Maßstab, in Millimetern.',
       'Beantworte ein paar Fragen: wo du den Dart greifst, mit wie vielen Fingern, wie du wirfst und wie viel Grip du magst.',
       'Das Modell macht daraus einen Bereich für Gewicht, Länge und Dicke, prüft, ob sich ein echter Barrel so bauen lässt, und bewertet jeden Dart im Katalog. Du siehst den besten pro Preisklasse und den Profi, dessen Dart am nächsten liegt.',
     ],

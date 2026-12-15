@@ -963,6 +963,19 @@ input:focus-visible {
   color: var(--ink-2);
   margin-top: var(--s2);
 }
+/* Picture-only answers (owner, 16 Dec: the apple or the word apple, never both): the picture
+   gets the room the words had. */
+.tile.pic-only .ico {
+  width: 96px;
+  height: 48px;
+}
+.tile.pic-only .big {
+  font-size: 2.8rem;
+}
+.scale-ends .ico {
+  width: 64px;
+  height: 32px;
+}
 .quiz-nav {
   display: flex;
   gap: var(--s3);
@@ -4987,15 +5000,15 @@ a.card {
   overflow: visible;
 }
 .doors.single .door {
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  justify-items: start;
+  grid-template-columns: 1fr;
+  justify-items: center;
   align-items: center;
-  text-align: left;
-  padding: 0.55rem 1rem 0.55rem 0.6rem;
+  padding: 0.6rem 1rem;
 }
+/* A door is its picture only (the apple, not the word apple): it gets the room. */
 .doors.single .door-pic,
 .doors.single .door-art {
-  height: 3.4rem;
+  height: 4.2rem;
 }
 .hero-cta .doors {
   max-width: 30rem;

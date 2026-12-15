@@ -18,7 +18,7 @@ import { dartMedia, photoUrl } from '../media';
 import { dartName } from './words';
 import { priceLabel } from '../money';
 import { idealDartPaths } from './hero-scan';
-import { giftIcon } from '../draw/icons';
+import { doors, giftPicture } from '../draw/doors';
 import { monogram, proArtUrl } from '../draw/pro-art';
 import { creditText, proPhoto, proPortrait } from '../draw/pro-photo';
 
@@ -537,12 +537,7 @@ export function sharedView(root: HTMLElement, _p: Record<string, string>, q: URL
         { class: 'shared-cta' },
         h('h2', null, t('shared.you')),
         h('a', { class: 'btn block', href: '#/scan' }, t('land.cta')),
-        h(
-          'a',
-          { class: 'btn ghost block ico-btn', href: '#/gift' },
-          giftIcon(),
-          h('span', null, t('start.gift')),
-        ),
+        doors([{ label: t('start.gift'), picture: giftPicture(), href: '#/gift' }]),
       ),
     ),
   );

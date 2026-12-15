@@ -237,7 +237,7 @@ export const de: Partial<Record<Key, string>> = {
   'land.how.title': 'So helfen wir dir, deine nächsten Lieblingsdarts zu finden',
   'land.how1': 'Halte deine Hand vor die Kamera.',
   'land.how1.s':
-    'Jede Karte in Bankkartengröße ist ein praktisches kleines Lineal, und alles passiert in deinem Browser, dein Foto bleibt also auf deinem eigenen Handy.',
+    'Dein Handy sieht, wie deine Hand gebaut ist; leg eine Karte daneben, dann wird es noch genauer. Alles passiert in deinem Browser, das Bild bleibt also auf deinem eigenen Handy.',
   'land.how2': 'Erzähl uns ein bisschen, wie du wirfst.',
   'land.how2.s':
     'Ein paar freundliche Fragen dazu, wo du den Dart hältst, mit wie vielen Fingern du wirfst und wie viel Grip du magst, und dafür brauchst du kein Dart-Fachchinesisch.',
