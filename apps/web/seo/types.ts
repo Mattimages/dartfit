@@ -48,6 +48,8 @@ export interface Page {
   /** The direct answer, first thing on the page (what an assistant quotes). */
   answer: string;
   sections: Section[];
+  /** Also list the question headings (with their opening answer) in the page's FAQPage markup. */
+  faqSections?: boolean;
   faq: Array<[q: string, a: string]>;
 }
 

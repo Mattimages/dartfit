@@ -549,7 +549,7 @@ export const de: Partial<Record<Key, string>> = {
   'shelf.shape.scalloped': 'tailliertes',
   'meta.title': 'DartFit: Steeldarts finden, die gut in deiner Hand liegen',
   'meta.desc':
-    'Scanne deine Hand mit dem Handy, beantworte ein paar Fragen und finde kostenlos Darts, die zu dir passen. Das Bild bleibt auf dem Handy.',
+    'In zwei Minuten weißt du, welche Steeldarts dir am besten in der Hand liegen und welcher Profi so wirft wie du.',
   // Filled in on 19 Nov (play test): everything the German pages still showed in English.
   'home.brands.title': 'Echte Darts, echte Maße',
   'home.brands.all': 'Alle {n} Darts ansehen',

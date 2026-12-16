@@ -29,12 +29,6 @@ export const LEADS: Record<Lang, Record<string, string>> = {
       'Four things move your right weight: how the dart flies, your hand, your current dart and fatigue. A flat, direct throw tends to suit a little more weight and a high arc a little less, and large hands handle slightly more. If your current dart feels wrong, change by about 2 g, and go lighter if your arm tires.',
     'weight:2':
       'Neither heavy nor light darts are better. Heavier darts fly more steadily and forgive small errors in your release, but they take more effort over a long evening. Lighter darts need a more precise release and reward a quick arm. The right weight is the one you can throw the same way all night.',
-    'gift:0':
-      'To pick darts for someone else you need four things: their height, their hand type (long and slender, or short and stubby), where they hold the dart if you know it, and the weight of their current darts if you can sneak a look at the box. Not knowing some of these is fine.',
-    'gift:1':
-      'If you don’t know how they throw, choose “Not sure” in DartFit. It then uses the most common answer and shows a safe middle choice. For most players that is a straight barrel of about 22 to 24 g, which is also where most of the darts in our catalogue sit.',
-    'gift:2':
-      'Standard is the sweet spot for most presents. DartFit shows the best match in each price class: budget up to €50, standard up to €80 and premium above that. A standard dart is usually 90% tungsten, slim and durable, so it feels like a real step up without a pro-model price.',
     'beginners:3':
       'Your first proper darts can cost about €30 to €60: that buys 80 to 90% tungsten, the best value for most beginners. Under €25 you get brass or low tungsten, which is fine for trying the game. Over €80 buys 95% tungsten and pro models, worth it once your grip has settled.',
     'beginners:4':
@@ -131,12 +125,6 @@ export const LEADS: Record<Lang, Record<string, string>> = {
       'Vier dingen verschuiven jouw juiste gewicht: hoe de dart vliegt, je hand, je huidige dart en vermoeidheid. Een vlakke, directe worp past vaak bij iets meer gewicht en een hoge boog bij iets minder, en grote handen kunnen wat meer aan. Voelt je huidige dart niet goed, ga dan ongeveer 2 gram omhoog of omlaag.',
     'weight:2':
       'Zware en lichte darts zijn geen van beide beter. Zwaardere darts vliegen stabieler en vergeven kleine foutjes in je release, maar kosten meer kracht op een lange avond. Lichtere darts vragen een preciezere release en belonen een snelle arm. Het juiste gewicht is het gewicht dat je de hele avond op dezelfde manier gooit.',
-    'gift:0':
-      'Om darts voor iemand anders te kiezen heb je vier dingen nodig: de lengte van de speler, het handtype (lang en slank of kort en stevig), waar hij of zij de dart vasthoudt als je dat weet, en het gewicht van de huidige darts als je stiekem op de doos kunt kijken. Weet je niet alles, geen probleem.',
-    'gift:1':
-      'Weet je niet hoe de speler gooit, kies dan “Weet ik niet” in DartFit. Dan gebruikt DartFit het meest voorkomende antwoord en laat het een veilige middenkeuze zien. Voor de meeste spelers is dat een rechte barrel van ongeveer 22 tot 24 gram, en daar zitten ook de meeste darts in onze catalogus.',
-    'gift:2':
-      'Standaard is voor de meeste cadeaus de beste keus. DartFit laat in elke prijsklasse de beste match zien: budget tot €50, standaard tot €80 en premium daarboven. Een standaard dart is meestal 90% tungsten, slank en duurzaam, dus het voelt als een echte stap vooruit zonder de prijs van een profmodel.',
     'beginners:3':
       'Je eerste echte darts mogen ongeveer €30 tot €60 kosten: daarvoor krijg je 80 tot 90% tungsten, voor de meeste beginners de beste koop. Onder de €25 krijg je messing of weinig tungsten, prima om het spel te proberen. Boven de €80 koop je 95% tungsten en profmodellen, de moeite waard zodra je grip vastligt.',
     'beginners:4':
@@ -235,12 +223,6 @@ export const LEADS: Record<Lang, Record<string, string>> = {
       'Vier Dinge verschieben dein richtiges Gewicht: wie der Dart fliegt, deine Hand, dein jetziger Dart und Ermüdung. Ein flacher, direkter Wurf passt oft zu etwas mehr Gewicht, ein hoher Bogen zu etwas weniger, und große Hände vertragen etwas mehr. Fühlt sich dein Dart falsch an, geh etwa 2 Gramm rauf oder runter.',
     'weight:2':
       'Weder schwere noch leichte Darts sind besser. Schwerere Darts fliegen stabiler und verzeihen kleine Fehler beim Abwurf, kosten aber über einen langen Abend mehr Kraft. Leichtere Darts verlangen einen präziseren Abwurf und belohnen einen schnellen Arm. Das richtige Gewicht ist das, mit dem du den ganzen Abend gleich wirfst.',
-    'gift:0':
-      'Um Darts für jemand anderen auszusuchen, brauchst du vier Dinge: die Körpergröße, den Handtyp (lang und schlank oder kurz und kräftig), wo der Spieler den Dart greift, wenn du es weißt, und das Gewicht seiner jetzigen Darts, falls du heimlich auf die Packung schauen kannst. Fehlt etwas davon, ist das kein Problem.',
-    'gift:1':
-      'Weißt du nicht, wie der Spieler wirft, wähle in DartFit „Weiß ich nicht“. Dann nimmt DartFit die häufigste Antwort und zeigt eine sichere Wahl aus der Mitte. Für die meisten Spieler ist das ein gerader Barrel von etwa 22 bis 24 Gramm, und dort liegen auch die meisten Darts in unserem Katalog.',
-    'gift:2':
-      'Standard ist für die meisten Geschenke die beste Wahl. DartFit zeigt in jeder Preisklasse den besten Treffer: Budget bis 50 €, Standard bis 80 € und Premium darüber. Ein Standard-Dart ist meist aus 90% Wolfram, schlank und langlebig, er fühlt sich also wie ein echter Schritt nach vorn an, ohne den Preis eines Profimodells.',
     'beginners:0':
       'Als Anfänger startest du am besten zwischen 22 und 24 Gramm. Leichtere Darts verlangen einen schnelleren, präziseren Arm, schwerere verzeihen einen wackligen Abwurf, machen dich aber über einen langen Abend müde. Die mittlere Hälfte des DartFit-Katalogs wiegt {q25W} bis {q75W} Gramm, damit bist du in guter Gesellschaft.',
     'beginners:1':

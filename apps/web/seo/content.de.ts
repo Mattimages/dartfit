@@ -14,8 +14,7 @@ export const de: Site = {
   },
   ui: {
     cta: 'Meinen Dart finden',
-    ctaSub:
-      'Kostenlos, etwa zwei Minuten. Scanne deine Hand mit dem Handy, keine Karte nötig; das Bild bleibt auf deinem Handy.',
+    ctaSub: 'In zwei Minuten weißt du, welche Darts dir am besten in der Hand liegen.',
     ctaGift: 'Kaufst du für jemand anderen?',
     related: 'Weitere Ratgeber',
     faq: 'Häufige Fragen',
@@ -319,43 +318,69 @@ export const de: Site = {
     {
       key: 'gift',
       slug: 'darts-als-geschenk',
-      title: 'Darts als Geschenk: passend wählen, ohne Hand zu messen',
+      title: 'Darts verschenken: Darts, die wirklich in der Hand liegen',
       description:
-        'Darts verschenken? Wähle ein Set, das passt: nach Körpergröße, Handtyp und wie der Spieler den Dart hält. Kostenloses Geschenk-Fitting mit DartFit.',
-      h1: 'Darts als Geschenk kaufen',
+        'In einer Minute weißt du, welche Darts deinem Vater, deiner Freundin oder deinem Kumpel in der Hand liegen. Die Person muss nicht dabei sein.',
+      h1: 'Darts verschenken',
       answer:
-        'Um Darts zu kaufen, die zu jemand anderem passen, brauchst du vier Dinge, die du wahrscheinlich weißt: wie groß der Spieler ist, ob seine Hände lang und schlank oder kurz und kräftig sind, wo er den Dart hält und wie er fliegt. DartFit hat einen Geschenkmodus, der genau das fragt, ohne Handscan, und die am besten passenden Darts in drei Preisklassen zeigt.',
+        'In einer Minute weißt du, welche Darts ihm oder ihr in der Hand liegen, ausgewählt aus {darts} echten Sets. Die Person, für die du kaufst, brauchst du dafür nicht. Du siehst den am besten passenden Dart in drei Preisklassen und kannst ihn gleich bestellen.',
+      faqSections: true,
       sections: [
         {
-          h2: 'Was muss ich über den Spieler wissen?',
-          list: [
-            'Körpergröße: die Größe einer Hand folgt der Körpergröße gut genug für eine erste Schätzung.',
-            'Handtyp: lange, schlanke Hände passen zu einem geraderen, schlankeren Barrel; kurze, kräftige Hände zu einer etwas dickeren Bomb oder einem Torpedo.',
-            'Wo er den Dart hält (vorne, Mitte oder hinten), wenn du es weißt. Weißt du es nicht, ist das auch in Ordnung.',
-            'Seinen aktuellen Dart, wenn du heimlich das Gewicht auf der Packung sehen kannst.',
+          h2: 'Wie finde ich Darts, die zu jemand anderem passen?',
+          p: [
+            'Ein Dart passt, wenn Gewicht, Länge, Dicke und Barrelform zur Hand und zum Wurf der Person passen. Das musst du nicht selbst herausfinden. DartFit schätzt die Handgröße aus Körpergröße und Handtyp, zeichnet den idealen Dart und vergleicht ihn mit {darts} echten Sets. Am Ende siehst du den besten Treffer in drei Preisklassen.',
+            'Weißt du, wo die Person den Dart hält und wie er fliegt, wird die Empfehlung genauer. Weißt du es nicht, wähle "Weiß nicht"; DartFit nimmt dann die häufigste Antwort und wählt einen sicheren Mittelweg.',
           ],
         },
         {
-          h2: 'Und wenn ich nicht weiß, wie er wirft?',
+          h2: 'Welches Dartgewicht sollte ich verschenken?',
           p: [
-            'Wähle "Weiß nicht". DartFit nimmt dann die häufigste Antwort und zeigt eine sichere Wahl in der Mitte. Ein gerader Barrel mit etwa 22 bis 24 Gramm passt zu den meisten Spielern.',
+            'Wenn du nichts weißt, ist ein Set mit {q25W} bis {q75W} Gramm eine sichere Wahl, denn dort liegt die mittlere Hälfte der {darts} Darts in unserem Katalog. Schwerere Darts verzeihen einen unruhigen Wurf, machen den Arm aber müde. Wirft die Person schon eigene Darts, schau heimlich auf das Gewicht auf der Packung.',
           ],
         },
         {
-          h2: 'Welche Preisklasse ist ein gutes Geschenk?',
+          h2: 'Kann ich Darts verschenken, ohne die Hand zu scannen?',
           p: [
-            'DartFit zeigt den besten Treffer je Klasse: Budget (bis 50 €), Standard (bis 80 €) und Premium. Standard ist für die meisten Geschenke die beste Wahl: 90% Wolfram, schlank und langlebig.',
+            'Ja, und genau dafür sind diese Fragen gemacht. Wer Darts für den Vater oder die Freundin kauft, kann deren Hand nicht scannen, weiß aber ungefähr, wie groß die Person ist. Aus Körpergröße und Handtyp schätzt DartFit, wie groß die Hand ist. Einen Scan oder eine Karte brauchst du dafür also nicht.',
+          ],
+        },
+        {
+          h2: 'Welche Darts für Anfänger sind ein gutes Geschenk?',
+          p: [
+            'Ein gutes erstes Geschenk ist ein Set aus 80 oder 90% Wolfram mit etwa 22 bis 24 Gramm und einem geraden Barrel. Es verzeiht einen Griff, der noch nicht sitzt. Rechne mit etwa 30 bis 60 €, und leg ein paar Ersatz-Flights und -Schäfte dazu, denn die gehen am Anfang schnell kaputt.',
+          ],
+        },
+        {
+          h2: 'Steeldarts oder Softdarts verschenken?',
+          p: [
+            'Das ist die eine Frage, bei der dir keine Handmessung hilft: Spielt die Person am E-Dart-Automaten oder an einer Sisalscheibe? Für den Automaten in der Kneipe oder zu Hause braucht sie Softdarts mit Kunststoffspitze, meist 16 bis 20 Gramm. Für die Sisalscheibe braucht sie Steeldarts. DartFit sucht nur Steeldarts aus.',
+            'Wenn du es nicht weißt, schau dir die Scheibe an. Hat sie viele kleine Löcher und zählt die Punkte selbst, ist es ein E-Dart-Automat. Besteht sie aus gepressten Fasern, ist es eine Sisalscheibe.',
+          ],
+        },
+        {
+          h2: 'Wie misst man die Handgröße für Darts?',
+          p: [
+            'DartFit misst eine Hand mit der Kamera deines Handys. Liegt eine Karte im Scheckkartenformat daneben, etwa der Personalausweis, eine Kundenkarte oder die EC-Karte, wird das Maß exakt, denn diese Karten sind alle gleich groß. Für ein Geschenk schätzen wir die Größe aus der Körpergröße, weil die Hand meist nicht da ist.',
+            'Mit einem Lineal misst du die Handlänge von der Falte am Handgelenk bis zur Spitze des Mittelfingers.',
+          ],
+        },
+        {
+          h2: 'Kann ich Darts umtauschen, wenn sie nicht passen?',
+          p: [
+            'Meistens ja. Kaufst du online bei einem Shop in der EU, kannst du die Darts innerhalb von 14 Tagen nach Erhalt ohne Angabe von Gründen zurückschicken. Anschauen darfst du sie, aber wenn schon damit geworfen wurde, kann der Shop Wertersatz verlangen. Rund um die Feiertage geben viele Shops mehr Zeit, also schau in ihre Bedingungen.',
+            'Im Laden vor Ort ist ein Umtausch Kulanz und kein Recht. Frag also beim Kauf nach, und heb den Kassenbon auf.',
           ],
         },
       ],
       faq: [
         [
-          'Kann ich Darts für jemanden kaufen, ohne seine Hand zu messen?',
-          'Ja. Mit Körpergröße und Handtyp macht DartFit eine gute Schätzung; sie ist ungenauer als ein Scan, also wähle ein Gewicht in der Mitte.',
+          'Und wenn ich nicht weiß, wie die Person wirft?',
+          'Dann wähle "Weiß nicht". DartFit nimmt die häufigste Antwort und zeigt eine sichere Wahl in der Mitte.',
         ],
         [
-          'Welche Darts sind ein gutes Geschenk?',
-          'Ein Set aus 90% Wolfram mit etwa 22 bis 24 Gramm und einem geraden oder leicht torpedoförmigen Barrel passt zu den meisten Spielern.',
+          'Welche Preisklasse ist ein gutes Geschenk?',
+          'Für die meisten Geschenke ist Standard (bis 80 €) die beste Wahl: 90% Wolfram, schlank und langlebig. DartFit zeigt auch den besten Budget-Dart (bis 50 €) und den besten Premium-Dart.',
         ],
       ],
     },

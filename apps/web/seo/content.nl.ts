@@ -14,7 +14,7 @@ export const nl: Site = {
   },
   ui: {
     cta: 'Vind mijn dart',
-    ctaSub: 'Gratis, ongeveer twee minuten. Scan je hand met je telefoon, geen pasje nodig; het beeld blijft op je telefoon.',
+    ctaSub: 'Je weet in twee minuten welke darts het best in je hand liggen.',
     ctaGift: 'Koop je voor iemand anders?',
     related: 'Meer gidsen',
     faq: 'Veelgestelde vragen',
@@ -322,43 +322,62 @@ export const nl: Site = {
     {
       key: 'gift',
       slug: 'darts-als-cadeau',
-      title: 'Darts als cadeau, ook als je niets van darts weet',
+      title: 'Darts als cadeau: kies darts die echt in de hand liggen',
       description:
-        'Sla de goedkope messing setjes over en verras ze met echte tungsten darts waar ze graag mee gooien: een paar makkelijke vragen en wij doen de rest.',
-      h1: 'Darts kopen als cadeau',
+        'Je weet binnen een minuut welke darts in de hand van je vader, vriendin of collega liggen, gekozen uit echte sets. Diegene hoeft er niet bij te zijn.',
+      h1: 'Darts kopen voor een ander',
       answer:
-        'Om darts te kopen die bij iemand anders passen, heb je vier dingen nodig die je waarschijnlijk weet: hoe lang de speler is, of zijn handen lang en slank of kort en stevig zijn, waar hij de dart vasthoudt en hoe die vliegt. DartFit heeft een cadeaustand die precies dit vraagt, zonder handscan, en laat de best passende darts zien in drie prijsklassen.',
+        'Je weet binnen een minuut welke darts in zijn of haar hand liggen, gekozen uit {darts} echte sets. Je hebt degene voor wie je koopt er niet bij nodig. Je ziet de best passende dart in drie prijsklassen en kunt hem meteen bestellen.',
+      faqSections: true,
       sections: [
         {
-          h2: 'Wat moet ik weten over de speler?',
-          list: [
-            'Lengte: de grootte van een hand volgt de lichaamslengte goed genoeg voor een eerste schatting.',
-            'Handtype: lange, slanke handen passen bij een rechtere, slankere barrel; korte, stevige handen bij een bomb of torpedo die iets dikker is.',
-            'Waar hij de dart vasthoudt (voorin, midden of achterin), als je dat weet. Weet je het niet, dan is dat ook goed.',
-            'Zijn huidige dart, als je stiekem het gewicht op de doos kunt zien.',
+          h2: 'Hoe weet ik welke darts bij iemand passen?',
+          p: [
+            'Een dart past als het gewicht, de lengte, de dikte en de vorm van de barrel bij de hand en de worp van diegene horen. Dat hoef je niet zelf uit te zoeken. DartFit schat de maat van de hand uit de lichaamslengte en het handtype, tekent de ideale dart en vergelijkt die met {darts} echte sets.',
+            'Weet je waar diegene de dart vasthoudt en hoe hij vliegt, dan wordt het advies scherper. Weet je dat niet, kies dan "Weet ik niet"; DartFit neemt dan het antwoord dat het vaakst voorkomt en kiest een veilige middenweg.',
           ],
         },
         {
-          h2: 'En als ik niet weet hoe hij gooit?',
+          h2: 'Welk gewicht darts moet ik kopen als cadeau?',
           p: [
-            'Kies "Weet ik niet". DartFit gebruikt dan het meest voorkomende antwoord en laat een veilige keuze in het midden zien. Een rechte barrel van ongeveer 22 tot 24 gram past bij de meeste spelers.',
+            'Als je niets weet, is een set van {q25W} tot {q75W} gram een veilige keuze, want daar zit de middelste helft van de {darts} darts in onze catalogus. Zwaardere darts vergeven een onrustige worp, maar worden zwaar op een lange avond. Gooit diegene al met eigen darts, kijk dan stiekem naar het gewicht op de doos.',
           ],
         },
         {
-          h2: 'Welke prijsklasse is een goed cadeau?',
+          h2: 'Kan ik darts cadeau geven zonder de hand van de ontvanger te scannen?',
           p: [
-            'DartFit laat de beste match per klasse zien: budget (tot €50), standaard (tot €80) en premium. Standaard is voor de meeste cadeaus de beste keuze: 90% tungsten, slank en duurzaam.',
+            'Ja, en daar is deze vragenlijst precies voor gemaakt. Wie darts koopt voor zijn vader of zijn vriendin, kan hun hand niet scannen, maar weet wel ongeveer hoe lang ze zijn. Uit die lengte en het handtype schat DartFit hoe groot de hand is, dus een scan of een pasje is helemaal niet nodig.',
+          ],
+        },
+        {
+          h2: 'Wat is een goed cadeau voor iemand die net begint met darten?',
+          p: [
+            'Een goed eerste cadeau is een set van 80 of 90% tungsten van ongeveer 22 tot 24 gram met een rechte barrel. Die vergeeft een grip die nog niet vastligt. Reken op ongeveer €30 tot €60, en doe er een setje reserveflights en -shafts bij, want die gaan in het begin snel stuk.',
+          ],
+        },
+        {
+          h2: 'Hoe meet je handgrootte voor darts?',
+          p: [
+            'DartFit meet een hand met de camera van je telefoon. Ligt er een pasje naast, zoals een bankpas, ID-kaart of klantenkaart, dan wordt de maat exact, want die pasjes zijn allemaal even groot. Voor een cadeau schatten we de maat uit de lichaamslengte, omdat de hand van diegene er meestal niet bij is.',
+            'Met een liniaal meet je de handlengte van de plooi bij de pols tot de top van de middelvinger.',
+          ],
+        },
+        {
+          h2: 'Kan ik darts ruilen als ze toch niet bevallen?',
+          p: [
+            'Meestal wel. Koop je online bij een winkel in de EU, dan mag je de darts binnen 14 dagen na ontvangst zonder opgaaf van reden terugsturen. Bekijken mag, maar als er al mee gegooid is, mag de winkel een deel van het geld inhouden. Rond de feestdagen geven veel winkels langer de tijd, dus kijk in hun voorwaarden.',
+            'In een gewone winkel is ruilen geen recht maar een service van de winkel. Vraag bij het kopen dus of ruilen kan, en bewaar de bon.',
           ],
         },
       ],
       faq: [
         [
-          'Kan ik darts voor iemand kopen zonder zijn hand te meten?',
-          'Ja. Met zijn lengte en handtype maakt DartFit een goede schatting; die is minder precies dan een scan, dus kies een gewicht in het midden.',
+          'Wat als ik niet weet hoe diegene gooit?',
+          'Kies dan "Weet ik niet". DartFit neemt het antwoord dat het vaakst voorkomt en laat een veilige keuze in het midden zien.',
         ],
         [
-          'Welke darts zijn een goed cadeau?',
-          'Een set van 90% tungsten van ongeveer 22 tot 24 gram met een rechte of licht torpedovormige barrel past bij de meeste spelers.',
+          'Welke prijsklasse is een goed cadeau?',
+          'Voor de meeste cadeaus is standaard (tot €80) de beste keuze: 90% tungsten, slank en duurzaam. DartFit laat ook de beste budgetdart (tot €50) en de beste premiumdart zien.',
         ],
       ],
     },

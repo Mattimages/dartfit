@@ -14,7 +14,7 @@ export const en: Site = {
   },
   ui: {
     cta: 'Find my dart',
-    ctaSub: 'Free, about two minutes. Scan your hand with your phone, no card needed; the picture stays on your phone.',
+    ctaSub: 'In two minutes you know which darts sit best in your hand.',
     ctaGift: 'Buying for someone else?',
     related: 'More guides',
     faq: 'Frequently asked questions',
@@ -318,43 +318,62 @@ export const en: Site = {
     {
       key: 'gift',
       slug: 'darts-as-a-gift',
-      title: 'Buying darts as a gift when you know nothing about darts',
+      title: 'Darts as a gift: pick darts that sit right in their hand',
       description:
-        'Skip the cheap brass pub sets and surprise them with proper tungsten darts they’ll love throwing: a few easy questions and we’ll handle the rest.',
-      h1: 'Buying darts as a gift',
+        'Know within a minute which darts sit right in your dad’s, partner’s or friend’s hand, chosen from real sets. They don’t need to be there.',
+      h1: 'Buying darts for someone else',
       answer:
-        'To buy darts that fit someone else, you need four things you probably know: how tall they are, whether their hands are long and slender or short and stubby, where they hold the dart and how it flies. DartFit has a gift mode that asks exactly this, without a hand scan, and shows the best matching darts in three price classes.',
+        'Within a minute you know which darts sit right in their hand, chosen from {darts} real sets. You don’t need the person you’re buying for. You see the best fitting dart in three price classes and can order it straight away.',
+      faqSections: true,
       sections: [
         {
-          h2: 'What do I need to know about the player?',
-          list: [
-            'Height: hand size follows height closely enough for a first estimate.',
-            'Hand type: long and slender hands suit a straighter, slimmer barrel; short and stubby hands a bomb or torpedo that is a little thicker.',
-            'Where they hold the dart (front, middle or back), if you know. Not sure is fine.',
-            'Their current dart, if you can sneak a look at the weight on the box.',
+          h2: 'How do I know which darts suit someone?',
+          p: [
+            'A dart suits someone when its weight, length, thickness and barrel shape match their hand and their throw. You don’t have to work that out yourself. DartFit estimates the size of the hand from their height and hand type, draws the ideal dart and compares it with {darts} real sets.',
+            'If you know where they hold the dart and how it flies, the advice gets sharper. If you don’t, choose "Not sure"; DartFit then takes the most common answer and picks a safe middle course.',
           ],
         },
         {
-          h2: 'What if I don’t know how they throw?',
+          h2: 'What weight darts should I buy as a gift?',
           p: [
-            'Choose "Not sure". DartFit then uses the most common answer and shows a safe middle choice. A straight barrel of about 22 to 24 g suits most players.',
+            'If you know nothing, a set of {q25W} to {q75W} g is a safe choice, because that is where the middle half of the {darts} darts in our catalogue sits. Heavier darts forgive a shaky throw but tire the arm. If they already throw their own darts, sneak a look at the weight on the box.',
           ],
         },
         {
-          h2: 'Which price class makes a good present?',
+          h2: 'Can I give darts as a gift without scanning their hand?',
           p: [
-            'DartFit shows the best match in each class: budget (up to €50), standard (up to €80) and premium. Standard is the sweet spot for most gifts: 90% tungsten, slim and durable.',
+            'Yes, and that is exactly what these questions are for. If you’re buying darts for your dad or your girlfriend, you can’t scan their hand, but you do know roughly how tall they are. From that height and their hand type DartFit estimates how big the hand is, so no scan or card is needed at all.',
+          ],
+        },
+        {
+          h2: 'What is a good gift for someone who has just started darts?',
+          p: [
+            'A good first present is a set of 80 or 90% tungsten darts of about 22 to 24 g with a straight barrel. It forgives a grip that hasn’t settled yet. Expect to spend about €30 to €60, and add a pack of spare flights and shafts, because beginners break those quickly.',
+          ],
+        },
+        {
+          h2: 'How do you measure hand size for darts?',
+          p: [
+            'DartFit measures a hand with your phone’s camera. With a card next to the hand, such as a bank card, ID card or loyalty card, the size is exact, because those cards are all the same size. For a gift we estimate the size from height, because the hand you’re buying for usually isn’t there.',
+            'With a ruler, measure the hand length from the crease at the wrist to the tip of the middle finger.',
+          ],
+        },
+        {
+          h2: 'Can I return darts if they don’t suit?',
+          p: [
+            'Usually, yes. If you buy online from a shop in the EU or the UK, you can send the darts back within 14 days of delivery without giving a reason. You may look at them, but if they have been thrown, the shop can keep part of the money. Many shops allow longer around the holidays, so check their terms.',
+            'In a high-street shop, an exchange is a favour from the shop, not a right. Ask before you buy, and keep the receipt.',
           ],
         },
       ],
       faq: [
         [
-          'Can I buy darts for someone without measuring their hand?',
-          'Yes. With their height and hand type DartFit makes a good estimate; it is less precise than a scan, so pick a middle weight.',
+          'What if I don’t know how they throw?',
+          'Choose "Not sure". DartFit takes the most common answer and shows a safe middle choice.',
         ],
         [
-          'What darts make a good gift?',
-          'A 90% tungsten set of about 22 to 24 g with a straight or slightly torpedo barrel suits most players.',
+          'Which price class makes a good present?',
+          'For most gifts, standard (up to €80) is the sweet spot: 90% tungsten, slim and durable. DartFit also shows the best budget dart (up to €50) and the best premium dart.',
         ],
       ],
     },

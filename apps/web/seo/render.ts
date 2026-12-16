@@ -16,7 +16,7 @@ import { WC_SOURCES, WC_UPDATED } from './wc2027';
 import { ARTICLES } from './articles';
 import { checkout, hitLabel } from '../src/draw/checkout';
 import { proHubItem, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
-import { LANDING, UTILITY_CTA, type EngineFacts } from './landing';
+import { GIFT_CTA, LANDING, UTILITY_CTA, type EngineFacts } from './landing';
 import { proExamples } from './pro-links';
 import { LEADS } from './leads';
 import { CATALOGUE_SLUG, catalogueHubItem, cataloguePath, renderCatalogue } from './catalogue';
@@ -174,8 +174,10 @@ ${xDefault ? `<link rel="alternate" hreflang="x-default" href="${o.base}${xDefau
 </head>`;
 }
 
-export function chrome(site: Site, inner: string, langLinks: string, crumbs: string): string {
+export function chrome(site: Site, inner: string, langLinks: string, crumbs: string, gift = false): string {
   const u = site.ui;
+  // The gift page's banner leads to the gift questions, never to a scan (owner, 16 Dec).
+  const g = gift ? GIFT_CTA[site.lang] : undefined;
   return `<body>
 <a class="skip" href="#main">${esc(u.skip)}</a>
 <header class="top"><div class="wrap top-row">
@@ -185,8 +187,8 @@ export function chrome(site: Site, inner: string, langLinks: string, crumbs: str
 <aside class="welcome" aria-label="${esc(u.welcome.title)}"><div class="wrap">
 <p class="welcome-kicker">${esc(u.welcome.kicker)}</p>
 <p class="welcome-title">${esc(u.welcome.title)}</p>
-<p class="welcome-sub">${esc(u.welcome.sub)}</p>
-<a class="welcome-cta" href="${appLink(site.lang, 'scan')}">${esc(u.welcome.cta)}</a>
+<p class="welcome-sub">${esc(g ? g.banner : u.welcome.sub)}</p>
+<a class="welcome-cta" href="${appLink(site.lang, g ? 'gift' : 'scan')}">${esc(g ? g.btn : u.welcome.cta)}</a>
 </div></aside>
 <main id="main" class="wrap">
 ${crumbs}
@@ -204,18 +206,32 @@ ${inner}
 /** A link into the app (hash routes), carrying the page's language so the app opens in it. */
 export const appLink = (lang: Lang, route: 'scan' | 'gift' | 'method' | 'privacy' | '') =>
   `/#/${route}?lang=${lang}`;
-const PROS_LABEL: Record<Lang, string> = { en: 'Darts of the pros', nl: 'Darts van de profs', de: 'Darts der Profis' };
+const PROS_LABEL: Record<Lang, string> = {
+  en: 'Darts of the pros',
+  nl: 'Darts van de profs',
+  de: 'Darts der Profis',
+};
 const METHOD_LABEL: Record<Lang, string> = { en: 'Method', nl: 'Methode', de: 'Methode' };
 const ALL_DARTS: Record<Lang, string> = { en: 'All darts', nl: 'Alle darts', de: 'Alle Darts' };
 
 export function cta(site: Site, sub?: string): string {
   const u = site.ui;
+  if (sub === GIFT) {
+    const g = GIFT_CTA[site.lang];
+    return `<aside class="cta" aria-label="${esc(g.btn)}">
+<p class="cta-sub">${esc(g.sub)}</p>
+<a class="btn" href="${appLink(site.lang, 'gift')}">${esc(g.btn)}</a>
+</aside>`;
+  }
   return `<aside class="cta" aria-label="${esc(u.cta)}">
 <p class="cta-sub">${esc(sub ?? u.ctaSub)}</p>
 <a class="btn" href="${appLink(site.lang, 'scan')}">${esc(u.cta)}</a>
 <a class="btn alt" href="${appLink(site.lang, 'gift')}">${esc(u.ctaGift)}</a>
 </aside>`;
 }
+
+/** Marks the gift page's CTA: only the gift questions, no scan. */
+const GIFT = '\u0000gift';
 
 /** One guide section; `lead` is its answer-first paragraph (./leads.ts) when its own text opens otherwise. */
 function section(s: Section, st: Stats, lang: Lang, lead?: string): string {
@@ -304,13 +320,15 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(site.lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(page.h1))}</span></nav>`;
   const util = UTILITY_CTA[site.lang];
   const ctaSub =
-    page.key === 'checkout'
-      ? f(util.checkout)
-      : page.key === 'wc'
-        ? f(WC_CTA[site.lang])
-        : page.key === 'rules' || page.key === 'events'
-          ? f(util.other)
-          : undefined;
+    page.key === 'gift'
+      ? GIFT
+      : page.key === 'checkout'
+        ? f(util.checkout)
+        : page.key === 'wc'
+          ? f(WC_CTA[site.lang])
+          : page.key === 'rules' || page.key === 'events'
+            ? f(util.other)
+            : undefined;
   const updated = updatedOf(page.key);
   const related = site.pages
     .filter((p) => p.key !== page.key)
@@ -372,7 +390,11 @@ ${cta(site, ctaSub)}
                   name: 'Alexandra Palace',
                   address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' },
                 },
-                organizer: { '@type': 'Organization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv/' },
+                organizer: {
+                  '@type': 'Organization',
+                  name: 'Professional Darts Corporation',
+                  url: 'https://www.pdc.tv/',
+                },
               },
             ]
           : []),
@@ -380,7 +402,15 @@ ${cta(site, ctaSub)}
           '@type': 'FAQPage',
           '@id': `${url}#faq`,
           inLanguage: site.lang,
-          mainEntity: page.faq.map(([q, a]) => ({
+          mainEntity: [
+            ...(page.faqSections
+              ? page.sections.flatMap((s, i): Array<[string, string]> => {
+                  const a = LEADS[site.lang][`${page.key}:${i}`] ?? s.p?.[0];
+                  return a ? [[s.h2, a]] : [];
+                })
+              : []),
+            ...page.faq,
+          ].map(([q, a]) => ({
             '@type': 'Question',
             name: f(q),
             acceptedAnswer: { '@type': 'Answer', text: f(a) },
@@ -398,7 +428,7 @@ ${cta(site, ctaSub)}
   ];
   return (
     head({ site, title: f(page.title), description: f(page.description), path, alternates, base, jsonld }) +
-    chrome(site, inner, langLinks, crumbs)
+    chrome(site, inner, langLinks, crumbs, page.key === 'gift')
   );
 }
 
@@ -451,7 +481,8 @@ export function renderLanding(site: Site, st: Stats, base: string, facts?: Engin
     .join('');
   const loc = site.locale.replace('_', '-');
   const n = (x: number) => x.toLocaleString(loc, { maximumFractionDigits: 1 });
-  const span = ([lo, hi]: [number, number], unit: string) => (lo === hi ? `${n(lo)} ${unit}` : `${n(lo)}–${n(hi)} ${unit}`);
+  const span = ([lo, hi]: [number, number], unit: string) =>
+    lo === hi ? `${n(lo)} ${unit}` : `${n(lo)}–${n(hi)} ${unit}`;
   const samples = facts?.samples ?? [];
   const table = samples.length
     ? `<section><h2 id="samples">${esc(L.samplesH2)}</h2>
@@ -569,7 +600,10 @@ function sitemaps(base: string, cat: CatalogueRows): Record<string, string> {
     `<url><loc>${base}${loc}</loc><lastmod>${lastmod}</lastmod><priority>${prio}</priority>${alts
       .map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${base}${a.path}"/>`)
       .join('')}</url>`;
-  const landing: Alt[] = [...LANGS.map((l) => ({ lang: l, path: pathOf(l, '') })), { lang: 'x-default', path: '/' }];
+  const landing: Alt[] = [
+    ...LANGS.map((l) => ({ lang: l, path: pathOf(l, '') })),
+    { lang: 'x-default', path: '/' },
+  ];
   const withEnDefault = (alts: Array<{ lang: Lang; path: string }>): Alt[] => [
     ...alts,
     { lang: 'x-default', path: alts.find((a) => a.lang === 'en')!.path },
@@ -588,13 +622,29 @@ function sitemaps(base: string, cat: CatalogueRows): Record<string, string> {
       );
   for (const site of SITES)
     guides.push(
-      entry(cataloguePath(site.lang), withEnDefault(LANGS.map((l) => ({ lang: l, path: cataloguePath(l) }))), '0.8'),
+      entry(
+        cataloguePath(site.lang),
+        withEnDefault(LANGS.map((l) => ({ lang: l, path: cataloguePath(l) }))),
+        '0.8',
+      ),
     );
   const pros: string[] = [];
   for (const site of SITES) {
-    pros.push(entry(proPaths.index(site.lang), withEnDefault(LANGS.map((l) => ({ lang: l, path: proPaths.index(l) }))), '0.7'));
+    pros.push(
+      entry(
+        proPaths.index(site.lang),
+        withEnDefault(LANGS.map((l) => ({ lang: l, path: proPaths.index(l) }))),
+        '0.7',
+      ),
+    );
     for (const pro of cat.pros)
-      pros.push(entry(proPaths.pro(site.lang, pro), withEnDefault(LANGS.map((l) => ({ lang: l, path: proPaths.pro(l, pro) }))), '0.6'));
+      pros.push(
+        entry(
+          proPaths.pro(site.lang, pro),
+          withEnDefault(LANGS.map((l) => ({ lang: l, path: proPaths.pro(l, pro) }))),
+          '0.6',
+        ),
+      );
   }
   const set = (urls: string[]) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

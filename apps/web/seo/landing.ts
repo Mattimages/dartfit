@@ -32,7 +32,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
   en: {
     title: 'Free dart finder: darts that fit your hand | DartFit',
     description:
-      'Scan your hand with your phone, answer a few questions and see which of {darts} steel-tip darts fit you. Free, and the picture stays on your phone.',
+      'In two minutes you know which of {darts} real steel-tip darts sit best in your hand, with your ideal weight, length and barrel shape.',
     h1: 'Find darts that fit your hand',
     answer:
       'DartFit is a free dart finder for your phone. You scan your hand with your phone (a bank card alongside is optional), answer a few questions about how you hold and throw, and get your ideal dart (weight, length, thickness and barrel shape) plus the closest of {darts} real steel-tip darts from {brands} brands, in three price classes. The photo never leaves your phone.',
@@ -82,7 +82,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
   nl: {
     title: 'Dartfinder: gratis darts die bij je hand passen | DartFit',
     description:
-      'Scan je hand met je telefoon, beantwoord een paar vragen en zie welke van {darts} darts bij je passen. Gratis; het beeld blijft op je telefoon.',
+      'Je weet in twee minuten welke van de {darts} echte steeltip darts het best in je hand liggen, met je ideale gewicht, lengte en barrelvorm erbij.',
     h1: 'Vind darts die bij je hand passen',
     answer:
       'DartFit is een gratis dartfinder voor je telefoon. Je scant je hand met je telefoon (een pasje erbij mag, hoeft niet), beantwoordt een paar vragen over hoe je de dart vasthoudt en gooit, en krijgt je ideale dart (gewicht, lengte, dikte en barrelvorm) plus de best passende van {darts} echte steeltip darts van {brands} merken, in drie prijsklassen. De foto verlaat je telefoon nooit.',
@@ -132,7 +132,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
   de: {
     title: 'Dart-Finder: Darts, die zu deiner Hand passen | DartFit',
     description:
-      'Scanne deine Hand mit dem Handy, beantworte ein paar Fragen und sieh, welche von {darts} Darts passen. Kostenlos; das Bild bleibt bei dir.',
+      'In zwei Minuten weißt du, welche der {darts} echten Steeldarts dir am besten in der Hand liegen, samt idealem Gewicht, Länge und Barrelform.',
     h1: 'Finde Darts, die zu deiner Hand passen',
     answer:
       'DartFit ist ein kostenloser Dart-Finder fürs Handy. Du scannst deine Hand mit dem Handy (eine Karte daneben ist optional), beantwortest ein paar Fragen dazu, wie du den Dart hältst und wirfst, und bekommst deinen idealen Dart (Gewicht, Länge, Dicke und Barrelform) plus die passendsten von {darts} echten Steeldarts von {brands} Marken, in drei Preisklassen. Das Foto verlässt dein Handy nie.',
@@ -178,6 +178,28 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'Der Profi, dessen Dart deinem am nächsten liegt',
       'Geschenkmodus ohne Handscan',
     ],
+  },
+};
+
+/**
+ * The CTA on the gift page (owner, 16 Dec): straight into the gift questions, the outcome in one
+ * sentence, and no card or scan, because there is no hand to scan.
+ */
+export const GIFT_CTA: Record<Lang, { sub: string; btn: string; banner: string }> = {
+  en: {
+    sub: 'With a few simple questions, we work out which dart suits them best.',
+    btn: 'Find the darts that fit them',
+    banner: 'We work out which dart best fits the hand of the person you’re buying for.',
+  },
+  nl: {
+    sub: 'Met een paar simpele vragen schatten we welke dart het beste bij diegene past.',
+    btn: 'Vind de passende darts',
+    banner: 'We rekenen uit welke dart het best past bij de hand van degene voor wie je koopt.',
+  },
+  de: {
+    sub: 'Mit ein paar einfachen Fragen schätzen wir, welcher Dart am besten zu der Person passt.',
+    btn: 'Passende Darts finden',
+    banner: 'Wir rechnen aus, welcher Dart am besten zur Hand der Person passt, für die du kaufst.',
   },
 };
 
