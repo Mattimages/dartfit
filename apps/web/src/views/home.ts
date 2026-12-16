@@ -1,5 +1,5 @@
 import { giftRequestBanner } from './share';
-import { doors, giftPicture } from '../draw/doors';
+import { giftEntry } from '../draw/doors';
 import type { Variant } from '@dartfit/engine';
 import { h } from '../h';
 import { num, t, type Key } from '../i18n';
@@ -173,7 +173,7 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
         'div',
         { class: 'hero-cta' },
         h('a', { class: 'btn block', href: '#/scan', onclick: start }, t('land.cta')),
-        doors([{ label: t('start.gift'), picture: giftPicture(), href: '#/gift' }]),
+        giftEntry(t('home.gift.title'), t('home.gift.sub')),
       ),
       // No intro paragraph (owner, 18 Nov) and no reassurance line under the buttons (owner, 16 Dec).
     ),

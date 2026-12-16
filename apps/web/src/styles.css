@@ -346,6 +346,7 @@ section + .twin-link,
 }
 .btn:active,
 .door:active,
+.gift-entry:active,
 .tab:active {
   transform: scale(0.97);
 }
@@ -5002,6 +5003,43 @@ a.card {
 .hero-cta .doors {
   max-width: 30rem;
 }
+/* The gift entry on home: the gift box beside one question and one sentence. */
+.gift-entry {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  max-width: 30rem;
+  padding: 0.7rem 1rem 0.7rem 0.6rem;
+  border-radius: var(--r-tile);
+  background: var(--stage);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+.gift-entry:hover {
+  background: var(--stage-2);
+}
+.gift-entry-pic .door-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gift-entry-text {
+  display: grid;
+  gap: 0.15rem;
+}
+.gift-entry-text b {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.gift-entry-text span {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 .drawing .cardtext {
   font-size: 13px;
   font-weight: 600;
@@ -5554,6 +5592,7 @@ a.card {
   }
   .btn,
   .door,
+  .gift-entry,
   .tab {
     transition-property: background, border-color, transform, color;
     transition-duration: 150ms;

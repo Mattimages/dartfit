@@ -75,6 +75,20 @@ export function giftPicture(): SVGElement {
   );
 }
 
+/**
+ * The gift entry on the home page (owner, 16 Dec): the gift box with one question and one sentence
+ * about the outcome, so a buyer goes straight to the gift questions instead of the scan story. The
+ * words add what the picture can't say (darts for someone else, a few questions, their best dart).
+ */
+export function giftEntry(title: string, sub: string, href = '#/gift'): HTMLElement {
+  return h(
+    'a',
+    { class: 'gift-entry', href },
+    h('span', { class: 'gift-entry-pic' }, giftPicture()),
+    h('span', { class: 'gift-entry-text' }, h('b', null, title), h('span', null, sub)),
+  );
+}
+
 type Door = { label: string; picture: SVGElement; href?: string; onclick?: () => void };
 
 /** One or two picture buttons; one goes full width with the picture on the left. */

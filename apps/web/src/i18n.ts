@@ -40,6 +40,8 @@ const nl = {
     'Nieuwe darts kiezen hoeft geen gok te zijn, en je hoeft ook geen half salaris neer te leggen voor een bekende naam op de barrel. Scan je hand met je telefoon (een pasje erbij mag, maar hoeft niet), beantwoord een paar makkelijke vragen over hoe je gooit, en wij zoeken echte steeltip darts voor je in drie eerlijke prijsklassen, met erbij de prof die net zo gooit als jij.',
   'land.cta': 'Meet mijn hand',
   'land.cta.manual': 'Geen camera? Vul je maten in',
+  'home.gift.title': 'Darts kopen voor een ander?',
+  'home.gift.sub': 'Met deze simpele vragenlijst schatten we welke dart het beste bij diegene past.',
   'land.chip.match': 'match',
   'land.tiers.title': 'Drie mooie matches, wat je ook wilt uitgeven',
   'land.tiers.sub':
@@ -742,6 +744,8 @@ const en: Record<Key, string> = {
     'Picking new darts shouldn’t feel like a lucky dip, and you shouldn’t have to spend half your wages on a famous name either. Scan your hand with your phone (a bank card alongside helps, but you don’t need one), answer a few easy questions about how you hold your arrows, and we’ll match you with real steel-tip darts in three honest price brackets, along with the pro who throws a setup a lot like yours.',
   'land.cta': 'Measure my hand',
   'land.cta.manual': 'No camera? Type in your sizes',
+  'home.gift.title': 'Buying darts for someone else?',
+  'home.gift.sub': 'With this simple questionnaire, we work out which dart suits them best.',
   'land.chip.match': 'match',
   'land.tiers.title': 'Three great matches, whatever you want to spend',
   'land.tiers.sub':

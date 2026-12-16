@@ -36,6 +36,9 @@ export const de: Partial<Record<Key, string>> = {
     'Mit einer Karte im Bild messen wir deine Hand in echten Millimetern, und dann passen deine Treffer ein gutes Stück genauer.',
   'scan.nocard.go': 'Ohne Karte weitermachen',
   'scan.start': 'Scan starten',
+  'home.gift.title': 'Darts verschenken?',
+  'home.gift.sub':
+    'Mit diesem einfachen Fragebogen schätzen wir, welcher Dart am besten zu der Person passt.',
   'scan.extra':
     'Für das exakte Maß leg eine Karte im Scheckkartenformat neben deine Hand: deinen Personalausweis, eine Kundenkarte oder deine EC-Karte, sie sind alle gleich groß. Ohne Karte schätzen wir die Größe aus deiner Körpergröße.',
   'scan.extra.btn': 'Mit Karte scannen',

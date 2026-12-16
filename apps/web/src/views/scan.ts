@@ -1,4 +1,4 @@
-import { doors, giftPicture } from '../draw/doors';
+import { giftEntry } from '../draw/doors';
 import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
 import { checkHandFrame, type Landmark, type Pt } from '@dartfit/engine';
@@ -186,7 +186,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     h('p', null, t('scan.extra')),
     h('div', { class: 'scan-extra-actions' }, cardBtn, photoIntro),
   );
-  const giftOnly = doors([{ label: t('start.gift'), picture: giftPicture(), href: '#/gift' }]);
+  const giftOnly = giftEntry(t('home.gift.title'), t('home.gift.sub'));
   const photoInput = h('input', {
     type: 'file',
     accept: 'image/*',
