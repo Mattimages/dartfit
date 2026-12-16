@@ -27,7 +27,7 @@ export const en: Site = {
     welcome: {
       kicker: 'Finally, a good use of AI',
       title: 'Welcome to Find Your Darts',
-      sub: 'We model the shape of your hand and calculate the dart that fits it best, mathematically.',
+      sub: 'Our hand model tells you which dart fits your hand best, mathematically.',
       cta: 'Measure my hand',
     },
   },

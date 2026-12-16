@@ -27,7 +27,7 @@ export const nl: Site = {
     welcome: {
       kicker: 'Eindelijk een goede toepassing van AI',
       title: 'Welkom bij Find Your Darts',
-      sub: 'We modelleren de vorm van je hand en rekenen uit welke dart daar wiskundig het best bij past.',
+      sub: 'Ons handmodel vertelt je welke dart wiskundig het best bij jouw hand past.',
       cta: 'Meet mijn hand',
     },
   },
