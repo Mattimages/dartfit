@@ -9,7 +9,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-16';
+export const WC_UPDATED = '2026-12-17';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -170,10 +170,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-16', slot: 'eve', round: 'R1',
     matches: [
-      m('Karel Sedlacek', 'David Munyua'),
-      m('Raymond van Barneveld', 'Gemma Hayter'),
-      m('Luke Humphries', 'Owen Bates'),
-      m('Niko Springer', 'Tom Bissell'),
+      m('Karel Sedlacek', 'David Munyua', [3, 0], [80.93, 76.27]),
+      m('Raymond van Barneveld', 'Gemma Hayter', [3, 1], [84.73, 72.82]),
+      m('Luke Humphries', 'Owen Bates', [3, 0], [96.76, 91.84]),
+      m('Niko Springer', 'Tom Bissell', [3, 2], [91.25, 84.55]),
     ],
   },
   {
@@ -234,39 +234,42 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Six days in, 36 of the 64 first-round matches are done. Josh Rock is the fifth seed out, beaten 3-1 by Adam Gawlas, after Menzies, Dobey, Clayton and Wade. Rob Owen averaged 104.01 to whitewash David Cameron. Tonight fourth seed Luke Humphries opens against Owen Bates, and Raymond van Barneveld faces Gemma Hayter.',
-  nl: 'Na zes dagen zijn 36 van de 64 eersterondepartijen gespeeld. Josh Rock ligt er als vijfde geplaatste speler uit: Adam Gawlas won met 3-1, na Menzies, Dobey, Clayton en Wade. Rob Owen gooide 104,01 gemiddeld bij 3-0 tegen David Cameron. Vanavond begint de als vierde geplaatste Luke Humphries tegen Owen Bates, en speelt Raymond van Barneveld tegen Gemma Hayter.',
-  de: 'Nach sechs Tagen sind 36 der 64 Erstrundenspiele gespielt. Josh Rock ist als fünfter Gesetzter raus: Adam Gawlas gewann 3:1, nach Menzies, Dobey, Clayton und Wade. Rob Owen spielte beim 3:0 gegen David Cameron einen Schnitt von 104,01. Heute Abend startet der an vier gesetzte Luke Humphries gegen Owen Bates, und Raymond van Barneveld trifft auf Gemma Hayter.',
+  en: 'Six days in, 40 of the 64 first-round matches are done and five seeds are out: Menzies, Dobey, Clayton, Wade and Rock. Luke Humphries opened with a 3-0 win over Owen Bates, and Niko Springer won at Ally Pally for the first time. Today Stephen Bunting plays Motomu Sakai, and tonight third seed Gerwyn Price faces Raymond Smith.',
+  nl: 'Na zes dagen zijn 40 van de 64 eersterondepartijen gespeeld en liggen vijf geplaatste spelers eruit: Menzies, Dobey, Clayton, Wade en Rock. Luke Humphries begon met 3-0 tegen Owen Bates, en Niko Springer won voor het eerst op Ally Pally. Vandaag speelt Stephen Bunting tegen Motomu Sakai, en vanavond treft de als derde geplaatste Gerwyn Price Raymond Smith.',
+  de: 'Nach sechs Tagen sind 40 der 64 Erstrundenspiele gespielt, und fünf Gesetzte sind raus: Menzies, Dobey, Clayton, Wade und Rock. Luke Humphries startete mit 3:0 gegen Owen Bates, und Niko Springer gewann zum ersten Mal im Ally Pally. Heute spielt Stephen Bunting gegen Motomu Sakai, und am Abend trifft der an drei gesetzte Gerwyn Price auf Raymond Smith.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Wed 16 Dec: at his third World Championship, Niko Springer won his first match at Ally Pally, coming from 2-1 down to beat Tom Bissell 3-2 and taking the deciding set 5-3 in legs (91.25 average to 84.55).',
+    'Wed 16 Dec: Raymond van Barneveld, 59, beat Gemma Hayter 3-1 to end a run of seven lost televised matches. Hayter took the second set with a 135 checkout, then lost the next six legs.',
     'Wed 16 Dec: Adam Gawlas beat 13th seed Josh Rock 3-1, averaging 89.90 to 86.97 and hitting six 180s to three. Rock is the fifth seed to go out in round one.',
     'Wed 16 Dec: Rob Owen averaged 104.01 in a 3-0 win over David Cameron, with five 180s and a 156 checkout, the second-best average so far. He meets seventh seed Ross Smith next.',
     'Tue 15 Dec: Joe Hunt, ranked in the eighties and playing his first World Championship, beat fifth seed Jonny Clayton 3-2. Archie Self, 17, beat Cristo Reyes 3-1, so the two debutants meet in round two.',
     'Tue 15 Dec: Ryan Searle and Tom Sykes threw 21 maximums between them, a first-round record. Searle won 3-2 in a sudden-death leg, checking out 81 on the bull.',
     'Mon 14 Dec: Michael Smith averaged 105.98 against Brody Klinge, the best average so far.',
     'Sat 12 Dec: Beau Greaves beat eighth seed James Wade 3-0 with a 94.81 average. She is the second woman to win a match at the PDC World Championship, after Fallon Sherrock.',
-    'Fri 11 Dec: defending champion Luke Littler, chasing a third title in a row, opened with a 3-0 win over Christian Kist (102.10 average).',
   ],
   nl: [
+    'Wo 16 dec: Niko Springer won bij zijn derde WK zijn eerste partij op Ally Pally. Hij kwam terug van 2-1 achter, versloeg Tom Bissell met 3-2 en won de beslissende set met 5-3 in legs (91,25 tegen 84,55 gemiddeld).',
+    'Wo 16 dec: de 59-jarige Raymond van Barneveld versloeg Gemma Hayter met 3-1 en maakte zo een eind aan een reeks van zeven verloren tv-partijen. Hayter won de tweede set met een finish van 135, maar verloor daarna zes legs op rij.',
     'Wo 16 dec: Adam Gawlas versloeg de als dertiende geplaatste Josh Rock met 3-1, met 89,90 tegen 86,97 gemiddeld en zes keer 180 tegen drie. Rock is de vijfde geplaatste speler die in de eerste ronde sneuvelt.',
     'Wo 16 dec: Rob Owen gooide 104,01 gemiddeld bij 3-0 tegen David Cameron, met vijf keer 180 en een finish van 156, het op één na hoogste gemiddelde tot nu toe. Hij treft nu de als zevende geplaatste Ross Smith.',
     'Di 15 dec: Joe Hunt, nummer tachtig-zoveel van de wereld en debutant op het WK, versloeg de als vijfde geplaatste Jonny Clayton met 3-2. De 17-jarige Archie Self won met 3-1 van Cristo Reyes, dus de twee debutanten treffen elkaar in de tweede ronde.',
     'Di 15 dec: Ryan Searle en Tom Sykes gooiden samen 21 keer 180, een record voor de eerste ronde. Searle won met 3-2 in een sudden-death-leg, met 81 uit op de bull.',
     'Ma 14 dec: Michael Smith gooide 105,98 gemiddeld tegen Brody Klinge, het hoogste gemiddelde tot nu toe.',
     'Za 12 dec: Beau Greaves versloeg de als achtste geplaatste James Wade met 3-0 en 94,81 gemiddeld. Ze is na Fallon Sherrock de tweede vrouw die een partij wint op het PDC-WK.',
-    'Vr 11 dec: titelverdediger Luke Littler, op jacht naar zijn derde titel op rij, begon met 3-0 tegen Christian Kist (102,10 gemiddeld).',
   ],
   de: [
+    'Mi 16. Dez.: Bei seiner dritten WM gewann Niko Springer sein erstes Spiel im Ally Pally. Er drehte ein 1:2 gegen Tom Bissell zum 3:2 und holte den Entscheidungssatz mit 5:3 Legs (Schnitt 91,25 zu 84,55).',
+    'Mi 16. Dez.: Der 59-jährige Raymond van Barneveld schlug Gemma Hayter 3:1 und beendete eine Serie von sieben verlorenen TV-Spielen. Hayter holte den zweiten Satz mit einem 135er-Finish, verlor dann aber sechs Legs in Folge.',
     'Mi 16. Dez.: Adam Gawlas schlug den an 13 gesetzten Josh Rock 3:1, mit einem Schnitt von 89,90 zu 86,97 und sechs 180ern zu drei. Rock ist der fünfte Gesetzte, der in Runde eins ausscheidet.',
     'Mi 16. Dez.: Rob Owen spielte beim 3:0 gegen David Cameron einen Schnitt von 104,01, mit fünf 180ern und einem 156er-Finish, der zweitbeste Schnitt bisher. Als Nächstes trifft er auf den an sieben gesetzten Ross Smith.',
     'Di 15. Dez.: Joe Hunt, in der Weltrangliste in den Achtzigern und zum ersten Mal bei der WM, schlug den an fünf gesetzten Jonny Clayton 3:2. Der 17-jährige Archie Self gewann 3:1 gegen Cristo Reyes, die beiden Debütanten treffen in Runde zwei aufeinander.',
     'Di 15. Dez.: Ryan Searle und Tom Sykes warfen zusammen 21 Mal die 180, ein Rekord für die erste Runde. Searle gewann 3:2 im Sudden-Death-Leg, mit 81 Rest auf dem Bull gecheckt.',
     'Mo 14. Dez.: Michael Smith spielte gegen Brody Klinge einen Schnitt von 105,98, den besten bisher.',
     'Sa 12. Dez.: Beau Greaves schlug den an acht gesetzten James Wade 3:0 mit einem Schnitt von 94,81. Nach Fallon Sherrock ist sie die zweite Frau, die ein Spiel bei der PDC-WM gewinnt.',
-    'Fr 11. Dez.: Titelverteidiger Luke Littler, der seinen dritten Titel in Folge will, startete mit 3:0 gegen Christian Kist (Schnitt 102,10).',
   ],
 };
 
@@ -294,5 +297,13 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Darts World: Gawlas sends Rock packing at the Palace',
     'https://dartsworld.com/2026/12/gawlas-sends-rock-packing-at-the-palace/',
+  ],
+  [
+    'Flashscore: Humphries humbles Bates as Barney gets past Hayter',
+    'https://www.flashscore.com/news/humphries-humbles-bates-as-barney-gets-past-hayter-at-alexandra-palace/xzDKwjee/',
+  ],
+  [
+    'dartn.de: Niko Springer siegt in der Verlängerung',
+    'https://www.dartn.de/news/dart-wm-2027-niko-springer-siegt-in-der-verlaengerung/',
   ],
 ];
