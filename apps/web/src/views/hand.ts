@@ -18,7 +18,7 @@ function unscaledNote(m: Measurements) {
     'div',
     { class: 'unscaled-note' },
     h('p', { class: 'unscaled-ratio' }, line),
-    h('p', { class: 'unscaled-warn', role: 'note' }, t('analyse.unscaled')),
+    h('p', { class: 'unscaled-hint', role: 'note' }, t('analyse.unscaled')),
   );
 }
 

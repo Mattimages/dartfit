@@ -36,8 +36,10 @@ export const de: Partial<Record<Key, string>> = {
     'Mit einer Karte im Bild messen wir deine Hand in echten Millimetern, und dann passen deine Treffer ein gutes Stück genauer.',
   'scan.nocard.go': 'Ohne Karte weitermachen',
   'scan.start': 'Scan starten',
-  'scan.extra': 'Hast du eine Karte zur Hand? Leg sie neben deine Hand, dann messen wir noch genauer.',
+  'scan.extra':
+    'Für das exakte Maß leg eine Karte im Scheckkartenformat neben deine Hand: deinen Personalausweis, eine Kundenkarte oder deine EC-Karte, sie sind alle gleich groß. Ohne Karte schätzen wir die Größe aus deiner Körpergröße.',
   'scan.extra.btn': 'Mit Karte scannen',
+  'scan.extra.badge': 'Am genauesten',
   'scan.vf.addcard': '+ Karte dazu (genauer)',
   'scan.setup.free': 'Deine Hand, flach und mit gespreizten Fingern vor der Kamera',
   'scan.stuck':
@@ -53,14 +55,13 @@ export const de: Partial<Record<Key, string>> = {
   'scan.back': 'Zurück',
   'scan.nocard.back': 'Ich hole eine Karte',
   'analyse.unscaled':
-    'Ohne Karte gemessen: Wir wissen, wie deine Hand gebaut ist. Wie groß sie ist, schätzen wir im nächsten Schritt aus deiner Körpergröße. Noch genauer? Dann scanne mit einer Karte daneben.',
+    'Ohne Karte ist deine Handgröße eine Schätzung. Mit einer Karte daneben messen wir sie exakt.',
   'analyse.ratio.long': 'Deine Finger sind {n}% länger als üblich für deine Handfläche.',
   'analyse.ratio.short': 'Deine Finger sind {n}% kürzer als üblich für deine Handfläche.',
   'analyse.ratio.avg': 'Deine Finger sind für deine Handfläche durchschnittlich lang.',
-  'q.body.unscaled':
-    'Du hast ohne Karte gescannt. Gib deine Körpergröße ein: Damit schätzen wir, wie groß deine Hand ist.',
+  'q.body.unscaled': 'Gib deine Körpergröße ein, dann schätzen wir daraus, wie groß deine Hand ist.',
   'r.unscaled':
-    'Ohne Karte gescannt: Die Größe deiner Hand ist aus deiner Körpergröße geschätzt. Mit einer Karte daneben messen wir sie wirklich, und deine Empfehlung wird noch genauer.',
+    'Deine Handgröße ist aus deiner Körpergröße geschätzt. Mit einer Karte daneben messen wir sie exakt.',
   'r.unscaled.again': 'Noch einmal mit Karte scannen',
   'why.hand_unscaled':
     'Ohne Karte gescannt: Wir kennen die Proportionen deiner Hand, nicht ihre Größe. Wir gehen von einer durchschnittlichen Hand aus ({handLengthMm} mm).',
@@ -84,8 +85,8 @@ export const de: Partial<Record<Key, string>> = {
   'scan.status.no_hand.free': 'Halte deine Hand flach vor die Kamera',
   'scan.status.fingers_bent.free': 'Streck deine Finger schön aus',
   'scan.status.hand_tilted.free': 'Dreh deine Handfläche gerade zur Kamera',
-  'scan.vf.table': 'Leg deine Hand flach auf den Tisch',
-  'scan.vf.free': 'Hand flach auf den Tisch oder vor die Kamera',
+  'scan.vf.table': 'Leg Hand und Karte nebeneinander flach auf den Tisch.',
+  'scan.vf.free': 'Dreh die Handfläche von der Kamera weg oder leg die Hand flach auf den Tisch.',
   'scan.status.tap_needed': 'Wir finden deine Karte nicht. Zeige die Ecken selbst an.',
   'scan.tap_mode': 'Karte nicht gefunden. Tippe die vier Ecken deiner Karte an',
   'scan.tap_hint': 'Oben links, oben rechts, unten rechts, unten links',
@@ -428,8 +429,7 @@ export const de: Partial<Record<Key, string>> = {
   'share.button': 'Teilen',
   'share.result': 'Mein Ergebnis teilen',
   'save.title': 'Sollen wir diesen Fit für dich speichern?',
-  'save.sub':
-    'Dann ist dein Fit jederzeit bereit, und du musst deine Hand nie wieder messen.',
+  'save.sub': 'Dann ist dein Fit jederzeit bereit, und du musst deine Hand nie wieder messen.',
   'save.email': 'E-Mail-Adresse',
   'save.name': 'Name für diesen Fit',
   'save.name.ph': 'Zum Beispiel Meine neuen Darts',
@@ -461,8 +461,7 @@ export const de: Partial<Record<Key, string>> = {
   'shared.kicker': 'Geteiltes Ergebnis',
   'shared.like': 'Dein Freund wirft wie {pro}',
   'shared.title': 'Der Dart deines Freundes',
-  'shared.lead':
-    'Gemessen mit DartFit: ein Handscan, ein paar Fragen, und dieser Dart kam am besten heraus.',
+  'shared.lead': 'Gemessen mit DartFit: ein Handscan, ein paar Fragen, und dieser Dart kam am besten heraus.',
   'shared.gift.kicker': 'Für dein Geschenk',
   'shared.gift.title': 'Dieser Dart passt zum Spieler',
   'shared.gift.lead':

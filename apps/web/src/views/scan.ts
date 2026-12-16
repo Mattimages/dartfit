@@ -181,6 +181,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   const extra = h(
     'div',
     { class: 'scan-extra' },
+    // The precise route stands out (owner, 16 Dec): a badge in the page's own green, no new colour.
+    h('span', { class: 'scan-extra-badge' }, t('scan.extra.badge')),
     h('p', null, t('scan.extra')),
     h('div', { class: 'scan-extra-actions' }, cardBtn, photoIntro),
   );

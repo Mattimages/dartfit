@@ -137,8 +137,9 @@ export function questionsView(root: HTMLElement) {
     'fieldset',
     { class: 'field' },
     h('legend', null, q('q.body')),
-    h('p', { class: 'hint' }, q('q.body.why')),
-    s.measurements?.unscaled ? h('p', { class: 'unscaled-warn', role: 'note' }, t('q.body.unscaled')) : null,
+    // Scanned without a card: the height sizes the hand, so that is the reason given (owner, 16 Dec:
+    // no "you scanned without a card" telling-off right when we ask for one more thing).
+    h('p', { class: 'hint' }, s.measurements?.unscaled ? t('q.body.unscaled') : q('q.body.why')),
     h('label', { class: 'visually-hidden', for: 'height' }, t('q.body.height')),
     h('div', { class: 'mm-input' }, heightIn, h('span', { 'aria-hidden': 'true' }, 'cm')),
   );

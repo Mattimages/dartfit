@@ -100,8 +100,10 @@ const nl = {
     'Met een pasje in beeld meten we je hand in echte millimeters, en dan kloppen je matches een stuk beter.',
   'scan.nocard.go': 'Toch verder zonder pasje',
   'scan.start': 'Start de scan',
-  'scan.extra': 'Heb je een pasje bij de hand? Leg het naast je hand, dan meten we nog nauwkeuriger.',
+  'scan.extra':
+    'Leg een pasje naast je hand voor de exacte maat: een bankpas, ID-kaart of klantenkaart, die zijn allemaal even groot. Zonder pasje wordt het een schatting op basis van je lengte.',
   'scan.extra.btn': 'Scan met pasje',
+  'scan.extra.badge': 'Nauwkeurigst',
   'scan.vf.addcard': '+ Pasje erbij (nauwkeuriger)',
   'scan.setup.free': 'Je hand, plat en met gespreide vingers voor de camera',
   'scan.stuck':
@@ -117,14 +119,12 @@ const nl = {
   'scan.back': 'Terug',
   'scan.nocard.back': 'Ik pak even een pasje',
   'analyse.unscaled':
-    'Gemeten zonder pasje: we weten hoe je hand is gebouwd. Hoe groot hij is, schatten we in de volgende stap uit je lengte. Wil je het nog preciezer? Scan dan met een pasje erbij.',
+    'Zonder pasje is de maat van je hand een schatting. Met een pasje erbij meten we hem exact.',
   'analyse.ratio.long': 'Je vingers zijn {n}% langer dan gemiddeld voor je handpalm.',
   'analyse.ratio.short': 'Je vingers zijn {n}% korter dan gemiddeld voor je handpalm.',
   'analyse.ratio.avg': 'Je vingers hebben een gemiddelde lengte voor je handpalm.',
-  'q.body.unscaled':
-    'Je hebt zonder pasje gescand. Vul je lengte in: daarmee schatten we hoe groot je hand is.',
-  'r.unscaled':
-    'Gescand zonder pasje: de grootte van je hand is geschat uit je lengte. Met een pasje erbij meten we die echt, en wordt je advies nog scherper.',
+  'q.body.unscaled': 'Vul je lengte in, dan schatten we daaruit hoe groot je hand is.',
+  'r.unscaled': 'De maat van je hand is geschat uit je lengte. Met een pasje erbij meten we hem exact.',
   'r.unscaled.again': 'Opnieuw scannen met een pasje',
   'why.hand_unscaled':
     'Gescand zonder pasje: we kennen de verhoudingen van je hand, niet de grootte. We gaan uit van een gemiddelde hand ({handLengthMm} mm).',
@@ -148,8 +148,8 @@ const nl = {
   'scan.status.no_hand.free': 'Houd je hand plat voor de camera',
   'scan.status.fingers_bent.free': 'Strek je vingers lekker',
   'scan.status.hand_tilted.free': 'Draai je handpalm recht naar de camera',
-  'scan.vf.table': 'Leg je hand plat op tafel',
-  'scan.vf.free': 'Hand plat op tafel of plat voor de camera',
+  'scan.vf.table': 'Leg je hand en het pasje naast elkaar plat op tafel.',
+  'scan.vf.free': 'Draai je palm weg van de camera, of leg je hand plat op tafel.',
   'scan.tap_mode': 'Pasje niet gevonden. Tik op de vier hoeken van je pasje',
   'scan.tap_hint': 'Tik linksboven, rechtsboven, rechtsonder, linksonder',
   'scan.tap_retry': 'Opnieuw tikken',
@@ -321,8 +321,7 @@ const nl = {
   'signin.privacy': 'Zie ons privacybeleid',
 
   'save.title': 'Zullen we deze fit voor je bewaren?',
-  'save.sub':
-    'Dan staat je fit altijd klaar en hoef je je hand nooit meer opnieuw te meten.',
+  'save.sub': 'Dan staat je fit altijd klaar en hoef je je hand nooit meer opnieuw te meten.',
   'save.email': 'E-mailadres',
   'save.name': 'Naam van deze fit',
   'save.name.ph': 'Bijvoorbeeld Mijn nieuwe darts',
@@ -609,8 +608,7 @@ const nl = {
   'shared.kicker': 'Gedeeld resultaat',
   'shared.like': 'Je vriend gooit als {pro}',
   'shared.title': 'De dart van je vriend',
-  'shared.lead':
-    'Gemeten met DartFit: een handscan, een paar vragen, en deze dart kwam er het best uit.',
+  'shared.lead': 'Gemeten met DartFit: een handscan, een paar vragen, en deze dart kwam er het best uit.',
   'shared.gift.kicker': 'Voor je cadeau',
   'shared.gift.title': 'Deze dart past bij de speler',
   'shared.gift.lead':
@@ -803,8 +801,10 @@ const en: Record<Key, string> = {
     'With a card in the picture we can measure your hand in real millimetres, which makes your matches a good deal more accurate.',
   'scan.nocard.go': 'Carry on without a card',
   'scan.start': 'Start the scan',
-  'scan.extra': 'Got a bank card handy? Lay it next to your hand and we’ll measure even more precisely.',
+  'scan.extra':
+    'Lay a card next to your hand for the exact size: a bank card, ID card or loyalty card, they’re all the same size. Without a card, the size is an estimate based on your height.',
   'scan.extra.btn': 'Scan with a card',
+  'scan.extra.badge': 'Most precise',
   'scan.vf.addcard': '+ Add a card (more precise)',
   'scan.setup.free': 'Your hand, flat with the fingers spread, in front of the camera',
   'scan.stuck':
@@ -820,14 +820,13 @@ const en: Record<Key, string> = {
   'scan.back': 'Back',
   'scan.nocard.back': 'I’ll grab a card',
   'analyse.unscaled':
-    'Measured without a card: we know how your hand is built. How big it is, we estimate from your height in the next step. Want it even more precise? Scan again with a card next to your hand.',
+    'Without a card, your hand size is an estimate. With a card next to your hand, we measure it exactly.',
   'analyse.ratio.long': 'Your fingers are {n}% longer than average for your palm.',
   'analyse.ratio.short': 'Your fingers are {n}% shorter than average for your palm.',
   'analyse.ratio.avg': 'Your fingers are of average length for your palm.',
-  'q.body.unscaled':
-    'You scanned without a card. Enter your height: we use it to estimate how big your hand is.',
+  'q.body.unscaled': 'Enter your height and we’ll work out from it how big your hand is.',
   'r.unscaled':
-    'Scanned without a card: your hand’s size is estimated from your height. With a card next to it we measure it for real, and your advice gets even sharper.',
+    'Your hand size is estimated from your height. With a card next to your hand, we measure it exactly.',
   'r.unscaled.again': 'Scan again with a card',
   'why.hand_unscaled':
     "Scanned without a card: we know your hand's proportions, not its size. We assume an average hand ({handLengthMm} mm).",
@@ -851,8 +850,8 @@ const en: Record<Key, string> = {
   'scan.status.no_hand.free': 'Hold your hand up flat to the camera',
   'scan.status.fingers_bent.free': 'Stretch your fingers out',
   'scan.status.hand_tilted.free': 'Turn your palm straight towards the camera',
-  'scan.vf.table': 'Lay your hand flat on the table',
-  'scan.vf.free': 'Hand flat on the table, or flat to the camera',
+  'scan.vf.table': 'Lay your hand and the card flat on the table, side by side.',
+  'scan.vf.free': 'Turn your palm away from the camera, or lay your hand flat on the table.',
   'scan.tap_mode': 'Card not found. Tap the four corners of your card',
   'scan.tap_hint': 'Tap top left, top right, bottom right, bottom left',
   'scan.tap_retry': 'Tap again',
@@ -1022,8 +1021,7 @@ const en: Record<Key, string> = {
   'signin.privacy': 'See our privacy policy',
 
   'save.title': 'Shall we keep this fit for you?',
-  'save.sub':
-    'Then your fit is always ready, and you never have to measure your hand again.',
+  'save.sub': 'Then your fit is always ready, and you never have to measure your hand again.',
   'save.email': 'Email address',
   'save.name': 'Name for this fit',
   'save.name.ph': 'For example My new darts',
@@ -1309,8 +1307,7 @@ const en: Record<Key, string> = {
   'shared.kicker': 'Shared result',
   'shared.like': 'Your friend throws like {pro}',
   'shared.title': 'Your friend’s dart',
-  'shared.lead':
-    'Measured with DartFit: a hand scan, a few questions, and this dart came out on top.',
+  'shared.lead': 'Measured with DartFit: a hand scan, a few questions, and this dart came out on top.',
   'shared.gift.kicker': 'For your gift',
   'shared.gift.title': 'This dart fits the player',
   'shared.gift.lead':

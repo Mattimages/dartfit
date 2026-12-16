@@ -275,7 +275,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   const unscaled = f.reasons.some((x) => x.code === 'hand_unscaled' || x.code === 'hand_unscaled_height')
     ? h(
         'p',
-        { class: 'unscaled-warn', role: 'note' },
+        { class: 'unscaled-hint', role: 'note' },
         t('r.unscaled'),
         ' ',
         h('a', { href: '#/scan?card=1' }, t('r.unscaled.again')),
