@@ -161,10 +161,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-16', slot: 'aft', round: 'R1',
     matches: [
-      m('Sebastian Bialecki', 'Christian Perez'),
-      m('Rob Owen', 'David Cameron'),
-      m('Kevin Doets', 'Dawid Herberg'),
-      m('Josh Rock', 'Adam Gawlas'),
+      m('Sebastian Bialecki', 'Christian Perez', [1, 3], [89.7, 93.1]),
+      m('Rob Owen', 'David Cameron', [3, 0]),
+      m('Kevin Doets', 'Dawid Herberg', [3, 0], [84.45, 74.1]),
+      m('Josh Rock', 'Adam Gawlas', [1, 3], [86.97, 89.9]),
     ],
   },
   {
@@ -234,14 +234,16 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'After five days, 32 of the 64 first-round matches are done. Four seeds are already out: Cameron Menzies, Chris Dobey, Jonny Clayton, beaten by debutant Joe Hunt, and James Wade, who lost 3-0 to Beau Greaves, only the second woman ever to win a match here. Littler and Van Veen both won 3-0.',
-  nl: 'Na vijf dagen zijn 32 van de 64 eersterondepartijen gespeeld. Vier geplaatste spelers liggen er al uit: Cameron Menzies, Chris Dobey, Jonny Clayton, verslagen door debutant Joe Hunt, en James Wade, die met 3-0 verloor van Beau Greaves, pas de tweede vrouw die hier ooit een partij wint. Littler en Van Veen wonnen allebei met 3-0.',
-  de: 'Nach fünf Tagen sind 32 der 64 Erstrundenspiele gespielt. Vier gesetzte Spieler sind schon raus: Cameron Menzies, Chris Dobey, Jonny Clayton, geschlagen von Debütant Joe Hunt, und James Wade, der 0:3 gegen Beau Greaves verlor, erst die zweite Frau, die hier je ein Spiel gewann. Littler und Van Veen gewannen jeweils 3:0.',
+  en: 'Six days in, 36 of the 64 first-round matches are done. Josh Rock is the fifth seed out, beaten 3-1 by Adam Gawlas, after Menzies, Dobey, Clayton and Wade. Rob Owen averaged 104.01 to whitewash David Cameron. Tonight fourth seed Luke Humphries opens against Owen Bates, and Raymond van Barneveld faces Gemma Hayter.',
+  nl: 'Na zes dagen zijn 36 van de 64 eersterondepartijen gespeeld. Josh Rock ligt er als vijfde geplaatste speler uit: Adam Gawlas won met 3-1, na Menzies, Dobey, Clayton en Wade. Rob Owen gooide 104,01 gemiddeld bij 3-0 tegen David Cameron. Vanavond begint de als vierde geplaatste Luke Humphries tegen Owen Bates, en speelt Raymond van Barneveld tegen Gemma Hayter.',
+  de: 'Nach sechs Tagen sind 36 der 64 Erstrundenspiele gespielt. Josh Rock ist als fünfter Gesetzter raus: Adam Gawlas gewann 3:1, nach Menzies, Dobey, Clayton und Wade. Rob Owen spielte beim 3:0 gegen David Cameron einen Schnitt von 104,01. Heute Abend startet der an vier gesetzte Luke Humphries gegen Owen Bates, und Raymond van Barneveld trifft auf Gemma Hayter.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Wed 16 Dec: Adam Gawlas beat 13th seed Josh Rock 3-1, averaging 89.90 to 86.97 and hitting six 180s to three. Rock is the fifth seed to go out in round one.',
+    'Wed 16 Dec: Rob Owen averaged 104.01 in a 3-0 win over David Cameron, with five 180s and a 156 checkout, the second-best average so far. He meets seventh seed Ross Smith next.',
     'Tue 15 Dec: Joe Hunt, ranked in the eighties and playing his first World Championship, beat fifth seed Jonny Clayton 3-2. Archie Self, 17, beat Cristo Reyes 3-1, so the two debutants meet in round two.',
     'Tue 15 Dec: Ryan Searle and Tom Sykes threw 21 maximums between them, a first-round record. Searle won 3-2 in a sudden-death leg, checking out 81 on the bull.',
     'Mon 14 Dec: Michael Smith averaged 105.98 against Brody Klinge, the best average so far.',
@@ -249,6 +251,8 @@ export const STORIES: Record<Lang, string[]> = {
     'Fri 11 Dec: defending champion Luke Littler, chasing a third title in a row, opened with a 3-0 win over Christian Kist (102.10 average).',
   ],
   nl: [
+    'Wo 16 dec: Adam Gawlas versloeg de als dertiende geplaatste Josh Rock met 3-1, met 89,90 tegen 86,97 gemiddeld en zes keer 180 tegen drie. Rock is de vijfde geplaatste speler die in de eerste ronde sneuvelt.',
+    'Wo 16 dec: Rob Owen gooide 104,01 gemiddeld bij 3-0 tegen David Cameron, met vijf keer 180 en een finish van 156, het op één na hoogste gemiddelde tot nu toe. Hij treft nu de als zevende geplaatste Ross Smith.',
     'Di 15 dec: Joe Hunt, nummer tachtig-zoveel van de wereld en debutant op het WK, versloeg de als vijfde geplaatste Jonny Clayton met 3-2. De 17-jarige Archie Self won met 3-1 van Cristo Reyes, dus de twee debutanten treffen elkaar in de tweede ronde.',
     'Di 15 dec: Ryan Searle en Tom Sykes gooiden samen 21 keer 180, een record voor de eerste ronde. Searle won met 3-2 in een sudden-death-leg, met 81 uit op de bull.',
     'Ma 14 dec: Michael Smith gooide 105,98 gemiddeld tegen Brody Klinge, het hoogste gemiddelde tot nu toe.',
@@ -256,6 +260,8 @@ export const STORIES: Record<Lang, string[]> = {
     'Vr 11 dec: titelverdediger Luke Littler, op jacht naar zijn derde titel op rij, begon met 3-0 tegen Christian Kist (102,10 gemiddeld).',
   ],
   de: [
+    'Mi 16. Dez.: Adam Gawlas schlug den an 13 gesetzten Josh Rock 3:1, mit einem Schnitt von 89,90 zu 86,97 und sechs 180ern zu drei. Rock ist der fünfte Gesetzte, der in Runde eins ausscheidet.',
+    'Mi 16. Dez.: Rob Owen spielte beim 3:0 gegen David Cameron einen Schnitt von 104,01, mit fünf 180ern und einem 156er-Finish, der zweitbeste Schnitt bisher. Als Nächstes trifft er auf den an sieben gesetzten Ross Smith.',
     'Di 15. Dez.: Joe Hunt, in der Weltrangliste in den Achtzigern und zum ersten Mal bei der WM, schlug den an fünf gesetzten Jonny Clayton 3:2. Der 17-jährige Archie Self gewann 3:1 gegen Cristo Reyes, die beiden Debütanten treffen in Runde zwei aufeinander.',
     'Di 15. Dez.: Ryan Searle und Tom Sykes warfen zusammen 21 Mal die 180, ein Rekord für die erste Runde. Searle gewann 3:2 im Sudden-Death-Leg, mit 81 Rest auf dem Bull gecheckt.',
     'Mo 14. Dez.: Michael Smith spielte gegen Brody Klinge einen Schnitt von 105,98, den besten bisher.',
@@ -280,5 +286,13 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Flashscore: Greaves beats Wade',
     'https://www.flashscore.com/news/greaves-crushes-wade-to-become-second-female-winner-at-world-darts-championship/6aO05S97/',
+  ],
+  [
+    'Flashscore: Gawlas knocks Rock out as Doets stumbles through',
+    'https://www.flashscore.com/news/darts-pdc-world-championship-gawlas-knocks-rock-out-of-world-darts-championship-as-doets-stumbles-through/SUIDnD9M/',
+  ],
+  [
+    'Darts World: Gawlas sends Rock packing at the Palace',
+    'https://dartsworld.com/2026/12/gawlas-sends-rock-packing-at-the-palace/',
   ],
 ];
