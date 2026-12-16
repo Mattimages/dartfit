@@ -1,0 +1,284 @@
+/**
+ * The 2027 World Darts Championship (Alexandra Palace, 11 Dec 2026 – 3 Jan 2027): the data behind
+ * the WC page (./wc.ts). A scheduled task updates this file after every session:
+ *   1. fill in `score` (sets) and `avg` (three-dart averages) for each match just played,
+ *   2. add the order of play of the next sessions once it is published (`SESSIONS`),
+ *   3. rewrite `LATEST` (40–60 words per language; the guide test checks it) and `STORIES`,
+ *   4. bump `WC_UPDATED` (the page's date and its sitemap lastmod).
+ * Only results confirmed by a source in `WC_SOURCES`; names as the PDC writes them.
+ */
+import type { Lang } from './types';
+
+export const WC_UPDATED = '2026-12-16';
+
+export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
+export type Slot = 'aft' | 'eve';
+
+export interface Match {
+  a: string;
+  b: string;
+  /** Seeds (1–32). */
+  sa?: number;
+  sb?: number;
+  /** Sets, once played. */
+  score?: [number, number];
+  /** Three-dart averages, once played. */
+  avg?: [number, number];
+}
+
+export interface Session {
+  date: string;
+  slot: Slot;
+  round: Round;
+  matches: Match[];
+}
+
+/** Every day with play: its rounds and sessions with the start time in GMT (CET is one hour later). */
+export const DAYS: Array<{ date: string; rounds: Round[]; sessions: Array<[Slot, string]> }> = [
+  { date: '2026-12-11', rounds: ['R1'], sessions: [['eve', '19:00']] },
+  { date: '2026-12-12', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-13', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-14', rounds: ['R1'], sessions: [['eve', '19:00']] },
+  { date: '2026-12-15', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-16', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-17', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-18', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-19', rounds: ['R1'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-20', rounds: ['R2'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-21', rounds: ['R2'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-22', rounds: ['R2'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-23', rounds: ['R2'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-27', rounds: ['R3'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-28', rounds: ['R3'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-29', rounds: ['R3', 'R4'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2026-12-30', rounds: ['R4'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2027-01-01', rounds: ['QF'], sessions: [['aft', '12:30'], ['eve', '19:00']] },
+  { date: '2027-01-02', rounds: ['SF'], sessions: [['eve', '19:30']] },
+  { date: '2027-01-03', rounds: ['F'], sessions: [['eve', '20:00']] },
+];
+
+/** Rounds: dates, match length in sets (each set best of five legs) and prize money in pounds. */
+export const ROUNDS: Array<{ round: Round; dates: [string, string]; bestOf: number; prize: number }> = [
+  { round: 'R1', dates: ['2026-12-11', '2026-12-19'], bestOf: 5, prize: 15000 },
+  { round: 'R2', dates: ['2026-12-20', '2026-12-23'], bestOf: 5, prize: 25000 },
+  { round: 'R3', dates: ['2026-12-27', '2026-12-29'], bestOf: 7, prize: 35000 },
+  { round: 'R4', dates: ['2026-12-29', '2026-12-30'], bestOf: 7, prize: 60000 },
+  { round: 'QF', dates: ['2027-01-01', '2027-01-01'], bestOf: 9, prize: 100000 },
+  { round: 'SF', dates: ['2027-01-02', '2027-01-02'], bestOf: 11, prize: 200000 },
+  { round: 'F', dates: ['2027-01-03', '2027-01-03'], bestOf: 13, prize: 400000 },
+];
+export const WINNER_PRIZE = 1000000;
+
+export const SEEDS = [
+  'Luke Littler', 'Gian van Veen', 'Gerwyn Price', 'Luke Humphries', 'Jonny Clayton', 'Michael van Gerwen',
+  'Ross Smith', 'James Wade', 'Nathan Aspinall', 'Stephen Bunting', 'Wessel Nijman', 'Martin Schindler',
+  'Josh Rock', 'Ryan Searle', 'Danny Noppert', 'Chris Dobey', 'Kevin Doets', 'Gary Anderson',
+  'Luke Woodhouse', 'Jermaine Wattimena', 'Krzysztof Ratajski', 'Damon Heta', 'Dirk van Duijvenbode',
+  'Rob Cross', 'Cameron Menzies', 'Niels Zonneveld', 'Ryan Joyce', 'Andrew Gilding', "William O'Connor",
+  'Niko Springer', 'Daryl Gurney', 'Joe Cullen',
+];
+
+const m = (a: string, b: string, score?: [number, number], avg?: [number, number]): Match => {
+  const sa = SEEDS.indexOf(a) + 1 || undefined;
+  const sb = SEEDS.indexOf(b) + 1 || undefined;
+  return { a, b, ...(sa ? { sa } : {}), ...(sb ? { sb } : {}), ...(score ? { score } : {}), ...(avg ? { avg } : {}) };
+};
+
+/** Played and announced sessions, in order of play. */
+export const SESSIONS: Session[] = [
+  {
+    date: '2026-12-11', slot: 'eve', round: 'R1',
+    matches: [
+      m('Joe Cullen', 'Tommy Morris', [3, 1], [96.96, 91.54]),
+      m('Max Hopp', 'Greg Ritchie', [3, 2], [97.73, 93.94]),
+      m('Luke Littler', 'Christian Kist', [3, 0], [102.1, 91.75]),
+      m('Jeffrey de Graaf', 'David Fidler', [3, 0], [94.98, 86.31]),
+    ],
+  },
+  {
+    date: '2026-12-12', slot: 'aft', round: 'R1',
+    matches: [
+      m('Scott Williams', 'Jeffrey de Zwaan', [3, 0], [93.59, 85.27]),
+      m('Cameron Menzies', 'Jack Drayton', [0, 3], [88.57, 89.84]),
+      m('Callan Rydz', 'Kaya Baysal', [3, 0], [93.24, 92.91]),
+      m('Wessel Nijman', 'Jamai van den Herik', [3, 2], [95.55, 93.05]),
+    ],
+  },
+  {
+    date: '2026-12-12', slot: 'eve', round: 'R1',
+    matches: [
+      m('Maik Kuivenhoven', 'Adam Sevada', [2, 3], [83.49, 87.04]),
+      m('Niels Zonneveld', 'Gary Mawson', [3, 0], [97.73, 86.42]),
+      m('James Wade', 'Beau Greaves', [0, 3], [83.34, 94.81]),
+      m('Gabriel Clemens', 'Mal Cuming', [3, 2], [89.86, 92.18]),
+    ],
+  },
+  {
+    date: '2026-12-13', slot: 'aft', round: 'R1',
+    matches: [
+      m('Ian White', 'Kam Weng Cheng', [3, 0], [96.39, 85.97]),
+      m('Connor Scutt', 'Carl Wilson', [3, 1], [100.1, 80.76]),
+      m('Andrew Gilding', 'Lok Yin Lee', [3, 0], [96.58, 84.91]),
+      m('Chris Dobey', 'Cor Dekker', [2, 3], [96.58, 91.98]),
+    ],
+  },
+  {
+    date: '2026-12-13', slot: 'eve', round: 'R1',
+    matches: [
+      m('Madars Razma', 'Paolo Nebrida', [1, 3], [85.23, 87.22]),
+      m('Lukas Wenig', 'Vicky Pruim', [3, 0], [82.42, 75.31]),
+      m('Gian van Veen', 'Fred Krueger', [3, 0], [100.95, 78.02]),
+      m('Gary Anderson', 'Jurjen van der Velde', [3, 0], [93.94, 77.89]),
+    ],
+  },
+  {
+    date: '2026-12-14', slot: 'eve', round: 'R1',
+    matches: [
+      m('Kim Huybrechts', 'Haruki Muramatsu', [0, 3], [86.93, 92.46]),
+      m('Rob Cross', 'Derek Coulson', [3, 0], [97.11, 89.81]),
+      m('Ross Smith', 'Rusty-Jake Rodriguez', [3, 1], [98.61, 90.57]),
+      m('Michael Smith', 'Brody Klinge', [3, 0], [105.98, 89.3]),
+    ],
+  },
+  {
+    date: '2026-12-15', slot: 'aft', round: 'R1',
+    matches: [
+      m('Justin Hood', 'Daniel Larsson', [3, 1], [93.6, 86.8]),
+      m('Daryl Gurney', 'Andras Borbely', [3, 0], [88.41, 82.9]),
+      m('Alan Soutar', 'Alexander Merkx', [3, 0], [96.69, 89.03]),
+      m('Ryan Searle', 'Tom Sykes', [3, 2], [95.96, 100.3]),
+    ],
+  },
+  {
+    date: '2026-12-15', slot: 'eve', round: 'R1',
+    matches: [
+      m('Cristo Reyes', 'Archie Self', [1, 3], [86.46, 88.31]),
+      m('James Hurrell', 'Charlie Manby', [2, 3], [90.5, 90.69]),
+      m('Jonny Clayton', 'Joe Hunt', [2, 3], [93.62, 87.93]),
+      m('Damon Heta', 'Anton Ostlund', [3, 2], [92.09, 86.92]),
+    ],
+  },
+  {
+    date: '2026-12-16', slot: 'aft', round: 'R1',
+    matches: [
+      m('Sebastian Bialecki', 'Christian Perez'),
+      m('Rob Owen', 'David Cameron'),
+      m('Kevin Doets', 'Dawid Herberg'),
+      m('Josh Rock', 'Adam Gawlas'),
+    ],
+  },
+  {
+    date: '2026-12-16', slot: 'eve', round: 'R1',
+    matches: [
+      m('Karel Sedlacek', 'David Munyua'),
+      m('Raymond van Barneveld', 'Gemma Hayter'),
+      m('Luke Humphries', 'Owen Bates'),
+      m('Niko Springer', 'Tom Bissell'),
+    ],
+  },
+  {
+    date: '2026-12-17', slot: 'aft', round: 'R1',
+    matches: [
+      m('Mensur Suljovic', 'Stef Kosters'),
+      m('Ritchie Edhouse', 'Darius Labanauskas'),
+      m('Dirk van Duijvenbode', 'Rudie van Staden'),
+      m('Stephen Bunting', 'Motomu Sakai'),
+    ],
+  },
+  {
+    date: '2026-12-17', slot: 'eve', round: 'R1',
+    matches: [
+      m('Bradley Brooks', 'Paul Krohne'),
+      m('Jermaine Wattimena', 'Jesus Salate'),
+      m('Gerwyn Price', 'Raymond Smith'),
+      m('Ricky Evans', 'Darryl Pilgrim'),
+    ],
+  },
+  {
+    date: '2026-12-18', slot: 'aft', round: 'R1',
+    matches: [
+      m('Brendan Dolan', 'Ryuta Arihara'),
+      m('Ryan Joyce', 'Leon Weber'),
+      m('Peter Wright', 'Henry Coates'),
+      m('Martin Schindler', 'Mario Vandenbogaerde'),
+    ],
+  },
+  {
+    date: '2026-12-18', slot: 'eve', round: 'R1',
+    matches: [
+      m('Mickey Mansell', 'Cam Crabtree'),
+      m('Keane Barry', 'Fallon Sherrock'),
+      m('Michael van Gerwen', 'Jose Marques'),
+      m("William O'Connor", 'Lihao Wen'),
+    ],
+  },
+  {
+    date: '2026-12-19', slot: 'aft', round: 'R1',
+    matches: [
+      m('Richard Veenstra', 'Man Lok Leung'),
+      m('Dave Chisnall', 'Lisa Ashton'),
+      m('Krzysztof Ratajski', 'Jim Long'),
+      m('Danny Noppert', 'Brayden Hall'),
+    ],
+  },
+  {
+    date: '2026-12-19', slot: 'eve', round: 'R1',
+    matches: [
+      m('Mike De Decker', 'Nitin Kumar'),
+      m('Ricardo Pietreczko', 'Daniel Klose'),
+      m('Nathan Aspinall', 'Jimmy van Schie'),
+      m('Luke Woodhouse', 'Ben Robb'),
+    ],
+  },
+];
+
+/** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
+export const LATEST: Record<Lang, string> = {
+  en: 'After five days, 32 of the 64 first-round matches are done. Four seeds are already out: Cameron Menzies, Chris Dobey, Jonny Clayton, beaten by debutant Joe Hunt, and James Wade, who lost 3-0 to Beau Greaves, only the second woman ever to win a match here. Littler and Van Veen both won 3-0.',
+  nl: 'Na vijf dagen zijn 32 van de 64 eersterondepartijen gespeeld. Vier geplaatste spelers liggen er al uit: Cameron Menzies, Chris Dobey, Jonny Clayton, verslagen door debutant Joe Hunt, en James Wade, die met 3-0 verloor van Beau Greaves, pas de tweede vrouw die hier ooit een partij wint. Littler en Van Veen wonnen allebei met 3-0.',
+  de: 'Nach fünf Tagen sind 32 der 64 Erstrundenspiele gespielt. Vier gesetzte Spieler sind schon raus: Cameron Menzies, Chris Dobey, Jonny Clayton, geschlagen von Debütant Joe Hunt, und James Wade, der 0:3 gegen Beau Greaves verlor, erst die zweite Frau, die hier je ein Spiel gewann. Littler und Van Veen gewannen jeweils 3:0.',
+};
+
+/** The stories of the tournament so far, newest first. */
+export const STORIES: Record<Lang, string[]> = {
+  en: [
+    'Tue 15 Dec: Joe Hunt, ranked in the eighties and playing his first World Championship, beat fifth seed Jonny Clayton 3-2. Archie Self, 17, beat Cristo Reyes 3-1, so the two debutants meet in round two.',
+    'Tue 15 Dec: Ryan Searle and Tom Sykes threw 21 maximums between them, a first-round record. Searle won 3-2 in a sudden-death leg, checking out 81 on the bull.',
+    'Mon 14 Dec: Michael Smith averaged 105.98 against Brody Klinge, the best average so far.',
+    'Sat 12 Dec: Beau Greaves beat eighth seed James Wade 3-0 with a 94.81 average. She is the second woman to win a match at the PDC World Championship, after Fallon Sherrock.',
+    'Fri 11 Dec: defending champion Luke Littler, chasing a third title in a row, opened with a 3-0 win over Christian Kist (102.10 average).',
+  ],
+  nl: [
+    'Di 15 dec: Joe Hunt, nummer tachtig-zoveel van de wereld en debutant op het WK, versloeg de als vijfde geplaatste Jonny Clayton met 3-2. De 17-jarige Archie Self won met 3-1 van Cristo Reyes, dus de twee debutanten treffen elkaar in de tweede ronde.',
+    'Di 15 dec: Ryan Searle en Tom Sykes gooiden samen 21 keer 180, een record voor de eerste ronde. Searle won met 3-2 in een sudden-death-leg, met 81 uit op de bull.',
+    'Ma 14 dec: Michael Smith gooide 105,98 gemiddeld tegen Brody Klinge, het hoogste gemiddelde tot nu toe.',
+    'Za 12 dec: Beau Greaves versloeg de als achtste geplaatste James Wade met 3-0 en 94,81 gemiddeld. Ze is na Fallon Sherrock de tweede vrouw die een partij wint op het PDC-WK.',
+    'Vr 11 dec: titelverdediger Luke Littler, op jacht naar zijn derde titel op rij, begon met 3-0 tegen Christian Kist (102,10 gemiddeld).',
+  ],
+  de: [
+    'Di 15. Dez.: Joe Hunt, in der Weltrangliste in den Achtzigern und zum ersten Mal bei der WM, schlug den an fünf gesetzten Jonny Clayton 3:2. Der 17-jährige Archie Self gewann 3:1 gegen Cristo Reyes, die beiden Debütanten treffen in Runde zwei aufeinander.',
+    'Di 15. Dez.: Ryan Searle und Tom Sykes warfen zusammen 21 Mal die 180, ein Rekord für die erste Runde. Searle gewann 3:2 im Sudden-Death-Leg, mit 81 Rest auf dem Bull gecheckt.',
+    'Mo 14. Dez.: Michael Smith spielte gegen Brody Klinge einen Schnitt von 105,98, den besten bisher.',
+    'Sa 12. Dez.: Beau Greaves schlug den an acht gesetzten James Wade 3:0 mit einem Schnitt von 94,81. Nach Fallon Sherrock ist sie die zweite Frau, die ein Spiel bei der PDC-WM gewinnt.',
+    'Fr 11. Dez.: Titelverteidiger Luke Littler, der seinen dritten Titel in Folge will, startete mit 3:0 gegen Christian Kist (Schnitt 102,10).',
+  ],
+};
+
+export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Darts News: World Darts Championship 2026/27 draw, schedule and format',
+    'https://dartsnews.com/pdc/pdc-world-darts-championship-202627-draw-schedule-field-history-format',
+  ],
+  [
+    'Sky Sports: World Darts Championship 2026/27 dates',
+    'https://www.skysports.com/darts/news/12040/13570429/world-darts-championship-2026-27-dates-confirmed-for-alexandra-palace-with-sunday-final-in-great-hall-for-first-time',
+  ],
+  [
+    'Sky Sports: Clayton crashes out as Archie Self makes his debut',
+    'https://www.skysports.com/darts/news/13624075/world-darts-championship-jonny-clayton-crashes-out-as-teenager-archie-self-makes-stunning-alexandra-palace-debut',
+  ],
+  [
+    'Flashscore: Greaves beats Wade',
+    'https://www.flashscore.com/news/greaves-crushes-wade-to-become-second-female-winner-at-world-darts-championship/6aO05S97/',
+  ],
+];

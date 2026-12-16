@@ -18,10 +18,10 @@ const files = buildGuides(stats, base, cat, facts);
 const html = Object.entries(files).filter(([f]) => f.endsWith('.html'));
 
 describe('guide pages (SEO)', () => {
-  it('has a hub, eighteen guides, a pro index and a page per pro in every language', () => {
-    expect(html).toHaveLength(LANGS.length * (1 + 18 + 1 + 1 + cat.pros.length));
-    for (const s of SITES) expect(new Set(s.pages.map((p) => p.key)).size).toBe(18);
-    for (const s of SITES) expect(new Set(s.pages.map((p) => p.slug)).size).toBe(18);
+  it('has a hub, nineteen guides, a pro index and a page per pro in every language', () => {
+    expect(html).toHaveLength(LANGS.length * (1 + 19 + 1 + 1 + cat.pros.length));
+    for (const s of SITES) expect(new Set(s.pages.map((p) => p.key)).size).toBe(19);
+    for (const s of SITES) expect(new Set(s.pages.map((p) => p.slug)).size).toBe(19);
     expect(cat.pros.length).toBeGreaterThan(20);
   });
 

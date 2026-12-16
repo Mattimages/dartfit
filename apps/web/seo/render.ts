@@ -11,6 +11,8 @@ import { nl } from './content.nl';
 import { de } from './content.de';
 import { TOPICS } from './topics';
 import { EVENTS, SOURCES } from './events';
+import { WC_CTA, WC_PAGES, wcBlocks } from './wc';
+import { WC_SOURCES, WC_UPDATED } from './wc2027';
 import { ARTICLES } from './articles';
 import { checkout, hitLabel } from '../src/draw/checkout';
 import { proHubItem, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
@@ -21,11 +23,13 @@ import { CATALOGUE_SLUG, catalogueHubItem, cataloguePath, renderCatalogue } from
 
 export const SITES: Site[] = [nl, en, de].map((s) => ({
   ...s,
-  pages: [...s.pages, ...ARTICLES[s.lang], ...TOPICS[s.lang], ...EVENTS[s.lang]],
+  pages: [...s.pages, ...ARTICLES[s.lang], ...TOPICS[s.lang], ...EVENTS[s.lang], ...WC_PAGES[s.lang]],
 }));
 export const LANGS: Lang[] = ['nl', 'en', 'de'];
 /** Shown on every page and used as dateModified; bump when the guides change. */
-export const UPDATED = '2026-12-12';
+export const UPDATED = '2026-12-16';
+/** A page's own content date: the WC page changes after every session. */
+const updatedOf = (key: Page['key']) => (key === 'wc' ? WC_UPDATED : UPDATED);
 
 /** Catalogue facts quoted in the guides, computed from the live catalogue at build time. */
 export interface Stats {
@@ -300,7 +304,14 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(site.lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(page.h1))}</span></nav>`;
   const util = UTILITY_CTA[site.lang];
   const ctaSub =
-    page.key === 'checkout' ? f(util.checkout) : page.key === 'rules' || page.key === 'events' ? f(util.other) : undefined;
+    page.key === 'checkout'
+      ? f(util.checkout)
+      : page.key === 'wc'
+        ? f(WC_CTA[site.lang])
+        : page.key === 'rules' || page.key === 'events'
+          ? f(util.other)
+          : undefined;
+  const updated = updatedOf(page.key);
   const related = site.pages
     .filter((p) => p.key !== page.key)
     .map(
@@ -310,9 +321,9 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
     .join('');
   const inner = `<article>
 <h1>${esc(f(page.h1))}</h1>
-<p class="answer">${esc(f(page.answer))}</p>
-${cta(site, ctaSub)}
+${page.key === 'wc' ? `${cta(site, ctaSub)}\n<p class="answer">${esc(f(page.answer))}</p>` : `<p class="answer">${esc(f(page.answer))}</p>\n${cta(site, ctaSub)}`}
 ${page.sections.map((s, i) => section(s, st, site.lang, LEADS[site.lang][`${page.key}:${i}`])).join('\n')}
+${page.key === 'wc' ? wcBlocks(site.lang, cat) : ''}
 ${page.key === 'checkout' ? checkoutTable(site.lang) : ''}
 ${cat ? proExamples(page.key, site.lang, cat) : ''}
 <section class="faq">
@@ -320,7 +331,7 @@ ${cat ? proExamples(page.key, site.lang, cat) : ''}
 ${page.faq.map(([q, a]) => `<h3>${esc(f(q))}</h3>\n<p>${esc(f(a))}</p>`).join('\n')}
 </section>
 ${sourcesList(page.key, site.lang)}
-<p class="updated">${esc(u.updated)}: <time datetime="${UPDATED}">${new Date(UPDATED).toLocaleDateString(site.locale.replace('_', '-'), { day: 'numeric', month: 'long', year: 'numeric' })}</time> · DartFit</p>
+<p class="updated">${esc(u.updated)}: <time datetime="${updated}">${new Date(updated).toLocaleDateString(site.locale.replace('_', '-'), { day: 'numeric', month: 'long', year: 'numeric' })}</time> · DartFit</p>
 </article>
 ${cta(site, ctaSub)}
 <nav class="related" aria-label="${esc(u.related)}"><h2>${esc(u.related)}</h2><ul>${related}</ul></nav>`;
@@ -339,12 +350,32 @@ ${cta(site, ctaSub)}
           description: f(page.description),
           inLanguage: site.lang,
           datePublished: UPDATED,
-          dateModified: UPDATED,
+          dateModified: updated,
           mainEntityOfPage: url,
           author: { '@id': `${base}/#org` },
           publisher: { '@id': `${base}/#org` },
           about: { '@id': `${base}/#app` },
         },
+        ...(page.key === 'wc'
+          ? [
+              {
+                '@type': 'SportsEvent',
+                '@id': `${url}#event`,
+                name: 'PDC World Darts Championship 2027',
+                sport: 'Darts',
+                startDate: '2026-12-11',
+                endDate: '2027-01-03',
+                eventStatus: 'https://schema.org/EventScheduled',
+                eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+                location: {
+                  '@type': 'Place',
+                  name: 'Alexandra Palace',
+                  address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' },
+                },
+                organizer: { '@type': 'Organization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv/' },
+              },
+            ]
+          : []),
         {
           '@type': 'FAQPage',
           '@id': `${url}#faq`,
@@ -393,7 +424,7 @@ function checkoutTable(lang: Lang): string {
 
 const SOURCES_H: Record<Lang, string> = { en: 'Sources', nl: 'Bronnen', de: 'Quellen' };
 function sourcesList(key: Page['key'], lang: Lang): string {
-  const list = SOURCES[key];
+  const list = key === 'wc' ? WC_SOURCES : SOURCES[key];
   if (!list?.length) return '';
   return `<section class="sources"><h2>${SOURCES_H[lang]}</h2><ul>${list
     .map(([label, url]) => `<li><a href="${esc(url)}" rel="noopener nofollow">${esc(label)}</a></li>`)
@@ -534,8 +565,8 @@ type Alt = { lang: Lang | 'x-default'; path: string };
  * the guides' content date (UPDATED), not the build time.
  */
 function sitemaps(base: string, cat: CatalogueRows): Record<string, string> {
-  const entry = (loc: string, alts: Alt[], prio: string) =>
-    `<url><loc>${base}${loc}</loc><lastmod>${UPDATED}</lastmod><priority>${prio}</priority>${alts
+  const entry = (loc: string, alts: Alt[], prio: string, lastmod = UPDATED) =>
+    `<url><loc>${base}${loc}</loc><lastmod>${lastmod}</lastmod><priority>${prio}</priority>${alts
       .map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${base}${a.path}"/>`)
       .join('')}</url>`;
   const landing: Alt[] = [...LANGS.map((l) => ({ lang: l, path: pathOf(l, '') })), { lang: 'x-default', path: '/' }];
@@ -551,7 +582,8 @@ function sitemaps(base: string, cat: CatalogueRows): Record<string, string> {
         entry(
           pathOf(site.lang, p.slug),
           withEnDefault(LANGS.map((l) => ({ lang: l, path: pathOf(l, pageOf(l, p.key).slug) }))),
-          p.key === 'guide' ? '0.9' : '0.7',
+          p.key === 'guide' ? '0.9' : p.key === 'wc' ? '0.8' : '0.7',
+          updatedOf(p.key),
         ),
       );
   for (const site of SITES)
@@ -572,7 +604,7 @@ ${urls.join('\n')}
   const children = ['sitemap-core.xml', 'sitemap-guides.xml', 'sitemap-pros.xml'];
   const index = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${children.map((c) => `<sitemap><loc>${base}/${c}</loc><lastmod>${UPDATED}</lastmod></sitemap>`).join('\n')}
+${children.map((c) => `<sitemap><loc>${base}/${c}</loc><lastmod>${[UPDATED, WC_UPDATED].sort().pop()}</lastmod></sitemap>`).join('\n')}
 </sitemapindex>
 `;
   return {
@@ -742,6 +774,7 @@ a{color:var(--red-ink);text-underline-offset:3px}
 caption{text-align:left;color:var(--ink-2);font-size:.9rem;padding-bottom:.5rem}
 th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-weight:600}tbody th{font-weight:550}
 .faq h3{color:var(--ink)}
+.wc-break,.wc-tbc{color:var(--ink-2)}.wc-next{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}.wc-avg span,.wc-seeds small{display:block}.wc-avg{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}.wc-seeds small{color:var(--ink-2);font-size:.85rem;margin-top:.15rem}
 .checkout td,.checkout th{padding:.35rem .5rem;font-variant-numeric:tabular-nums}.sources{font-size:.9rem}
 .updated{color:var(--ink-2);font-size:.9rem;margin-top:2rem}
 .related ul,.hub{list-style:none;padding:0;display:grid;gap:.6rem}

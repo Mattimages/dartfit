@@ -7,6 +7,7 @@ import type { Lang } from './i18n';
  */
 export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
   en: [
+    ['/en/world-darts-championship/', 'World Championship schedule'],
     ['/en/which-darts-are-right-for-me/', 'Which darts suit me?'],
     ['/en/what-weight-darts/', 'Dart weight'],
     ['/en/barrel-shapes-explained/', 'Barrel shapes'],
@@ -17,6 +18,7 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/en/darts/', 'All darts compared'],
   ],
   nl: [
+    ['/nl/wk-darts/', 'WK darts: speelschema'],
     ['/nl/welke-dart-past-bij-mij/', 'Welke dart past bij mij?'],
     ['/nl/welk-gewicht-dart/', 'Dartgewicht'],
     ['/nl/barrelvormen-uitgelegd/', 'Barrelvormen'],
@@ -27,6 +29,7 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/nl/darts/', 'Alle darts vergeleken'],
   ],
   de: [
+    ['/de/darts-wm/', 'Darts-WM: Spielplan'],
     ['/de/welcher-dart-passt-zu-mir/', 'Welcher Dart passt zu mir?'],
     ['/de/welches-dartgewicht/', 'Dartgewicht'],
     ['/de/barrelformen-erklaert/', 'Barrelformen'],

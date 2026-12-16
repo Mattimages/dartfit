@@ -24,7 +24,8 @@ export type PageKey =
   | 'steelsoft'
   | 'size'
   | 'care'
-  | 'board';
+  | 'board'
+  | 'wc';
 
 export interface Section {
   /** Phrased the way people ask it, so it can be quoted as the answer. */
