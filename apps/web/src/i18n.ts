@@ -100,7 +100,6 @@ const nl = {
     'Met een pasje in beeld meten we je hand in echte millimeters, en dan kloppen je matches een stuk beter.',
   'scan.nocard.go': 'Toch verder zonder pasje',
   'scan.start': 'Start de scan',
-  'scan.go.sub': 'Gratis · het beeld blijft op je telefoon',
   'scan.extra': 'Heb je een pasje bij de hand? Leg het naast je hand, dan meten we nog nauwkeuriger.',
   'scan.extra.btn': 'Scan met pasje',
   'scan.vf.addcard': '+ Pasje erbij (nauwkeuriger)',
@@ -323,7 +322,7 @@ const nl = {
 
   'save.title': 'Zullen we deze fit voor je bewaren?',
   'save.sub':
-    'Vul je e-mail in, dan hoef je je hand nooit meer opnieuw te meten, en hoor je als er een dart uitkomt die nog beter past.',
+    'Dan staat je fit altijd klaar en hoef je je hand nooit meer opnieuw te meten.',
   'save.email': 'E-mailadres',
   'save.name': 'Naam van deze fit',
   'save.name.ph': 'Bijvoorbeeld Mijn nieuwe darts',
@@ -658,8 +657,6 @@ const nl = {
   'region.close': 'Sluiten',
   'fit.pThrow': 'Jouw worp',
   'fit.est': 'geschat uit lengte',
-  'land.note':
-    'Het is gratis, het duurt ongeveer een minuut, je hoeft niets te downloaden, je foto blijft op je telefoon en we vergelijken {n} echte darts.',
   'shelf.line': 'Een {shape} barrel van {w} gram met {grip}, fijn voor {hold}.',
   'shelf.grip.1': 'een gladde afwerking',
   'shelf.grip.2': 'lichte ringen',
@@ -806,7 +803,6 @@ const en: Record<Key, string> = {
     'With a card in the picture we can measure your hand in real millimetres, which makes your matches a good deal more accurate.',
   'scan.nocard.go': 'Carry on without a card',
   'scan.start': 'Start the scan',
-  'scan.go.sub': 'Free · the picture stays on your phone',
   'scan.extra': 'Got a bank card handy? Lay it next to your hand and we’ll measure even more precisely.',
   'scan.extra.btn': 'Scan with a card',
   'scan.vf.addcard': '+ Add a card (more precise)',
@@ -1027,7 +1023,7 @@ const en: Record<Key, string> = {
 
   'save.title': 'Shall we keep this fit for you?',
   'save.sub':
-    'Pop in your email and you’ll never have to measure your hand again, and you can hear about darts that fit you even better.',
+    'Then your fit is always ready, and you never have to measure your hand again.',
   'save.email': 'Email address',
   'save.name': 'Name for this fit',
   'save.name.ph': 'For example My new darts',
@@ -1360,8 +1356,6 @@ const en: Record<Key, string> = {
   'region.close': 'Close',
   'fit.pThrow': 'Your throw',
   'fit.est': 'estimated from height',
-  'land.note':
-    'It’s free, it takes about a minute, there’s no app to download, your photo never leaves your phone, and we compare {n} real darts.',
   'shelf.line': 'A {w} g {shape} barrel with {grip}, which suits {hold}.',
   'shelf.grip.1': 'a smooth finish',
   'shelf.grip.2': 'a light ring grip',

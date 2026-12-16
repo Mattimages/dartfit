@@ -177,12 +177,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   const cardBtn = h('button', { class: 'btn ghost', type: 'button' }, t('scan.extra.btn'));
   cardBtn.addEventListener('click', () => void startCamera(true));
   const photoIntro = h('label', { class: 'btn link', for: 'photo' }, t('scan.photo'));
-  const startRow = h(
-    'div',
-    { class: 'stack scan-start' },
-    startBtn,
-    h('p', { class: 'scan-start-sub' }, t('scan.go.sub')),
-  );
+  const startRow = h('div', { class: 'stack scan-start' }, startBtn);
   const extra = h(
     'div',
     { class: 'scan-extra' },

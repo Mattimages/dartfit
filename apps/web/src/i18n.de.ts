@@ -36,7 +36,6 @@ export const de: Partial<Record<Key, string>> = {
     'Mit einer Karte im Bild messen wir deine Hand in echten Millimetern, und dann passen deine Treffer ein gutes Stück genauer.',
   'scan.nocard.go': 'Ohne Karte weitermachen',
   'scan.start': 'Scan starten',
-  'scan.go.sub': 'Kostenlos · das Bild bleibt auf deinem Handy',
   'scan.extra': 'Hast du eine Karte zur Hand? Leg sie neben deine Hand, dann messen wir noch genauer.',
   'scan.extra.btn': 'Mit Karte scannen',
   'scan.vf.addcard': '+ Karte dazu (genauer)',
@@ -430,7 +429,7 @@ export const de: Partial<Record<Key, string>> = {
   'share.result': 'Mein Ergebnis teilen',
   'save.title': 'Sollen wir diesen Fit für dich speichern?',
   'save.sub':
-    'Gib deine E-Mail-Adresse ein, dann musst du deine Hand nie wieder messen und erfährst, wenn ein Dart herauskommt, der noch besser passt.',
+    'Dann ist dein Fit jederzeit bereit, und du musst deine Hand nie wieder messen.',
   'save.email': 'E-Mail-Adresse',
   'save.name': 'Name für diesen Fit',
   'save.name.ph': 'Zum Beispiel Meine neuen Darts',
@@ -509,8 +508,6 @@ export const de: Partial<Record<Key, string>> = {
   'region.close': 'Schließen',
   'fit.pThrow': 'Dein Wurf',
   'fit.est': 'aus Größe geschätzt',
-  'land.note':
-    'Es ist kostenlos, dauert etwa eine Minute, du musst nichts herunterladen, dein Foto bleibt auf deinem Handy, und wir vergleichen {n} echte Darts.',
   'shelf.line': 'Ein {shape} Barrel mit {w} g und {grip}, gut für {hold}.',
   'shelf.grip.1': 'glatter Oberfläche',
   'shelf.grip.2': 'leichter Ringrändelung',

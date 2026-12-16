@@ -5223,10 +5223,6 @@ a.card {
   line-height: 1.55;
   max-width: 34rem;
 }
-.land-note {
-  margin: 0;
-  color: var(--ink-2);
-}
 .shelf-line {
   margin: 0.25rem 0 0;
   color: var(--ink-2);
@@ -5280,12 +5276,6 @@ a.card {
   text-align: center;
 }
 /* No card by default (owner, 12 Dec): one start button, then the pasje as an optional extra. */
-.scan-start-sub {
-  margin: 0;
-  text-align: center;
-  color: var(--ink-2);
-  font-size: 0.88rem;
-}
 .scan-extra {
   display: grid;
   gap: var(--s2);
