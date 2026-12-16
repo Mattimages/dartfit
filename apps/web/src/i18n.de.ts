@@ -22,7 +22,7 @@ export const de: Partial<Record<Key, string>> = {
   'home.how3': 'Deinen Match bekommen',
   'home.how3.s': 'Plus der Profi, der denselben Typ wirft.',
 
-  'scan.title': 'Lass uns deine Hand messen',
+  'scan.title': 'Finde heraus, welche Darts zu deiner Hand passen',
   'scan.setup':
     'Leg eine Bankkarte auf den Tisch, deine Hand flach direkt darunter mit leicht gespreizten Fingern, und halte dein Handy gerade darüber, damit beides ins Bild passt.',
   'scan.camera': 'Kamera starten',
@@ -254,7 +254,7 @@ export const de: Partial<Record<Key, string>> = {
   'land.shelf.all': 'Alle {n} Darts ansehen',
   'land.end.title': 'Lust, deine nächsten Lieblingsdarts zu finden?',
   'land.end.sub':
-    'Es dauert etwa eine Minute, ist komplett kostenlos, und für deine Treffer brauchst du kein Konto.',
+    'In einer Minute weißt du, welche Darts dir in der Hand liegen und welcher Profi so wirft wie du.',
   'media.model': 'Modell',
   'media.photo': 'Foto',
   'media.match': 'Modellvergleich',
@@ -471,14 +471,15 @@ export const de: Partial<Record<Key, string>> = {
     'Der Spieler hat die Messung gemacht. Das ist der Dart, der am besten passt; du kannst ihn hier direkt ansehen.',
   'shared.you': 'Welcher Dart passt zu dir?',
   'gift.title': 'Darts als Geschenk?',
-  'gift.send.title': 'Lade die Person zum Messen ein',
+  'gift.send.title': 'Willst du es ganz genau wissen?',
   'gift.send.sub':
-    'Schick einen Link, mit dem die Person ihre eigene Hand misst. Das ist am genauesten, verrät aber schon ein bisschen.',
+    'Dann misst die Person über einen Link von dir die eigene Hand, und du bekommst den besten Treffer zurück. Ein bisschen verrät das allerdings.',
   'gift.send.make': 'Link erstellen',
   'gift.send.text': 'Hi! Mach diese kurze Messung, dann weiß ich, welcher Dart zu dir passt:',
-  'gift.self.title': 'Selbst schätzen',
-  'gift.self.sub': 'Gib Größe, Handtyp und Wurf des Spielers ein, dann bleibt es eine schöne Überraschung.',
-  'gift.self.go': 'Selbst schätzen',
+  'gift.self.title': 'Lass es eine Überraschung bleiben',
+  'gift.self.sub':
+    'In einer Minute weißt du, welche Darts ihm oder ihr in der Hand liegen, und die Person merkt nichts davon.',
+  'gift.self.go': 'Passende Darts finden',
   'gift.banner':
     'Jemand möchte wissen, welcher Dart zu dir passt. Mach die Messung; am Ende schickst du das Ergebnis zurück.',
   'gift.banner.named':

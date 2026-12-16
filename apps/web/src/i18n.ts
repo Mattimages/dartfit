@@ -68,7 +68,7 @@ const nl = {
   'land.shelf.all': 'Alle {n} darts',
   'land.end.title': 'Zin om je nieuwe lievelingsdarts te vinden?',
   'land.end.sub':
-    'Het duurt ongeveer een minuut, het is helemaal gratis en je hebt geen account nodig om je matches te zien.',
+    'Over een minuut weet je welke darts in je hand liggen, en welke prof net zo gooit als jij.',
   'home.title': 'Vind de dart die bij je hand past.',
   'home.lead': 'Scan je hand met je telefoon. Wij vergelijken {n} echte darts.',
   'home.start': 'Scan mijn hand',
@@ -87,7 +87,7 @@ const nl = {
   'home.how2': 'Tik 9 antwoorden',
   'home.how3': 'Krijg je match',
 
-  'scan.title': 'We gaan je hand meten',
+  'scan.title': 'Ontdek welke darts bij je hand passen',
   'scan.setup':
     'Leg een pasje op tafel, leg je hand er plat onder met je vingers een beetje uit elkaar, en houd je telefoon recht erboven zodat allebei in beeld zijn.',
   'scan.camera': 'Start camera',
@@ -617,15 +617,15 @@ const nl = {
     'De speler heeft de meting gedaan. Dit is de dart die er het best bij past; je kunt hem hier meteen bekijken.',
   'shared.you': 'Welke dart past bij jou?',
   'gift.title': 'Darts als cadeau?',
-  'gift.send.title': 'Nodig de persoon uit',
+  'gift.send.title': 'Wil je het precies weten?',
   'gift.send.sub':
-    'Stuur een link waarmee de persoon zelf meet, dat is het preciest maar verklapt wel een beetje.',
+    'Dan meet diegene zelf, via een link van jou, en krijg jij de beste match terug. Alleen verklapt dat wel een beetje.',
   'gift.send.make': 'Maak de link',
   'gift.send.text': 'Hoi! Doe deze korte meting, dan weet ik welke dart bij je past:',
-  'gift.self.title': 'Schat het zelf',
+  'gift.self.title': 'Houd het een verrassing',
   'gift.self.sub':
-    'Vul de lengte, het handtype en de worp van de speler in, dan blijft het een mooie verrassing.',
-  'gift.self.go': 'Zelf schatten',
+    'Je weet binnen een minuut welke darts in zijn of haar hand liggen, en diegene merkt er niets van.',
+  'gift.self.go': 'Vind de passende darts',
   'gift.banner':
     'Iemand wil weten welke dart bij je past. Doe de meting; aan het eind stuur je het resultaat terug.',
   'gift.banner.named':
@@ -772,7 +772,7 @@ const en: Record<Key, string> = {
   'land.shelf.all': 'See all {n} darts',
   'land.end.title': 'Fancy finding your next favourite darts?',
   'land.end.sub':
-    'It takes about a minute, it’s completely free, and you don’t need an account to see your matches.',
+    'In a minute you’ll know which darts sit right in your hand, and which pro throws like you.',
   'home.title': 'Find the dart that fits your hand.',
   'home.lead': 'Scan your hand with your phone. We compare {n} real darts.',
   'home.start': 'Scan my hand',
@@ -791,7 +791,7 @@ const en: Record<Key, string> = {
   'home.how2': 'Tap 9 answers',
   'home.how3': 'Get your match',
 
-  'scan.title': 'Let’s measure your hand',
+  'scan.title': 'Discover which darts suit your hand',
   'scan.setup':
     'Lay a bank card on the table, put your hand flat just below it with your fingers slightly apart, and hold your phone straight above so both fit in the picture.',
   'scan.camera': 'Start camera',
@@ -1318,14 +1318,15 @@ const en: Record<Key, string> = {
     'The player did the measuring. This is the dart that fits best; you can look it up right here.',
   'shared.you': 'Which dart fits you?',
   'gift.title': 'Buying darts as a present?',
-  'gift.send.title': 'Invite them to measure',
+  'gift.send.title': 'Want to know exactly?',
   'gift.send.sub':
-    'Send them a link so they measure their own hand, which is the most precise way but does give the game away a little.',
+    'Then they measure their own hand through a link from you, and you get the best match back. It does give the game away a little.',
   'gift.send.make': 'Make the link',
   'gift.send.text': 'Hi! Do this quick measurement so I know which dart fits you:',
-  'gift.self.title': 'Estimate it yourself',
-  'gift.self.sub': 'Fill in their height, hand type and throw, and it stays a lovely surprise.',
-  'gift.self.go': 'Estimate it myself',
+  'gift.self.title': 'Keep it a surprise',
+  'gift.self.sub':
+    'Within a minute you know which darts sit right in their hand, and they won’t notice a thing.',
+  'gift.self.go': 'Find the darts that fit them',
   'gift.banner':
     'Someone wants to know which dart fits you. Do the measuring; at the end you send the result back.',
   'gift.banner.named':
