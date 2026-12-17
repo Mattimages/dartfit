@@ -179,10 +179,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-17', slot: 'aft', round: 'R1',
     matches: [
-      m('Mensur Suljovic', 'Stef Kosters'),
-      m('Ritchie Edhouse', 'Darius Labanauskas'),
-      m('Dirk van Duijvenbode', 'Rudie van Staden'),
-      m('Stephen Bunting', 'Motomu Sakai'),
+      m('Mensur Suljovic', 'Stef Kosters', [3, 0], [88.2, 81.74]),
+      m('Ritchie Edhouse', 'Darius Labanauskas', [3, 1], [92.25, 88.36]),
+      m('Dirk van Duijvenbode', 'Rudie van Staden', [3, 1], [88.92, 88.83]),
+      m('Stephen Bunting', 'Motomu Sakai', [3, 0], [86.2, 82.87]),
     ],
   },
   {
@@ -234,14 +234,16 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Six days in, 40 of the 64 first-round matches are done and five seeds are out: Menzies, Dobey, Clayton, Wade and Rock. Luke Humphries opened with a 3-0 win over Owen Bates, and Niko Springer won at Ally Pally for the first time. Today Stephen Bunting plays Motomu Sakai, and tonight third seed Gerwyn Price faces Raymond Smith.',
-  nl: 'Na zes dagen zijn 40 van de 64 eersterondepartijen gespeeld en liggen vijf geplaatste spelers eruit: Menzies, Dobey, Clayton, Wade en Rock. Luke Humphries begon met 3-0 tegen Owen Bates, en Niko Springer won voor het eerst op Ally Pally. Vandaag speelt Stephen Bunting tegen Motomu Sakai, en vanavond treft de als derde geplaatste Gerwyn Price Raymond Smith.',
-  de: 'Nach sechs Tagen sind 40 der 64 Erstrundenspiele gespielt, und fünf Gesetzte sind raus: Menzies, Dobey, Clayton, Wade und Rock. Luke Humphries startete mit 3:0 gegen Owen Bates, und Niko Springer gewann zum ersten Mal im Ally Pally. Heute spielt Stephen Bunting gegen Motomu Sakai, und am Abend trifft der an drei gesetzte Gerwyn Price auf Raymond Smith.',
+  en: 'After the first session of day seven, 44 of the 64 first-round matches are done and five seeds are out: Menzies, Dobey, Clayton, Wade and Rock. Stephen Bunting beat Motomu Sakai 3-0, and Dirk van Duijvenbode set up an all-Dutch match with Raymond van Barneveld. Tonight third seed Gerwyn Price faces Raymond Smith.',
+  nl: 'Na de middagsessie van dag zeven zijn 44 van de 64 eersterondepartijen gespeeld en liggen vijf geplaatste spelers eruit: Menzies, Dobey, Clayton, Wade en Rock. Stephen Bunting won met 3-0 van Motomu Sakai, en Dirk van Duijvenbode treft na 3-1 tegen Van Staden Raymond van Barneveld. Vanavond speelt de als derde geplaatste Gerwyn Price tegen Raymond Smith.',
+  de: 'Nach der Nachmittagssession von Tag sieben sind 44 der 64 Erstrundenspiele gespielt, und fünf Gesetzte sind raus: Menzies, Dobey, Clayton, Wade und Rock. Stephen Bunting schlug Motomu Sakai 3:0, und Dirk van Duijvenbode trifft nach einem 3:1 gegen Van Staden auf Raymond van Barneveld. Am Abend spielt der an drei gesetzte Gerwyn Price gegen Raymond Smith.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Thu 17 Dec: Ritchie Edhouse lost the first set to Darius Labanauskas, then won nine legs in a row to win 3-1. His 92.25 average was the best of the afternoon.',
+    'Thu 17 Dec: Dirk van Duijvenbode beat debutant Rudie van Staden 3-1 with finishes of 120, 105 and 129 and meets Raymond van Barneveld next. Stephen Bunting beat Motomu Sakai 3-0 and plays Lukas Wenig.',
     'Wed 16 Dec: at his third World Championship, Niko Springer won his first match at Ally Pally, coming from 2-1 down to beat Tom Bissell 3-2 and taking the deciding set 5-3 in legs (91.25 average to 84.55).',
     'Wed 16 Dec: Raymond van Barneveld, 59, beat Gemma Hayter 3-1 to end a run of seven lost televised matches. Hayter took the second set with a 135 checkout, then lost the next six legs.',
     'Wed 16 Dec: Adam Gawlas beat 13th seed Josh Rock 3-1, averaging 89.90 to 86.97 and hitting six 180s to three. Rock is the fifth seed to go out in round one.',
@@ -249,9 +251,10 @@ export const STORIES: Record<Lang, string[]> = {
     'Tue 15 Dec: Joe Hunt, ranked in the eighties and playing his first World Championship, beat fifth seed Jonny Clayton 3-2. Archie Self, 17, beat Cristo Reyes 3-1, so the two debutants meet in round two.',
     'Tue 15 Dec: Ryan Searle and Tom Sykes threw 21 maximums between them, a first-round record. Searle won 3-2 in a sudden-death leg, checking out 81 on the bull.',
     'Mon 14 Dec: Michael Smith averaged 105.98 against Brody Klinge, the best average so far.',
-    'Sat 12 Dec: Beau Greaves beat eighth seed James Wade 3-0 with a 94.81 average. She is the second woman to win a match at the PDC World Championship, after Fallon Sherrock.',
   ],
   nl: [
+    'Do 17 dec: Ritchie Edhouse verloor de eerste set van Darius Labanauskas, won daarna negen legs op rij en ging met 3-1 door. Zijn 92,25 gemiddeld was het beste van de middag.',
+    'Do 17 dec: Dirk van Duijvenbode versloeg debutant Rudie van Staden met 3-1, met finishes van 120, 105 en 129, en treft nu Raymond van Barneveld. Stephen Bunting won met 3-0 van Motomu Sakai en speelt tegen Lukas Wenig.',
     'Wo 16 dec: Niko Springer won bij zijn derde WK zijn eerste partij op Ally Pally. Hij kwam terug van 2-1 achter, versloeg Tom Bissell met 3-2 en won de beslissende set met 5-3 in legs (91,25 tegen 84,55 gemiddeld).',
     'Wo 16 dec: de 59-jarige Raymond van Barneveld versloeg Gemma Hayter met 3-1 en maakte zo een eind aan een reeks van zeven verloren tv-partijen. Hayter won de tweede set met een finish van 135, maar verloor daarna zes legs op rij.',
     'Wo 16 dec: Adam Gawlas versloeg de als dertiende geplaatste Josh Rock met 3-1, met 89,90 tegen 86,97 gemiddeld en zes keer 180 tegen drie. Rock is de vijfde geplaatste speler die in de eerste ronde sneuvelt.',
@@ -259,9 +262,10 @@ export const STORIES: Record<Lang, string[]> = {
     'Di 15 dec: Joe Hunt, nummer tachtig-zoveel van de wereld en debutant op het WK, versloeg de als vijfde geplaatste Jonny Clayton met 3-2. De 17-jarige Archie Self won met 3-1 van Cristo Reyes, dus de twee debutanten treffen elkaar in de tweede ronde.',
     'Di 15 dec: Ryan Searle en Tom Sykes gooiden samen 21 keer 180, een record voor de eerste ronde. Searle won met 3-2 in een sudden-death-leg, met 81 uit op de bull.',
     'Ma 14 dec: Michael Smith gooide 105,98 gemiddeld tegen Brody Klinge, het hoogste gemiddelde tot nu toe.',
-    'Za 12 dec: Beau Greaves versloeg de als achtste geplaatste James Wade met 3-0 en 94,81 gemiddeld. Ze is na Fallon Sherrock de tweede vrouw die een partij wint op het PDC-WK.',
   ],
   de: [
+    'Do 17. Dez.: Ritchie Edhouse verlor den ersten Satz gegen Darius Labanauskas, gewann dann neun Legs in Folge und siegte 3:1. Sein Schnitt von 92,25 war der beste des Nachmittags.',
+    'Do 17. Dez.: Dirk van Duijvenbode schlug Debütant Rudie van Staden 3:1, mit Finishes von 120, 105 und 129, und trifft nun auf Raymond van Barneveld. Stephen Bunting schlug Motomu Sakai 3:0 und spielt gegen Lukas Wenig.',
     'Mi 16. Dez.: Bei seiner dritten WM gewann Niko Springer sein erstes Spiel im Ally Pally. Er drehte ein 1:2 gegen Tom Bissell zum 3:2 und holte den Entscheidungssatz mit 5:3 Legs (Schnitt 91,25 zu 84,55).',
     'Mi 16. Dez.: Der 59-jährige Raymond van Barneveld schlug Gemma Hayter 3:1 und beendete eine Serie von sieben verlorenen TV-Spielen. Hayter holte den zweiten Satz mit einem 135er-Finish, verlor dann aber sechs Legs in Folge.',
     'Mi 16. Dez.: Adam Gawlas schlug den an 13 gesetzten Josh Rock 3:1, mit einem Schnitt von 89,90 zu 86,97 und sechs 180ern zu drei. Rock ist der fünfte Gesetzte, der in Runde eins ausscheidet.',
@@ -269,7 +273,6 @@ export const STORIES: Record<Lang, string[]> = {
     'Di 15. Dez.: Joe Hunt, in der Weltrangliste in den Achtzigern und zum ersten Mal bei der WM, schlug den an fünf gesetzten Jonny Clayton 3:2. Der 17-jährige Archie Self gewann 3:1 gegen Cristo Reyes, die beiden Debütanten treffen in Runde zwei aufeinander.',
     'Di 15. Dez.: Ryan Searle und Tom Sykes warfen zusammen 21 Mal die 180, ein Rekord für die erste Runde. Searle gewann 3:2 im Sudden-Death-Leg, mit 81 Rest auf dem Bull gecheckt.',
     'Mo 14. Dez.: Michael Smith spielte gegen Brody Klinge einen Schnitt von 105,98, den besten bisher.',
-    'Sa 12. Dez.: Beau Greaves schlug den an acht gesetzten James Wade 3:0 mit einem Schnitt von 94,81. Nach Fallon Sherrock ist sie die zweite Frau, die ein Spiel bei der PDC-WM gewinnt.',
   ],
 };
 
@@ -301,6 +304,18 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Flashscore: Humphries humbles Bates as Barney gets past Hayter',
     'https://www.flashscore.com/news/humphries-humbles-bates-as-barney-gets-past-hayter-at-alexandra-palace/xzDKwjee/',
+  ],
+  [
+    'Darts News: World Darts Championship 2027 results, schedule and draw',
+    'https://dartsnews.com/pdc/pdc-world-darts-championship-2027-results-schedule-draw-and-format',
+  ],
+  [
+    'Darts World: Bunting sees off Sakai to make Ally Pally second round',
+    'https://dartsworld.com/2026/12/bunting-sees-off-sakai-to-make-ally-pally-second-round/',
+  ],
+  [
+    'NOS: Wisselvallige Van Duijvenbode wint op WK en treft Van Barneveld',
+    'https://nos.nl/artikel/2644357-wisselvallige-van-duijvenbode-wint-op-wk-en-treft-van-barneveld-kosters-verliest-bij-debuut',
   ],
   [
     'dartn.de: Niko Springer siegt in der Verlängerung',
