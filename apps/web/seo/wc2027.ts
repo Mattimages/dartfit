@@ -197,10 +197,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-18', slot: 'aft', round: 'R1',
     matches: [
-      m('Brendan Dolan', 'Ryuta Arihara'),
-      m('Ryan Joyce', 'Leon Weber'),
-      m('Peter Wright', 'Henry Coates'),
-      m('Martin Schindler', 'Mario Vandenbogaerde'),
+      m('Brendan Dolan', 'Ryuta Arihara', [2, 3], [91.28, 90.99]),
+      m('Ryan Joyce', 'Leon Weber', [3, 2], [89.49, 81.87]),
+      m('Peter Wright', 'Henry Coates', [1, 3], [89, 99.17]),
+      m('Martin Schindler', 'Mario Vandenbogaerde', [3, 1], [95.98, 86.41]),
     ],
   },
   {
@@ -230,49 +230,64 @@ export const SESSIONS: Session[] = [
       m('Luke Woodhouse', 'Ben Robb'),
     ],
   },
+  {
+    date: '2026-12-20', slot: 'aft', round: 'R2',
+    matches: [
+      m('Cor Dekker', 'Ian White'),
+      m('Andrew Gilding', 'Haruki Muramatsu'),
+      m('Jack Drayton', 'Jeffrey de Graaf'),
+      m('Joe Cullen', 'Scott Williams'),
+    ],
+  },
+  {
+    date: '2026-12-20', slot: 'eve', round: 'R2',
+    matches: [
+      m('Kevin Doets', 'Connor Scutt'),
+      m('Beau Greaves', 'Gabriel Clemens'),
+      m('Luke Littler', 'Adam Sevada'),
+      m('Jermaine Wattimena', 'Ricky Evans'),
+    ],
+  },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Third seed Gerwyn Price is out: Raymond Smith beat him 3-2 on Thursday night, the biggest upset so far. After seven days, 48 of the 64 first-round matches are done and six seeds have gone, with Menzies, Dobey, Clayton, Wade and Rock the others. On Friday evening sixth seed Michael van Gerwen starts against Jose Marques.',
-  nl: 'De als derde geplaatste Gerwyn Price ligt eruit: Raymond Smith versloeg hem donderdagavond met 3-2, de grootste verrassing tot nu toe. Na zeven dagen zijn 48 van de 64 eersterondepartijen gespeeld en zijn zes geplaatste spelers uitgeschakeld, ook Menzies, Dobey, Clayton, Wade en Rock. Vrijdagavond begint Michael van Gerwen tegen Jose Marques.',
-  de: 'Der an drei gesetzte Gerwyn Price ist raus: Raymond Smith schlug ihn am Donnerstagabend 3:2, die größte Überraschung bisher. Nach sieben Tagen sind 48 der 64 Erstrundenspiele gespielt, und sechs Gesetzte sind ausgeschieden, darunter auch Menzies, Dobey, Clayton, Wade und Rock. Am Freitagabend startet Michael van Gerwen gegen Jose Marques.',
+  en: 'Two-time champion Peter Wright is out: debutant Henry Coates, 20, beat him 3-1 on Friday afternoon with a 99.17 average and now meets Gian van Veen. With 52 of the 64 first-round matches played, six seeds have gone, Gerwyn Price the highest. Michael van Gerwen starts on Friday evening, and Luke Littler returns on Sunday evening.',
+  nl: 'Tweevoudig wereldkampioen Peter Wright ligt eruit: de 20-jarige debutant Henry Coates versloeg hem vrijdagmiddag met 3-1, met 99,17 gemiddeld, en treft nu Gian van Veen. Na 52 van de 64 eersterondepartijen zijn zes geplaatste spelers uitgeschakeld, met Gerwyn Price als hoogste. Vrijdagavond begint Michael van Gerwen, en zondagavond speelt Luke Littler weer.',
+  de: 'Der zweimalige Weltmeister Peter Wright ist raus: Der 20-jährige Debütant Henry Coates schlug ihn am Freitagnachmittag 3:1, mit einem Schnitt von 99,17, und trifft nun auf Gian van Veen. Nach 52 von 64 Erstrundenspielen sind sechs Gesetzte ausgeschieden, Gerwyn Price als höchster. Am Freitagabend startet Michael van Gerwen, am Sonntagabend spielt Luke Littler wieder.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Fri 18 Dec: Henry Coates, a 20-year-old part-time butcher, knocked out two-time world champion Peter Wright 3-1 on his Ally Pally debut. He averaged 99.17 to 89.00, hit four 180s and a 160 checkout, and won the last set 3-0 in legs. He meets second seed Gian van Veen next.',
+    'Fri 18 Dec: 12th seed Martin Schindler lost the first set to Mario Vandenbogaerde, then won 3-1 with a 95.98 average and six 180s to one. He is the fifth German in round two, where he plays Karel Sedlacek.',
+    'Fri 18 Dec: German debutant Leon Weber led Ryan Joyce 2-0 in sets and missed two darts to win the match. Joyce, the 27th seed, won nine of the last eleven legs and finished the job with a 147 checkout.',
+    'Fri 18 Dec: Ryuta Arihara beat Brendan Dolan 3-2 on his Ally Pally debut, 6-5 in a sudden-death leg after more than an hour and a half. He also took out 147 and now meets Niko Springer.',
     'Thu 17 Dec: Raymond Smith knocked out third seed Gerwyn Price 3-2, the highest seed to fall so far. The Australian came from a set down twice, hit eight 180s to three and averaged 92.52 to 90.11. He meets Alan Soutar next.',
     'Thu 17 Dec: Ricky Evans checked out 170, the highest finish there is, in a 3-0 win over Darryl Pilgrim. He plays Jermaine Wattimena next, who beat Jesus Salate 3-0 with a 91.94 average and a 119 finish.',
     'Thu 17 Dec: German debutant Paul Krohne led Bradley Brooks 2-0 in sets, with a 167 checkout along the way. Brooks then won seven legs in a row on his way to a 3-2 win, his first at Ally Pally, and faces Luke Humphries.',
     'Thu 17 Dec: Ritchie Edhouse lost the first set to Darius Labanauskas, then won nine legs in a row to win 3-1. His 92.25 average was the best of the afternoon.',
-    'Thu 17 Dec: Dirk van Duijvenbode beat debutant Rudie van Staden 3-1 with finishes of 120, 105 and 129 and meets Raymond van Barneveld next. Stephen Bunting beat Motomu Sakai 3-0 and plays Lukas Wenig.',
-    'Wed 16 Dec: at his third World Championship, Niko Springer won his first match at Ally Pally, coming from 2-1 down to beat Tom Bissell 3-2 and taking the deciding set 5-3 in legs (91.25 average to 84.55).',
-    'Wed 16 Dec: Raymond van Barneveld, 59, beat Gemma Hayter 3-1 to end a run of seven lost televised matches. Hayter took the second set with a 135 checkout, then lost the next six legs.',
-    'Wed 16 Dec: Adam Gawlas beat 13th seed Josh Rock 3-1, averaging 89.90 to 86.97 and hitting six 180s to three. Rock is the fifth seed to go out in round one.',
-    'Wed 16 Dec: Rob Owen averaged 104.01 in a 3-0 win over David Cameron, with five 180s and a 156 checkout, the second-best average so far. He meets seventh seed Ross Smith next.',
   ],
   nl: [
+    'Vr 18 dec: Henry Coates, 20 jaar en parttime slager, schakelde bij zijn debuut op Ally Pally tweevoudig wereldkampioen Peter Wright met 3-1 uit. Hij gooide 99,17 tegen 89,00 gemiddeld, vier keer 180 en een finish van 160, en won de laatste set met 3-0 in legs. Hij treft nu de als tweede geplaatste Gian van Veen.',
+    'Vr 18 dec: de als twaalfde geplaatste Martin Schindler verloor de eerste set van Mario Vandenbogaerde, maar won daarna met 3-1, met 95,98 gemiddeld en zes keer 180 tegen één. Hij is de vijfde Duitser in de tweede ronde en speelt daar tegen Karel Sedlacek.',
+    'Vr 18 dec: de Duitse debutant Leon Weber stond met 2-0 in sets voor tegen Ryan Joyce en miste twee pijlen voor de partij. De als 27e geplaatste Joyce won negen van de laatste elf legs en maakte het af met een finish van 147.',
+    'Vr 18 dec: Ryuta Arihara versloeg Brendan Dolan bij zijn debuut op Ally Pally met 3-2, na ruim anderhalf uur en met 6-5 in een sudden-death-leg. Hij gooide ook 147 uit en treft nu Niko Springer.',
     'Do 17 dec: Raymond Smith schakelde de als derde geplaatste Gerwyn Price met 3-2 uit, de hoogst geplaatste speler die tot nu toe verloor. De Australiër kwam twee keer terug van een set achterstand, gooide acht keer 180 tegen drie en 92,52 tegen 90,11 gemiddeld. Hij treft nu Alan Soutar.',
     'Do 17 dec: Ricky Evans gooide 170 uit, de hoogst mogelijke finish, bij zijn 3-0 tegen Darryl Pilgrim. Hij speelt nu tegen Jermaine Wattimena, die met 3-0 won van Jesus Salate, met 91,94 gemiddeld en een finish van 119.',
     'Do 17 dec: de Duitse debutant Paul Krohne stond met 2-0 in sets voor tegen Bradley Brooks, onder meer dankzij een finish van 167. Brooks won daarna zeven legs op rij en ging met 3-2 door, zijn eerste zege op Ally Pally. Hij treft nu Luke Humphries.',
     'Do 17 dec: Ritchie Edhouse verloor de eerste set van Darius Labanauskas, won daarna negen legs op rij en ging met 3-1 door. Zijn 92,25 gemiddeld was het beste van de middag.',
-    'Do 17 dec: Dirk van Duijvenbode versloeg debutant Rudie van Staden met 3-1, met finishes van 120, 105 en 129, en treft nu Raymond van Barneveld. Stephen Bunting won met 3-0 van Motomu Sakai en speelt tegen Lukas Wenig.',
-    'Wo 16 dec: Niko Springer won bij zijn derde WK zijn eerste partij op Ally Pally. Hij kwam terug van 2-1 achter, versloeg Tom Bissell met 3-2 en won de beslissende set met 5-3 in legs (91,25 tegen 84,55 gemiddeld).',
-    'Wo 16 dec: de 59-jarige Raymond van Barneveld versloeg Gemma Hayter met 3-1 en maakte zo een eind aan een reeks van zeven verloren tv-partijen. Hayter won de tweede set met een finish van 135, maar verloor daarna zes legs op rij.',
-    'Wo 16 dec: Adam Gawlas versloeg de als dertiende geplaatste Josh Rock met 3-1, met 89,90 tegen 86,97 gemiddeld en zes keer 180 tegen drie. Rock is de vijfde geplaatste speler die in de eerste ronde sneuvelt.',
-    'Wo 16 dec: Rob Owen gooide 104,01 gemiddeld bij 3-0 tegen David Cameron, met vijf keer 180 en een finish van 156, het op één na hoogste gemiddelde tot nu toe. Hij treft nu de als zevende geplaatste Ross Smith.',
   ],
   de: [
+    'Fr 18. Dez.: Henry Coates, 20 Jahre alt und Teilzeit-Metzger, warf bei seinem Debüt im Ally Pally den zweimaligen Weltmeister Peter Wright mit 3:1 raus. Er spielte einen Schnitt von 99,17 zu 89,00, warf vier 180er und ein 160er-Finish und gewann den letzten Satz 3:0 nach Legs. Als Nächstes trifft er auf den an zwei gesetzten Gian van Veen.',
+    'Fr 18. Dez.: Der an zwölf gesetzte Martin Schindler verlor den ersten Satz gegen Mario Vandenbogaerde, siegte dann aber 3:1, mit einem Schnitt von 95,98 und sechs 180ern zu einem. Er ist der fünfte Deutsche in Runde zwei und spielt dort gegen Karel Sedlacek.',
+    'Fr 18. Dez.: Der deutsche Debütant Leon Weber führte gegen Ryan Joyce 2:0 nach Sätzen und vergab zwei Matchdarts. Der an 27 gesetzte Joyce gewann neun der letzten elf Legs und machte mit einem 147er-Finish alles klar.',
+    'Fr 18. Dez.: Ryuta Arihara schlug Brendan Dolan bei seinem Debüt im Ally Pally 3:2, nach mehr als anderthalb Stunden und mit 6:5 im Sudden-Death-Leg. Er checkte auch 147 Punkte und trifft nun auf Niko Springer.',
     'Do 17. Dez.: Raymond Smith warf den an drei gesetzten Gerwyn Price mit 3:2 raus, den bisher höchsten Gesetzten, der verlor. Der Australier holte zweimal einen Satzrückstand auf, warf acht 180er zu drei und spielte einen Schnitt von 92,52 zu 90,11. Als Nächstes trifft er auf Alan Soutar.',
     'Do 17. Dez.: Ricky Evans checkte beim 3:0 gegen Darryl Pilgrim 170 Punkte, das höchstmögliche Finish. Nun spielt er gegen Jermaine Wattimena, der Jesus Salate 3:0 schlug, mit einem Schnitt von 91,94 und einem 119er-Finish.',
     'Do 17. Dez.: Der deutsche Debütant Paul Krohne führte gegen Bradley Brooks 2:0 nach Sätzen, auch dank eines 167er-Finishs. Dann gewann Brooks sieben Legs in Folge und siegte 3:2, sein erster Sieg im Ally Pally. Er trifft nun auf Luke Humphries.',
     'Do 17. Dez.: Ritchie Edhouse verlor den ersten Satz gegen Darius Labanauskas, gewann dann neun Legs in Folge und siegte 3:1. Sein Schnitt von 92,25 war der beste des Nachmittags.',
-    'Do 17. Dez.: Dirk van Duijvenbode schlug Debütant Rudie van Staden 3:1, mit Finishes von 120, 105 und 129, und trifft nun auf Raymond van Barneveld. Stephen Bunting schlug Motomu Sakai 3:0 und spielt gegen Lukas Wenig.',
-    'Mi 16. Dez.: Bei seiner dritten WM gewann Niko Springer sein erstes Spiel im Ally Pally. Er drehte ein 1:2 gegen Tom Bissell zum 3:2 und holte den Entscheidungssatz mit 5:3 Legs (Schnitt 91,25 zu 84,55).',
-    'Mi 16. Dez.: Der 59-jährige Raymond van Barneveld schlug Gemma Hayter 3:1 und beendete eine Serie von sieben verlorenen TV-Spielen. Hayter holte den zweiten Satz mit einem 135er-Finish, verlor dann aber sechs Legs in Folge.',
-    'Mi 16. Dez.: Adam Gawlas schlug den an 13 gesetzten Josh Rock 3:1, mit einem Schnitt von 89,90 zu 86,97 und sechs 180ern zu drei. Rock ist der fünfte Gesetzte, der in Runde eins ausscheidet.',
-    'Mi 16. Dez.: Rob Owen spielte beim 3:0 gegen David Cameron einen Schnitt von 104,01, mit fünf 180ern und einem 156er-Finish, der zweitbeste Schnitt bisher. Als Nächstes trifft er auf den an sieben gesetzten Ross Smith.',
   ],
 };
 
@@ -332,5 +347,29 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Dartfreakz: Wattimena eenvoudig door, Raymond Smith stunt tegen Price',
     'https://www.dartfreakz.nl/pdc2/pdc-wk-2027-wattimena-eenvoudig-door-raymond-smith-stunt-tegen-price',
+  ],
+  [
+    'Sky Sports: Henry Coates knocks out two-time world champion Peter Wright',
+    'https://www.skysports.com/darts/news/13625283/world-darts-championship-henry-coates-20-knocks-out-two-time-world-champion-peter-wright-with-sensational-display',
+  ],
+  [
+    'Dartfreakz: Vandenbogaerde en Wright meteen uitgeschakeld',
+    'https://www.dartfreakz.nl/pdc2/vrijdagmiddag-pdc-wk-2027-vandenbogaerde-en-wright-meteen-uitgeschakeld',
+  ],
+  [
+    'Darts News: Wright unable to roll back the years as Coates impresses on debut',
+    'https://dartsnews.com/pdc/live-world-darts-championship-peter-wright-fighting-for-his-future-as-henry-coates-eyes-major-upset',
+  ],
+  [
+    'dartn.de: Weber gibt 2:0-Führung noch aus der Hand',
+    'https://www.dartn.de/news/dart-wm-2027-weber-gibt-20-fuehrung-noch-aus-der-hand/',
+  ],
+  [
+    'Volksstimme: Schindler schafft erste Hürde bei Darts-WM',
+    'https://www.volksstimme.de/panorama/nach-fehlstart-schindler-schafft-erste-hurde-bei-darts-wm-4376755',
+  ],
+  [
+    'Dave: Littler will face Sevada in round two (Sunday order of play)',
+    'https://dave.sport/news/luke-littler-round-two-schedule/',
   ],
 ];
