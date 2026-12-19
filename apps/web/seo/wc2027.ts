@@ -215,10 +215,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-19', slot: 'aft', round: 'R1',
     matches: [
-      m('Richard Veenstra', 'Man Lok Leung'),
-      m('Dave Chisnall', 'Lisa Ashton'),
-      m('Krzysztof Ratajski', 'Jim Long'),
-      m('Danny Noppert', 'Brayden Hall'),
+      m('Richard Veenstra', 'Man Lok Leung', [0, 3], [86.48, 90.23]),
+      m('Dave Chisnall', 'Lisa Ashton', [3, 0], [88.32, 80.43]),
+      m('Krzysztof Ratajski', 'Jim Long', [3, 0], [97.48, 88.33]),
+      m('Danny Noppert', 'Brayden Hall', [3, 2], [93.19, 83.63]),
     ],
   },
   {
@@ -252,42 +252,45 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Michael van Gerwen is through to round two: on Friday evening he beat debutant Jose Marques 3-0 with checkouts of 149 and 160, and he now meets Keane Barry. With 56 of the 64 first-round matches played, six seeds have gone, Gerwyn Price the highest. Round one ends on Saturday, and Luke Littler returns on Sunday evening.',
-  nl: 'Michael van Gerwen staat in de tweede ronde: vrijdagavond versloeg hij debutant Jose Marques met 3-0, met finishes van 149 en 160, en nu treft hij Keane Barry. Na 56 van de 64 eersterondepartijen zijn zes geplaatste spelers uitgeschakeld, met Gerwyn Price als hoogste. Zaterdag eindigt de eerste ronde, en zondagavond speelt Luke Littler weer.',
-  de: 'Michael van Gerwen steht in Runde zwei: Am Freitagabend schlug er den Debütanten Jose Marques 3:0, mit Finishes von 149 und 160, und trifft nun auf Keane Barry. Nach 56 von 64 Erstrundenspielen sind sechs Gesetzte ausgeschieden, Gerwyn Price als höchster. Am Samstag endet die erste Runde, und am Sonntagabend spielt Luke Littler wieder.',
+  en: "Danny Noppert survived a scare on Saturday afternoon: he missed four match darts against Canada's Brayden Hall, then won the deciding set 3-0 in legs, and he now meets Justin Hood. With 60 of the 64 first-round matches played, six seeds have gone, Gerwyn Price the highest. Round one ends tonight, and Luke Littler returns on Sunday evening.",
+  nl: 'Danny Noppert kwam zaterdagmiddag met de schrik vrij: hij miste vier matchdarts tegen de Canadees Brayden Hall, maar won de beslissende set met 3-0 in legs en treft nu Justin Hood. Na 60 van de 64 eersterondepartijen zijn zes geplaatste spelers uitgeschakeld, met Gerwyn Price als hoogste. Vanavond eindigt de eerste ronde, en zondagavond speelt Luke Littler weer.',
+  de: 'Danny Noppert kam am Samstagnachmittag mit dem Schrecken davon: Er vergab vier Matchdarts gegen den Kanadier Brayden Hall, gewann den Entscheidungssatz aber 3:0 nach Legs und trifft nun auf Justin Hood. Nach 60 von 64 Erstrundenspielen sind sechs Gesetzte ausgeschieden, Gerwyn Price als höchster. Heute Abend endet die erste Runde, und am Sonntagabend spielt Luke Littler wieder.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    "Sat 19 Dec: 15th seed Danny Noppert needed five sets to beat Canada's Brayden Hall. He missed four match darts in the fourth set, then opened the decider with a 132 checkout and won it 3-0 in legs. He averaged 93.19 to 83.63 and hit five 180s to one. Next is Justin Hood, who knocked him out last year.",
+    'Sat 19 Dec: 21st seed Krzysztof Ratajski had the best average of the afternoon, 97.48, in a 3-0 win over Jim Long. Long averaged 88.33 and took the second set to a deciding leg, which Ratajski won with a 78 checkout.',
+    'Sat 19 Dec: Man Lok Leung from Hong Kong knocked out Richard Veenstra 3-0, averaging 90.23 to 86.48. Veenstra hit only three of his 13 darts at a double and lost in the first round for the third year in a row, each time to a player from Asia.',
+    'Sat 19 Dec: Dave Chisnall beat Lisa Ashton 3-0 with an 88.32 average to 80.43 and a 105 checkout. Both hit three 180s, but Ashton landed only two of her 12 darts at a double.',
     'Fri 18 Dec: Michael van Gerwen opened with a 3-0 win over Portuguese debutant Jose Marques, but it was closer than it sounds: the first two sets went to a deciding leg. He checked out 102, 149 and 160 and averaged 96.19 to 93.96. Keane Barry is next.',
     'Fri 18 Dec: Keane Barry won the first six legs against Fallon Sherrock, who then hit a 156 checkout to start her comeback. She missed five darts to level at 2-2, and Barry won 3-1 with a 94.46 average to 85.28. Sherrock hit five 180s to his three.',
     "Fri 18 Dec: 29th seed William O'Connor beat Chinese debutant Lihao Wen 3-0 with a 95.53 average, five 180s and a 106 checkout. He plays Ritchie Edhouse in round two.",
     'Fri 18 Dec: Cam Crabtree won a World Championship match for the first time, 3-0 against Mickey Mansell, with two of the three sets decided in the last leg. He averaged 86.80 to 84.27 and meets Ryan Searle next.',
     'Fri 18 Dec: Henry Coates, a 20-year-old part-time butcher, knocked out two-time world champion Peter Wright 3-1 on his Ally Pally debut. He averaged 99.17 to 89.00, hit four 180s and a 160 checkout, and won the last set 3-0 in legs. He meets second seed Gian van Veen next.',
-    'Fri 18 Dec: 12th seed Martin Schindler lost the first set to Mario Vandenbogaerde, then won 3-1 with a 95.98 average and six 180s to one. He is the fifth German in round two, where he plays Karel Sedlacek.',
-    'Fri 18 Dec: German debutant Leon Weber led Ryan Joyce 2-0 in sets and missed two darts to win the match. Joyce, the 27th seed, won nine of the last eleven legs and finished the job with a 147 checkout.',
-    'Fri 18 Dec: Ryuta Arihara beat Brendan Dolan 3-2 on his Ally Pally debut, 6-5 in a sudden-death leg after more than an hour and a half. He also took out 147 and now meets Niko Springer.',
   ],
   nl: [
+    'Za 19 dec: de als vijftiende geplaatste Danny Noppert had vijf sets nodig tegen de Canadees Brayden Hall. Hij miste vier matchdarts in de vierde set, maar opende de beslissende set met een finish van 132 en won die met 3-0 in legs. Hij gooide 93,19 tegen 83,63 gemiddeld en vijf keer 180 tegen één. Nu wacht Justin Hood, die hem vorig jaar uitschakelde.',
+    'Za 19 dec: de als 21e geplaatste Krzysztof Ratajski had met 97,48 het hoogste gemiddelde van de middag en won met 3-0 van Jim Long. Long gooide 88,33 gemiddeld en dwong in de tweede set een beslissende leg af, die Ratajski met een finish van 78 won.',
+    'Za 19 dec: Man Lok Leung uit Hongkong schakelde Richard Veenstra met 3-0 uit, met 90,23 tegen 86,48 gemiddeld. Veenstra raakte maar drie van zijn 13 pijlen op een dubbel en verloor voor het derde jaar op rij in de eerste ronde, telkens van een speler uit Azië.',
+    'Za 19 dec: Dave Chisnall versloeg Lisa Ashton met 3-0, met 88,32 tegen 80,43 gemiddeld en een finish van 105. Ze gooiden allebei drie keer 180, maar Ashton raakte maar twee van haar 12 pijlen op een dubbel.',
     'Vr 18 dec: Michael van Gerwen begon met een 3-0 tegen de Portugese debutant Jose Marques, maar het was spannender dan het klinkt: de eerste twee sets gingen naar een beslissende leg. Hij gooide 102, 149 en 160 uit en haalde 96,19 tegen 93,96 gemiddeld. Nu wacht Keane Barry.',
     'Vr 18 dec: Keane Barry won de eerste zes legs tegen Fallon Sherrock, die daarna met een finish van 156 aan haar inhaalrace begon. Ze miste vijf pijlen voor de 2-2, en Barry won met 3-1, met 94,46 tegen 85,28 gemiddeld. Sherrock gooide vijf keer 180, hij drie keer.',
     "Vr 18 dec: de als 29e geplaatste William O'Connor versloeg de Chinese debutant Lihao Wen met 3-0, met 95,53 gemiddeld, vijf keer 180 en een finish van 106. In de tweede ronde speelt hij tegen Ritchie Edhouse.",
     'Vr 18 dec: Cam Crabtree won voor het eerst een partij op het WK, met 3-0 van Mickey Mansell, waarbij twee van de drie sets pas in de laatste leg werden beslist. Hij gooide 86,80 tegen 84,27 gemiddeld en treft nu Ryan Searle.',
     'Vr 18 dec: Henry Coates, 20 jaar en parttime slager, schakelde bij zijn debuut op Ally Pally tweevoudig wereldkampioen Peter Wright met 3-1 uit. Hij gooide 99,17 tegen 89,00 gemiddeld, vier keer 180 en een finish van 160, en won de laatste set met 3-0 in legs. Hij treft nu de als tweede geplaatste Gian van Veen.',
-    'Vr 18 dec: de als twaalfde geplaatste Martin Schindler verloor de eerste set van Mario Vandenbogaerde, maar won daarna met 3-1, met 95,98 gemiddeld en zes keer 180 tegen één. Hij is de vijfde Duitser in de tweede ronde en speelt daar tegen Karel Sedlacek.',
-    'Vr 18 dec: de Duitse debutant Leon Weber stond met 2-0 in sets voor tegen Ryan Joyce en miste twee pijlen voor de partij. De als 27e geplaatste Joyce won negen van de laatste elf legs en maakte het af met een finish van 147.',
-    'Vr 18 dec: Ryuta Arihara versloeg Brendan Dolan bij zijn debuut op Ally Pally met 3-2, na ruim anderhalf uur en met 6-5 in een sudden-death-leg. Hij gooide ook 147 uit en treft nu Niko Springer.',
   ],
   de: [
+    'Sa 19. Dez.: Der an 15 gesetzte Danny Noppert brauchte fünf Sätze gegen den Kanadier Brayden Hall. Er vergab im vierten Satz vier Matchdarts, eröffnete den Entscheidungssatz dann mit einem 132er-Finish und gewann ihn 3:0 nach Legs. Er spielte einen Schnitt von 93,19 zu 83,63 und warf fünf 180er zu einem. Nun wartet Justin Hood, der ihn im Vorjahr ausschaltete.',
+    'Sa 19. Dez.: Der an 21 gesetzte Krzysztof Ratajski spielte mit 97,48 den besten Schnitt des Nachmittags und schlug Jim Long 3:0. Long kam auf 88,33 und erzwang im zweiten Satz ein Entscheidungsleg, das Ratajski mit einem 78er-Finish gewann.',
+    'Sa 19. Dez.: Man Lok Leung aus Hongkong warf Richard Veenstra mit 3:0 raus, mit einem Schnitt von 90,23 zu 86,48. Veenstra traf nur drei seiner 13 Darts auf ein Doppel und verlor zum dritten Mal in Folge in Runde eins, jedes Mal gegen einen Spieler aus Asien.',
+    'Sa 19. Dez.: Dave Chisnall schlug Lisa Ashton 3:0, mit einem Schnitt von 88,32 zu 80,43 und einem 105er-Finish. Beide warfen drei 180er, doch Ashton traf nur zwei ihrer 12 Darts auf ein Doppel.',
     'Fr 18. Dez.: Michael van Gerwen startete mit einem 3:0 gegen den portugiesischen Debütanten Jose Marques, doch es war enger, als es klingt: Die ersten beiden Sätze gingen ins Entscheidungsleg. Er checkte 102, 149 und 160 Punkte und spielte einen Schnitt von 96,19 zu 93,96. Nun wartet Keane Barry.',
     'Fr 18. Dez.: Keane Barry gewann die ersten sechs Legs gegen Fallon Sherrock, die dann mit einem 156er-Finish ihre Aufholjagd begann. Sie vergab fünf Darts zum 2:2, und Barry siegte 3:1, mit einem Schnitt von 94,46 zu 85,28. Sherrock warf fünf 180er, er drei.',
     "Fr 18. Dez.: Der an 29 gesetzte William O'Connor schlug den chinesischen Debütanten Lihao Wen 3:0, mit einem Schnitt von 95,53, fünf 180ern und einem 106er-Finish. In Runde zwei spielt er gegen Ritchie Edhouse.",
     'Fr 18. Dez.: Cam Crabtree gewann zum ersten Mal ein WM-Spiel, 3:0 gegen Mickey Mansell, wobei zwei der drei Sätze erst im letzten Leg entschieden wurden. Er spielte einen Schnitt von 86,80 zu 84,27 und trifft nun auf Ryan Searle.',
     'Fr 18. Dez.: Henry Coates, 20 Jahre alt und Teilzeit-Metzger, warf bei seinem Debüt im Ally Pally den zweimaligen Weltmeister Peter Wright mit 3:1 raus. Er spielte einen Schnitt von 99,17 zu 89,00, warf vier 180er und ein 160er-Finish und gewann den letzten Satz 3:0 nach Legs. Als Nächstes trifft er auf den an zwei gesetzten Gian van Veen.',
-    'Fr 18. Dez.: Der an zwölf gesetzte Martin Schindler verlor den ersten Satz gegen Mario Vandenbogaerde, siegte dann aber 3:1, mit einem Schnitt von 95,98 und sechs 180ern zu einem. Er ist der fünfte Deutsche in Runde zwei und spielt dort gegen Karel Sedlacek.',
-    'Fr 18. Dez.: Der deutsche Debütant Leon Weber führte gegen Ryan Joyce 2:0 nach Sätzen und vergab zwei Matchdarts. Der an 27 gesetzte Joyce gewann neun der letzten elf Legs und machte mit einem 147er-Finish alles klar.',
-    'Fr 18. Dez.: Ryuta Arihara schlug Brendan Dolan bei seinem Debüt im Ally Pally 3:2, nach mehr als anderthalb Stunden und mit 6:5 im Sudden-Death-Leg. Er checkte auch 147 Punkte und trifft nun auf Niko Springer.',
   ],
 };
 
@@ -387,5 +390,17 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     "dartsnews.de: Crabtree schlägt Mansell, O'Connor, Barry und Van Gerwen weiter",
     'https://dartsnews.de/pdc/darts-wm-2027-cam-crabtree-schlagt-mickey-mansell-mit-3-0-keane-barry-und-michael-van-gerwen-ebenso-souveran-in-runde-zwei',
+  ],
+  [
+    'Dartfreakz: Noppert ontsnapt tegen Canadees, Veenstra verslikt zich weer in Aziaat',
+    'https://dartfreakz.nl/pdc2/pdc-wk-middag-9-noppert-ontsnapt-tegen-canadees-veenstra-verslikt-zich-weer-in-aziaat',
+  ],
+  [
+    'dartn.de: Leung begeistert, Noppert müht sich',
+    'https://www.dartn.de/news/dart-wm-2027-leung-begeistert-noppert-mueht-sich/',
+  ],
+  [
+    'NOS (via Kiosk): Noppert door na moeizame zege op Hall, nu tegen Hood',
+    'https://kiosknews.app/article/82e78f8d06a4fdc6',
   ],
 ];
