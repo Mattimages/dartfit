@@ -9,7 +9,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-20';
+export const WC_UPDATED = '2026-12-21';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -242,10 +242,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-20', slot: 'eve', round: 'R2',
     matches: [
-      m('Kevin Doets', 'Connor Scutt'),
-      m('Beau Greaves', 'Gabriel Clemens'),
-      m('Luke Littler', 'Adam Sevada'),
-      m('Jermaine Wattimena', 'Ricky Evans'),
+      m('Kevin Doets', 'Connor Scutt', [3, 1], [100.3, 94.03]),
+      m('Beau Greaves', 'Gabriel Clemens', [3, 2], [97.88, 89.59]),
+      m('Luke Littler', 'Adam Sevada', [3, 0], [96.09, 87.84]),
+      m('Jermaine Wattimena', 'Ricky Evans', [3, 0], [89.56, 88.19]),
     ],
   },
   {
@@ -306,42 +306,42 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'The second round is under way, and 25 of the 32 seeds are still in. On Sunday afternoon Scott Williams knocked out 32nd seed Joe Cullen 3-0, debutant Jack Drayton beat Jeffrey de Graaf with a 99.12 average, and Cor Dekker became the first Norwegian in round three. Luke Littler plays Adam Sevada on Sunday evening.',
-  nl: 'De tweede ronde is begonnen, en 25 van de 32 geplaatste spelers doen nog mee. Zondagmiddag schakelde Scott Williams de als 32e geplaatste Joe Cullen met 3-0 uit, versloeg debutant Jack Drayton Jeffrey de Graaf met 99,12 gemiddeld en bereikte Cor Dekker als eerste Noor de derde ronde. Zondagavond speelt Luke Littler tegen Adam Sevada.',
-  de: 'Die zweite Runde läuft, und 25 der 32 Gesetzten sind noch dabei. Am Sonntagnachmittag warf Scott Williams den an 32 gesetzten Joe Cullen mit 3:0 raus, Debütant Jack Drayton schlug Jeffrey de Graaf mit einem Schnitt von 99,12, und Cor Dekker steht als erster Norweger in Runde drei. Am Sonntagabend spielt Luke Littler gegen Adam Sevada.',
+  en: 'Round two is a quarter done, and 25 of the 32 seeds are still in. On Sunday evening Beau Greaves came back from 2-0 down against Gabriel Clemens with nine legs in a row and became the second woman in round three. Kevin Doets averaged 100.30 and Luke Littler beat Adam Sevada 3-0. Luke Humphries plays on Monday evening.',
+  nl: 'Een kwart van de tweede ronde is gespeeld, en 25 van de 32 geplaatste spelers doen nog mee. Zondagavond kwam Beau Greaves tegen Gabriel Clemens van 0-2 terug met negen legs op rij en werd ze de tweede vrouw in de derde ronde. Kevin Doets gooide 100,30 gemiddeld en Luke Littler versloeg Adam Sevada met 3-0. Maandagavond speelt Luke Humphries.',
+  de: 'Ein Viertel der zweiten Runde ist gespielt, und 25 der 32 Gesetzten sind noch dabei. Am Sonntagabend drehte Beau Greaves gegen Gabriel Clemens ein 0:2 mit neun Legs in Folge und steht als zweite Frau in Runde drei. Kevin Doets spielte einen Schnitt von 100,30, und Luke Littler schlug Adam Sevada 3:0. Am Montagabend spielt Luke Humphries.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Sun 20 Dec: 20th seed Jermaine Wattimena beat Ricky Evans 3-0. All three sets went to a deciding leg, and Evans missed a set dart in each of them. In the second set Wattimena complained about a spectator, the crowd booed him and Evans applauded sarcastically. The averages were close, 89.56 to 88.19. Wattimena meets Adam Gawlas or Charlie Manby next.',
+    'Sun 20 Dec: Luke Littler beat Adam Sevada 3-0 and won nine of the 11 legs, starting with an 11-darter. He averaged 96.09 to 87.84, although his scoring dipped in a scrappy third set, in which Sevada missed a set dart at double 10. The defending champion meets Scott Williams in round three.',
+    'Sun 20 Dec: Beau Greaves was 2-0 down in sets against Gabriel Clemens, then won nine legs in a row to win 3-2. She averaged 97.88 to 89.59 and had checkouts of 120 and 112. Greaves is the second woman to reach the third round, after Fallon Sherrock, and she meets debutant Jack Drayton next.',
+    'Sun 20 Dec: 17th seed Kevin Doets beat Connor Scutt 3-1 with a 100.30 average to 94.03 and 13 maximums. In the second set he hit eight perfect darts but missed double 12 for a nine-darter, and Scutt took that set. Doets meets Cor Dekker in round three.',
     'Sun 20 Dec: Scott Williams knocked out 32nd seed Joe Cullen 3-0, although Cullen had the higher average, 96.34 to 93.85. Williams hit nine of his 15 darts at a double against four of 14, and he had checkouts of 106, 104 and 98. In the third set Cullen started a leg with six perfect darts. Williams now meets Luke Littler or Adam Sevada.',
     'Sun 20 Dec: debutant Jack Drayton twice came from a set down to beat Jeffrey de Graaf 3-2, and he won the last six legs in a row. He averaged 99.12 to 91.79 and had a 118 checkout. Drayton, who knocked out Cameron Menzies in round one, plays Beau Greaves or Gabriel Clemens next.',
     "Sun 20 Dec: 28th seed Andrew Gilding beat Japan's Haruki Muramatsu 3-1, averaging 92.60 to 90.11. Muramatsu took the second set with a 161 checkout. Gilding is in the third round for the third year in a row.",
     'Sun 20 Dec: Cor Dekker beat Ian White 3-1 and is the first Norwegian to reach the third round. He checked out 161 on the bull in the third set. White had the slightly higher average, 88.76 to 88.08, but hit only seven of his 31 darts at a double. Dekker meets Kevin Doets or Connor Scutt next.',
-    "Sat 19 Dec: Nathan Aspinall came from a set down to beat Jimmy van Schie 3-1 with a 104.56 average, the second highest of the tournament after Michael Smith's 105.98. Van Schie averaged 94.95 on his Ally Pally debut. Aspinall finished with a 105 checkout and meets Callan Rydz on Monday evening.",
-    "Sat 19 Dec: India's Nitin Kumar knocked out Mike De Decker 3-2. De Decker levelled at 2-2 with a 150 checkout, but Kumar won the deciding set 3-0 in legs. He averaged 85.88 to 84.54 and plays Ryan Joyce next. All three Belgians lost in the first round.",
-    'Sat 19 Dec: Ricardo Pietreczko won the all-German match against Daniel Klose 3-0, with a 92.34 average to 89.43, although two of the three sets went to a deciding leg. He plays former world champion Rob Cross on Monday afternoon.',
-    "Sat 19 Dec: 19th seed Luke Woodhouse beat New Zealand's Ben Robb 3-1 in the last match of the first round, averaging 97.54 to 85.96. He had checkouts of 102, 97 and 95 and plays Man Lok Leung in round two.",
   ],
   nl: [
+    'Zo 20 dec: de als twintigste geplaatste Jermaine Wattimena versloeg Ricky Evans met 3-0. Alle drie de sets gingen naar een beslissende leg, en Evans miste in elk ervan een setpijl. In de tweede set klaagde Wattimena over een toeschouwer, het publiek floot hem uit en Evans applaudisseerde sarcastisch. De gemiddelden lagen dicht bij elkaar, 89,56 tegen 88,19. Wattimena treft nu Adam Gawlas of Charlie Manby.',
+    'Zo 20 dec: Luke Littler versloeg Adam Sevada met 3-0 en won negen van de elf legs, te beginnen met een 11-darter. Hij gooide 96,09 tegen 87,84 gemiddeld, al zakte zijn scoren in een rommelige derde set, waarin Sevada een setpijl op dubbel 10 miste. De titelverdediger treft in de derde ronde Scott Williams.',
+    'Zo 20 dec: Beau Greaves stond met 0-2 in sets achter tegen Gabriel Clemens, maar won daarna negen legs op rij en de partij met 3-2. Ze gooide 97,88 tegen 89,59 gemiddeld en finishte 120 en 112. Greaves is na Fallon Sherrock de tweede vrouw in de derde ronde en treft nu debutant Jack Drayton.',
+    'Zo 20 dec: de als zeventiende geplaatste Kevin Doets versloeg Connor Scutt met 3-1, met 100,30 tegen 94,03 gemiddeld en dertien keer 180. In de tweede set gooide hij acht perfecte pijlen, maar hij miste dubbel 12 voor een negendarter, en Scutt won die set. Doets treft in de derde ronde Cor Dekker.',
     'Zo 20 dec: Scott Williams schakelde de als 32e geplaatste Joe Cullen met 3-0 uit, al had Cullen met 96,34 tegen 93,85 het hogere gemiddelde. Williams raakte negen van zijn 15 pijlen op een dubbel, Cullen vier van de 14, en hij gooide 106, 104 en 98 uit. In de derde set begon Cullen een leg met zes perfecte pijlen. Williams treft nu Luke Littler of Adam Sevada.',
     'Zo 20 dec: debutant Jack Drayton kwam twee keer een set achter, maar versloeg Jeffrey de Graaf met 3-2 en won de laatste zes legs op rij. Hij gooide 99,12 tegen 91,79 gemiddeld en had een finish van 118. Drayton, die in de eerste ronde Cameron Menzies uitschakelde, speelt nu tegen Beau Greaves of Gabriel Clemens.',
     'Zo 20 dec: de als 28e geplaatste Andrew Gilding versloeg de Japanner Haruki Muramatsu met 3-1, met 92,60 tegen 90,11 gemiddeld. Muramatsu won de tweede set met een finish van 161. Gilding staat voor het derde jaar op rij in de derde ronde.',
     'Zo 20 dec: Cor Dekker versloeg Ian White met 3-1 en is de eerste Noor in de derde ronde. In de derde set gooide hij 161 uit op de bull. White had met 88,76 tegen 88,08 een iets hoger gemiddelde, maar raakte maar zeven van zijn 31 pijlen op een dubbel. Dekker treft nu Kevin Doets of Connor Scutt.',
-    'Za 19 dec: Nathan Aspinall kwam een set achter, maar versloeg Jimmy van Schie met 3-1 en 104,56 gemiddeld, het op één na hoogste van het toernooi na de 105,98 van Michael Smith. Van Schie haalde 94,95 bij zijn debuut op Ally Pally. Aspinall maakte het af met een finish van 105 en treft maandagavond Callan Rydz.',
-    'Za 19 dec: Nitin Kumar uit India schakelde Mike De Decker met 3-2 uit. De Decker maakte er met een finish van 150 nog 2-2 van, maar Kumar won de beslissende set met 3-0 in legs. Hij gooide 85,88 tegen 84,54 gemiddeld en speelt nu tegen Ryan Joyce. Alle drie de Belgen verloren in de eerste ronde.',
-    'Za 19 dec: Ricardo Pietreczko won het Duitse onderonsje met Daniel Klose met 3-0, met 92,34 tegen 89,43 gemiddeld, al gingen twee van de drie sets naar een beslissende leg. Maandagmiddag speelt hij tegen oud-wereldkampioen Rob Cross.',
-    'Za 19 dec: de als negentiende geplaatste Luke Woodhouse versloeg de Nieuw-Zeelander Ben Robb met 3-1 in de laatste partij van de eerste ronde, met 97,54 tegen 85,96 gemiddeld. Hij gooide 102, 97 en 95 uit en speelt in de tweede ronde tegen Man Lok Leung.',
   ],
   de: [
+    'So 20. Dez.: Der an 20 gesetzte Jermaine Wattimena schlug Ricky Evans 3:0. Alle drei Sätze gingen ins Entscheidungsleg, und Evans vergab in jedem einen Satzdart. Im zweiten Satz beschwerte sich Wattimena über einen Zuschauer, das Publikum pfiff ihn aus, und Evans applaudierte ironisch. Die Schnitte lagen nah beieinander, 89,56 zu 88,19. Wattimena trifft nun auf Adam Gawlas oder Charlie Manby.',
+    'So 20. Dez.: Luke Littler schlug Adam Sevada 3:0 und gewann neun der elf Legs, angefangen mit einem 11-Darter. Er spielte einen Schnitt von 96,09 zu 87,84, obwohl sein Scoring im zähen dritten Satz nachließ, in dem Sevada einen Satzdart auf die Doppel-10 vergab. Der Titelverteidiger trifft in Runde drei auf Scott Williams.',
+    'So 20. Dez.: Beau Greaves lag gegen Gabriel Clemens 0:2 nach Sätzen zurück, gewann dann neun Legs in Folge und das Spiel 3:2. Sie spielte einen Schnitt von 97,88 zu 89,59 und checkte 120 und 112 Punkte. Greaves steht nach Fallon Sherrock als zweite Frau in der dritten Runde und trifft nun auf Debütant Jack Drayton.',
+    'So 20. Dez.: Der an 17 gesetzte Kevin Doets schlug Connor Scutt 3:1, mit einem Schnitt von 100,30 zu 94,03 und 13 Maximums. Im zweiten Satz warf er acht perfekte Darts, vergab aber die Doppel-12 zum Neun-Darter, und Scutt holte diesen Satz. Doets trifft in Runde drei auf Cor Dekker.',
     'So 20. Dez.: Scott Williams warf den an 32 gesetzten Joe Cullen mit 3:0 raus, obwohl Cullen mit 96,34 zu 93,85 den höheren Schnitt hatte. Williams traf neun seiner 15 Darts auf ein Doppel, Cullen vier von 14, und er checkte 106, 104 und 98 Punkte. Im dritten Satz begann Cullen ein Leg mit sechs perfekten Darts. Williams trifft nun auf Luke Littler oder Adam Sevada.',
     'So 20. Dez.: Debütant Jack Drayton lag zweimal nach Sätzen zurück, schlug Jeffrey de Graaf aber 3:2 und gewann die letzten sechs Legs in Folge. Er spielte einen Schnitt von 99,12 zu 91,79 und checkte 118 Punkte. Drayton, der in Runde eins Cameron Menzies ausschaltete, spielt nun gegen Beau Greaves oder Gabriel Clemens.',
     'So 20. Dez.: Der an 28 gesetzte Andrew Gilding schlug den Japaner Haruki Muramatsu 3:1, mit einem Schnitt von 92,60 zu 90,11. Muramatsu gewann den zweiten Satz mit einem 161er-Finish. Gilding steht zum dritten Mal in Folge in der dritten Runde.',
     'So 20. Dez.: Cor Dekker schlug Ian White 3:1 und steht als erster Norweger in der dritten Runde. Im dritten Satz checkte er 161 Punkte auf dem Bull. White hatte mit 88,76 zu 88,08 den etwas höheren Schnitt, traf aber nur sieben seiner 31 Darts auf ein Doppel. Dekker trifft nun auf Kevin Doets oder Connor Scutt.',
-    'Sa 19. Dez.: Nathan Aspinall lag nach Sätzen zurück, schlug Jimmy van Schie aber 3:1 und spielte einen Schnitt von 104,56, den zweithöchsten des Turniers nach den 105,98 von Michael Smith. Van Schie kam bei seinem Debüt im Ally Pally auf 94,95. Aspinall beendete das Spiel mit einem 105er-Finish und trifft am Montagabend auf Callan Rydz.',
-    'Sa 19. Dez.: Der Inder Nitin Kumar warf Mike De Decker mit 3:2 raus. De Decker glich mit einem 150er-Finish zum 2:2 aus, doch Kumar gewann den Entscheidungssatz 3:0 nach Legs. Er spielte einen Schnitt von 85,88 zu 84,54 und trifft nun auf Ryan Joyce. Alle drei Belgier verloren in Runde eins.',
-    'Sa 19. Dez.: Ricardo Pietreczko gewann das deutsche Duell gegen Daniel Klose 3:0, mit einem Schnitt von 92,34 zu 89,43, obwohl zwei der drei Sätze ins Entscheidungsleg gingen. Am Montagnachmittag spielt er gegen den früheren Weltmeister Rob Cross.',
-    'Sa 19. Dez.: Der an 19 gesetzte Luke Woodhouse schlug den Neuseeländer Ben Robb im letzten Spiel der ersten Runde 3:1, mit einem Schnitt von 97,54 zu 85,96. Er checkte 102, 97 und 95 Punkte und spielt in Runde zwei gegen Man Lok Leung.',
   ],
 };
 
@@ -493,5 +493,25 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Alexandra Palace: World Darts Championship schedule and draw',
     'https://www.alexandrapalace.com/blog/all-you-need-to-know-world-darts-championship/',
+  ],
+  [
+    'Dartfreakz: Spectaculaire zondagavond, Doets, Wattimena, Littler en Greaves door',
+    'https://www.dartfreakz.nl/pdc2/spectaculaire-zondagavond-pdc-wk-2027-doets-wattimena-littler-en-greaves-naar-ronde-twee',
+  ],
+  [
+    'dartn.de: Greaves schlägt Clemens mit 9 Legs in Folge',
+    'https://www.dartn.de/news/dart-wm-2027-greaves-schlaegt-clemens-mit-9-legs-in-folge/',
+  ],
+  [
+    'Sky Sports: Greaves delivers epic comeback win as Littler breezes through',
+    'https://www.skysports.com/darts/news/13626166/world-darts-championship-beau-greaves-delivers-epic-comeback-win-as-luke-littler-breezes-through-at-alexandra-palace',
+  ],
+  [
+    'NOS: Wattimena wint na onenigheid met Evans, historische zege Greaves',
+    'https://nos.nl/liveblog/2644761-wattimena-wint-na-onenigheid-met-evans-doets-wint-historische-zege-greaves',
+  ],
+  [
+    'Darts Actueel: Greaves imponeert, Littler eenvoudig langs Sevada',
+    'https://www.dartsactueel.nl/beau-greaves-imponeert-luke-littler-kinderlijk-eenvoudig-langs-adam-sevada/',
   ],
 ];
