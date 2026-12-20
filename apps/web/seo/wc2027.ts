@@ -233,10 +233,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-20', slot: 'aft', round: 'R2',
     matches: [
-      m('Cor Dekker', 'Ian White'),
-      m('Andrew Gilding', 'Haruki Muramatsu'),
-      m('Jack Drayton', 'Jeffrey de Graaf'),
-      m('Joe Cullen', 'Scott Williams'),
+      m('Cor Dekker', 'Ian White', [3, 1], [88.08, 88.76]),
+      m('Andrew Gilding', 'Haruki Muramatsu', [3, 1], [92.6, 90.11]),
+      m('Jack Drayton', 'Jeffrey de Graaf', [3, 2], [99.12, 91.79]),
+      m('Joe Cullen', 'Scott Williams', [0, 3], [96.34, 93.85]),
     ],
   },
   {
@@ -266,46 +266,82 @@ export const SESSIONS: Session[] = [
       m('Nathan Aspinall', 'Callan Rydz'),
     ],
   },
+  {
+    date: '2026-12-22', slot: 'aft', round: 'R2',
+    matches: [
+      m('Daryl Gurney', 'Mensur Suljovic'),
+      m('Niels Zonneveld', 'Paolo Nebrida'),
+      m('Danny Noppert', 'Justin Hood'),
+      m('Stephen Bunting', 'Lukas Wenig'),
+    ],
+  },
+  {
+    date: '2026-12-22', slot: 'eve', round: 'R2',
+    matches: [
+      m('Dirk van Duijvenbode', 'Raymond van Barneveld'),
+      m('Gary Anderson', 'Michael Smith'),
+      m('Gian van Veen', 'Henry Coates'),
+      m('Ross Smith', 'Rob Owen'),
+    ],
+  },
+  {
+    date: '2026-12-23', slot: 'aft', round: 'R2',
+    matches: [
+      m('Niko Springer', 'Ryuta Arihara'),
+      m('Ryan Joyce', 'Nitin Kumar'),
+      m('Raymond Smith', 'Alan Soutar'),
+      m('Luke Woodhouse', 'Man Lok Leung'),
+    ],
+  },
+  {
+    date: '2026-12-23', slot: 'eve', round: 'R2',
+    matches: [
+      m('Wessel Nijman', 'Max Hopp'),
+      m('Ryan Searle', 'Cam Crabtree'),
+      m('Michael van Gerwen', 'Keane Barry'),
+      m('Damon Heta', 'Dave Chisnall'),
+    ],
+  },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'The first round is complete, and 26 of the 32 seeds are still in. Nathan Aspinall closed it in style on Saturday evening with a 104.56 average against Jimmy van Schie, the second highest of the tournament, while Nitin Kumar knocked out Mike De Decker. Round two starts on Sunday, with Beau Greaves and Luke Littler playing in the evening.',
-  nl: "De eerste ronde zit erop, en 26 van de 32 geplaatste spelers doen nog mee. Nathan Aspinall sloot zaterdagavond af met 104,56 gemiddeld tegen Jimmy van Schie, het op één na hoogste van het toernooi, en Nitin Kumar schakelde Mike De Decker uit. Zondag begint de tweede ronde, met 's avonds Beau Greaves en Luke Littler.",
-  de: 'Die erste Runde ist gespielt, und 26 der 32 Gesetzten sind noch dabei. Nathan Aspinall setzte am Samstagabend mit einem Schnitt von 104,56 gegen Jimmy van Schie den Schlusspunkt, dem zweithöchsten des Turniers, und Nitin Kumar warf Mike De Decker raus. Am Sonntag beginnt Runde zwei, abends spielen Beau Greaves und Luke Littler.',
+  en: 'The second round is under way, and 25 of the 32 seeds are still in. On Sunday afternoon Scott Williams knocked out 32nd seed Joe Cullen 3-0, debutant Jack Drayton beat Jeffrey de Graaf with a 99.12 average, and Cor Dekker became the first Norwegian in round three. Luke Littler plays Adam Sevada on Sunday evening.',
+  nl: 'De tweede ronde is begonnen, en 25 van de 32 geplaatste spelers doen nog mee. Zondagmiddag schakelde Scott Williams de als 32e geplaatste Joe Cullen met 3-0 uit, versloeg debutant Jack Drayton Jeffrey de Graaf met 99,12 gemiddeld en bereikte Cor Dekker als eerste Noor de derde ronde. Zondagavond speelt Luke Littler tegen Adam Sevada.',
+  de: 'Die zweite Runde läuft, und 25 der 32 Gesetzten sind noch dabei. Am Sonntagnachmittag warf Scott Williams den an 32 gesetzten Joe Cullen mit 3:0 raus, Debütant Jack Drayton schlug Jeffrey de Graaf mit einem Schnitt von 99,12, und Cor Dekker steht als erster Norweger in Runde drei. Am Sonntagabend spielt Luke Littler gegen Adam Sevada.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Sun 20 Dec: Scott Williams knocked out 32nd seed Joe Cullen 3-0, although Cullen had the higher average, 96.34 to 93.85. Williams hit nine of his 15 darts at a double against four of 14, and he had checkouts of 106, 104 and 98. In the third set Cullen started a leg with six perfect darts. Williams now meets Luke Littler or Adam Sevada.',
+    'Sun 20 Dec: debutant Jack Drayton twice came from a set down to beat Jeffrey de Graaf 3-2, and he won the last six legs in a row. He averaged 99.12 to 91.79 and had a 118 checkout. Drayton, who knocked out Cameron Menzies in round one, plays Beau Greaves or Gabriel Clemens next.',
+    "Sun 20 Dec: 28th seed Andrew Gilding beat Japan's Haruki Muramatsu 3-1, averaging 92.60 to 90.11. Muramatsu took the second set with a 161 checkout. Gilding is in the third round for the third year in a row.",
+    'Sun 20 Dec: Cor Dekker beat Ian White 3-1 and is the first Norwegian to reach the third round. He checked out 161 on the bull in the third set. White had the slightly higher average, 88.76 to 88.08, but hit only seven of his 31 darts at a double. Dekker meets Kevin Doets or Connor Scutt next.',
     "Sat 19 Dec: Nathan Aspinall came from a set down to beat Jimmy van Schie 3-1 with a 104.56 average, the second highest of the tournament after Michael Smith's 105.98. Van Schie averaged 94.95 on his Ally Pally debut. Aspinall finished with a 105 checkout and meets Callan Rydz on Monday evening.",
     "Sat 19 Dec: India's Nitin Kumar knocked out Mike De Decker 3-2. De Decker levelled at 2-2 with a 150 checkout, but Kumar won the deciding set 3-0 in legs. He averaged 85.88 to 84.54 and plays Ryan Joyce next. All three Belgians lost in the first round.",
     'Sat 19 Dec: Ricardo Pietreczko won the all-German match against Daniel Klose 3-0, with a 92.34 average to 89.43, although two of the three sets went to a deciding leg. He plays former world champion Rob Cross on Monday afternoon.',
     "Sat 19 Dec: 19th seed Luke Woodhouse beat New Zealand's Ben Robb 3-1 in the last match of the first round, averaging 97.54 to 85.96. He had checkouts of 102, 97 and 95 and plays Man Lok Leung in round two.",
-    "Sat 19 Dec: 15th seed Danny Noppert needed five sets to beat Canada's Brayden Hall. He missed four match darts in the fourth set, then opened the decider with a 132 checkout and won it 3-0 in legs. He averaged 93.19 to 83.63 and hit five 180s to one. Next is Justin Hood, who knocked him out last year.",
-    'Sat 19 Dec: 21st seed Krzysztof Ratajski had the best average of the afternoon, 97.48, in a 3-0 win over Jim Long. Long averaged 88.33 and took the second set to a deciding leg, which Ratajski won with a 78 checkout.',
-    'Sat 19 Dec: Man Lok Leung from Hong Kong knocked out Richard Veenstra 3-0, averaging 90.23 to 86.48. Veenstra hit only three of his 13 darts at a double and lost in the first round for the third year in a row, each time to a player from Asia.',
-    'Sat 19 Dec: Dave Chisnall beat Lisa Ashton 3-0 with an 88.32 average to 80.43 and a 105 checkout. Both hit three 180s, but Ashton landed only two of her 12 darts at a double.',
   ],
   nl: [
+    'Zo 20 dec: Scott Williams schakelde de als 32e geplaatste Joe Cullen met 3-0 uit, al had Cullen met 96,34 tegen 93,85 het hogere gemiddelde. Williams raakte negen van zijn 15 pijlen op een dubbel, Cullen vier van de 14, en hij gooide 106, 104 en 98 uit. In de derde set begon Cullen een leg met zes perfecte pijlen. Williams treft nu Luke Littler of Adam Sevada.',
+    'Zo 20 dec: debutant Jack Drayton kwam twee keer een set achter, maar versloeg Jeffrey de Graaf met 3-2 en won de laatste zes legs op rij. Hij gooide 99,12 tegen 91,79 gemiddeld en had een finish van 118. Drayton, die in de eerste ronde Cameron Menzies uitschakelde, speelt nu tegen Beau Greaves of Gabriel Clemens.',
+    'Zo 20 dec: de als 28e geplaatste Andrew Gilding versloeg de Japanner Haruki Muramatsu met 3-1, met 92,60 tegen 90,11 gemiddeld. Muramatsu won de tweede set met een finish van 161. Gilding staat voor het derde jaar op rij in de derde ronde.',
+    'Zo 20 dec: Cor Dekker versloeg Ian White met 3-1 en is de eerste Noor in de derde ronde. In de derde set gooide hij 161 uit op de bull. White had met 88,76 tegen 88,08 een iets hoger gemiddelde, maar raakte maar zeven van zijn 31 pijlen op een dubbel. Dekker treft nu Kevin Doets of Connor Scutt.',
     'Za 19 dec: Nathan Aspinall kwam een set achter, maar versloeg Jimmy van Schie met 3-1 en 104,56 gemiddeld, het op één na hoogste van het toernooi na de 105,98 van Michael Smith. Van Schie haalde 94,95 bij zijn debuut op Ally Pally. Aspinall maakte het af met een finish van 105 en treft maandagavond Callan Rydz.',
     'Za 19 dec: Nitin Kumar uit India schakelde Mike De Decker met 3-2 uit. De Decker maakte er met een finish van 150 nog 2-2 van, maar Kumar won de beslissende set met 3-0 in legs. Hij gooide 85,88 tegen 84,54 gemiddeld en speelt nu tegen Ryan Joyce. Alle drie de Belgen verloren in de eerste ronde.',
     'Za 19 dec: Ricardo Pietreczko won het Duitse onderonsje met Daniel Klose met 3-0, met 92,34 tegen 89,43 gemiddeld, al gingen twee van de drie sets naar een beslissende leg. Maandagmiddag speelt hij tegen oud-wereldkampioen Rob Cross.',
     'Za 19 dec: de als negentiende geplaatste Luke Woodhouse versloeg de Nieuw-Zeelander Ben Robb met 3-1 in de laatste partij van de eerste ronde, met 97,54 tegen 85,96 gemiddeld. Hij gooide 102, 97 en 95 uit en speelt in de tweede ronde tegen Man Lok Leung.',
-    'Za 19 dec: de als vijftiende geplaatste Danny Noppert had vijf sets nodig tegen de Canadees Brayden Hall. Hij miste vier matchdarts in de vierde set, maar opende de beslissende set met een finish van 132 en won die met 3-0 in legs. Hij gooide 93,19 tegen 83,63 gemiddeld en vijf keer 180 tegen één. Nu wacht Justin Hood, die hem vorig jaar uitschakelde.',
-    'Za 19 dec: de als 21e geplaatste Krzysztof Ratajski had met 97,48 het hoogste gemiddelde van de middag en won met 3-0 van Jim Long. Long gooide 88,33 gemiddeld en dwong in de tweede set een beslissende leg af, die Ratajski met een finish van 78 won.',
-    'Za 19 dec: Man Lok Leung uit Hongkong schakelde Richard Veenstra met 3-0 uit, met 90,23 tegen 86,48 gemiddeld. Veenstra raakte maar drie van zijn 13 pijlen op een dubbel en verloor voor het derde jaar op rij in de eerste ronde, telkens van een speler uit Azië.',
-    'Za 19 dec: Dave Chisnall versloeg Lisa Ashton met 3-0, met 88,32 tegen 80,43 gemiddeld en een finish van 105. Ze gooiden allebei drie keer 180, maar Ashton raakte maar twee van haar 12 pijlen op een dubbel.',
   ],
   de: [
+    'So 20. Dez.: Scott Williams warf den an 32 gesetzten Joe Cullen mit 3:0 raus, obwohl Cullen mit 96,34 zu 93,85 den höheren Schnitt hatte. Williams traf neun seiner 15 Darts auf ein Doppel, Cullen vier von 14, und er checkte 106, 104 und 98 Punkte. Im dritten Satz begann Cullen ein Leg mit sechs perfekten Darts. Williams trifft nun auf Luke Littler oder Adam Sevada.',
+    'So 20. Dez.: Debütant Jack Drayton lag zweimal nach Sätzen zurück, schlug Jeffrey de Graaf aber 3:2 und gewann die letzten sechs Legs in Folge. Er spielte einen Schnitt von 99,12 zu 91,79 und checkte 118 Punkte. Drayton, der in Runde eins Cameron Menzies ausschaltete, spielt nun gegen Beau Greaves oder Gabriel Clemens.',
+    'So 20. Dez.: Der an 28 gesetzte Andrew Gilding schlug den Japaner Haruki Muramatsu 3:1, mit einem Schnitt von 92,60 zu 90,11. Muramatsu gewann den zweiten Satz mit einem 161er-Finish. Gilding steht zum dritten Mal in Folge in der dritten Runde.',
+    'So 20. Dez.: Cor Dekker schlug Ian White 3:1 und steht als erster Norweger in der dritten Runde. Im dritten Satz checkte er 161 Punkte auf dem Bull. White hatte mit 88,76 zu 88,08 den etwas höheren Schnitt, traf aber nur sieben seiner 31 Darts auf ein Doppel. Dekker trifft nun auf Kevin Doets oder Connor Scutt.',
     'Sa 19. Dez.: Nathan Aspinall lag nach Sätzen zurück, schlug Jimmy van Schie aber 3:1 und spielte einen Schnitt von 104,56, den zweithöchsten des Turniers nach den 105,98 von Michael Smith. Van Schie kam bei seinem Debüt im Ally Pally auf 94,95. Aspinall beendete das Spiel mit einem 105er-Finish und trifft am Montagabend auf Callan Rydz.',
     'Sa 19. Dez.: Der Inder Nitin Kumar warf Mike De Decker mit 3:2 raus. De Decker glich mit einem 150er-Finish zum 2:2 aus, doch Kumar gewann den Entscheidungssatz 3:0 nach Legs. Er spielte einen Schnitt von 85,88 zu 84,54 und trifft nun auf Ryan Joyce. Alle drei Belgier verloren in Runde eins.',
     'Sa 19. Dez.: Ricardo Pietreczko gewann das deutsche Duell gegen Daniel Klose 3:0, mit einem Schnitt von 92,34 zu 89,43, obwohl zwei der drei Sätze ins Entscheidungsleg gingen. Am Montagnachmittag spielt er gegen den früheren Weltmeister Rob Cross.',
     'Sa 19. Dez.: Der an 19 gesetzte Luke Woodhouse schlug den Neuseeländer Ben Robb im letzten Spiel der ersten Runde 3:1, mit einem Schnitt von 97,54 zu 85,96. Er checkte 102, 97 und 95 Punkte und spielt in Runde zwei gegen Man Lok Leung.',
-    'Sa 19. Dez.: Der an 15 gesetzte Danny Noppert brauchte fünf Sätze gegen den Kanadier Brayden Hall. Er vergab im vierten Satz vier Matchdarts, eröffnete den Entscheidungssatz dann mit einem 132er-Finish und gewann ihn 3:0 nach Legs. Er spielte einen Schnitt von 93,19 zu 83,63 und warf fünf 180er zu einem. Nun wartet Justin Hood, der ihn im Vorjahr ausschaltete.',
-    'Sa 19. Dez.: Der an 21 gesetzte Krzysztof Ratajski spielte mit 97,48 den besten Schnitt des Nachmittags und schlug Jim Long 3:0. Long kam auf 88,33 und erzwang im zweiten Satz ein Entscheidungsleg, das Ratajski mit einem 78er-Finish gewann.',
-    'Sa 19. Dez.: Man Lok Leung aus Hongkong warf Richard Veenstra mit 3:0 raus, mit einem Schnitt von 90,23 zu 86,48. Veenstra traf nur drei seiner 13 Darts auf ein Doppel und verlor zum dritten Mal in Folge in Runde eins, jedes Mal gegen einen Spieler aus Asien.',
-    'Sa 19. Dez.: Dave Chisnall schlug Lisa Ashton 3:0, mit einem Schnitt von 88,32 zu 80,43 und einem 105er-Finish. Beide warfen drei 180er, doch Ashton traf nur zwei ihrer 12 Darts auf ein Doppel.',
   ],
 };
 
@@ -433,5 +469,29 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Nemzeti Sport: first-round results and second-round draw',
     'https://www.nemzetisport.hu/egyeb-egyeni/2026/12/aspinall-jo-jatekkal-gyozott-az-indiai-kumar-is-tovabbjutott-a-darts-vb-n',
+  ],
+  [
+    'dartn.de: Williams besiegt Cullen klar, auch Gilding weiter',
+    'https://www.dartn.de/news/dart-wm-2027-williams-besiegt-cullen-klar-auch-gilding-weiter/',
+  ],
+  [
+    'Darts News: Williams dazzles against Cullen as Drayton continues to impress',
+    'https://dartsnews.com/pdc/live-world-darts-championship-joe-cullen-v-showman-scott-williams-headlines-start-to-second-round',
+  ],
+  [
+    'Darts World: Williams whitewashes Cullen, Drayton\'s dream run continues',
+    'https://dartsworld.com/2026/12/williams-whitewashes-cullen-draytons-dream-run-continues/',
+  ],
+  [
+    'NOS: Dekker door naar derde ronde, De Graaf uitgeschakeld',
+    'https://nos.nl/liveblog/2644761-dekker-door-naar-derde-ronde-de-graaf-uitgeschakeld-nederlanders-vanavond-in-actie',
+  ],
+  [
+    'Yahoo Sports: Scratch golfer Drayton reaches third round on debut',
+    'https://sports.yahoo.com/general/articles/scratch-golfer-drayton-reaches-third-161735167.html',
+  ],
+  [
+    'Alexandra Palace: World Darts Championship schedule and draw',
+    'https://www.alexandrapalace.com/blog/all-you-need-to-know-world-darts-championship/',
   ],
 ];
