@@ -9,7 +9,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-21';
+export const WC_UPDATED = '2026-12-22';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -260,10 +260,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-21', slot: 'eve', round: 'R2',
     matches: [
-      m('Martin Schindler', 'Karel Sedlacek'),
-      m('Joe Hunt', 'Archie Self'),
-      m('Luke Humphries', 'Bradley Brooks'),
-      m('Nathan Aspinall', 'Callan Rydz'),
+      m('Martin Schindler', 'Karel Sedlacek', [3, 0], [94.88, 94.88]),
+      m('Joe Hunt', 'Archie Self', [2, 3], [96.13, 96]),
+      m('Luke Humphries', 'Bradley Brooks', [3, 0], [98.58, 90.79]),
+      m('Nathan Aspinall', 'Callan Rydz', [1, 3], [97.09, 90.96]),
     ],
   },
   {
@@ -306,42 +306,42 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Twelve of the 32 second-round matches are done, and 24 seeds are still in. On Monday afternoon Ritchie Edhouse knocked out 29th seed William O\'Connor 3-2 with a 116 finish in the deciding set, while Rob Cross beat Ricardo Pietreczko 3-0. Adam Gawlas is the first Czech in round three. Luke Humphries plays Bradley Brooks tonight.',
-  nl: 'Twaalf van de 32 partijen in de tweede ronde zijn gespeeld, en 24 geplaatste spelers doen nog mee. Maandagmiddag schakelde Ritchie Edhouse de als 29e geplaatste William O\'Connor met 3-2 uit, met 116 uit in de laatste set. Rob Cross versloeg Ricardo Pietreczko met 3-0 en Adam Gawlas is de eerste Tsjech in de derde ronde. Vanavond speelt Luke Humphries.',
-  de: 'Zwölf der 32 Spiele der zweiten Runde sind gespielt, und 24 Gesetzte sind noch dabei. Am Montagnachmittag warf Ritchie Edhouse den an 29 gesetzten William O\'Connor mit einem 116er-Finish im Entscheidungssatz 3:2 raus, und Rob Cross schlug Ricardo Pietreczko 3:0. Adam Gawlas steht als erster Tscheche in Runde drei. Heute Abend spielt Luke Humphries gegen Bradley Brooks.',
+  en: 'Half of the 32 second-round matches are done, and 23 seeds are still in. On Monday night Callan Rydz knocked out ninth seed Nathan Aspinall 3-1, and 17-year-old Archie Self beat Joe Hunt in a final-set tie-break. Luke Humphries and Martin Schindler won 3-0. Gian van Veen plays Henry Coates on Tuesday evening.',
+  nl: 'De helft van de 32 partijen in ronde twee is gespeeld, en nog 23 geplaatsten doen mee. Maandagavond schakelde Callan Rydz de als negende geplaatste Nathan Aspinall met 3-1 uit, en de 17-jarige Archie Self versloeg Joe Hunt in een tiebreak in de beslissende set. Luke Humphries en Martin Schindler wonnen met 3-0. Dinsdagavond speelt Gian van Veen.',
+  de: 'Die Hälfte der 32 Spiele der zweiten Runde ist gespielt, und 23 Gesetzte sind noch dabei. Am Montagabend warf Callan Rydz den an neun gesetzten Nathan Aspinall 3:1 raus, und der 17-jährige Archie Self schlug Joe Hunt im Tiebreak des Entscheidungssatzes. Luke Humphries und Martin Schindler gewannen 3:0. Am Dienstagabend spielt Gian van Veen gegen Henry Coates.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    "Mon 21 Dec: Callan Rydz knocked out ninth seed Nathan Aspinall 3-1, two days after Aspinall's 104.56 average in round one. Aspinall outscored him, 97.09 to 90.96, but Rydz won the first two sets with finishes of 122 and 146, hit 10 of his 28 darts at a double and took the fourth set in a deciding leg. He meets Rob Cross next.",
+    "Mon 21 Dec: Fourth seed Luke Humphries beat Bradley Brooks 3-0 and averaged 98.58 to 90.79. Brooks missed nine darts to win the second set, which Humphries took in a deciding leg on double nine, and Humphries won the third without dropping a leg. He meets Ritchie Edhouse in round three.",
+    "Mon 21 Dec: Archie Self, 17, beat Joe Hunt 3-2 in a final-set tie-break after twice coming back from a set down. He broke throw in the tie-break with a 130 finish, closed it with a ten-darter and hit six maximums. The averages were almost level, 96.00 to 96.13. Only Luke Littler reached the third round younger; Self meets Andrew Gilding next.",
+    "Mon 21 Dec: 12th seed Martin Schindler beat Karel Sedlacek 3-0 and hit a 170 finish in the second set. The first and third sets went to deciding legs, and both players averaged exactly 94.88. Schindler meets Krzysztof Ratajski in round three.",
     "Mon 21 Dec: 24th seed Rob Cross beat Ricardo Pietreczko 3-0, winning the first two sets in deciding legs. He averaged 98.36 to 88.47 with five maximums, but hit only nine of his 29 darts at a double, and Pietreczko survived three match darts before Cross closed it out. Cross meets Nathan Aspinall or Callan Rydz next.",
     "Mon 21 Dec: Adam Gawlas, who knocked out Josh Rock in round one, beat Charlie Manby 3-1 and is the first Czech player in the third round. The averages were close, 94.95 to 94.38, and Gawlas had a 121 checkout. He meets Jermaine Wattimena next.",
     "Mon 21 Dec: 21st seed Krzysztof Ratajski beat Christian Perez 3-1 and averaged 93.76 to 84.28. He won the first set without Perez getting a dart at a double, then needed deciding legs to take the third and fourth sets.",
     "Mon 21 Dec: Ritchie Edhouse knocked out 29th seed William O'Connor 3-2 and reached the third round for the first time. O'Connor opened the day with six perfect darts, but Edhouse won the deciding set with a 116 finish. The averages were almost level, 95.48 to 95.21.",
-    'Sun 20 Dec: 20th seed Jermaine Wattimena beat Ricky Evans 3-0. All three sets went to a deciding leg, and Evans missed a set dart in each of them. In the second set Wattimena complained about a spectator, the crowd booed him and Evans applauded sarcastically. The averages were close, 89.56 to 88.19. Wattimena meets Adam Gawlas or Charlie Manby next.',
-    'Sun 20 Dec: Luke Littler beat Adam Sevada 3-0 and won nine of the 11 legs, starting with an 11-darter. He averaged 96.09 to 87.84, although his scoring dipped in a scrappy third set, in which Sevada missed a set dart at double 10. The defending champion meets Scott Williams in round three.',
-    'Sun 20 Dec: Beau Greaves was 2-0 down in sets against Gabriel Clemens, then won nine legs in a row to win 3-2. She averaged 97.88 to 89.59 and had checkouts of 120 and 112. Greaves is the second woman to reach the third round, after Fallon Sherrock, and she meets debutant Jack Drayton next.',
-    'Sun 20 Dec: 17th seed Kevin Doets beat Connor Scutt 3-1 with a 100.30 average to 94.03 and 13 maximums. In the second set he hit eight perfect darts but missed double 12 for a nine-darter, and Scutt took that set. Doets meets Cor Dekker in round three.',
   ],
   nl: [
+    "Ma 21 dec: Callan Rydz schakelde de als negende geplaatste Nathan Aspinall met 3-1 uit, twee dagen nadat Aspinall in de eerste ronde 104,56 gemiddeld gooide. Aspinall scoorde hoger, 97,09 tegen 90,96, maar Rydz won de eerste twee sets met finishes van 122 en 146, raakte 10 van zijn 28 pijlen op een dubbel en pakte de vierde set in een beslissende leg. Hij treft nu Rob Cross.",
+    "Ma 21 dec: de als vierde geplaatste Luke Humphries versloeg Bradley Brooks met 3-0, met 98,58 tegen 90,79 gemiddeld. Brooks miste negen pijlen om de tweede set te winnen, die Humphries in een beslissende leg op dubbel 9 pakte, en de derde set won Humphries zonder een leg af te staan. Hij treft in de derde ronde Ritchie Edhouse.",
+    "Ma 21 dec: de 17-jarige Archie Self versloeg Joe Hunt met 3-2 in een tiebreak in de beslissende set, nadat hij twee keer een set achter had gestaan. In de tiebreak brak hij met een finish van 130, hij maakte het af met een tiendarter en gooide zes keer 180. De gemiddelden waren bijna gelijk, 96,00 tegen 96,13. Alleen Luke Littler haalde de derde ronde jonger; Self treft nu Andrew Gilding.",
+    "Ma 21 dec: de als twaalfde geplaatste Martin Schindler versloeg Karel Sedlacek met 3-0 en gooide in de tweede set 170 uit. De eerste en derde set gingen naar een beslissende leg, en beide spelers gooiden precies 94,88 gemiddeld. Schindler treft in de derde ronde Krzysztof Ratajski.",
     "Ma 21 dec: de als 24e geplaatste Rob Cross versloeg Ricardo Pietreczko met 3-0 en won de eerste twee sets in een beslissende leg. Hij gooide 98,36 tegen 88,47 gemiddeld en vijf keer 180, maar raakte maar negen van zijn 29 pijlen op een dubbel, en Pietreczko overleefde drie matchpijlen voordat Cross het afmaakte. Cross treft nu Nathan Aspinall of Callan Rydz.",
     "Ma 21 dec: Adam Gawlas, die in de eerste ronde Josh Rock uitschakelde, versloeg Charlie Manby met 3-1 en is de eerste Tsjech in de derde ronde. De gemiddelden lagen dicht bij elkaar, 94,95 tegen 94,38, en Gawlas had een finish van 121. Hij treft nu Jermaine Wattimena.",
     "Ma 21 dec: de als 21e geplaatste Krzysztof Ratajski versloeg Christian Perez met 3-1, met 93,76 tegen 84,28 gemiddeld. De eerste set won hij zonder dat Perez één pijl op een dubbel kreeg, daarna had hij voor de derde en vierde set een beslissende leg nodig.",
     "Ma 21 dec: Ritchie Edhouse schakelde de als 29e geplaatste William O'Connor met 3-2 uit en staat voor het eerst in de derde ronde. O'Connor opende de dag met zes perfecte pijlen, maar Edhouse won de beslissende set met een finish van 116. De gemiddelden waren bijna gelijk, 95,48 tegen 95,21.",
-    'Zo 20 dec: de als twintigste geplaatste Jermaine Wattimena versloeg Ricky Evans met 3-0. Alle drie de sets gingen naar een beslissende leg, en Evans miste in elk ervan een setpijl. In de tweede set klaagde Wattimena over een toeschouwer, het publiek floot hem uit en Evans applaudisseerde sarcastisch. De gemiddelden lagen dicht bij elkaar, 89,56 tegen 88,19. Wattimena treft nu Adam Gawlas of Charlie Manby.',
-    'Zo 20 dec: Luke Littler versloeg Adam Sevada met 3-0 en won negen van de elf legs, te beginnen met een 11-darter. Hij gooide 96,09 tegen 87,84 gemiddeld, al zakte zijn scoren in een rommelige derde set, waarin Sevada een setpijl op dubbel 10 miste. De titelverdediger treft in de derde ronde Scott Williams.',
-    'Zo 20 dec: Beau Greaves stond met 0-2 in sets achter tegen Gabriel Clemens, maar won daarna negen legs op rij en de partij met 3-2. Ze gooide 97,88 tegen 89,59 gemiddeld en finishte 120 en 112. Greaves is na Fallon Sherrock de tweede vrouw in de derde ronde en treft nu debutant Jack Drayton.',
-    'Zo 20 dec: de als zeventiende geplaatste Kevin Doets versloeg Connor Scutt met 3-1, met 100,30 tegen 94,03 gemiddeld en dertien keer 180. In de tweede set gooide hij acht perfecte pijlen, maar hij miste dubbel 12 voor een negendarter, en Scutt won die set. Doets treft in de derde ronde Cor Dekker.',
   ],
   de: [
+    "Mo 21. Dez.: Callan Rydz warf den an neun gesetzten Nathan Aspinall 3:1 raus, zwei Tage nachdem Aspinall in Runde eins einen Schnitt von 104,56 gespielt hatte. Aspinall scorte besser, 97,09 zu 90,96, doch Rydz gewann die ersten beiden Sätze mit Finishes von 122 und 146, traf 10 seiner 28 Darts auf ein Doppel und holte den vierten Satz im Entscheidungsleg. Er trifft nun auf Rob Cross.",
+    "Mo 21. Dez.: Der an vier gesetzte Luke Humphries schlug Bradley Brooks 3:0, mit einem Schnitt von 98,58 zu 90,79. Brooks vergab neun Darts zum Gewinn des zweiten Satzes, den Humphries im Entscheidungsleg auf der Doppel-9 holte, und den dritten Satz gewann Humphries ohne Legverlust. Er trifft in Runde drei auf Ritchie Edhouse.",
+    "Mo 21. Dez.: Der 17-jährige Archie Self schlug Joe Hunt 3:2 im Tiebreak des Entscheidungssatzes, nachdem er zweimal einen Satz zurückgelegen hatte. Im Tiebreak breakte er mit einem 130er-Finish, machte es mit einem Zehn-Darter zu und warf sechs Maximums. Die Schnitte waren fast gleich, 96,00 zu 96,13. Nur Luke Littler stand jünger in Runde drei; Self trifft nun auf Andrew Gilding.",
+    "Mo 21. Dez.: Der an 12 gesetzte Martin Schindler schlug Karel Sedlacek 3:0 und checkte im zweiten Satz 170 Punkte. Der erste und der dritte Satz gingen ins Entscheidungsleg, und beide Spieler kamen auf genau 94,88 Punkte im Schnitt. Schindler trifft in Runde drei auf Krzysztof Ratajski.",
     "Mo 21. Dez.: Der an 24 gesetzte Rob Cross schlug Ricardo Pietreczko 3:0 und gewann die ersten beiden Sätze im Entscheidungsleg. Er spielte einen Schnitt von 98,36 zu 88,47 mit fünf Maximums, traf aber nur neun seiner 29 Darts auf ein Doppel, und Pietreczko überstand drei Matchdarts, bevor Cross es zu Ende brachte. Cross trifft nun auf Nathan Aspinall oder Callan Rydz.",
     "Mo 21. Dez.: Adam Gawlas, der in Runde eins Josh Rock rauswarf, schlug Charlie Manby 3:1 und steht als erster Tscheche in der dritten Runde. Die Schnitte lagen nah beieinander, 94,95 zu 94,38, und Gawlas checkte 121 Punkte. Er trifft nun auf Jermaine Wattimena.",
     "Mo 21. Dez.: Der an 21 gesetzte Krzysztof Ratajski schlug Christian Perez 3:1, mit einem Schnitt von 93,76 zu 84,28. Den ersten Satz gewann er, ohne dass Perez einen Dart auf ein Doppel bekam, danach brauchte er für den dritten und vierten Satz jeweils das Entscheidungsleg.",
     "Mo 21. Dez.: Ritchie Edhouse warf den an 29 gesetzten William O'Connor 3:2 raus und steht zum ersten Mal in der dritten Runde. O'Connor eröffnete den Tag mit sechs perfekten Darts, doch Edhouse gewann den Entscheidungssatz mit einem 116er-Finish. Die Schnitte waren fast gleich, 95,48 zu 95,21.",
-    'So 20. Dez.: Der an 20 gesetzte Jermaine Wattimena schlug Ricky Evans 3:0. Alle drei Sätze gingen ins Entscheidungsleg, und Evans vergab in jedem einen Satzdart. Im zweiten Satz beschwerte sich Wattimena über einen Zuschauer, das Publikum pfiff ihn aus, und Evans applaudierte ironisch. Die Schnitte lagen nah beieinander, 89,56 zu 88,19. Wattimena trifft nun auf Adam Gawlas oder Charlie Manby.',
-    'So 20. Dez.: Luke Littler schlug Adam Sevada 3:0 und gewann neun der elf Legs, angefangen mit einem 11-Darter. Er spielte einen Schnitt von 96,09 zu 87,84, obwohl sein Scoring im zähen dritten Satz nachließ, in dem Sevada einen Satzdart auf die Doppel-10 vergab. Der Titelverteidiger trifft in Runde drei auf Scott Williams.',
-    'So 20. Dez.: Beau Greaves lag gegen Gabriel Clemens 0:2 nach Sätzen zurück, gewann dann neun Legs in Folge und das Spiel 3:2. Sie spielte einen Schnitt von 97,88 zu 89,59 und checkte 120 und 112 Punkte. Greaves steht nach Fallon Sherrock als zweite Frau in der dritten Runde und trifft nun auf Debütant Jack Drayton.',
-    'So 20. Dez.: Der an 17 gesetzte Kevin Doets schlug Connor Scutt 3:1, mit einem Schnitt von 100,30 zu 94,03 und 13 Maximums. Im zweiten Satz warf er acht perfekte Darts, vergab aber die Doppel-12 zum Neun-Darter, und Scutt holte diesen Satz. Doets trifft in Runde drei auf Cor Dekker.',
   ],
 };
 
@@ -521,5 +521,33 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Darts World: Cross bosses meeting with Pietreczko to make last 32',
     'https://dartsworld.com/2026/12/cross-bosses-meeting-with-pietreczko-to-make-last-32/',
+  ],
+  [
+    "Darts News: Rydz beats Aspinall as 17-year-old Archie Self wins five-set thriller",
+    'https://dartsnews.com/pdc/world-darts-championship-two-days-after-career-best-display-nathan-aspinall-falls-to-callan-rydz-as-17-year-old-archie-self-wins-five-set-thriller',
+  ],
+  [
+    "Dave: World Darts Championship day 11 review",
+    'https://dave.sport/news/world-darts-championship-monday-review/',
+  ],
+  [
+    "Dave: Nathan Aspinall v Callan Rydz result",
+    'https://dave.sport/news/nathan-aspinall-callan-rydz-result/',
+  ],
+  [
+    "Dave: Archie Self beats Joe Hunt 3-2",
+    'https://dave.sport/news/archie-self-joe-hunt-result/',
+  ],
+  [
+    "Dartfreakz: Rydz stunt tegen Aspinall; ook Humphries, Schindler en Self door",
+    'https://www.dartfreakz.nl/pdc2/maandagavond-pdc-wk-2027-rydz-stunt-tegen-aspinall-ook-humphries-schindler-en-self-door',
+  ],
+  [
+    "dartn.de: Schindler erreicht die dritte Runde",
+    'https://www.dartn.de/news/dart-wm-2027-schindler-erreicht-die-dritte-runde/',
+  ],
+  [
+    "ORF Sport: Youngster Self setzt Siegeszug fort",
+    'https://sport.orf.at/stories/3166565',
   ],
 ];
