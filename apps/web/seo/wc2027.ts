@@ -251,10 +251,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-21', slot: 'aft', round: 'R2',
     matches: [
-      m("William O'Connor", 'Ritchie Edhouse'),
-      m('Krzysztof Ratajski', 'Christian Perez'),
-      m('Adam Gawlas', 'Charlie Manby'),
-      m('Rob Cross', 'Ricardo Pietreczko'),
+      m("William O'Connor", 'Ritchie Edhouse', [2, 3], [95.21, 95.48]),
+      m('Krzysztof Ratajski', 'Christian Perez', [3, 1], [93.76, 84.28]),
+      m('Adam Gawlas', 'Charlie Manby', [3, 1], [94.95, 94.38]),
+      m('Rob Cross', 'Ricardo Pietreczko', [3, 0], [98.36, 88.47]),
     ],
   },
   {
@@ -306,42 +306,42 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round two is a quarter done, and 25 of the 32 seeds are still in. On Sunday evening Beau Greaves came back from 2-0 down against Gabriel Clemens with nine legs in a row and became the second woman in round three. Kevin Doets averaged 100.30 and Luke Littler beat Adam Sevada 3-0. Luke Humphries plays on Monday evening.',
-  nl: 'Een kwart van de tweede ronde is gespeeld, en 25 van de 32 geplaatste spelers doen nog mee. Zondagavond kwam Beau Greaves tegen Gabriel Clemens van 0-2 terug met negen legs op rij en werd ze de tweede vrouw in de derde ronde. Kevin Doets gooide 100,30 gemiddeld en Luke Littler versloeg Adam Sevada met 3-0. Maandagavond speelt Luke Humphries.',
-  de: 'Ein Viertel der zweiten Runde ist gespielt, und 25 der 32 Gesetzten sind noch dabei. Am Sonntagabend drehte Beau Greaves gegen Gabriel Clemens ein 0:2 mit neun Legs in Folge und steht als zweite Frau in Runde drei. Kevin Doets spielte einen Schnitt von 100,30, und Luke Littler schlug Adam Sevada 3:0. Am Montagabend spielt Luke Humphries.',
+  en: 'Twelve of the 32 second-round matches are done, and 24 seeds are still in. On Monday afternoon Ritchie Edhouse knocked out 29th seed William O\'Connor 3-2 with a 116 finish in the deciding set, while Rob Cross beat Ricardo Pietreczko 3-0. Adam Gawlas is the first Czech in round three. Luke Humphries plays Bradley Brooks tonight.',
+  nl: 'Twaalf van de 32 partijen in de tweede ronde zijn gespeeld, en 24 geplaatste spelers doen nog mee. Maandagmiddag schakelde Ritchie Edhouse de als 29e geplaatste William O\'Connor met 3-2 uit, met 116 uit in de laatste set. Rob Cross versloeg Ricardo Pietreczko met 3-0 en Adam Gawlas is de eerste Tsjech in de derde ronde. Vanavond speelt Luke Humphries.',
+  de: 'Zwölf der 32 Spiele der zweiten Runde sind gespielt, und 24 Gesetzte sind noch dabei. Am Montagnachmittag warf Ritchie Edhouse den an 29 gesetzten William O\'Connor mit einem 116er-Finish im Entscheidungssatz 3:2 raus, und Rob Cross schlug Ricardo Pietreczko 3:0. Adam Gawlas steht als erster Tscheche in Runde drei. Heute Abend spielt Luke Humphries gegen Bradley Brooks.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    "Mon 21 Dec: 24th seed Rob Cross beat Ricardo Pietreczko 3-0, winning the first two sets in deciding legs. He averaged 98.36 to 88.47 with five maximums, but hit only nine of his 29 darts at a double, and Pietreczko survived three match darts before Cross closed it out. Cross meets Nathan Aspinall or Callan Rydz next.",
+    "Mon 21 Dec: Adam Gawlas, who knocked out Josh Rock in round one, beat Charlie Manby 3-1 and is the first Czech player in the third round. The averages were close, 94.95 to 94.38, and Gawlas had a 121 checkout. He meets Jermaine Wattimena next.",
+    "Mon 21 Dec: 21st seed Krzysztof Ratajski beat Christian Perez 3-1 and averaged 93.76 to 84.28. He won the first set without Perez getting a dart at a double, then needed deciding legs to take the third and fourth sets.",
+    "Mon 21 Dec: Ritchie Edhouse knocked out 29th seed William O'Connor 3-2 and reached the third round for the first time. O'Connor opened the day with six perfect darts, but Edhouse won the deciding set with a 116 finish. The averages were almost level, 95.48 to 95.21.",
     'Sun 20 Dec: 20th seed Jermaine Wattimena beat Ricky Evans 3-0. All three sets went to a deciding leg, and Evans missed a set dart in each of them. In the second set Wattimena complained about a spectator, the crowd booed him and Evans applauded sarcastically. The averages were close, 89.56 to 88.19. Wattimena meets Adam Gawlas or Charlie Manby next.',
     'Sun 20 Dec: Luke Littler beat Adam Sevada 3-0 and won nine of the 11 legs, starting with an 11-darter. He averaged 96.09 to 87.84, although his scoring dipped in a scrappy third set, in which Sevada missed a set dart at double 10. The defending champion meets Scott Williams in round three.',
     'Sun 20 Dec: Beau Greaves was 2-0 down in sets against Gabriel Clemens, then won nine legs in a row to win 3-2. She averaged 97.88 to 89.59 and had checkouts of 120 and 112. Greaves is the second woman to reach the third round, after Fallon Sherrock, and she meets debutant Jack Drayton next.',
     'Sun 20 Dec: 17th seed Kevin Doets beat Connor Scutt 3-1 with a 100.30 average to 94.03 and 13 maximums. In the second set he hit eight perfect darts but missed double 12 for a nine-darter, and Scutt took that set. Doets meets Cor Dekker in round three.',
-    'Sun 20 Dec: Scott Williams knocked out 32nd seed Joe Cullen 3-0, although Cullen had the higher average, 96.34 to 93.85. Williams hit nine of his 15 darts at a double against four of 14, and he had checkouts of 106, 104 and 98. In the third set Cullen started a leg with six perfect darts. Williams now meets Luke Littler or Adam Sevada.',
-    'Sun 20 Dec: debutant Jack Drayton twice came from a set down to beat Jeffrey de Graaf 3-2, and he won the last six legs in a row. He averaged 99.12 to 91.79 and had a 118 checkout. Drayton, who knocked out Cameron Menzies in round one, plays Beau Greaves or Gabriel Clemens next.',
-    "Sun 20 Dec: 28th seed Andrew Gilding beat Japan's Haruki Muramatsu 3-1, averaging 92.60 to 90.11. Muramatsu took the second set with a 161 checkout. Gilding is in the third round for the third year in a row.",
-    'Sun 20 Dec: Cor Dekker beat Ian White 3-1 and is the first Norwegian to reach the third round. He checked out 161 on the bull in the third set. White had the slightly higher average, 88.76 to 88.08, but hit only seven of his 31 darts at a double. Dekker meets Kevin Doets or Connor Scutt next.',
   ],
   nl: [
+    "Ma 21 dec: de als 24e geplaatste Rob Cross versloeg Ricardo Pietreczko met 3-0 en won de eerste twee sets in een beslissende leg. Hij gooide 98,36 tegen 88,47 gemiddeld en vijf keer 180, maar raakte maar negen van zijn 29 pijlen op een dubbel, en Pietreczko overleefde drie matchpijlen voordat Cross het afmaakte. Cross treft nu Nathan Aspinall of Callan Rydz.",
+    "Ma 21 dec: Adam Gawlas, die in de eerste ronde Josh Rock uitschakelde, versloeg Charlie Manby met 3-1 en is de eerste Tsjech in de derde ronde. De gemiddelden lagen dicht bij elkaar, 94,95 tegen 94,38, en Gawlas had een finish van 121. Hij treft nu Jermaine Wattimena.",
+    "Ma 21 dec: de als 21e geplaatste Krzysztof Ratajski versloeg Christian Perez met 3-1, met 93,76 tegen 84,28 gemiddeld. De eerste set won hij zonder dat Perez één pijl op een dubbel kreeg, daarna had hij voor de derde en vierde set een beslissende leg nodig.",
+    "Ma 21 dec: Ritchie Edhouse schakelde de als 29e geplaatste William O'Connor met 3-2 uit en staat voor het eerst in de derde ronde. O'Connor opende de dag met zes perfecte pijlen, maar Edhouse won de beslissende set met een finish van 116. De gemiddelden waren bijna gelijk, 95,48 tegen 95,21.",
     'Zo 20 dec: de als twintigste geplaatste Jermaine Wattimena versloeg Ricky Evans met 3-0. Alle drie de sets gingen naar een beslissende leg, en Evans miste in elk ervan een setpijl. In de tweede set klaagde Wattimena over een toeschouwer, het publiek floot hem uit en Evans applaudisseerde sarcastisch. De gemiddelden lagen dicht bij elkaar, 89,56 tegen 88,19. Wattimena treft nu Adam Gawlas of Charlie Manby.',
     'Zo 20 dec: Luke Littler versloeg Adam Sevada met 3-0 en won negen van de elf legs, te beginnen met een 11-darter. Hij gooide 96,09 tegen 87,84 gemiddeld, al zakte zijn scoren in een rommelige derde set, waarin Sevada een setpijl op dubbel 10 miste. De titelverdediger treft in de derde ronde Scott Williams.',
     'Zo 20 dec: Beau Greaves stond met 0-2 in sets achter tegen Gabriel Clemens, maar won daarna negen legs op rij en de partij met 3-2. Ze gooide 97,88 tegen 89,59 gemiddeld en finishte 120 en 112. Greaves is na Fallon Sherrock de tweede vrouw in de derde ronde en treft nu debutant Jack Drayton.',
     'Zo 20 dec: de als zeventiende geplaatste Kevin Doets versloeg Connor Scutt met 3-1, met 100,30 tegen 94,03 gemiddeld en dertien keer 180. In de tweede set gooide hij acht perfecte pijlen, maar hij miste dubbel 12 voor een negendarter, en Scutt won die set. Doets treft in de derde ronde Cor Dekker.',
-    'Zo 20 dec: Scott Williams schakelde de als 32e geplaatste Joe Cullen met 3-0 uit, al had Cullen met 96,34 tegen 93,85 het hogere gemiddelde. Williams raakte negen van zijn 15 pijlen op een dubbel, Cullen vier van de 14, en hij gooide 106, 104 en 98 uit. In de derde set begon Cullen een leg met zes perfecte pijlen. Williams treft nu Luke Littler of Adam Sevada.',
-    'Zo 20 dec: debutant Jack Drayton kwam twee keer een set achter, maar versloeg Jeffrey de Graaf met 3-2 en won de laatste zes legs op rij. Hij gooide 99,12 tegen 91,79 gemiddeld en had een finish van 118. Drayton, die in de eerste ronde Cameron Menzies uitschakelde, speelt nu tegen Beau Greaves of Gabriel Clemens.',
-    'Zo 20 dec: de als 28e geplaatste Andrew Gilding versloeg de Japanner Haruki Muramatsu met 3-1, met 92,60 tegen 90,11 gemiddeld. Muramatsu won de tweede set met een finish van 161. Gilding staat voor het derde jaar op rij in de derde ronde.',
-    'Zo 20 dec: Cor Dekker versloeg Ian White met 3-1 en is de eerste Noor in de derde ronde. In de derde set gooide hij 161 uit op de bull. White had met 88,76 tegen 88,08 een iets hoger gemiddelde, maar raakte maar zeven van zijn 31 pijlen op een dubbel. Dekker treft nu Kevin Doets of Connor Scutt.',
   ],
   de: [
+    "Mo 21. Dez.: Der an 24 gesetzte Rob Cross schlug Ricardo Pietreczko 3:0 und gewann die ersten beiden Sätze im Entscheidungsleg. Er spielte einen Schnitt von 98,36 zu 88,47 mit fünf Maximums, traf aber nur neun seiner 29 Darts auf ein Doppel, und Pietreczko überstand drei Matchdarts, bevor Cross es zu Ende brachte. Cross trifft nun auf Nathan Aspinall oder Callan Rydz.",
+    "Mo 21. Dez.: Adam Gawlas, der in Runde eins Josh Rock rauswarf, schlug Charlie Manby 3:1 und steht als erster Tscheche in der dritten Runde. Die Schnitte lagen nah beieinander, 94,95 zu 94,38, und Gawlas checkte 121 Punkte. Er trifft nun auf Jermaine Wattimena.",
+    "Mo 21. Dez.: Der an 21 gesetzte Krzysztof Ratajski schlug Christian Perez 3:1, mit einem Schnitt von 93,76 zu 84,28. Den ersten Satz gewann er, ohne dass Perez einen Dart auf ein Doppel bekam, danach brauchte er für den dritten und vierten Satz jeweils das Entscheidungsleg.",
+    "Mo 21. Dez.: Ritchie Edhouse warf den an 29 gesetzten William O'Connor 3:2 raus und steht zum ersten Mal in der dritten Runde. O'Connor eröffnete den Tag mit sechs perfekten Darts, doch Edhouse gewann den Entscheidungssatz mit einem 116er-Finish. Die Schnitte waren fast gleich, 95,48 zu 95,21.",
     'So 20. Dez.: Der an 20 gesetzte Jermaine Wattimena schlug Ricky Evans 3:0. Alle drei Sätze gingen ins Entscheidungsleg, und Evans vergab in jedem einen Satzdart. Im zweiten Satz beschwerte sich Wattimena über einen Zuschauer, das Publikum pfiff ihn aus, und Evans applaudierte ironisch. Die Schnitte lagen nah beieinander, 89,56 zu 88,19. Wattimena trifft nun auf Adam Gawlas oder Charlie Manby.',
     'So 20. Dez.: Luke Littler schlug Adam Sevada 3:0 und gewann neun der elf Legs, angefangen mit einem 11-Darter. Er spielte einen Schnitt von 96,09 zu 87,84, obwohl sein Scoring im zähen dritten Satz nachließ, in dem Sevada einen Satzdart auf die Doppel-10 vergab. Der Titelverteidiger trifft in Runde drei auf Scott Williams.',
     'So 20. Dez.: Beau Greaves lag gegen Gabriel Clemens 0:2 nach Sätzen zurück, gewann dann neun Legs in Folge und das Spiel 3:2. Sie spielte einen Schnitt von 97,88 zu 89,59 und checkte 120 und 112 Punkte. Greaves steht nach Fallon Sherrock als zweite Frau in der dritten Runde und trifft nun auf Debütant Jack Drayton.',
     'So 20. Dez.: Der an 17 gesetzte Kevin Doets schlug Connor Scutt 3:1, mit einem Schnitt von 100,30 zu 94,03 und 13 Maximums. Im zweiten Satz warf er acht perfekte Darts, vergab aber die Doppel-12 zum Neun-Darter, und Scutt holte diesen Satz. Doets trifft in Runde drei auf Cor Dekker.',
-    'So 20. Dez.: Scott Williams warf den an 32 gesetzten Joe Cullen mit 3:0 raus, obwohl Cullen mit 96,34 zu 93,85 den höheren Schnitt hatte. Williams traf neun seiner 15 Darts auf ein Doppel, Cullen vier von 14, und er checkte 106, 104 und 98 Punkte. Im dritten Satz begann Cullen ein Leg mit sechs perfekten Darts. Williams trifft nun auf Luke Littler oder Adam Sevada.',
-    'So 20. Dez.: Debütant Jack Drayton lag zweimal nach Sätzen zurück, schlug Jeffrey de Graaf aber 3:2 und gewann die letzten sechs Legs in Folge. Er spielte einen Schnitt von 99,12 zu 91,79 und checkte 118 Punkte. Drayton, der in Runde eins Cameron Menzies ausschaltete, spielt nun gegen Beau Greaves oder Gabriel Clemens.',
-    'So 20. Dez.: Der an 28 gesetzte Andrew Gilding schlug den Japaner Haruki Muramatsu 3:1, mit einem Schnitt von 92,60 zu 90,11. Muramatsu gewann den zweiten Satz mit einem 161er-Finish. Gilding steht zum dritten Mal in Folge in der dritten Runde.',
-    'So 20. Dez.: Cor Dekker schlug Ian White 3:1 und steht als erster Norweger in der dritten Runde. Im dritten Satz checkte er 161 Punkte auf dem Bull. White hatte mit 88,76 zu 88,08 den etwas höheren Schnitt, traf aber nur sieben seiner 31 Darts auf ein Doppel. Dekker trifft nun auf Kevin Doets oder Connor Scutt.',
   ],
 };
 
@@ -513,5 +513,13 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     'Darts Actueel: Greaves imponeert, Littler eenvoudig langs Sevada',
     'https://www.dartsactueel.nl/beau-greaves-imponeert-luke-littler-kinderlijk-eenvoudig-langs-adam-sevada/',
+  ],
+  [
+    'dartn.de: Cross zu stark für Pietreczko',
+    'https://dartn.de/news/dart-wm-2027-cross-zu-stark-fuer-pietreczko',
+  ],
+  [
+    'Darts World: Cross bosses meeting with Pietreczko to make last 32',
+    'https://dartsworld.com/2026/12/cross-bosses-meeting-with-pietreczko-to-make-last-32/',
   ],
 ];
