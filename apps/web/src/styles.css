@@ -1652,11 +1652,11 @@ details.more > div {
   line-height: 1.05;
 }
 .readout dd small {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: var(--ink-2);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  margin-left: 0.3em;
+  letter-spacing: -0.015em;
+  margin-left: 0.25em;
 }
 
 /* ── Catalogue ────────────────────────────────────────────────────── */
@@ -3974,6 +3974,10 @@ a.card {
 .unscaled-note {
   display: grid;
   gap: var(--s3);
+}
+.unscaled-scans {
+  margin: 0;
+  color: var(--ink-2);
 }
 .unscaled-ratio {
   margin: 0;

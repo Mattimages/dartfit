@@ -105,6 +105,8 @@ export const de: Partial<Record<Key, string>> = {
   'analyse.palmWidth': 'Handbreite',
   'analyse.middleLength': 'Mittelfinger',
   'analyse.indexLength': 'Zeigefinger',
+  'analyse.again': 'Miss diese Hand noch einmal, dann wissen wir es noch besser',
+  'analyse.scans': 'Das ist die Mitte aus deinen {n} Scans zusammen.',
   'analyse.longer': 'Finger länger als bei etwa',
   'analyse.shorter': 'Finger kürzer als bei etwa',
   'analyse.of100': 'von 100',

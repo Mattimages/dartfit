@@ -100,6 +100,36 @@ function toUnitHand(px: Pt[]): Pt[] {
   return px.map((p) => ({ x: p.x * k, y: p.y * k }));
 }
 
+/** More scans of one hand than this add nothing anyone would notice. */
+const MAX_SCANS = 5;
+
+/**
+ * A new scan together with the earlier ones of the same hand, without a card: the middle of each size.
+ * A hand in the air is never held quite the same way twice, so one scan can be about 5 points off in what the
+ * page shows and three together about 3 (owner's own hand, 22 Dec: 10, 17, 10, 9). A card needs no help.
+ */
+export function withEarlierScans(
+  scan: Measurements,
+  earlier: Measurements[] = [],
+): { scans: Measurements[]; measurements: Measurements } {
+  if (!scan.unscaled) return { scans: [], measurements: scan };
+  const scans = [...earlier.filter((m) => m.unscaled), scan].slice(-MAX_SCANS);
+  const mid = (k: 'palmWidthMm' | 'indexLengthMm' | 'middleLengthMm' | 'thumbIndexSpanMm' | 'spreadMm') =>
+    Number(median(scans.map((m) => m[k])).toFixed(k === 'spreadMm' ? 2 : 1));
+  return {
+    scans,
+    measurements: {
+      ...scan,
+      palmWidthMm: mid('palmWidthMm'),
+      indexLengthMm: mid('indexLengthMm'),
+      middleLengthMm: mid('middleLengthMm'),
+      thumbIndexSpanMm: mid('thumbIndexSpanMm'),
+      spreadMm: mid('spreadMm'),
+      samples: scans.reduce((n, m) => n + m.samples, 0),
+    },
+  };
+}
+
 /** The hand's proportions, depth counted in, on a hand of the reference length. */
 function unitDimensions(lm: Landmark[], w: number, h: number): Dims {
   const d = freeDimensions(lm, w, h);

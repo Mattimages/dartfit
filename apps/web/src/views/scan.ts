@@ -9,7 +9,15 @@ import { session, update } from '../store';
 import { trackStep, type Blocked } from '../analytics';
 import { qrCode } from '../draw/qr';
 import { loadDetector, prefetchDetector, type SeenHand } from '../scan/detector';
-import { cardGuide, Scanner, measureStill, measureStillFree, type Status } from '../scan/scanner';
+import {
+  cardGuide,
+  Scanner,
+  measureStill,
+  measureStillFree,
+  withEarlierScans,
+  type ScanResult,
+  type Status,
+} from '../scan/scanner';
 
 const BONES: Array<[number, number]> = [
   [0, 1],
@@ -231,7 +239,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const b = h('button', { class: cls, type: 'button' }, t('scan.skip'));
     b.addEventListener('click', () => {
       trackStep('/scan/skipped');
-      update({ measurements: undefined, landmarksMm: undefined, answers: undefined });
+      update({ measurements: undefined, scans: undefined, landmarksMm: undefined, answers: undefined });
       go('/questions');
     });
     return b;
@@ -381,6 +389,14 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     });
   };
 
+  /** The same hand once more, from the hand page: its scans count together. Any other way in is a new hand. */
+  const sameHand = query?.get('again') === '1';
+  const keep = (r: ScanResult) => {
+    const { scans, measurements } = session();
+    const earlier = sameHand ? (scans?.length ? scans : measurements ? [measurements] : []) : [];
+    update({ ...withEarlierScans(r.measurements, earlier), landmarksMm: r.landmarksMm });
+  };
+
   // ── Tap mode ────────────────────────────────────────────────────────
   let taps: Pt[] = [];
   const enterTapMode = () => {
@@ -437,7 +453,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (still) {
       const r = measureStill(still.lm, freeze, corners);
       if (r) {
-        update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+        keep(r);
         go('/hand');
         return;
       }
@@ -471,7 +487,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   const finishFree = () => {
     const r = still && measureStillFree(still.lm, still.w, still.h);
     if (!r) return false;
-    update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+    keep(r);
     go('/hand');
     return true;
   };
@@ -645,7 +661,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         },
         done: (r) => {
           clearTimeout(stuckTimer);
-          update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+          keep(r);
           go('/hand');
         },
       },
@@ -749,6 +765,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   // "Scan again with a card" (from the result) opens the camera straight into the card scan.
   if (query?.get('card') === '1' && !NO_CAMERA) void startCamera(true);
+  else if (sameHand && !NO_CAMERA) void startCamera(false);
 
   const onResize = () => {
     if (!camera.hidden) {

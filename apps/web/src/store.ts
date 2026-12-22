@@ -3,6 +3,8 @@ import type { Answers, Measurements, Pt } from '@dartfit/engine';
 
 export interface Session {
   measurements?: Measurements;
+  /** Scans of this one hand without a card, oldest first: together they make `measurements`. */
+  scans?: Measurements[];
   /** Measured hand on the table plane, mm. Only for drawing; never sent anywhere. */
   landmarksMm?: Pt[];
   answers?: Answers;

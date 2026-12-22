@@ -83,7 +83,7 @@ async function each(cases, workers, job) {
 }
 
 // ── Random cases, the same on every run ────────────────────────────────────
-let seed = 20261222;
+let seed = Number(process.env.SEED ?? 20261222);
 const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 const between = (a, b) => Number((a + (b - a) * rnd()).toFixed(3));
 const about = (s, max = Infinity) => {
