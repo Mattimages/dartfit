@@ -313,7 +313,9 @@ export function questionsView(root: HTMLElement) {
   stage.addEventListener('click', (e) => {
     const input = e.target as HTMLInputElement;
     if (input.type !== 'radio' || !steps[at]?.auto || Date.now() - lastPointer > 800) return;
-    setTimeout(() => show(at + 1), 240);
+    // Tapped twice in a hurry: still one step, or the next question would go by unseen.
+    const from = at;
+    setTimeout(() => at === from && show(from + 1), 240);
   });
   /** The height typed in, if any; false (with the reason on screen) when it can't be right. */
   const heightOk = (): number | undefined | false => {

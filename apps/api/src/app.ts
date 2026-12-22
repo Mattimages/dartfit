@@ -172,20 +172,25 @@ export function createApp(deps: AppDeps) {
   });
 
   // Session
-  app.use((req: Request, _res: Response, next: NextFunction) => {
+  const signedIn = async (req: Request): Promise<User | undefined> => {
     const sid = cookies(req)[COOKIE];
-    if (!sid) return next();
-    db.query<User>(
+    if (!sid) return undefined;
+    const rows = await db.query<User>(
       `SELECT u.id, u.email, u.lang, u.alerts_email, u.alerts_push, u.feedback_email FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id_hash=$1 AND s.expires_at > now()`,
       [sha256(sid)],
-    )
-      .then((rows) => {
-        if (rows[0]) (req as Req).user = rows[0];
+    );
+    return rows[0];
+  };
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    // On the way to a shop it only matters for the click count, which looks it up itself.
+    if (req.path.startsWith('/go/')) return next();
+    signedIn(req)
+      .then((user) => {
+        (req as Req).user = user;
         next();
       })
-      // On the way to a shop it only matters for the click count, so nobody is stopped for it.
-      .catch((e: unknown) => (req.path.startsWith('/go/') ? next() : next(e)));
+      .catch(next);
   });
 
   /**
@@ -220,7 +225,9 @@ export function createApp(deps: AppDeps) {
       await mailer.send(m);
       return mail;
     } catch (e) {
-      console.error('mail not sent', e);
+      // Not the whole error: a mail server's answer often quotes the address.
+      const { code, responseCode } = e as { code?: string; responseCode?: number };
+      console.error('mail not sent', code ?? 'unknown', responseCode ?? '');
       return false;
     }
   };
@@ -450,6 +457,7 @@ export function createApp(deps: AppDeps) {
       const target = await resolveOffer(db, env, offerId);
       if (!target) return res.status(404).send('Offer not found');
       const log = async () => {
+        const user = await signedIn(req);
         const fitId =
           typeof req.query.fit === 'string' && /^[0-9a-f-]{36}$/.test(req.query.fit) ? req.query.fit : null;
         const fitExists = fitId
@@ -459,21 +467,21 @@ export function createApp(deps: AppDeps) {
           'INSERT INTO clicks(fit_id, user_id, offer_id, variant_id, retailer, country) VALUES ($1,$2,$3,$4,$5,$6)',
           [
             fitExists ? fitId : null,
-            req.user?.id ?? null,
+            user?.id ?? null,
             offerId,
             target.variantId,
             target.retailer,
             country(req),
           ],
         );
-        if (req.user?.feedback_email) {
+        if (user?.feedback_email) {
           await enqueue(
             db,
             'feedback_email',
-            { userId: req.user.id, fitId: fitExists ? fitId : '' },
+            { userId: user.id, fitId: fitExists ? fitId : '' },
             {
               runAt: new Date(Date.now() + 14 * 864e5),
-              dedupeKey: `feedback:${req.user.id}:${new Date().toISOString().slice(0, 7)}`,
+              dedupeKey: `feedback:${user.id}:${new Date().toISOString().slice(0, 7)}`,
             },
           );
         }

@@ -61,6 +61,12 @@ export async function enqueue(
   );
 }
 
+/** Players who asked for it hear about a dart that suits them better, however it was added. */
+export async function announceVariants(db: Db, variantIds: string[]) {
+  for (const id of variantIds)
+    await enqueue(db, 'new_variant_alerts', { variantId: id }, { dedupeKey: `alerts:${id}` });
+}
+
 interface JobRow {
   id: number;
   kind: string;

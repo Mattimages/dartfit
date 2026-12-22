@@ -7,7 +7,7 @@ import { activeVariants, syncCatalogue } from '../src/catalogue.js';
 import { lazyDb, migrate, openDb, verifiedSsl, type Db } from '../src/db.js';
 import { loadEnv, type Env } from '../src/env.js';
 import type { ExplainClient } from '../src/explain.js';
-import { runDueJobs, scheduleDaily, type Pusher } from '../src/jobs.js';
+import { announceVariants, runDueJobs, scheduleDaily, type Pusher } from '../src/jobs.js';
 import { createMailer } from '../src/mail.js';
 import { handStats } from '../src/samples.js';
 
@@ -686,6 +686,27 @@ describe('starting up', () => {
     const ids = (await activeVariants(fresh)).map((v) => v.id);
     expect(ids).toContain('mine-20');
     expect(ids).not.toContain('gone-20');
+    await fresh.close();
+  });
+
+  it('tells players about a dart that comes with a release, but not about a whole first catalogue', async () => {
+    const fresh = await openDb({});
+    await migrate(fresh);
+    const news: string[][] = [];
+    const announce = async (ids: string[]) => {
+      news.push(ids);
+      await announceVariants(fresh, ids);
+    };
+    await syncCatalogue(fresh, announce);
+    expect(news).toEqual([]);
+    // Two darts the database doesn't know yet; the furnace's listing doesn't add up, so it stays quiet.
+    await fresh.query(`DELETE FROM offers WHERE variant_id IN ('target-littler-g1-23','rd-furnace-24')`);
+    await fresh.query(`DELETE FROM dart_variants WHERE id IN ('target-littler-g1-23','rd-furnace-24')`);
+    await fresh.query(`UPDATE meta SET value='old' WHERE key='catalogue_hash'`);
+    await syncCatalogue(fresh, announce);
+    expect(news).toEqual([['target-littler-g1-23']]);
+    const jobs = await fresh.query<{ kind: string; payload: object }>('SELECT kind, payload FROM jobs');
+    expect(jobs).toEqual([{ kind: 'new_variant_alerts', payload: { variantId: 'target-littler-g1-23' } }]);
     await fresh.close();
   });
 

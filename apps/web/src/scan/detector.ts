@@ -213,13 +213,17 @@ function selfHealing(first: HandDetector): HandDetector {
       return inner.kind;
     },
     async detect(source, ts) {
-      if (rebuilding) return null;
+      // A photo is looked at a handful of times and then judged, so it waits for a fresh model and
+      // never asks for one; in the live picture the next frame comes anyway.
+      const photo = source instanceof HTMLCanvasElement;
+      if (rebuilding && !photo) return null;
+      if (rebuilding) await rebuilding.catch(() => {});
       const now = performance.now();
       try {
         const lm = view.result(await inner.detect(view.frame(source), ts));
         errors = 0;
         if (lm) lastHit = now;
-        else if (now - lastHit > 10_000 && now - lastReset > 20_000) void rebuild();
+        else if (!photo && now - lastHit > 10_000 && now - lastReset > 20_000) void rebuild();
         return lm;
       } catch {
         if (++errors >= 10) void rebuild();
@@ -258,6 +262,8 @@ export function prefetchDetector(): void {
   const run = async () => {
     // One after another: the page's own images and the tap on "Start" keep the line.
     for (const f of files) {
+      // From "Start" on, the model loads its own files.
+      if (cached) return;
       const r = await fetch(`${LEGACY_DIR}${f}`, { priority: 'low' } as RequestInit);
       await r.arrayBuffer();
     }
@@ -267,9 +273,21 @@ export function prefetchDetector(): void {
 
 let cached: Promise<HandDetector> | null = null;
 
-/** Load once per page; the second call returns the same detector. */
+/**
+ * About 12 MB on a slow connection takes a minute. The bundled loader never says so when one of its
+ * files fails to load, it just stays silent, so after this long the page offers another try.
+ */
+const GIVE_UP_MS = 90_000;
+
+/** Load once per page; the second call returns the same detector. A failed load is forgotten. */
 export function loadDetector(): Promise<HandDetector> {
-  cached ??= createBackend().then(selfHealing);
-  cached.catch(() => (cached = null));
-  return cached;
+  if (cached) return cached;
+  const late = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('the hand model did not load in time')), GIVE_UP_MS),
+  );
+  const loading = Promise.race([createBackend().then(selfHealing), late]);
+  loading.catch(() => {
+    if (cached === loading) cached = null;
+  });
+  return (cached = loading);
 }

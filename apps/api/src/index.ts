@@ -9,7 +9,7 @@ import { syncCatalogue } from './catalogue.js';
 import { lazyDb, migrate, openDb, type Db } from './db.js';
 import { loadEnv } from './env.js';
 import { anthropicClient } from './explain.js';
-import { runDueJobs, scheduleDaily, webPusher } from './jobs.js';
+import { announceVariants, runDueJobs, scheduleDaily, webPusher } from './jobs.js';
 import { createMailer } from './mail.js';
 import { handStats } from './samples.js';
 
@@ -24,7 +24,7 @@ const db = lazyDb(env.DATABASE_URL ? 'pg' : 'pglite', async () => {
   if (process.env.VERCEL_ENV !== 'preview') {
     await migrate(opened);
     // The first start after a release with new darts also logs how the scanned hands compare.
-    if (await syncCatalogue(opened)) await logHandStats(opened);
+    if (await syncCatalogue(opened, (ids) => announceVariants(opened, ids))) await logHandStats(opened);
   }
   return opened;
 });

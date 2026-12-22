@@ -10,7 +10,7 @@ import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
 import { num, range, t, type Key } from '../i18n';
 import { session } from '../store';
-import { DEMO, type FitResult, type Offer } from '../api';
+import { createFit, DEMO, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
 import { dartDrawing } from '../draw/dart';
 import { dartName } from './words';
@@ -225,6 +225,14 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
   return h('section', { class: 'r-hero' }, h('h1', { class: 'visually-hidden' }, t('r.title')), tabs, panel);
 }
 
+/** The server couldn't be reached when this fit was made: save it now there is an address to keep it for. */
+async function saveAgain(): Promise<string | undefined> {
+  const { measurements, answers } = session();
+  if (!answers) return undefined;
+  const { id } = await createFit(measurements, answers);
+  return id && id !== 'local' ? id : undefined;
+}
+
 export async function resultView(root: HTMLElement, params: Record<string, string>, query?: URLSearchParams) {
   const r = await loadFit(root, params.id ?? '');
   if (!r) return;
@@ -347,7 +355,10 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
     h('section', { class: 'stack r-setup' }, h('h2', null, t('r.setup.title')), setup),
     partnerBanner(),
     // Keep me posted: at the end of the result.
-    alertSignup(r.id ?? undefined, { saved: !!r.saved, justConfirmed: query?.get('alerts') === '1' }),
+    alertSignup(r.id === 'local' ? saveAgain : (r.id ?? undefined), {
+      saved: !!r.saved,
+      justConfirmed: query?.get('alerts') === '1',
+    }),
     h(
       'section',
       { class: 'r-actions' },

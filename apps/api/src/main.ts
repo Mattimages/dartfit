@@ -3,14 +3,14 @@ import { syncCatalogue } from './catalogue.js';
 import { migrate, openDb } from './db.js';
 import { loadEnv } from './env.js';
 import { anthropicClient } from './explain.js';
-import { runDueJobs, scheduleDaily, webPusher } from './jobs.js';
+import { announceVariants, runDueJobs, scheduleDaily, webPusher } from './jobs.js';
 import { createMailer } from './mail.js';
 
 const env = loadEnv();
 const db = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR ?? '.data/pglite' });
 const applied = await migrate(db);
 if (applied.length) console.log(`migrations applied: ${applied.join(', ')}`);
-const synced = await syncCatalogue(db);
+const synced = await syncCatalogue(db, (ids) => announceVariants(db, ids));
 console.log(synced ? `catalogue synced: ${synced} variants` : 'catalogue up to date');
 
 const mailer = createMailer(db, env);

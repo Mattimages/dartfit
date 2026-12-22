@@ -17,6 +17,7 @@ import { trackStep } from '../analytics';
 import { templateHand } from '../draw/art';
 import { castFor, fitFilm, type Tier } from './hero-scan';
 import { resultShare, shareResultButton } from './share';
+import { showWhileLoading } from './waiting';
 
 export function fittingView(root: HTMLElement) {
   const s0 = session();
@@ -48,10 +49,16 @@ export function fittingView(root: HTMLElement) {
   const open = async (opts: { tier?: Tier; ask?: boolean } = {}) => {
     if (leaving) return;
     leaving = true;
-    cta.setAttribute('aria-busy', 'true');
+    // Usually the server answered long ago, while the film played. When it hasn't (or there is no
+    // film), the waiting board shows, not a tap that seems to do nothing or an empty page.
+    const parts = [holder, ends, skip].filter((el) => !el.hidden);
+    const hide = setTimeout(() => parts.forEach((el) => (el.hidden = true)), 250);
+    const loaded = showWhileLoading(root);
     const r = await saved;
-    cta.removeAttribute('aria-busy');
+    clearTimeout(hide);
+    loaded();
     if (!root.isConnected) return;
+    parts.forEach((el) => (el.hidden = false));
     if (opts.tier) update({ priceClass: opts.tier });
     const target = `/fit/${r.id ?? 'local'}`;
     if (opts.ask === false || session().saveAsked || r.saved || r.id === 'local') return go(target);

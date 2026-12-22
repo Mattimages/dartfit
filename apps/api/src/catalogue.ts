@@ -11,9 +11,12 @@ const SYNC_VERSION = 4;
 /**
  * Copy the bundled, source-verified catalogue into the database, when it changed since the last
  * time. Darts that left the catalogue are switched off (saved fits still refer to them); darts an
- * admin added are kept.
+ * admin added are kept. `onNew` hears which darts are new to a database that already had a catalogue.
  */
-export async function syncCatalogue(db: Db): Promise<number> {
+export async function syncCatalogue(
+  db: Db,
+  onNew?: (variantIds: string[]) => Promise<void>,
+): Promise<number> {
   const { variants } = loadCatalogue();
   const rows = variants
     .map((v) => ({
@@ -51,7 +54,7 @@ export async function syncCatalogue(db: Db): Promise<number> {
        shape=EXCLUDED.shape, balance=EXCLUDED.balance`,
     [json],
   );
-  await db.query(
+  const written = await db.query<{ id: string; fresh: boolean; checked: boolean }>(
     `INSERT INTO dart_variants(id, model_id, weight_g, length_mm, diameter_mm, grip, tungsten_pct, price_usd,
        source_url, verified_at, origin, active, spec_check)
      SELECT id, model_id, weight_g, length_mm, diameter_mm, grip, tungsten_pct, price_usd, source_url,
@@ -63,9 +66,13 @@ export async function syncCatalogue(db: Db): Promise<number> {
      ON CONFLICT (id) DO UPDATE SET weight_g=EXCLUDED.weight_g, length_mm=EXCLUDED.length_mm,
        diameter_mm=EXCLUDED.diameter_mm, grip=EXCLUDED.grip, tungsten_pct=EXCLUDED.tungsten_pct,
        price_usd=EXCLUDED.price_usd, source_url=EXCLUDED.source_url, verified_at=EXCLUDED.verified_at,
-       active=true, spec_check=EXCLUDED.spec_check`,
+       active=true, spec_check=EXCLUDED.spec_check
+     RETURNING id, (xmax = 0) AS fresh, (spec_check IS NULL) AS checked`,
     [json],
   );
+  // A listing the physics model cannot reconcile is never alerted until it is re-checked.
+  const fresh = written.filter((r) => r.fresh && r.checked).map((r) => r.id);
+  if (known && fresh.length) await onNew?.(fresh);
   await db.query(
     `UPDATE dart_variants SET active=false WHERE origin='catalogue' AND active AND NOT (id = ANY($1::text[]))`,
     [rows.map((r) => r.id)],

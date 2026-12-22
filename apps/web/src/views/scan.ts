@@ -458,6 +458,15 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     openViewfinder();
     meter.hidden = false;
     say('scan.loading');
+    // Loading for long: say so, with a way on, instead of a camera picture where nothing happens.
+    clearTimeout(stuckTimer);
+    stuckTimer = setTimeout(() => {
+      if (disposed || camera.hidden) return;
+      stuckText.textContent = t('scan.slow');
+      stuckActions.replaceChildren(skipScan());
+      stuck.hidden = false;
+      vfHint.hidden = true;
+    }, 12_000);
     await new Promise((r) =>
       video.readyState >= 1
         ? r(null)
@@ -470,6 +479,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       detector = await model;
     } catch {
       starting = false;
+      clearTimeout(stuckTimer);
       if (disposed) return;
       stopCamera();
       closeViewfinder();
@@ -479,6 +489,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (disposed) return;
     // Which backend runs is for debugging only, so it lives on the element, not on screen.
     camera.dataset.detector = detector.kind;
+    // Takes the "loading takes long" note away again.
+    setMode();
     runScanner();
   };
 

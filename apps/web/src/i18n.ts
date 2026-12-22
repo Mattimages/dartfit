@@ -71,6 +71,8 @@ const nl = {
   'scan.title': 'Ontdek welke darts bij je hand passen',
   'scan.setup':
     'Leg een pasje op tafel, leg je hand er plat onder met je vingers een beetje uit elkaar, en houd je telefoon recht erboven zodat allebei in beeld zijn.',
+  'scan.slow':
+    'Het laden duurt wat langer dan normaal, waarschijnlijk door je verbinding. Je kunt even wachten, of verdergaan zonder scan.',
   'scan.loading': 'Handherkenning laden…',
   'scan.blocked': 'We kunnen je camera niet openen',
   'scan.blocked.sub':
@@ -533,6 +535,8 @@ const en: Record<Key, string> = {
   'scan.title': 'Discover which darts suit your hand',
   'scan.setup':
     'Lay a bank card on the table, put your hand flat just below it with your fingers slightly apart, and hold your phone straight above so both fit in the picture.',
+  'scan.slow':
+    'Loading is taking longer than usual, probably because of your connection. You can wait a moment, or go on without a scan.',
   'scan.loading': 'Loading hand recognition…',
   'scan.blocked': 'We can’t open your camera',
   'scan.blocked.sub':

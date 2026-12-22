@@ -10,7 +10,8 @@ import { shake, successMark } from '../motion';
  * person's best match, with a one-click unsubscribe.
  */
 export function alertSignup(
-  fitId: string | undefined | Promise<string | undefined>,
+  /** The fit to keep with the address; a function when it still has to be saved. */
+  fitId: string | undefined | (() => Promise<string | undefined>),
   opts: {
     saved: boolean;
     justConfirmed: boolean;
@@ -111,7 +112,7 @@ export function alertSignup(
     try {
       const { mail } = await requestLogin({
         email: email.value.trim(),
-        fitId: await fitId,
+        fitId: typeof fitId === 'function' ? await fitId() : fitId,
         purpose: 'alerts',
         alertsEmail: true,
         feedbackEmail: false,

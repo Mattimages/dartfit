@@ -92,7 +92,12 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
     h('label', { class: 'check', for: 'save-age' }, age, h('span', null, t('r.alert.age'))),
     msg,
     h('div', { class: 'pop-actions' }, go, later),
-    h('p', { class: 'alert-fine' }, h('a', { href: '#/privacy' }, t('signin.privacy'))),
+    // In its own tab: behind the pop-up it would look as if nothing happened.
+    h(
+      'p',
+      { class: 'alert-fine' },
+      h('a', { href: '#/privacy', target: '_blank', rel: 'noopener' }, t('signin.privacy')),
+    ),
   );
   const dialog = h(
     'dialog',

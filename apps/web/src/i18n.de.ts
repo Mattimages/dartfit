@@ -9,6 +9,8 @@ export const de: Partial<Record<Key, string>> = {
   'scan.title': 'Finde heraus, welche Darts zu deiner Hand passen',
   'scan.setup':
     'Leg eine Bankkarte auf den Tisch, deine Hand flach direkt darunter mit leicht gespreizten Fingern, und halte dein Handy gerade darüber, damit beides ins Bild passt.',
+  'scan.slow':
+    'Das Laden dauert länger als sonst, wahrscheinlich liegt es an deiner Verbindung. Du kannst kurz warten oder ohne Scan weitermachen.',
   'scan.loading': 'Handerkennung lädt…',
   'scan.blocked': 'Wir können deine Kamera nicht öffnen',
   'scan.blocked.sub':

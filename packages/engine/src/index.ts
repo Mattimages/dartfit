@@ -18,7 +18,8 @@ export {
 } from './match.js';
 export type { RecommendOptions, ProTwin, WhatIf } from './match.js';
 export * from './measure.js';
-export { calibration, storedHand } from './calibration.js';
+export { calibration } from './calibration.js';
+export { storedHand } from './stored.js';
 export * from './vision.js';
 export { allowedNumbers, findUnsupportedNumbers, templateExplanation, buildExplainInput } from './explain.js';
 export type { ExplainInput, Lang } from './explain.js';
