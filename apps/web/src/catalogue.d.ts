@@ -1,11 +1,8 @@
 declare module 'virtual:dartfit-catalogue' {
   import type { Pro, Variant } from '@dartfit/engine';
-  export interface Shop {
-    id: string;
-    name: string;
-    countries: string[];
+  import type { ShopLike, ShopPages } from '@dartfit/catalogue/shops';
+  export interface Shop extends ShopLike {
     searchTemplate: string;
-    priority?: number;
   }
   export interface PhotoRef {
     url: string;
@@ -27,5 +24,8 @@ declare module 'virtual:dartfit-catalogue' {
     pros: Pro[];
     shops: Shop[];
     photos: Record<string, PhotoRef>;
+    /** Product pages per model, and the stores to try next (see @dartfit/catalogue/shops). */
+    pages: ShopPages;
+    pageFallback: Record<string, string[]>;
   };
 }

@@ -164,7 +164,12 @@ function guides(): Plugin {
       const csv = readFileSync(join(data, 'variants.csv'), 'utf8');
       const prosJson = readFileSync(join(data, 'pros.json'), 'utf8');
       const stats = statsFromCsv(csv, (JSON.parse(prosJson) as unknown[]).length);
-      const cat = catalogueRows(csv, prosJson, readFileSync(join(data, 'pro-photos.json'), 'utf8'));
+      const cat = catalogueRows(
+        csv,
+        prosJson,
+        readFileSync(join(data, 'pro-photos.json'), 'utf8'),
+        readFileSync(join(data, 'photos.csv'), 'utf8'),
+      );
       base = (process.env.SITE_URL ?? 'https://findyourdarts.com').replace(/\/$/, '');
       for (const k of Object.keys(pages)) delete pages[k];
       pages[`${base}/`] = 'app';
@@ -232,6 +237,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@dartfit/engine': join(here, '..', '..', 'packages', 'engine', 'src', 'index.ts'),
+      '@dartfit/catalogue/shops': join(here, '..', '..', 'packages', 'catalogue', 'src', 'shops.ts'),
       '@dartfit/catalogue': join(here, '..', '..', 'packages', 'catalogue', 'src', 'index.ts'),
     },
   },

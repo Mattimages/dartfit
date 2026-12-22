@@ -89,6 +89,8 @@ export interface MediaOptions {
   model?: Node;
   /** Name of the drawing on the switch (default "Model"). */
   modelLabel?: string;
+  /** Tapping the photo goes to the shop too. */
+  href?: string;
 }
 
 /**
@@ -115,7 +117,23 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
     decoding: 'async',
     referrerpolicy: 'no-referrer',
   }) as HTMLImageElement;
-  box.append(img);
+  box.append(
+    // The button below says where it goes; for a keyboard or a screen reader that one is enough.
+    o.href
+      ? h(
+          'a',
+          {
+            class: 'media-link',
+            href: o.href,
+            target: '_blank',
+            rel: 'noopener sponsored',
+            tabindex: -1,
+            'aria-hidden': 'true',
+          },
+          img,
+        )
+      : img,
+  );
   box.classList.add('has-photo');
   // Until the photo is in: a dart-shaped placeholder with a soft sweep; then the photo comes into
   // focus out of a blur.

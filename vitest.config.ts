@@ -24,6 +24,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@dartfit/engine': fileURLToPath(new URL('./packages/engine/src/index.ts', import.meta.url)),
+      '@dartfit/catalogue/shops': fileURLToPath(new URL('./packages/catalogue/src/shops.ts', import.meta.url)),
       '@dartfit/catalogue': fileURLToPath(new URL('./packages/catalogue/src/index.ts', import.meta.url)),
     },
   },

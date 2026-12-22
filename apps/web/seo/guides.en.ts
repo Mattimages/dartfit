@@ -39,7 +39,7 @@ Your phone recognises your fingers and your palm and sees how they compare. We e
 If you hold your dart near the front, that’s where you want the weight, and with four fingers you need more room. That’s how every answer becomes a bit of your dart. We also check that a dart like that can really be made, because a heavy dart as thin as a straw simply doesn’t exist.
 
 ## And then we look for the real dart that comes closest
-We put {darts} existing darts next to that drawing. You get to see the ones that come closest, one for each budget, with a percentage that tells you how good the match is. Whether we earn anything from a dart makes no difference.
+We put {darts} existing darts next to that drawing. You get to see the ones that come closest, one for each budget, with a percentage that tells you how good the match is. If two of them fit almost equally well, we pick the one our shop really sells. If you buy it there we get a small share, and you don’t pay any more for it.
 
 ## What we don’t know
 Nobody has ever proved which dart belongs to which hand, and neither have we. Think of our advice as a very good place to start, and throw them for a few evenings before you decide.

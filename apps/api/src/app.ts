@@ -10,16 +10,16 @@ import {
   ENGINE_VERSION,
   buildExplainInput,
   fit as runFit,
-  priceTiers,
   proTwin,
   recommend,
   storedHand,
+  shopTiers,
   tierBoundsUsd,
   type Answers,
   type Fit,
   type Measurements,
 } from '@dartfit/engine';
-import { activeVariants, offersFor, pros, resolveOffer, specCheckFor } from './catalogue.js';
+import { activeVariants, inShop, offersFor, pros, resolveOffer, specCheckFor } from './catalogue.js';
 import { checkSigned, randomToken, sha256 } from './crypto.js';
 import type { Db } from './db.js';
 import { adminEmails, type Env } from './env.js';
@@ -276,19 +276,10 @@ export function createApp(deps: AppDeps) {
   async function buildResult(f: Fit, answers: Answers, cty: string) {
     const variants = await activeVariants(db);
     const rec = recommend(f, variants, { budgetUsd: answers.budgetUsd });
-    // Each price class shows a dart with a real photo when one fits; the drawing is the fallback.
+    // Each price class shows a dart with a real photo when one fits (the drawing is the fallback),
+    // and one the shop really sells when it fits about as well.
     const photoSet = new Set(photoModels);
-    const pref = priceTiers(
-      f,
-      variants.filter((v) => photoSet.has(v.modelId)),
-      tierBoundsUsd(),
-    );
-    const any = priceTiers(f, variants, tierBoundsUsd());
-    const raw = {
-      budget: pref.budget ?? any.budget,
-      standard: pref.standard ?? any.standard,
-      premium: pref.premium ?? any.premium,
-    };
+    const raw = shopTiers(f, variants, tierBoundsUsd(), (v) => photoSet.has(v.modelId), inShop(env, cty));
     const shown = [...rec.picks, ...Object.values(raw)].flatMap((s) => (s ? [s.variant] : []));
     const offers = await offersFor(db, env, shown, cty);
     // A dart without an affiliate link is not shown.
@@ -454,7 +445,7 @@ export function createApp(deps: AppDeps) {
     limiter(1, 60),
     wrap(async (req, res) => {
       const offerId = String(req.params.offerId);
-      const target = await resolveOffer(db, env, offerId);
+      const target = await resolveOffer(db, env, offerId, country(req));
       if (!target) return res.status(404).send('Offer not found');
       const log = async () => {
         const user = await signedIn(req);
@@ -493,7 +484,8 @@ export function createApp(deps: AppDeps) {
           log().catch((e: unknown) => console.error('click not logged', e)),
           new Promise((r) => setTimeout(r, 1000)),
         ]);
-      res.setHeader('Referrer-Policy', 'no-referrer');
+      // The shop may see that the visitor comes from this site (the domain only, as set for every page).
+      // Amazon asks for it: a redirect that hides the site breaks its terms and can cost the commission.
       res.redirect(302, target.url);
     }),
   );

@@ -12,7 +12,7 @@ import { t } from '../i18n';
 import { go } from '../router';
 import { session, update } from '../store';
 import { saveFitPopup } from './save-fit';
-import { createFit, previewFit, variants } from '../api';
+import { bestDart, createFit, previewFit, variants } from '../api';
 import { trackStep } from '../analytics';
 import { templateHand } from '../draw/art';
 import { castFor, fitFilm, type Tier } from './hero-scan';
@@ -37,7 +37,7 @@ export function fittingView(root: HTMLElement) {
   const saved = createFit(m, a);
   const shown = previewFit(m, a);
   const f = shown.fit;
-  const best = shown.recommendation.picks[0];
+  const best = bestDart(shown);
   status.textContent = best ? t('fit.found') : t('fit.none');
 
   /**

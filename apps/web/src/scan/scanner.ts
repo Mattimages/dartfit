@@ -24,8 +24,6 @@ import {
   handToDraw,
   landmarksToMm,
   mappingFromTaps,
-  median,
-  robustSigma,
   type Dims,
   type Gate,
   type HandSide,
@@ -38,9 +36,10 @@ import {
   type View,
 } from '@dartfit/engine';
 import type { HandDetector } from './detector';
+import { GuidedScan, pointing, turnOf, type Look } from './turn';
 
 export type Status =
-  Gate | 'palm' | 'no_card' | 'card_skew' | 'overlap' | 'measuring' | 'done' | 'tap_needed';
+  Gate | 'palm' | 'turn' | 'no_card' | 'card_skew' | 'overlap' | 'measuring' | 'done' | 'tap_needed';
 
 export interface ScanResult {
   measurements: Measurements;
@@ -48,11 +47,24 @@ export interface ScanResult {
   landmarksMm: Pt[];
 }
 
+/** What the drawing over the viewfinder shows; `round` is from the palm to the back. */
+export interface TurnShown {
+  ask: Look | 'round' | null;
+  fingers: number;
+  thumbLeft: boolean;
+  progress: number;
+}
+
 export interface ScanView {
   status(s: Status, progress: number): void;
   landmarks(lm: Landmark[] | null): void;
   /** The card's outline in the picture, or null when it isn't in sight. */
   card(quad: Quad | null): void;
+  /**
+   * Without a card: which way to turn the hand now, how far the scan is, where the fingers point (degrees,
+   * 0 is up) and on which side the thumb is.
+   */
+  turn(now: TurnShown): void;
   done(r: ScanResult): void;
 }
 
@@ -108,28 +120,21 @@ function unitDimensions(lm: Landmark[], w: number, h: number): Dims {
   return d;
 }
 
-/** Drops frames whose palm-to-hand proportion is far off the rest (a wobble, a half-turned hand). */
-function steadyProportions(frames: Dims[]): Dims[] {
-  const r = frames.map((f) => f.palmWidth / f.handLength);
-  const m = median(r);
-  const s = Math.max(robustSigma(r), 0.004);
-  const kept = frames.filter((_, i) => Math.abs((r[i] as number) - m) <= 3 * s);
-  return kept.length >= 3 ? kept : frames;
-}
-
 const TAP_AFTER_MS = 8000;
 /** A hand refused for this long: from here on the gates ease, fully after the next span. */
 const EASE_AFTER_MS = 4000;
 const EASE_OVER_MS = 5000;
-/** Without a card: a hand turned sideways this long is measured as it is. */
-const TURNED_FOR_MS = 13_000;
+/** Without a card: asked for a turn this long without getting it, the scan goes on without it. */
+const TURN_FOR_MS = { straight: 9000, side: 6000 } as const;
 /**
  * The scan measures the back of the hand: from the palm the same fingers read longer (`handSide`), and one
  * hand should give one dart. So a palm is asked to turn over, from the third frame in a row that shows one.
  * Whoever keeps showing it this long can't turn it, or the model has it wrong: then it is measured as it is.
  */
 const PALM_FRAMES = 3;
-const PALM_FOR_MS = 9000;
+const PALM_FOR_MS = 12_000;
+/** Halfway round a hand is edge-on and gets lost: this long after a palm, that is part of the turn. */
+const ROUND_MS = 2000;
 /** This long without a card in sight: a hint about the phone instead of the card. */
 const AIM_AFTER_MS = 4000;
 
@@ -167,6 +172,11 @@ export class Scanner {
   private running = false;
   private frames: Dims[] = [];
   private framesMm: Pt[][] = [];
+  /** Without a card: the hand seen straight on and turned both ways, and how long the next look is due. */
+  private guided = new GuidedScan();
+  private dueMs = 0;
+  /** How far the hand was turned in each of `framesMm`. */
+  private framesTurn: number[] = [];
   /** Recent landmark frames that passed the hand gates, for tap mode. */
   private recent: Landmark[][] = [];
   /** Where the card was in the last frame, and in how many frames in a row it was seen. */
@@ -176,6 +186,8 @@ export class Scanner {
   private palmFrames = 0;
   private palmMs = 0;
   private side: HandSide | null = null;
+  /** When a palm was last in view. */
+  private palmAt = -Infinity;
   /** How long a hand in view has been refused, in ms. */
   private refusedMs = 0;
   /** When the card was last seen, and last looked for. */
@@ -242,6 +254,7 @@ export class Scanner {
   private lookAtSide(side: HandSide | null, since: number): 'fine' | 'wait' | 'turn' {
     this.palmFrames = side === 'palm' ? this.palmFrames + 1 : 0;
     if (side === 'palm') {
+      this.palmAt = performance.now();
       this.palmMs += Math.min(since, 500);
       if (this.palmMs < PALM_FOR_MS) return this.palmFrames < PALM_FRAMES ? 'wait' : 'turn';
     }
@@ -250,9 +263,48 @@ export class Scanner {
       this.frames = [];
       this.framesMm = [];
       this.recent = [];
+      this.framesTurn = [];
+      this.guided = new GuidedScan();
     }
     this.side = side ?? this.side;
     return 'fine';
+  }
+
+  private get progress(): number {
+    return this.noCard ? this.guided.progress : this.frames.length / NEEDED;
+  }
+
+  /**
+   * No card, so no table needed: the hand is held up and turned past the camera, and the phone may point any
+   * way. Each frame is set to one hand length, so moving the hand closer or further away doesn't matter;
+   * only the proportions are kept. True when the scan is done.
+   */
+  private lookAtTurn(hand: Landmark[], w: number, h: number, since: number): boolean {
+    const counted = this.guided.add(hand, w, h);
+    if (counted) {
+      this.dueMs = 0;
+      this.framesMm.push(toUnitHand(landmarksToMm(hand, w, h, PIXELS)));
+      this.framesTurn.push(Math.abs(turnOf(hand, w, h)));
+    } else {
+      this.dueMs += Math.min(since, 500);
+      const patience = this.guided.ask === 'straight' ? TURN_FOR_MS.straight : TURN_FOR_MS.side;
+      if (this.dueMs > patience && this.guided.waive()) this.dueMs = 0;
+    }
+    const { ask } = this.guided;
+    if (this.guided.taken) this.view.turn({ ask, ...pointing(hand, w, h), progress: this.guided.progress });
+    this.view.status(counted || !ask ? 'measuring' : 'turn', this.progress);
+    if (ask) return false;
+    // Drawn from the frames where the hand faced the camera best: a turned hand would look narrow.
+    const best = this.framesMm
+      .map((px, i) => ({ px, turn: this.framesTurn[i]! }))
+      .sort((a, b) => a.turn - b.turn)
+      .slice(0, 12)
+      .map((f) => f.px);
+    this.finish({
+      measurements: this.guided.result((d) => calibrate(d, calibration)),
+      landmarksMm: handToDraw(best),
+    });
+    return true;
   }
 
   private async loop() {
@@ -274,24 +326,34 @@ export class Scanner {
       this.view.landmarks(lm);
       const gate = checkHandFrame(lm ?? undefined, {
         aspect: this.video.videoWidth / this.video.videoHeight,
-        // Someone who can't hold it straight is measured in the end; the depth makes up for most of it.
-        free: this.noCard && this.refusedMs < TURNED_FOR_MS,
-        // Rather a slightly less precise hand than someone who keeps holding one up in vain.
-        ease: (this.refusedMs - EASE_AFTER_MS) / EASE_OVER_MS,
+        // Rather a slightly less precise hand than someone who keeps holding one up in vain. A hand that is
+        // asked to turn shows its fingers closer together, so it gets some room at once.
+        ease: Math.max(
+          (this.refusedMs - EASE_AFTER_MS) / EASE_OVER_MS,
+          this.noCard && (this.guided.ask !== 'straight' || now - this.palmAt < ROUND_MS) ? 0.6 : 0,
+        ),
       });
       // First the right side up, then flat: a palm on a table curls by itself.
       if (seen && gate !== 'out_of_frame') {
         const look = this.lookAtSide(seen.side, since);
         if (look === 'turn') {
           this.handOkSince = 0;
-          this.view.status('palm', this.frames.length / NEEDED);
+          this.view.status('palm', this.progress);
+          if (this.noCard)
+            this.view.turn({
+              ask: 'round',
+              ...pointing(seen.lm, this.video.videoWidth, this.video.videoHeight),
+              progress: this.progress,
+            });
         }
         if (look !== 'fine') continue;
       }
       if (gate) {
         if (lm) this.refusedMs += Math.min(since, 500);
         this.handOkSince = 0;
-        this.view.status(gate, this.frames.length / NEEDED);
+        // On its way round: what the drawing asks for still stands.
+        const round = this.noCard && now - this.palmAt < ROUND_MS;
+        this.view.status(round ? 'palm' : gate, this.progress);
         continue;
       }
       const hand = lm as Landmark[];
@@ -302,22 +364,7 @@ export class Scanner {
       const w = this.video.videoWidth;
       const h = this.video.videoHeight;
       if (this.noCard) {
-        // No card, so no table needed: the hand may lie flat or be held up to the camera, and the
-        // phone may point any way. Each frame is set to one hand length, so moving the hand closer
-        // or further away doesn't matter; only the proportions are kept.
-        const px = toUnitHand(landmarksToMm(hand, w, h, PIXELS));
-        this.frames.push(calibrate(unitDimensions(hand, w, h), calibration));
-        this.framesMm.push(px);
-        this.view.status('measuring', this.frames.length / NEEDED);
-        if (this.frames.length >= NEEDED) {
-          const m = aggregate(steadyProportions(this.frames), false);
-          if (m) {
-            this.finish(unscaledResult(m, this.framesMm));
-            return;
-          }
-          this.frames = this.frames.slice(-NEEDED / 2);
-          this.framesMm = this.framesMm.slice(-NEEDED / 2);
-        }
+        if (this.lookAtTurn(hand, w, h, since)) return;
         continue;
       }
       if (!quad) {

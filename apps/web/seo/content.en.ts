@@ -14,7 +14,7 @@ export const en: Omit<Site, 'pages'> = {
     updated: 'Updated on',
     home: 'DartFit',
     disclosure:
-      'If you buy through a link on this site, we sometimes earn a small commission. It doesn’t change which darts you get to see.',
+      'If you buy through a link on this site, we sometimes earn a small commission. As an Amazon Associate I earn from qualifying purchases. If two darts fit you almost equally well, we show you the one they really have for sale.',
     langName: 'English',
     skip: 'Skip to content',
     welcome: {

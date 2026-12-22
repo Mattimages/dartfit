@@ -1,6 +1,8 @@
 import { giftEntry } from '../draw/doors';
 import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
+import { turnGuide } from '../draw/turn-guide';
+import { LOOKS_TOTAL } from '../scan/turn';
 import { checkHandFrame, type Landmark, type Pt, type Quad } from '@dartfit/engine';
 import { h, s } from '../h';
 import { getLang, t, type Key } from '../i18n';
@@ -9,7 +11,14 @@ import { session, update } from '../store';
 import { trackStep, type Blocked } from '../analytics';
 import { qrCode } from '../draw/qr';
 import { loadDetector, prefetchDetector, type SeenHand } from '../scan/detector';
-import { cardGuide, Scanner, measureStill, measureStillFree, type Status } from '../scan/scanner';
+import {
+  cardGuide,
+  Scanner,
+  measureStill,
+  measureStillFree,
+  type ScanResult,
+  type Status,
+} from '../scan/scanner';
 
 const BONES: Array<[number, number]> = [
   [0, 1],
@@ -249,7 +258,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   // In the viewfinder of the no-card scan: add a pasje after all, for a more precise measurement.
   const addCard = h('button', { class: 'vf-addcard', type: 'button', hidden: true }, t('scan.vf.addcard'));
-  camera.append(addCard, tapBtn);
+  // Which way to turn the hand, in the scan without a card.
+  const guideTurn = turnGuide();
+  camera.append(addCard, tapBtn, guideTurn.el);
   // Stuck in the viewfinder for a while: tips, and a photo or no scan as the way out (no dead end).
   const stuckText = h('p', null, t('scan.stuck'));
   const stuckActions = h('div', { class: 'actions' });
@@ -303,6 +314,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     'scan.status.no_hand',
     'scan.status.no_hand.free',
     'scan.status.measuring',
+    'scan.status.measuring.free',
   ]);
   const say = (key: Key, vars: Record<string, string | number> = {}, ok = false) => {
     const text = t(key, vars);
@@ -381,6 +393,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     });
   };
 
+  const keep = (r: ScanResult) => update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+
   // ── Tap mode ────────────────────────────────────────────────────────
   let taps: Pt[] = [];
   const enterTapMode = () => {
@@ -403,6 +417,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     clearTimeout(stuckTimer);
     stuck.hidden = true;
     vfHint.hidden = true;
+    guideTurn.hide();
     taps = [];
     drawOverlay();
     say('scan.tap_hint');
@@ -437,7 +452,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (still) {
       const r = measureStill(still.lm, freeze, corners);
       if (r) {
-        update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+        keep(r);
         go('/hand');
         return;
       }
@@ -471,7 +486,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   const finishFree = () => {
     const r = still && measureStillFree(still.lm, still.w, still.h);
     if (!r) return false;
-    update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+    keep(r);
     go('/hand');
     return true;
   };
@@ -582,8 +597,11 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   /** Viewfinder dressing for the current mode: the card guide, or the free-hand hint. */
   const setMode = () => {
-    vfHint.textContent = t(noCard ? 'scan.vf.free' : 'scan.vf.table');
-    vfHint.hidden = false;
+    // Without a card the drawing says it all, from the start: palm to the camera, and turn it around.
+    if (noCard) guideTurn.show({ ask: 'round', fingers: 0, thumbLeft: false, progress: 0 });
+    else guideTurn.hide();
+    vfHint.textContent = noCard ? '' : t('scan.vf.table');
+    vfHint.hidden = noCard;
     stuck.hidden = true;
     addCard.hidden = !noCard;
     camera.classList.toggle('nocard-live', noCard);
@@ -624,7 +642,13 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           hinted = s;
           bar.style.width = `${Math.round(progress * 100)}%`;
           if (s === 'measuring')
-            say('scan.status.measuring', { n: Math.round(progress * 18), total: 18 }, true);
+            say(
+              noCard ? 'scan.status.measuring.free' : 'scan.status.measuring',
+              noCard
+                ? { n: Math.round(progress * LOOKS_TOTAL), total: LOOKS_TOTAL }
+                : { n: Math.round(progress * 18), total: 18 },
+              true,
+            );
           else if (s === 'done') say('scan.status.done', {}, true);
           // Without a card the hand needn't lie on a table, so those hints don't say "lay".
           else if (noCard && (s === 'no_hand' || s === 'palm' || s === 'fingers_bent' || s === 'hand_tilted'))
@@ -633,8 +657,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           // The card isn't found by itself: the button to point it out takes the hint's place.
           tapHere.hidden = s !== 'tap_needed';
           tapBtn.hidden = tapHere.hidden || !stuck.hidden;
-          vfHint.hidden = !tapHere.hidden || !stuck.hidden;
+          vfHint.hidden = !tapHere.hidden || !stuck.hidden || !guideTurn.el.hidden;
         },
+        turn: (now) => guideTurn.show(now),
         landmarks: (lm) => {
           lastLm = lm;
           drawOverlay();
@@ -645,7 +670,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         },
         done: (r) => {
           clearTimeout(stuckTimer);
-          update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+          keep(r);
           go('/hand');
         },
       },
@@ -676,6 +701,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     stuck.hidden = true;
     addCard.hidden = true;
     vfHint.hidden = true;
+    guideTurn.hide();
     clearTimeout(stuckTimer);
     scanner?.stop();
     stopCamera();

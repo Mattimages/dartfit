@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadCatalogue, parseCsv, validatePros, validateVariants } from '../src/index.js';
+import { loadCatalogue, pageOf, parseCsv, shopLinks, validatePros, validateVariants } from '../src/index.js';
 
 describe('csv parser', () => {
   it('handles quotes, escaped quotes and CRLF', () => {
@@ -93,5 +93,48 @@ describe('validation rejects bad data', () => {
       variants,
     );
     expect(r.issues).toHaveLength(1);
+  });
+});
+
+describe('shop pages', () => {
+  const shops = [
+    {
+      id: 'amazon_nl',
+      name: 'Amazon.nl',
+      countries: ['NL'],
+      searchTemplate: 'https://www.amazon.nl/s?k={q}',
+      store: 'nl',
+    },
+    {
+      id: 'amazon_de',
+      name: 'Amazon.de',
+      countries: ['DE'],
+      searchTemplate: 'https://www.amazon.de/s?k={q}',
+      store: 'de',
+    },
+  ];
+  const dart = { id: 'x-22', modelId: 'x', brand: 'B', model: 'X', weightG: 22 };
+  const page = (store: string, asin: string, weights: number[]) => ({ store, asin, weights });
+  const ids = (country: string, pages: ReturnType<typeof page>[]) =>
+    shopLinks(dart, country, shops, { x: pages }, { NL: ['amazon_de'] }).map((l) => l.id);
+
+  it('prefers the page for exactly this weight, and ignores one for another weight', () => {
+    const at = (...p: ReturnType<typeof page>[]) => pageOf({ x: p }, dart, 'nl');
+    expect(at(page('nl', 'RANGE', [21, 22, 23]), page('nl', 'EXACT', [22]))).toBe('EXACT');
+    expect(at(page('nl', 'OTHER', [24]))).toBeNull();
+    expect(at(page('nl', 'ANY', []))).toBe('ANY');
+    expect(at(page('de', 'EXACT', [22]))).toBeNull();
+  });
+  it('own store first, then the neighbour that has it, then a search at home', () => {
+    expect(ids('NL', [page('nl', 'A', [22]), page('de', 'B', [22])])).toEqual(['page:amazon_nl:x-22']);
+    expect(ids('NL', [page('de', 'B', [22])])).toEqual(['page:amazon_de:x-22']);
+    expect(ids('NL', [])).toEqual(['search:amazon_nl:x-22']);
+    expect(ids('DE', [page('nl', 'A', [22])])).toEqual(['search:amazon_de:x-22']);
+  });
+  it('every page on the list is a well-formed Amazon page', () => {
+    const { pages } = loadCatalogue();
+    const all = Object.values(pages).flat();
+    expect(all.length).toBeGreaterThan(100);
+    for (const p of all) expect(p.asin).toMatch(/^B0[0-9A-Z]{8}$/);
   });
 });

@@ -10,6 +10,8 @@ export {
   qualityOf,
   topShape,
   priceTiers,
+  shopTiers,
+  EASY_TO_BUY_POINTS,
   matchBreakdown,
   matchPctOf,
   type PriceTier,

@@ -1,7 +1,7 @@
 import { h } from '../h';
 import { num, t, type Key } from '../i18n';
-import { shopFor, variants } from '../api';
-import { priceLabel } from '../money';
+import { shopFor, shopLabelShort, variants } from '../api';
+import { priceBand } from '../money';
 import { dartMedia, photoUrl, viewToggle } from '../media';
 import { dartName } from './words';
 
@@ -77,7 +77,7 @@ export function dartsView(root: HTMLElement) {
             'p',
             { class: 'specline' },
             h('span', null, `${num(v.weightG)} g`),
-            v.priceUsd ? h('span', { class: 'eur' }, priceLabel(v.priceUsd)) : null,
+            v.priceUsd ? h('span', { class: 'eur' }, priceBand(v.priceUsd)) : null,
           ),
           v.specCheck ? h('p', { class: 'flag small' }, t('darts.check')) : null,
           (() => {
@@ -91,7 +91,7 @@ export function dartsView(root: HTMLElement) {
                     target: '_blank',
                     rel: 'noopener sponsored',
                   },
-                  t('r.search', { shop: shop.name }),
+                  shopLabelShort(shop),
                 )
               : null;
           })(),

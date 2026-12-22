@@ -220,7 +220,7 @@ describe('guide pages (SEO)', () => {
     const en = files['en/darts/index.html']!;
     expect(en).toContain('<a href="/en/pros/luke-littler/">Luke Littler’s dart</a>');
     expect(en).toContain('We’re still checking this weight');
-    expect(en).toMatch(/\d+ and \d+ grams, around €\d+/);
+    expect(en).toMatch(/\d+ and \d+ grams, (up to|from) €\d+/);
     expect(files['en/index.html']).toContain('href="/en/darts/"');
     expect(files['nl/profs/index.html']).toContain('href="/nl/darts/"');
   });

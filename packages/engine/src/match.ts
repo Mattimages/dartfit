@@ -340,3 +340,31 @@ export function priceTiers(
   }
   return out;
 }
+
+/** How many points of match a dart you can order straight away may give up to one that is hard to find. */
+export const EASY_TO_BUY_POINTS = 6;
+
+/**
+ * The price classes as the player sees them: a dart with a real photo where there is one, and out of
+ * darts that fit about equally well the one the shop really has a page for (`inShop`). Nobody can feel
+ * a few points of match, but a search full of other darts is where people give up.
+ */
+export function shopTiers(
+  f: Fit,
+  variants: Variant[],
+  bounds: { budgetMaxUsd: number; standardMaxUsd: number },
+  hasPhoto: (v: Variant) => boolean,
+  inShop: (v: Variant) => boolean,
+  cfg: EngineConfig = defaultConfig,
+): Record<PriceTier, ScoredVariant | null> {
+  const any = priceTiers(f, variants, bounds, undefined, cfg);
+  const pretty = priceTiers(f, variants, bounds, hasPhoto, cfg);
+  const easy = priceTiers(f, variants, bounds, (v) => hasPhoto(v) && inShop(v), cfg);
+  const pct = (s: ScoredVariant) => matchPctOf(s.cost, cfg.match.displayScale);
+  const pick = (tier: PriceTier) => {
+    const best = pretty[tier] ?? any[tier];
+    const alt = easy[tier];
+    return best && alt && pct(best) - pct(alt) <= EASY_TO_BUY_POINTS ? alt : best;
+  };
+  return { budget: pick('budget'), standard: pick('standard'), premium: pick('premium') };
+}

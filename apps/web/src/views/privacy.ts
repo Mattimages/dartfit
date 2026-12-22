@@ -45,7 +45,7 @@ const COPY = {
       ],
       [
         'Als je iets koopt',
-        'Koop je darts via een link op onze site, dan krijgen we soms een commissie van de winkel. Dat heeft nooit invloed op de volgorde waarin je de darts ziet.',
+        'Koop je darts via een link op onze site, dan krijgen we soms een commissie van de winkel. Passen twee darts bijna even goed, dan laten we de dart zien die daar echt te koop is.',
       ],
     ],
   },
@@ -91,7 +91,7 @@ const COPY = {
       ],
       [
         'If you buy something',
-        'If you buy darts through a link on our site, we sometimes get a commission from the shop. That never affects the order in which you see the darts.',
+        'If you buy darts through a link on our site, we sometimes get a commission from the shop. If two darts fit you almost equally well, we show you the one they really have for sale.',
       ],
     ],
   },
@@ -137,7 +137,7 @@ const COPY = {
       ],
       [
         'Wenn du etwas kaufst',
-        'Kaufst du Darts über einen Link auf unserer Seite, bekommen wir manchmal eine Provision vom Shop. Auf die Reihenfolge, in der du die Darts siehst, hat das nie Einfluss.',
+        'Kaufst du Darts über einen Link auf unserer Seite, bekommen wir manchmal eine Provision vom Shop. Passen zwei Darts fast gleich gut, zeigen wir dir den, den es dort wirklich zu kaufen gibt.',
       ],
     ],
   },

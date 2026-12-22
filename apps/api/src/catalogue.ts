@@ -1,4 +1,4 @@
-import { loadCatalogue, type Retailer } from '@dartfit/catalogue';
+import { loadCatalogue, pageOf, pageUrl, searchUrl, shopLinks, type Retailer } from '@dartfit/catalogue';
 import { physicsOutliers, type Pro, type Variant } from '@dartfit/engine';
 import { sha256 } from './crypto.js';
 import type { Db } from './db.js';
@@ -185,37 +185,48 @@ export function affiliateReady(env: Env, r: Retailer): boolean {
   );
 }
 
-/**
- * Offers per dart in a country: local shops first (searches when no verified product page exists),
- * then verified product pages. Affiliate shops only.
- */
+/** The shops that get buy buttons (retailers.json) and that we earn from. */
+const shopsWithButtons = (env: Env) => {
+  const { retailers, buyButtons } = loadCatalogue();
+  return retailers
+    .filter((r) => affiliateReady(env, r))
+    .filter((r) => !buyButtons || buyButtons.includes(r.affiliateType ?? ''));
+};
+
+const linksIn = (env: Env, v: Variant, country: string) => {
+  const { pages, pageFallback } = loadCatalogue();
+  const shops = shopsWithButtons(env).filter((r) => r.kind === 'search');
+  return shopLinks(v, country, shops, pages, pageFallback);
+};
+
+/** Whether a shop for this country really has a page for the dart, not just a search. */
+export const inShop = (env: Env, country: string) => (v: Variant) =>
+  linksIn(env, v, country)[0]?.kind === 'product';
+
+/** Offers per dart in a country, a real product page before a search. Affiliate shops only. */
 export async function offersFor(
   db: Db,
   env: Env,
   variants: Variant[],
   country: string,
 ): Promise<Map<string, Offer[]>> {
-  const { retailers, buyButtons } = loadCatalogue();
-  const shops = retailers
-    .filter((r) => affiliateReady(env, r))
-    .filter((r) => !buyButtons || buyButtons.includes(r.affiliateType ?? ''));
+  const { retailers } = loadCatalogue();
+  const shops = shopsWithButtons(env);
   const ids = [...new Set(variants.map((v) => v.id))];
   const out = new Map<string, Offer[]>(
-    ids.map((id) => [
-      id,
-      shops
-        .filter((r) => r.kind === 'search' && r.countries.includes(country))
-        .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9))
+    variants.map((v) => [
+      v.id,
+      linksIn(env, v, country)
         .slice(0, MAX_SHOPS)
-        .map((r) => ({
-          id: `search:${r.id}:${id}`,
-          retailer: r.id,
-          retailerName: r.name,
-          kind: 'search' as const,
+        .map(({ shop, kind, id }) => ({
+          id,
+          retailer: shop.id,
+          retailerName: shop.name,
+          kind,
           country,
           price: null,
           currency: null,
-          goUrl: `/go/${encodeURIComponent(`search:${r.id}:${id}`)}`,
+          goUrl: `/go/${encodeURIComponent(id)}`,
         })),
     ]),
   );
@@ -257,6 +268,7 @@ export async function resolveOffer(
   db: Db,
   env: Env,
   offerId: string,
+  country = 'US',
 ): Promise<{ url: string; variantId: string; retailer: string } | null> {
   const { retailers } = loadCatalogue();
   // Partner banners (shown to one country only): a fixed landing page, tagged like any offer.
@@ -266,24 +278,28 @@ export async function resolveOffer(
     if (!r || !affiliateReady(env, r)) return null;
     return { url: affiliate(env, r.id, banner.url), variantId: 'banner', retailer: r.id };
   }
-  if (offerId.startsWith('search:')) {
-    const [, retailerId, variantId] = offerId.split(':');
+  const [kind, ...rest] = offerId.split(':');
+  // From a static page, which doesn't know where its reader is: the shop for their country, or the
+  // American one where we have none.
+  if (kind === 'auto') {
+    const v = loadCatalogue().variants.find((x) => x.id === rest[0]);
+    const link = v && (linksIn(env, v, country)[0] ?? linksIn(env, v, 'US')[0]);
+    return link ? resolveOffer(db, env, link.id, country) : null;
+  }
+  if (kind === 'search' || kind === 'page') {
+    const [retailerId, variantId] = rest;
     const r = retailers.find((x) => x.id === retailerId && x.kind === 'search');
     if (!r?.searchTemplate || !variantId || !affiliateReady(env, r)) return null;
     // From the bundled catalogue, so a tap on a shop button never waits for (or fails on) the
     // database; darts an admin added later are looked up there.
-    const own = loadCatalogue().variants.find((x) => x.id === variantId);
-    const v = own
-      ? { brand: own.brand, name: own.model, weight_g: own.weightG }
-      : (
-          await db.query<{ brand: string; name: string; weight_g: number }>(
-            'SELECT m.brand, m.name, v.weight_g FROM dart_variants v JOIN dart_models m ON m.id=v.model_id WHERE v.id=$1',
-            [variantId],
-          )
-        )[0];
+    const v =
+      loadCatalogue().variants.find((x) => x.id === variantId) ??
+      (await activeVariants(db)).find((x) => x.id === variantId);
     if (!v) return null;
-    const q = encodeURIComponent(`${v.brand} ${v.name} ${v.weight_g}g`);
-    return { url: affiliate(env, r.id, r.searchTemplate.replace('{q}', q)), variantId, retailer: r.id };
+    // A page that has left the list since still ends in the shop, at its search.
+    const asin = kind === 'page' ? pageOf(loadCatalogue().pages, v, r.store) : null;
+    const url = asin ? pageUrl(r, asin) : searchUrl(r, v);
+    return { url: affiliate(env, r.id, url), variantId, retailer: r.id };
   }
   const o = (
     await db.query<{ url: string; variant_id: string; retailer: string }>(

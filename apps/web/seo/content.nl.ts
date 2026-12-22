@@ -14,7 +14,7 @@ export const nl: Omit<Site, 'pages'> = {
     updated: 'Bijgewerkt op',
     home: 'DartFit',
     disclosure:
-      'Koop je via een link op deze site, dan krijgen wij soms een kleine commissie. Welke darts je te zien krijgt, verandert daar niet door.',
+      'Koop je via een link op deze site, dan krijgen wij soms een kleine commissie. Als Amazon-partner verdien ik aan in aanmerking komende aankopen. Passen twee darts bijna even goed, dan laten we de dart zien die daar echt te koop is.',
     langName: 'Nederlands',
     skip: 'Naar de inhoud',
     welcome: {

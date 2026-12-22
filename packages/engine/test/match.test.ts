@@ -6,9 +6,13 @@ import {
   scoreVariant,
   proTwin,
   sensitivity,
+  matchPctOf,
   priceTiers,
+  shopTiers,
+  EASY_TO_BUY_POINTS,
   type Variant,
 } from '../src/index.js';
+import { config } from '../src/config.js';
 import { baseAnswers, hand } from './helpers.js';
 import { personas } from './personas.js';
 
@@ -266,15 +270,44 @@ describe('priceTiers', () => {
   });
 });
 
+describe('shopTiers', () => {
+  const bounds = { budgetMaxUsd: 58, standardMaxUsd: 92 };
+  const pct = (s: { cost: number } | null) => matchPctOf(s!.cost, config.match.displayScale);
+  it('takes a dart the shop has over one it hasn’t, but never one that fits clearly worse', () => {
+    for (const len of [168, 178, 185, 193, 204]) {
+      const f = fit(hand(len), baseAnswers);
+      const best = priceTiers(f, variants, bounds);
+      const known = new Set(variants.filter((_, i) => i % 3 === 0).map((v) => v.id));
+      const tiers = shopTiers(
+        f,
+        variants,
+        bounds,
+        () => true,
+        (v) => known.has(v.id),
+      );
+      for (const k of ['budget', 'standard', 'premium'] as const) {
+        expect(pct(best[k]) - pct(tiers[k])).toBeLessThanOrEqual(EASY_TO_BUY_POINTS);
+        if (!known.has(tiers[k]!.variant.id)) expect(tiers[k]!.variant.id).toBe(best[k]!.variant.id);
+      }
+    }
+  });
+  it('without any shop page or photo it is simply the best fit', () => {
+    const f = fit(hand(185), baseAnswers);
+    expect(
+      shopTiers(
+        f,
+        variants,
+        bounds,
+        () => false,
+        () => false,
+      ),
+    ).toEqual(priceTiers(f, variants, bounds));
+  });
+});
+
 describe('match breakdown: shape, style, total', () => {
   it('splits the score into shape and style, and the total is the usual score', async () => {
-    const {
-      fit: runFit,
-      recommend,
-      matchBreakdown,
-      matchPctOf,
-      config: cfg,
-    } = await import('../src/index.js');
+    const { fit: runFit, recommend, matchBreakdown, config: cfg } = await import('../src/index.js');
     const { baseAnswers, hand } = await import('./helpers.js');
     const { loadCatalogue } = await import('@dartfit/catalogue');
     const f = runFit(hand(186), baseAnswers);
