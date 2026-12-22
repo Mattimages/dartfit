@@ -92,51 +92,6 @@ export function checkHandFrame(
   return null;
 }
 
-export interface CardScale {
-  mmPerPx: number;
-  /** Relative error of the long/short ratio vs a real card. Large = card tilted or mis-detected. */
-  aspectError: number;
-  /** Difference between opposite sides as a fraction; large = perspective (phone not parallel). */
-  skew: number;
-}
-
-export function cardScaleFromBox(widthPx: number, heightPx: number): CardScale {
-  const long = Math.max(widthPx, heightPx);
-  const short = Math.min(widthPx, heightPx);
-  return {
-    mmPerPx: (CARD_MM.long / long + CARD_MM.short / short) / 2,
-    aspectError: long / short / CARD_ASPECT - 1,
-    skew: 0,
-  };
-}
-
-/** Corners in order: top-left, top-right, bottom-right, bottom-left (pixels). */
-export function cardScaleFromCorners(c: [Pt, Pt, Pt, Pt]): CardScale {
-  const [tl, tr, br, bl] = c;
-  const top = dist(tl, tr);
-  const bottom = dist(bl, br);
-  const left = dist(tl, bl);
-  const right = dist(tr, br);
-  const horiz = (top + bottom) / 2;
-  const vert = (left + right) / 2;
-  const long = Math.max(horiz, vert);
-  const short = Math.min(horiz, vert);
-  const skew = Math.max(Math.abs(top - bottom) / horiz, Math.abs(left - right) / vert);
-  return {
-    mmPerPx: (CARD_MM.long / long + CARD_MM.short / short) / 2,
-    aspectError: long / short / CARD_ASPECT - 1,
-    skew,
-  };
-}
-
-export const SCALE_LIMITS = { maxAspectError: 0.06, maxSkew: 0.06 } as const;
-
-export function scaleProblem(s: CardScale): 'card_aspect' | 'card_skew' | null {
-  if (Math.abs(s.aspectError) > SCALE_LIMITS.maxAspectError) return 'card_aspect';
-  if (s.skew > SCALE_LIMITS.maxSkew) return 'card_skew';
-  return null;
-}
-
 export interface LinearCal {
   a: number;
   b: number;
@@ -159,15 +114,6 @@ export const IDENTITY_CALIBRATION: Calibration = {
     thumbIndexSpan: { a: 1, b: 0 },
   },
 };
-
-export function toMm(dimsPx: Dims, mmPerPx: number, cal: Calibration = IDENTITY_CALIBRATION): Dims {
-  const out = {} as Dims;
-  for (const k of Object.keys(dimsPx) as DimKey[]) {
-    const c = cal.dims[k];
-    out[k] = c.a * dimsPx[k] * mmPerPx + c.b;
-  }
-  return out;
-}
 
 export function median(xs: number[]): number {
   if (!xs.length) return NaN;
@@ -234,6 +180,8 @@ export function fitLine(pairs: Array<[number, number]>): LinearCal & { r2: numbe
  * to millimetres on the table. Landmarks mapped through it are free of the perspective error a
  * single px→mm scale leaves when the phone is not held exactly parallel to the table.
  */
+/** Four corners, from the top left, clockwise. */
+export type Quad = [Pt, Pt, Pt, Pt];
 export type Homography = [number, number, number, number, number, number, number, number, number];
 
 function solve(A: number[][], b: number[]): number[] {
@@ -254,7 +202,7 @@ function solve(A: number[][], b: number[]): number[] {
 }
 
 /** Homography mapping the four `src` points onto the four `dst` points. */
-export function homography(src: [Pt, Pt, Pt, Pt], dst: [Pt, Pt, Pt, Pt]): Homography {
+export function homography(src: Quad, dst: Quad): Homography {
   const A: number[][] = [];
   const b: number[] = [];
   for (let i = 0; i < 4; i++) {
@@ -278,18 +226,18 @@ export function applyH(H: Homography, p: Pt): Pt {
  * Four corners in the order top-left, top-right, bottom-right, bottom-left, whatever order they were
  * tapped in: sorted by their direction from the middle (image pixels, so y runs down).
  */
-export function orderCorners(c: [Pt, Pt, Pt, Pt]): [Pt, Pt, Pt, Pt] {
+export function orderCorners(c: Quad): Quad {
   const cx = c.reduce((s, p) => s + p.x, 0) / 4;
   const cy = c.reduce((s, p) => s + p.y, 0) / 4;
   const turn = (p: Pt) => Math.atan2(p.y - cy, p.x - cx);
-  return [...c].sort((a, b) => turn(a) - turn(b)) as [Pt, Pt, Pt, Pt];
+  return [...c].sort((a, b) => turn(a) - turn(b)) as Quad;
 }
 
 /**
  * Image → table-millimetre homography from the four card corners (pixels, in any order). The longer
  * pair of sides is taken as the card's 85.6 mm edge, whichever way the card lies.
  */
-export function cardHomography(corners: [Pt, Pt, Pt, Pt]): Homography {
+export function cardHomography(corners: Quad): Homography {
   const c = orderCorners(corners);
   const [tl, tr, br, bl] = c;
   const horiz = (dist(tl, tr) + dist(bl, br)) / 2;
@@ -327,17 +275,31 @@ export function calibrate(d: Dims, cal: Calibration = IDENTITY_CALIBRATION): Dim
   return out;
 }
 
-/** Per-landmark median across frames (for drawing the measured hand). */
-export function medianLandmarks(frames: Pt[][]): Pt[] {
+/**
+ * The measured hand, for drawing: each landmark's median across the frames, then turned with the fingers
+ * up, whichever way the hand was held in front of the camera.
+ */
+export function handToDraw(frames: Pt[][]): Pt[] {
   const n = frames[0]?.length ?? 0;
-  return Array.from({ length: n }, (_, i) => ({
+  const hand = Array.from({ length: n }, (_, i) => ({
     x: median(frames.map((f) => f[i]!.x)),
     y: median(frames.map((f) => f[i]!.y)),
   }));
+  if (n < 21) return hand;
+  const [wrist, middle, ring] = [hand[0]!, hand[9]!, hand[13]!];
+  // From the wrist to between the middle knuckles becomes straight up (y runs down).
+  const x = (middle.x + ring.x) / 2 - wrist.x;
+  const y = (middle.y + ring.y) / 2 - wrist.y;
+  const len = Math.hypot(x, y) || 1;
+  const [cos, sin] = [-y / len, -x / len];
+  return hand.map((p) => {
+    const [dx, dy] = [p.x - wrist.x, p.y - wrist.y];
+    return { x: wrist.x + dx * cos - dy * sin, y: wrist.y + dx * sin + dy * cos };
+  });
 }
 
 /** True when any hand landmark falls inside the card quadrilateral (hand lying on the card). */
-export function handOnCard(lm: Landmark[], w: number, h: number, quad: [Pt, Pt, Pt, Pt]): boolean {
+export function handOnCard(lm: Landmark[], w: number, h: number, quad: Quad): boolean {
   const inside = (p: Pt) => {
     let sign = 0;
     for (let i = 0; i < 4; i++) {

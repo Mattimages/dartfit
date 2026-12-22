@@ -1527,9 +1527,9 @@ details.more > div {
   position: relative;
   background: #000;
   aspect-ratio: 2 / 3;
-  height: min(150vw, 100vh - 10rem);
-  height: min(150vw, 100svh - 10rem);
-  min-height: 20rem;
+  /* As wide as the page, or less when the picture and the hint under it would not fit the screen. */
+  width: min(100%, max(20rem, 100vh - 10rem) * 2 / 3);
+  width: min(100%, max(20rem, 100svh - 10rem) * 2 / 3);
   margin-inline: auto;
   border-radius: var(--r-stage);
   overflow: hidden;
@@ -1538,8 +1538,6 @@ details.more > div {
 .camera.wide,
 .camera.still {
   width: 100%;
-  height: auto;
-  min-height: 0;
 }
 .camera.wide {
   aspect-ratio: 4 / 3;
@@ -1581,8 +1579,9 @@ details.more > div {
   padding: var(--s1);
   text-align: center;
   text-shadow: 0 1px 2px #000;
+  transition: opacity 0.2s ease;
 }
-/* Right under the card's place (the frame itself is card-sized); gone once the card is found. */
+/* Right under the card's place (the frame itself is card-sized). */
 .camera .guide small {
   position: absolute;
   top: calc(100% + var(--s2));
@@ -1590,7 +1589,6 @@ details.more > div {
   translate: -50% 0;
   width: max-content;
   max-width: 80vw;
-  transition: opacity 0.2s ease;
   padding: 0.2rem 0.7rem;
   border-radius: 10px;
   white-space: pre-line;
@@ -1622,11 +1620,8 @@ details.more > div {
 .camera .vf-hint:empty {
   display: none;
 }
+/* Found: the card's own outline, drawn over the picture, takes over. */
 .camera .guide.ok {
-  border-color: #3db37a;
-  border-style: solid;
-}
-.camera .guide.ok small {
   opacity: 0;
 }
 .status {

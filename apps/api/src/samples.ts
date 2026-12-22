@@ -169,8 +169,21 @@ export async function handStats(db: Db): Promise<string[]> {
       .split(',')
       .map((y) => Number(Number(y).toFixed(3)))
       .join('/');
-  return rows.map(
+  // Is a hand measured with a card as long as its owner's height predicts? Far below 1 for most people
+  // means the hand model marks the wrist or the fingertip too far inside the hand.
+  const [size] = await db.query<{ n: number; vs: string }>(
+    `WITH hands AS (
+       SELECT ${m('hand_length_mm::float8 / (10 * height_cm * $2::float8)', 'vs')}
+       FROM hand_samples
+       WHERE source = 'scan' AND hand_length_mm <> $1 AND hand_length_mm BETWEEN 130 AND 240 AND height_cm > 0
+       GROUP BY country, height_cm)
+     SELECT count(*)::int AS n, ${q('vs')} FROM hands HAVING count(*) >= ${MIN_HANDS}`,
+    [config.reference.handLength.mu, config.body.handPerHeight],
+  );
+  const lines = rows.map(
     (r) =>
       `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm, repeat ±${r.repeat ?? '?'}%`,
   );
+  if (size) lines.push(`hand samples, card, n=${size.n}: hand / what their height predicts ${show(size.vs)}`);
+  return lines;
 }

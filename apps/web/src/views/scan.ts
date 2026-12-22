@@ -1,7 +1,7 @@
 import { giftEntry } from '../draw/doors';
 import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
-import { checkHandFrame, type Landmark, type Pt } from '@dartfit/engine';
+import { checkHandFrame, type Landmark, type Pt, type Quad } from '@dartfit/engine';
 import { h, s } from '../h';
 import { getLang, t, type Key } from '../i18n';
 import { go } from '../router';
@@ -128,16 +128,6 @@ function setupDiagram(withCard = true): SVGElement {
     ),
     hand,
   );
-}
-
-/**
- * Asks an iPhone for its tilt sensor. Only the card scan uses it (the phone must hang level above
- * the table), so only that one asks: for the scan without a card it was a second pop-up for nothing.
- */
-async function askOrientation() {
-  const D = window.DeviceOrientationEvent as unknown as
-    { requestPermission?: () => Promise<string> } | undefined;
-  if (D?.requestPermission) await D.requestPermission().catch(() => 'denied');
 }
 
 const NO_CAMERA = import.meta.env.VITE_NO_CAMERA === '1';
@@ -293,6 +283,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   };
 
   let lastLm: Landmark[] | null = null;
+  /** The card's outline in the picture, so the player sees that it is found. */
+  let lastCard: Quad | null = null;
   /** Set when the player uses a photo instead of the live camera. */
   let still: { lm: Landmark[]; w: number; h: number } | null = null;
   const srcDims = () => (still ? { w: still.w, h: still.h } : { w: video.videoWidth, h: video.videoHeight });
@@ -305,9 +297,18 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, box.width, box.height);
-    if (!lastLm) return;
-    const map = cover(srcDims(), box);
     const dims = srcDims();
+    const map = cover(dims, box);
+    if (lastCard) {
+      ctx.beginPath();
+      for (const p of lastCard.map(map.toDisplay)) ctx.lineTo(p.x, p.y);
+      ctx.closePath();
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#3db37a';
+      ctx.stroke();
+    }
+    if (!lastLm) return;
     const P = (i: number) => {
       const p = lastLm![i]!;
       return map.toDisplay({ x: p.x * dims.w, y: p.y * dims.h });
@@ -358,6 +359,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       freeze.height = video.videoHeight;
       freeze.getContext('2d')?.drawImage(video, 0, 0);
       lastLm = null;
+      lastCard = null;
     }
     freeze.hidden = false;
     video.hidden = true;
@@ -395,9 +397,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       return;
     }
     const map = cover(srcDims(), box);
-    const corners = taps.map(map.toVideo) as [Pt, Pt, Pt, Pt];
+    const corners = taps.map(map.toVideo) as Quad;
     if (still) {
-      const r = measureStill(still.lm, still.w, still.h, corners);
+      const r = measureStill(still.lm, freeze, corners);
       if (r) {
         update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
         go('/hand');
@@ -408,7 +410,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       setTimeout(drawTaps, 600);
       return;
     }
-    if (!scanner?.measureWithCorners(corners)) {
+    if (!scanner?.measureWithCorners(freeze, corners)) {
       say('scan.tap_failed');
       taps = [];
       setTimeout(drawTaps, 600);
@@ -440,7 +442,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     // Load the model while the permission question is up.
     const model = loadDetector();
     model.catch(() => {});
-    if (card) await askOrientation();
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -546,7 +547,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   // The optional extra, mid-scan: switch to the card scan without leaving the viewfinder.
   addCard.addEventListener('click', () => {
     if (!detector || !noCard) return;
-    void askOrientation();
     scanner?.stop();
     clearTimeout(stuckTimer);
     noCard = false;
@@ -565,10 +565,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       {
         status: (s: Status, progress: number) => {
           bar.style.width = `${Math.round(progress * 100)}%`;
-          guide.classList.toggle(
-            'ok',
-            s === 'measuring' || s === 'done' || s === 'overlap' || s === 'phone_tilt',
-          );
           if (s === 'measuring')
             say('scan.status.measuring', { n: Math.round(progress * 18), total: 18 }, true);
           else if (s === 'done') say('scan.status.done', {}, true);
@@ -584,7 +580,10 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           lastLm = lm;
           drawOverlay();
         },
-        card: () => {},
+        card: (quad) => {
+          lastCard = quad;
+          guide.classList.toggle('ok', !!quad);
+        },
         done: (r) => {
           clearTimeout(stuckTimer);
           update({ measurements: r.measurements, landmarksMm: r.landmarksMm });

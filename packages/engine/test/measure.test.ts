@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
 import {
   aggregate,
-  CARD_MM,
-  cardScaleFromBox,
-  cardScaleFromCorners,
+  calibrate,
   checkHandFrame,
   config,
-  detectCard,
   fit,
   fitLine,
   handDimensionsPx,
+  handToDraw,
   median,
   robustSigma,
-  scaleProblem,
   storedHand,
-  toMm,
   trustedProportions,
   type Dims,
   type Landmark,
@@ -116,39 +111,23 @@ describe('hand geometry', () => {
   });
 });
 
-describe('card scale', () => {
-  it('converts a perfect card box to mm per pixel', () => {
-    const s = cardScaleFromBox(856, 539.8);
-    expect(s.mmPerPx).toBeCloseTo(0.1, 4);
-    expect(Math.abs(s.aspectError)).toBeLessThan(1e-3);
-    expect(scaleProblem(s)).toBeNull();
-  });
-
-  it('flags a card that is not card-shaped', () => {
-    expect(scaleProblem(cardScaleFromBox(800, 600))).toBe('card_aspect');
-  });
-
-  it('flags perspective from tapped corners', () => {
-    const s = cardScaleFromCorners([
-      { x: 0, y: 0 },
-      { x: 900, y: 0 },
-      { x: 856, y: 540 },
-      { x: 44, y: 540 },
-    ]);
-    expect(scaleProblem(s)).toBe('card_skew');
-  });
-
-  it('corner scale is invariant to rotation', () => {
-    fc.assert(
-      fc.property(fc.double({ min: 0, max: Math.PI * 2, noNaN: true }), (t) => {
-        const rot = (x: number, y: number) => ({
-          x: x * Math.cos(t) - y * Math.sin(t),
-          y: x * Math.sin(t) + y * Math.cos(t),
-        });
-        const s = cardScaleFromCorners([rot(0, 0), rot(428, 0), rot(428, 269.9), rot(0, 269.9)]);
-        return Math.abs(s.mmPerPx - 0.2) < 1e-6 && s.skew < 1e-9;
-      }),
-    );
+describe('the hand that is drawn', () => {
+  it('has its fingers up whichever way it was held, at its own size', () => {
+    const hand = syntheticHand().map((p) => ({ x: p.x * 1000, y: p.y * 1000 }));
+    const flat = handDimensionsFromMm(handToDraw([hand]));
+    for (const deg of [0, 45, 90, 180, -120]) {
+      const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+      const held = hand.map((p) => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c }));
+      const drawn = handToDraw([held, held, held]);
+      const knuckles = { x: (drawn[9]!.x + drawn[13]!.x) / 2, y: (drawn[9]!.y + drawn[13]!.y) / 2 };
+      expect(knuckles.x).toBeCloseTo(drawn[0]!.x, 6);
+      expect(knuckles.y).toBeLessThan(drawn[0]!.y);
+      const d = handDimensionsFromMm(drawn);
+      expect(d.handLength).toBeCloseTo(flat.handLength, 6);
+      expect(d.palmWidth).toBeCloseTo(flat.palmWidth, 6);
+      // Turned, never mirrored: the thumb stays on its own side.
+      expect(drawn[4]!.x).toBeLessThan(drawn[0]!.x);
+    }
   });
 });
 
@@ -191,12 +170,12 @@ describe('robust aggregation', () => {
         thumbIndexSpan: { a: 1, b: 0 },
       },
     };
-    const mm = toMm(
-      { handLength: 1000, palmWidth: 700, indexLength: 0, middleLength: 0, thumbIndexSpan: 0 },
-      0.1,
+    const mm = calibrate(
+      { handLength: 100, palmWidth: 70, indexLength: 0, middleLength: 0, thumbIndexSpan: 0 },
       cal,
     );
     expect(mm.palmWidth).toBeCloseTo(79);
+    expect(mm.handLength).toBeCloseTo(100);
   });
 
   it('fitLine recovers a known line', () => {
@@ -208,45 +187,6 @@ describe('robust aggregation', () => {
     expect(l.a).toBeCloseTo(1.1);
     expect(l.b).toBeCloseTo(2);
     expect(l.r2).toBeCloseTo(1);
-  });
-});
-
-describe('detectCard (synthetic image)', () => {
-  function image(w: number, h: number, card: { x: number; y: number; w: number; h: number }, seed = 7) {
-    let s = seed;
-    const rnd = () => (s = (s * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
-    const g = new Uint8ClampedArray(w * h);
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const inCard = x >= card.x && x < card.x + card.w && y >= card.y && y < card.y + card.h;
-        // Card with some printed text-like stripes inside, noisy wood-ish background outside.
-        const stripe =
-          inCard && y > card.y + 20 && y < card.y + 26 && x > card.x + 15 && x < card.x + 90 ? -60 : 0;
-        g[y * w + x] = (inCard ? 205 + stripe : 95 + 25 * Math.sin(x / 9)) + rnd() * 18;
-      }
-    return g;
-  }
-
-  it('finds a card inside the guide to within 2 px and gives the right scale', () => {
-    const card = { x: 60, y: 50, w: 254, h: 160 }; // 254/160 ≈ 1.5875
-    const g = image(400, 300, card);
-    const d = detectCard(g, 400, { x: 20, y: 15, w: 340, h: 240 })!;
-    expect(d).not.toBeNull();
-    expect(Math.abs(d.box.x - card.x)).toBeLessThanOrEqual(2);
-    expect(Math.abs(d.box.y - card.y)).toBeLessThanOrEqual(2);
-    expect(Math.abs(d.box.w - card.w)).toBeLessThanOrEqual(3);
-    expect(Math.abs(d.box.h - card.h)).toBeLessThanOrEqual(3);
-    expect(d.scale.mmPerPx).toBeCloseTo(CARD_MM.long / card.w, 2);
-  });
-
-  it('returns null when there is no card', () => {
-    const g = new Uint8ClampedArray(400 * 300).fill(120);
-    expect(detectCard(g, 400, { x: 20, y: 15, w: 340, h: 240 })).toBeNull();
-  });
-
-  it('rejects a square object', () => {
-    const g = image(400, 300, { x: 80, y: 40, w: 200, h: 200 });
-    expect(detectCard(g, 400, { x: 20, y: 15, w: 340, h: 270 })).toBeNull();
   });
 });
 

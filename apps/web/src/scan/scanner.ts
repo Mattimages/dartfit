@@ -1,58 +1,54 @@
 /**
- * The live scan: camera frames → landmarks → quality gates → card scale → measurements.
+ * The live scan: camera frames → landmarks → quality gates → the card → measurements.
  *
- * Auto mode: the card lies in an on-screen guide; vision.detectCard finds its edges, giving a
- * millimetre scale. Tap mode (when the card is not found): the frame freezes, the player taps the
- * four corners, and a full perspective correction (homography) maps landmarks to the table.
- * Either way, 18 good frames are aggregated (median, outliers dropped) into one measurement.
+ * With a card: it is looked for around the on-screen guide (`findCard`), then followed from frame to
+ * frame. Its four corners map the picture onto the table in millimetres, also when the phone is held at
+ * an angle. When it isn't found the frame freezes, the player points out the corners, and those snap to
+ * the card's edges. Either way, 18 good frames are aggregated (median, outliers dropped) into one
+ * measurement.
  */
 import {
   aggregate,
+  around,
   calibrate,
   calibration,
   cardHomography,
   checkHandFrame,
   config,
-  detectCard,
+  findCard,
+  followCard,
   handDimensionsFromMm,
   handOnCard,
+  handToDraw,
   landmarksToMm,
+  mappingFromTaps,
   median,
-  medianLandmarks,
   robustSigma,
-  scaleProblem,
-  toGray,
-  type CardDetection,
   type Dims,
   type Gate,
   type Homography,
   type Landmark,
   type Measurements,
   type Pt,
+  type Quad,
+  type Rect,
+  type View,
 } from '@dartfit/engine';
 import type { HandDetector } from './detector';
 
-export type Status =
-  | Gate
-  | 'no_card'
-  | 'card_aspect'
-  | 'card_skew'
-  | 'overlap'
-  | 'phone_tilt'
-  | 'measuring'
-  | 'done'
-  | 'tap_needed';
+export type Status = Gate | 'no_card' | 'card_skew' | 'overlap' | 'measuring' | 'done' | 'tap_needed';
 
 export interface ScanResult {
   measurements: Measurements;
-  /** Median landmarks on the table plane, in millimetres (for drawing; never uploaded). */
+  /** The hand in millimetres with its fingers up (for drawing; never uploaded). */
   landmarksMm: Pt[];
 }
 
 export interface ScanView {
   status(s: Status, progress: number): void;
   landmarks(lm: Landmark[] | null): void;
-  card(quad: [Pt, Pt, Pt, Pt] | null): void;
+  /** The card's outline in the picture, or null when it isn't in sight. */
+  card(quad: Quad | null): void;
   done(r: ScanResult): void;
 }
 
@@ -76,7 +72,7 @@ const PIXELS: Homography = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 export function unscaledResult(m: Measurements, px: Pt[][]): ScanResult {
   const k = config.reference.handLength.mu / m.handLengthMm;
   const r1 = (x: number) => Number(x.toFixed(1));
-  const lm = medianLandmarks(px).map((p) => ({ x: p.x * k, y: p.y * k }));
+  const lm = handToDraw(px).map((p) => ({ x: p.x * k, y: p.y * k }));
   return {
     measurements: {
       handLengthMm: r1(m.handLengthMm * k),
@@ -113,7 +109,34 @@ const TAP_AFTER_MS = 8000;
 /** A hand in view this long without a finished scan: from here on the gates ease, fully after the next span. */
 const EASE_AFTER_MS = 4000;
 const EASE_OVER_MS = 5000;
-const MAX_TILT_DEG = 14;
+/** After this long without a card in sight, a hint about the phone instead of the card. */
+const AIM_AFTER_MS = 4000;
+
+/** Pixels of part of a picture for the card finder; what lies outside the picture is cut off. */
+function viewOf(
+  source: HTMLVideoElement | HTMLCanvasElement,
+  w: number,
+  h: number,
+  r: Rect,
+  on: HTMLCanvasElement,
+): View | null {
+  const x = Math.max(0, Math.round(r.x));
+  const y = Math.max(0, Math.round(r.y));
+  const area = { x, y, w: Math.min(w, Math.round(r.x + r.w)) - x, h: Math.min(h, Math.round(r.y + r.h)) - y };
+  if (area.w < 40 || area.h < 40) return null;
+  on.width = area.w;
+  on.height = area.h;
+  const ctx = on.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(source, x, y, area.w, area.h, 0, 0, area.w, area.h);
+  return { data: ctx.getImageData(0, 0, area.w, area.h).data, area, frame: { w, h } };
+}
+
+/** The table in millimetres, from four corners tapped on a still picture; null when they can't be a card's. */
+function tableFrom(picture: HTMLCanvasElement, taps: Quad): Homography | null {
+  const { width: w, height: h } = picture;
+  return mappingFromTaps(taps, viewOf(picture, w, h, around(taps), document.createElement('canvas')));
+}
 
 export class Scanner {
   private running = false;
@@ -121,16 +144,13 @@ export class Scanner {
   private framesMm: Pt[][] = [];
   /** Recent landmark frames that passed the hand gates, for tap mode. */
   private recent: Landmark[][] = [];
-  private card: CardDetection | null = null;
+  /** Where the card was in the last frame, and in how many frames in a row it was seen. */
+  private card: { quad: Quad; seen: number } | null = null;
   private frameNo = 0;
   /** How long a hand has been in view, in ms. */
   private seenMs = 0;
   private handOkSince = 0;
-  private tilt: { beta: number; gamma: number } | null = null;
-  private gray: HTMLCanvasElement = document.createElement('canvas');
-  private onOrientation = (e: DeviceOrientationEvent) => {
-    if (e.beta !== null && e.gamma !== null) this.tilt = { beta: e.beta, gamma: e.gamma };
-  };
+  private cutout: HTMLCanvasElement = document.createElement('canvas');
 
   constructor(
     private video: HTMLVideoElement,
@@ -142,46 +162,36 @@ export class Scanner {
 
   start() {
     this.running = true;
-    window.addEventListener('deviceorientation', this.onOrientation);
     void this.loop();
   }
 
   stop() {
     this.running = false;
-    window.removeEventListener('deviceorientation', this.onOrientation);
   }
 
-  /** The guide in video pixels; the card is searched slightly beyond it. */
-  guideRect() {
+  /**
+   * The card in this frame: followed from where it just was, or looked for around the guide (heavier, so
+   * only every third frame). It counts from the second frame in a row it is seen in the same place.
+   */
+  private lookForCard(): Quad | null {
+    const last = this.card;
+    if (!last && this.frameNo % 3) return null;
     const w = this.video.videoWidth;
     const h = this.video.videoHeight;
     const g = cardGuide(w, h);
-    const gw = g.w * w;
-    return { x: g.x * w, y: g.y * h, w: gw, h: gw / (85.6 / 53.98) };
-  }
-
-  private findCard(): CardDetection | null {
-    const w = this.video.videoWidth;
-    const h = this.video.videoHeight;
-    const g = this.guideRect();
-    const pad = 0.15;
-    const roi = {
-      x: Math.max(0, Math.round(g.x - g.w * pad)),
-      y: Math.max(0, Math.round(g.y - g.h * pad)),
-      w: Math.round(Math.min(w, g.w * (1 + 2 * pad))),
-      h: Math.round(Math.min(h, g.h * (1 + 2 * pad))),
+    const long = g.w * w;
+    // The guide with 30% of its width around it (GUIDE_SHARE).
+    const pad = 0.3 * long;
+    const area = {
+      x: g.x * w - pad,
+      y: g.y * h - pad,
+      w: long + 2 * pad,
+      h: long / (85.6 / 53.98) + 2 * pad,
     };
-    roi.w = Math.min(roi.w, w - roi.x);
-    roi.h = Math.min(roi.h, h - roi.y);
-    this.gray.width = roi.w;
-    this.gray.height = roi.h;
-    const ctx = this.gray.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return null;
-    ctx.drawImage(this.video, roi.x, roi.y, roi.w, roi.h, 0, 0, roi.w, roi.h);
-    const img = ctx.getImageData(0, 0, roi.w, roi.h);
-    const det = detectCard(toGray(img.data, roi.w, roi.h), roi.w, { x: 0, y: 0, w: roi.w, h: roi.h });
-    if (!det) return null;
-    return { ...det, box: { ...det.box, x: det.box.x + roi.x, y: det.box.y + roi.y } };
+    const view = viewOf(this.video, w, h, area, this.cutout);
+    const found = view && (last ? followCard(view, last.quad) : findCard(view));
+    this.card = found ? { quad: found.quad, seen: (last?.seen ?? 0) + 1 } : null;
+    return this.card && this.card.seen > 1 ? this.card.quad : null;
   }
 
   private async loop() {
@@ -196,8 +206,11 @@ export class Scanner {
       this.frameNo++;
       const lm = await this.detector.detect(this.video, now).catch(() => null);
       if (!this.running) break;
-      this.view.landmarks(lm);
       if (lm) this.seenMs += Math.min(since, 500);
+      // Also without a hand in view, so the player sees at once that the card is found.
+      const quad = this.noCard ? null : this.lookForCard();
+      if (!this.noCard) this.view.card(quad);
+      this.view.landmarks(lm);
       const gate = checkHandFrame(lm ?? undefined, {
         aspect: this.video.videoWidth / this.video.videoHeight,
         // Rather a slightly less precise hand than someone who keeps holding one up in vain.
@@ -234,47 +247,25 @@ export class Scanner {
         }
         continue;
       }
-      if (this.frameNo % 3 === 0 || !this.card) this.card = this.findCard();
-      if (!this.card) {
-        this.view.card(null);
-        const tap = now - started > TAP_AFTER_MS && now - this.handOkSince > 2000;
-        this.view.status(tap ? 'tap_needed' : 'no_card', this.frames.length / NEEDED);
-        continue;
-      }
-      const b = this.card.box;
-      const quad: [Pt, Pt, Pt, Pt] = [
-        { x: b.x, y: b.y },
-        { x: b.x + b.w, y: b.y },
-        { x: b.x + b.w, y: b.y + b.h },
-        { x: b.x, y: b.y + b.h },
-      ];
-      this.view.card(quad);
-      const problem = scaleProblem(this.card.scale);
-      if (problem) {
-        this.view.status(problem, this.frames.length / NEEDED);
+      if (!quad) {
+        const waited = now - started;
+        const tap = waited > TAP_AFTER_MS && now - this.handOkSince > 2000;
+        const hint = tap ? 'tap_needed' : waited > AIM_AFTER_MS ? 'card_skew' : 'no_card';
+        this.view.status(hint, this.frames.length / NEEDED);
         continue;
       }
       if (handOnCard(hand, w, h, quad)) {
         this.view.status('overlap', this.frames.length / NEEDED);
         continue;
       }
-      if (
-        this.tilt &&
-        (Math.abs(this.tilt.beta) > MAX_TILT_DEG || Math.abs(this.tilt.gamma) > MAX_TILT_DEG)
-      ) {
-        this.view.status('phone_tilt', this.frames.length / NEEDED);
-        continue;
-      }
-      // Auto mode: the detected box is axis-aligned, so the homography reduces to a scale.
-      const H = cardHomography(quad);
-      const mm = landmarksToMm(hand, w, h, H);
+      const mm = landmarksToMm(hand, w, h, cardHomography(quad));
       this.frames.push(calibrate(handDimensionsFromMm(mm), calibration));
       this.framesMm.push(mm);
       this.view.status('measuring', this.frames.length / NEEDED);
       if (this.frames.length >= NEEDED) {
         const m = aggregate(this.frames, calibration.calibrated);
         if (m) {
-          this.finish({ measurements: m, landmarksMm: medianLandmarks(this.framesMm) });
+          this.finish({ measurements: m, landmarksMm: handToDraw(this.framesMm) });
           return;
         }
         // Too inconsistent: keep the newest half and carry on.
@@ -285,21 +276,18 @@ export class Scanner {
   }
 
   /**
-   * Tap mode: corners (TL, TR, BR, BL) in video pixels of the frozen frame. Uses the recent good
-   * landmark frames (the phone was held still while the card search ran) with a full homography.
-   * Returns false when there are not enough recent frames.
+   * Tap mode: the four corners on the frozen frame, together with the recent good landmark frames (the
+   * phone was held still while the card was looked for). Returns false when that gives no measurement.
    */
-  measureWithCorners(corners: [Pt, Pt, Pt, Pt]): boolean {
+  measureWithCorners(picture: HTMLCanvasElement, taps: Quad): boolean {
     const frames = this.recent.slice(-NEEDED);
-    if (frames.length < 3) return false;
-    const w = this.video.videoWidth;
-    const h = this.video.videoHeight;
-    const H = cardHomography(corners);
-    const mm = frames.map((f) => landmarksToMm(f, w, h, H));
+    const H = frames.length < 3 ? null : tableFrom(picture, taps);
+    if (!H) return false;
+    const mm = frames.map((f) => landmarksToMm(f, picture.width, picture.height, H));
     const dims = mm.map((x) => calibrate(handDimensionsFromMm(x), calibration));
     const m = aggregate(dims, calibration.calibrated);
     if (!m) return false;
-    this.finish({ measurements: m, landmarksMm: medianLandmarks(mm) });
+    this.finish({ measurements: m, landmarksMm: handToDraw(mm) });
     return true;
   }
 
@@ -334,17 +322,11 @@ export function measureStillFree(lm: Landmark[], w: number, h: number): ScanResu
   );
 }
 
-/**
- * One still photo: landmarks from the detector plus the four card corners tapped by the player
- * (pixels of that photo).
- */
-export function measureStill(
-  lm: Landmark[],
-  w: number,
-  h: number,
-  corners: [Pt, Pt, Pt, Pt],
-): ScanResult | null {
-  const mm = landmarksToMm(lm, w, h, cardHomography(corners));
+/** One still photo: landmarks from the detector plus the four card corners the player tapped on it. */
+export function measureStill(lm: Landmark[], picture: HTMLCanvasElement, taps: Quad): ScanResult | null {
+  const H = tableFrom(picture, taps);
+  if (!H) return null;
+  const mm = landmarksToMm(lm, picture.width, picture.height, H);
   const d = calibrate(handDimensionsFromMm(mm), calibration);
   if (d.handLength < 120 || d.handLength > 260 || d.palmWidth < 40 || d.palmWidth > 140) return null;
   const r1 = (x: number) => Number(x.toFixed(1));
@@ -358,6 +340,6 @@ export function measureStill(
       ...STILL,
       calibrated: calibration.calibrated,
     },
-    landmarksMm: mm,
+    landmarksMm: handToDraw([mm]),
   };
 }
