@@ -593,10 +593,18 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   // The optional extra, mid-scan: switch to the card scan without leaving the viewfinder.
   addCard.addEventListener('click', () => {
-    if (!detector || !noCard) return;
+    if (!noCard) return;
+    noCard = false;
+    if (!detector) {
+      // The hand model is still loading: the scan starts with the card once it is there.
+      const slow = stuck.hidden;
+      setMode();
+      stuck.hidden = slow;
+      vfHint.hidden = !slow;
+      return;
+    }
     scanner?.stop();
     clearTimeout(stuckTimer);
-    noCard = false;
     lastLm = null;
     drawOverlay();
     setMode();

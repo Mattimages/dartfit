@@ -67,6 +67,10 @@ Since 3.5 (22 Dec 2026) a scan is corrected before it is compared with the refer
 
 `npm test` · `npm run lint` · `npm run typecheck` · `npm run seo:audit` (after a build) · `npm run catalogue:check` · `npm run personas` · `npm run calibrate -- file.csv [--write]` · `npm run build:demo` · `npm run build:preview -- <dir>` · `node scripts/scan-bench/run.mjs hands|cards|live` (after a build: the scan on rendered hands and tables with a known answer; run it before and after any change to the gates or the card finder)
 
+## ECC
+
+Four skills and one agent from ECC (github.com/affaan-m/ECC, MIT, version 2.2.3; owner, 22 Dec: "start using the ecc repo") are copied into `.claude/`: `click-path-audit` (after a change to a screen with buttons), `browser-qa` (before going live), `production-audit`, `make-interfaces-feel-better`, and the agent `silent-failure-hunter`. The rules in this file win where they differ (for one: no dark mode, our own press scale and radii). Nothing else of its 293 skills fits this site. Its hooks are left out on purpose: they run other people's code at every step, also in the scheduled task that pushes to production.
+
 ## Open items
 
 Gate G1 (10-hand calibration), gate G2 (expert review), affiliate sign-ups, re-check `rd-furnace-24` (listed 24 g, model says 32 g), legal review of privacy text, NL vs UK launch market.
