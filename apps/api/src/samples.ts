@@ -137,7 +137,8 @@ const MIN_HANDS = 5;
  * medians (and the middle half) of their proportions. The engine reads a scan against a reference
  * hand; when real hands sit far from it, every visitor gets the same "very slender" advice, and
  * nobody notices from the site itself. Someone who scans five times counts once: samples carry no
- * person, so the same country and height is taken as the same hand. Ends up in the server log.
+ * person, so the same country and height is taken as the same hand. Those repeats also show how far
+ * two scans of one hand differ ("repeat", in %). Ends up in the server log.
  */
 export async function handStats(db: Db): Promise<string[]> {
   const q = (x: string) =>
@@ -150,11 +151,13 @@ export async function handStats(db: Db): Promise<string[]> {
          ${m('palm_width_mm::float8 / hand_length_mm', 'palm_hand')},
          ${m('index_length_mm::float8 / hand_length_mm', 'index_hand')},
          ${m('middle_length_mm::float8 / hand_length_mm', 'middle_hand')},
-         ${m('hand_length_mm::float8', 'hand')}
+         ${m('hand_length_mm::float8', 'hand')},
+         coalesce(var_samp(ln(middle_length_mm::float8 / palm_width_mm)), 0) AS wobble
        FROM hand_samples
        WHERE source = 'scan' AND hand_length_mm > 0 AND palm_width_mm > 0 AND index_length_mm > 0 AND middle_length_mm > 0
        GROUP BY 1, 2, country, height_cm)
      SELECT v, free, count(*)::int AS n, sum(scans)::int AS scans,
+       round((100 * sqrt(sum(wobble * (scans - 1)) / nullif(sum(scans - 1), 0)))::numeric, 1)::text AS repeat,
        ${['middle_palm', 'palm_hand', 'index_hand', 'middle_hand', 'hand'].map(q).join(', ')}
      FROM hands GROUP BY 1, 2 HAVING count(*) >= ${MIN_HANDS} ORDER BY 1, 2`,
     // A scan without a card is stored at the reference length: only its proportions are real.
@@ -168,6 +171,6 @@ export async function handStats(db: Db): Promise<string[]> {
       .join('/');
   return rows.map(
     (r) =>
-      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm`,
+      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm, repeat ±${r.repeat ?? '?'}%`,
   );
 }

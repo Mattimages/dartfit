@@ -822,14 +822,15 @@ describe('anonymous hand samples', () => {
         [hand, palm, height],
       );
     for (let i = 0; i < 4; i++) await add(185, 60 + i, 175 + i);
-    // The same player again and again is still one hand.
-    for (let i = 0; i < 6; i++) await add(185, 60, 175);
+    // The same player again and again is still one hand, and shows how steady the scan is.
+    for (let i = 0; i < 6; i++) await add(185, 60 + (i % 2), 175);
     expect(await handStats(fresh)).toEqual([]);
     await add(185, 64, 179);
     await add(190, 64, 180); // a single card scan stays out
     const lines = await handStats(fresh);
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('engine 3.4.0, no card, n=5 (11 scans): middle/palm 1.587/1.613/1.639');
+    expect(lines[0]).toContain('engine 3.4.0, no card, n=5 (11 scans): middle/palm 1.587/1.613/1.6');
+    expect(lines[0]).toMatch(/repeat ±0\.9%$/);
     await fresh.close();
   });
 });

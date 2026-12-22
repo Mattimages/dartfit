@@ -6,7 +6,7 @@ import type { Env } from './env.js';
 
 const HASH_KEY = 'catalogue_hash';
 /** Bump when `syncCatalogue` writes something new, so every database gets it once. */
-const SYNC_VERSION = 3;
+const SYNC_VERSION = 4;
 
 /**
  * Copy the bundled, source-verified catalogue into the database, when it changed since the last
