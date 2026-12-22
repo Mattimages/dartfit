@@ -5,7 +5,12 @@
       "root": "apps/web",
       "framework": "vite",
       "buildCommand": "vite build",
-      "outputDirectory": "dist"
+      "outputDirectory": "dist",
+      "routes": [
+        { "handle": "filesystem" },
+        { "src": "/(assets|mediapipe)/.*", "status": 404, "headers": { "Cache-Control": "no-store" } },
+        { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+      ]
     },
     "api": {
       "root": "apps/api",
