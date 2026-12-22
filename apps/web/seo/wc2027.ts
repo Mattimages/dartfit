@@ -272,10 +272,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-22', slot: 'aft', round: 'R2',
     matches: [
-      m('Daryl Gurney', 'Mensur Suljovic'),
-      m('Niels Zonneveld', 'Paolo Nebrida'),
-      m('Danny Noppert', 'Justin Hood'),
-      m('Stephen Bunting', 'Lukas Wenig'),
+      m('Daryl Gurney', 'Mensur Suljovic', [3, 2], [96.4, 96.33]),
+      m('Niels Zonneveld', 'Paolo Nebrida', [3, 2]),
+      m('Danny Noppert', 'Justin Hood', [1, 3]),
+      m('Stephen Bunting', 'Lukas Wenig', [3, 0]),
     ],
   },
   {
@@ -309,33 +309,33 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'We’re halfway through the second round, and quite a few favourites are already out. On Monday night it was Nathan Aspinall’s turn, beaten by Callan Rydz. Archie Self, only 17, needed the very last tie-break to win his match. Luke Humphries had a much easier evening. On Tuesday night it’s up to Gian van Veen.',
-  nl: 'We zijn halverwege de tweede ronde, en er liggen al heel wat favorieten uit. Maandagavond was het de beurt aan Nathan Aspinall, die verloor van Callan Rydz. Archie Self, pas 17 jaar, had de allerlaatste tiebreak nodig om te winnen. Luke Humphries had een veel makkelijkere avond. Dinsdagavond moet Gian van Veen aan de bak.',
-  de: 'Die zweite Runde ist zur Hälfte gespielt, und etliche Favoriten sind schon draußen. Am Montagabend erwischte es Nathan Aspinall, der gegen Callan Rydz verlor. Archie Self, gerade einmal 17, brauchte für seinen Sieg den allerletzten Tiebreak. Luke Humphries hatte einen viel leichteren Abend. Am Dienstagabend ist Gian van Veen gefragt.',
+  en: 'The second round is nearly done, and Tuesday afternoon cost another seed. Justin Hood, at his first World Championship, beat Danny Noppert. Daryl Gurney came back from two sets down against Mensur Suljovic, and Stephen Bunting lost just one leg against Lukas Wenig. Tonight Gian van Veen meets Henry Coates, and Gary Anderson takes on Michael Smith.',
+  nl: 'De tweede ronde is bijna klaar, en dinsdagmiddag kostte weer een geplaatste speler. Justin Hood, op zijn eerste WK, won van Danny Noppert. Daryl Gurney kwam tegen Mensur Suljovic terug van twee sets achter, en Stephen Bunting gaf tegen Lukas Wenig maar één leg weg. Vanavond speelt Gian van Veen tegen Henry Coates, en Gary Anderson tegen Michael Smith.',
+  de: 'Die zweite Runde ist fast vorbei, und der Dienstagnachmittag kostete einen weiteren gesetzten Spieler. Justin Hood, bei seiner ersten WM, schlug Danny Noppert. Daryl Gurney lag gegen Mensur Suljovic zwei Sätze zurück und siegte, und Stephen Bunting gab gegen Lukas Wenig nur ein Leg ab. Heute Abend trifft Gian van Veen auf Henry Coates, und Gary Anderson auf Michael Smith.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Justin Hood is playing his first World Championship, and he’s already in the third round. He beat Danny Noppert, who now hasn’t got past the second round four years in a row. Hood meets the winner of Gary Anderson and Michael Smith next.',
+    'Daryl Gurney was two sets down against Mensur Suljovic and looked on his way out. Then he won three sets in a row and finished the match with a 104. In round three he gets Gian van Veen or Henry Coates.',
     'Callan Rydz sent Nathan Aspinall home on Monday, even though Aspinall had been in superb form two days earlier. He actually scored better this time too, but Rydz took his chances when it mattered. Rob Cross is waiting for him now.',
     'Archie Self is 17, and he’s in the third round. He was a set behind twice against Joe Hunt and still won, in a tie-break in the final set. Only Luke Littler was younger when he got this far.',
     'Luke Humphries didn’t drop a set against Bradley Brooks, though it could have gone differently. Brooks had nine darts to win the second set and missed them all. In round three Humphries meets Ritchie Edhouse.',
-    'Adam Gawlas has already made history. He knocked out Josh Rock in the first round, and after beating Charlie Manby he’s the first Czech player ever to reach the third.',
-    'Ritchie Edhouse is in the third round for the first time in his life. William O’Connor opened the day with six perfect darts, but it was Edhouse who won the deciding set.',
   ],
   nl: [
+    'Justin Hood speelt zijn eerste WK en staat nu al in de derde ronde. Hij won van Danny Noppert, die voor het vierde jaar op rij niet verder komt dan de tweede ronde. Hood treft nu de winnaar van Gary Anderson tegen Michael Smith.',
+    'Daryl Gurney stond twee sets achter tegen Mensur Suljovic en leek naar huis te gaan. Daarna won hij drie sets op rij en maakte hij de wedstrijd uit met 104. In de derde ronde wacht Gian van Veen of Henry Coates.',
     'Callan Rydz stuurde Nathan Aspinall maandag naar huis, terwijl Aspinall twee dagen eerder nog in topvorm was. Ook nu scoorde hij beter, maar Rydz pakte zijn kansen op de momenten dat het telde. Rob Cross wacht hem nu op.',
     'Archie Self is 17 en staat in de derde ronde. Tegen Joe Hunt stond hij twee keer een set achter en toch won hij, in een tiebreak in de laatste set. Alleen Luke Littler was jonger toen hij zo ver kwam.',
     'Luke Humphries verloor geen set tegen Bradley Brooks, al had het anders kunnen lopen. Brooks kreeg negen pijlen om de tweede set te winnen en miste ze allemaal. In de derde ronde speelt Humphries tegen Ritchie Edhouse.',
-    'Adam Gawlas heeft nu al geschiedenis geschreven. In de eerste ronde gooide hij Josh Rock eruit, en na zijn zege op Charlie Manby is hij de eerste Tsjech ooit in de derde ronde.',
-    'Ritchie Edhouse staat voor het eerst in zijn leven in de derde ronde. William O’Connor begon de dag met zes perfecte pijlen, maar Edhouse won de beslissende set.',
   ],
   de: [
+    'Justin Hood spielt seine erste WM und steht schon in der dritten Runde. Er schlug Danny Noppert, der damit zum vierten Mal in Folge in der zweiten Runde scheitert. Als Nächstes wartet der Sieger aus Gary Anderson gegen Michael Smith.',
+    'Daryl Gurney lag gegen Mensur Suljovic zwei Sätze zurück und schien schon draußen. Dann gewann er drei Sätze am Stück und machte das Match mit einer 104 zu. In Runde drei wartet Gian van Veen oder Henry Coates.',
     'Callan Rydz schickte Nathan Aspinall am Montag nach Hause, dabei war Aspinall zwei Tage zuvor noch in Topform gewesen. Auch diesmal punktete er besser, aber Rydz nutzte seine Chancen, als es darauf ankam. Jetzt wartet Rob Cross auf ihn.',
     'Archie Self ist 17 und steht in der dritten Runde. Gegen Joe Hunt lag er zweimal einen Satz zurück und gewann trotzdem, im Tiebreak des letzten Satzes. Nur Luke Littler war jünger, als er so weit kam.',
     'Luke Humphries gab gegen Bradley Brooks keinen Satz ab, dabei hätte es auch anders laufen können. Brooks hatte neun Darts zum Gewinn des zweiten Satzes und verfehlte mit allen. In Runde drei trifft Humphries auf Ritchie Edhouse.',
-    'Adam Gawlas hat schon jetzt Geschichte geschrieben. In der ersten Runde warf er Josh Rock raus, und nach seinem Sieg gegen Charlie Manby steht er als erster Tscheche überhaupt in der dritten Runde.',
-    'Ritchie Edhouse steht zum ersten Mal in seinem Leben in der dritten Runde. William O’Connor eröffnete den Tag mit sechs perfekten Darts, doch den Entscheidungssatz gewann Edhouse.',
   ],
 };
 
@@ -543,5 +543,17 @@ export const WC_SOURCES: Array<[string, string]> = [
   [
     "ORF Sport: Youngster Self setzt Siegeszug fort",
     'https://sport.orf.at/stories/3166565',
+  ],
+  [
+    'ORF Sport: Suljovic gibt Sieg gegen Gurney aus der Hand',
+    'https://sport.orf.at/stories/3166582/',
+  ],
+  [
+    'Yahoo Sports: Hood sees off Noppert again to reach third round',
+    'https://sports.yahoo.com/general/articles/hood-sees-off-noppert-again-165812932.html',
+  ],
+  [
+    'kicker: 0:3 gegen Bunting, Wenig verabschiedet sich von der Darts-WM',
+    'https://kicker.de/0-3-gegen-bunting-wenig-verabschiedet-sich-von-der-darts-wm-1283687/artikel',
   ],
 ];
