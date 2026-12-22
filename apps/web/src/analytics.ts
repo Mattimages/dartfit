@@ -23,7 +23,8 @@ export type Step =
   | '/save'
   | '/save/done'
   | '/save/later'
-  | '/shop';
+  | '/shop'
+  | `/from/${string}`;
 
 export const routeOf = (path: string) => path.replace(/^\/fit\/[^/]+/, '/fit/[id]');
 
@@ -38,6 +39,12 @@ export function cleanUrl(url: string): string {
   return u.toString();
 }
 
+/** Where a link of ours was posted (`?utm_source=tiktok`), or null. Only a short plain word. */
+export function postedOn(search: string): string | null {
+  const s = new URLSearchParams(search).get('utm_source')?.toLowerCase() ?? '';
+  return /^[a-z]{2,16}(-[a-z]{2})?$/.test(s) ? s : null;
+}
+
 export function startAnalytics(): void {
   if (DEMO) return;
   inject({
@@ -45,6 +52,9 @@ export function startAnalytics(): void {
     disableAutoTrack: true,
     beforeSend: (e) => ({ ...e, url: cleanUrl(e.url) }),
   });
+  // The statistics can't be split by campaign tag on our plan, so an arrival counts as a page.
+  const from = postedOn(location.search);
+  if (from) trackStep(`/from/${from}`);
   // Every shop link on the site, wherever it is.
   document.addEventListener('click', (e) => {
     if ((e.target as Element | null)?.closest?.('a[rel~="sponsored"]')) trackStep('/shop');

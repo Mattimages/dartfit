@@ -376,7 +376,7 @@ describe('click-outs', () => {
     expect(await clickStats(fresh)).toEqual(['shop clicks: 0 in all']);
     const add = (retailer: string, country: string, variant: string) =>
       fresh.query(
-        "INSERT INTO clicks(offer_id, variant_id, retailer, country, created_at) VALUES ('x',$1,$2,$3,'2026-12-05')",
+        "INSERT INTO clicks(offer_id, variant_id, retailer, country, created_at) VALUES ('page:' || $1::text,$1,$2,$3,'2026-12-05')",
         [variant, retailer, country],
       );
     await add('amazon_nl', 'NL', 'a');
@@ -384,6 +384,7 @@ describe('click-outs', () => {
     await add('amazon_nl', 'BE', 'a');
     expect(await clickStats(fresh)).toEqual([
       'shop clicks: 3 in all',
+      'shop clicks, 2026-12 by link: page 3',
       'shop clicks, 2026-12 amazon_nl: 3, from NL 2 (2 darts), BE 1 (1 darts)',
     ]);
     expect(await firstStartOf(fresh, 'one')).toBe(true);

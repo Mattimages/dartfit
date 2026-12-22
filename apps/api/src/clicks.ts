@@ -19,8 +19,21 @@ export async function clickStats(db: Db): Promise<string[]> {
     lines.set(key, line);
   }
   const total = rows.reduce((sum, r) => sum + r.n, 0);
+  // Which button they used: a dart's own page or a search (the app), or a link on a static page (auto).
+  const kinds = await db.query<{ month: string; kind: string; n: number }>(
+    `SELECT to_char(created_at, 'YYYY-MM') AS month, split_part(offer_id, ':', 1) AS kind, count(*)::int AS n
+     FROM clicks GROUP BY 1, 2 ORDER BY 1, 3 DESC, 2`,
+  );
+  const months = [...new Set(kinds.map((k) => k.month))];
   return [
     `shop clicks: ${total} in all`,
+    ...months.map(
+      (m) =>
+        `shop clicks, ${m} by link: ${kinds
+          .filter((k) => k.month === m)
+          .map((k) => `${k.kind} ${k.n}`)
+          .join(', ')}`,
+    ),
     ...[...lines].map(([key, l]) => `shop clicks, ${key}: ${l.n}, from ${l.from.join(', ')}`),
   ];
 }

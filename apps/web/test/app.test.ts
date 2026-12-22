@@ -216,8 +216,12 @@ describe('texts that change', () => {
 
 describe('visitor counts', () => {
   it('never carry a fit id, only our own path and campaign tags', async () => {
-    const { cleanUrl, routeOf } = await import('../src/analytics');
+    const { cleanUrl, postedOn, routeOf } = await import('../src/analytics');
     expect(routeOf('/fit/0b1c/pro')).toBe('/fit/[id]/pro');
+    expect(postedOn('?utm_source=TikTok&van=Anna')).toBe('tiktok');
+    expect(postedOn('?utm_source=insta-nl')).toBe('insta-nl');
+    expect(postedOn('?utm_source=<b>')).toBeNull();
+    expect(postedOn('')).toBeNull();
     expect(cleanUrl('https://findyourdarts.com/fit/[id]?van=Anna&utm_source=tiktok#/fit/0b1c')).toBe(
       'https://findyourdarts.com/fit/[id]?utm_source=tiktok',
     );
