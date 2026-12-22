@@ -10,6 +10,7 @@ import type { ExplainClient } from '../src/explain.js';
 import { announceVariants, runDueJobs, scheduleDaily, type Pusher } from '../src/jobs.js';
 import { createMailer } from '../src/mail.js';
 import { handStats } from '../src/samples.js';
+import { clickStats, firstStartOf } from '../src/clicks.js';
 
 const answers = {
   tip: 'steel',
@@ -330,6 +331,34 @@ describe('click-outs', () => {
     expect(await n()).toBe(before);
     await request(app).get('/go/search:amazon_nl:target-littler-g1-23').expect(302);
     expect(await n()).toBe(before + 1);
+  });
+
+  it('lets the shop see which site the buyer comes from, as Amazon asks', async () => {
+    const r = await request(app).get('/go/search:amazon_nl:target-littler-g1-23').expect(302);
+    expect(r.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  });
+
+  it('logs shop clicks as totals, once per release', async () => {
+    const fresh = await openDb({});
+    await migrate(fresh);
+    expect(await clickStats(fresh)).toEqual(['shop clicks: 0 in all']);
+    const add = (retailer: string, country: string, variant: string) =>
+      fresh.query(
+        "INSERT INTO clicks(offer_id, variant_id, retailer, country, created_at) VALUES ('x',$1,$2,$3,'2026-12-05')",
+        [variant, retailer, country],
+      );
+    await add('amazon_nl', 'NL', 'a');
+    await add('amazon_nl', 'NL', 'b');
+    await add('amazon_nl', 'BE', 'a');
+    expect(await clickStats(fresh)).toEqual([
+      'shop clicks: 3 in all',
+      'shop clicks, 2026-12 amazon_nl: 3, from NL 2 (2 darts), BE 1 (1 darts)',
+    ]);
+    expect(await firstStartOf(fresh, 'one')).toBe(true);
+    expect(await firstStartOf(fresh, 'one')).toBe(false);
+    expect(await firstStartOf(fresh, 'two')).toBe(true);
+    expect(await firstStartOf(fresh, undefined)).toBe(false);
+    await fresh.close();
   });
 
   it('404s an unknown offer', async () => {

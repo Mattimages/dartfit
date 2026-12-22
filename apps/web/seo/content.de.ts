@@ -14,7 +14,7 @@ export const de: Omit<Site, 'pages'> = {
     updated: 'Aktualisiert am',
     home: 'DartFit',
     disclosure:
-      'Wenn du über einen Link auf dieser Seite kaufst, bekommen wir manchmal eine kleine Provision. Welche Darts du siehst, ändert sich dadurch nicht.',
+      'Wenn du über einen Link auf dieser Seite kaufst, bekommen wir manchmal eine kleine Provision. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Welche Darts du siehst, ändert sich dadurch nicht.',
     langName: 'Deutsch',
     skip: 'Zum Inhalt',
     welcome: {

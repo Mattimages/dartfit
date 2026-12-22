@@ -493,7 +493,8 @@ export function createApp(deps: AppDeps) {
           log().catch((e: unknown) => console.error('click not logged', e)),
           new Promise((r) => setTimeout(r, 1000)),
         ]);
-      res.setHeader('Referrer-Policy', 'no-referrer');
+      // The shop may see that the visitor comes from this site (the domain only, as set for every page).
+      // Amazon asks for it: a redirect that hides the site breaks its terms and can cost the commission.
       res.redirect(302, target.url);
     }),
   );

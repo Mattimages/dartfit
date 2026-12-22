@@ -257,7 +257,7 @@ const nl = {
   'footer.popular': 'Leuk om te lezen',
   'a11y.skip': 'Naar de inhoud',
   'footer.disclosure':
-    'Koop je via een link op deze site, dan krijgen wij soms een kleine commissie. Welke darts je te zien krijgt, verandert daar niet door.',
+    'Koop je via een link op deze site, dan krijgen wij soms een kleine commissie. Als Amazon-partner verdien ik aan in aanmerking komende aankopen. Welke darts je te zien krijgt, verandert daar niet door.',
   'footer.privacy': 'Privacy',
   'footer.method': 'Hoe het werkt',
   'error.generic': 'Dat lag aan ons. Probeer het nog een keer, dan lukt het meestal wel.',
@@ -705,7 +705,7 @@ const en: Record<Key, string> = {
   'footer.popular': 'Worth a read',
   'a11y.skip': 'Skip to content',
   'footer.disclosure':
-    'If you buy through a link on this site, we sometimes earn a small commission. It doesn’t change which darts you get to see.',
+    'If you buy through a link on this site, we sometimes earn a small commission. As an Amazon Associate I earn from qualifying purchases. It doesn’t change which darts you get to see.',
   'footer.privacy': 'Privacy',
   'footer.method': 'How it works',
   'error.generic': 'That one’s on us. Give it another go, and it usually works.',
