@@ -815,19 +815,21 @@ describe('anonymous hand samples', () => {
   it('the nightly log compares scanned hands, never fewer than five', async () => {
     const fresh = await openDb({});
     await migrate(fresh);
-    const add = (hand: number, palm: number, middle: number) =>
+    const add = (hand: number, palm: number, height: number) =>
       fresh.query(
-        `INSERT INTO hand_samples(month, engine_version, source, hand_length_mm, palm_width_mm, index_length_mm, middle_length_mm, answers)
-         VALUES ('2026-12','3.4.0','scan',$1,$2,90,$3,'{}')`,
-        [hand, palm, middle],
+        `INSERT INTO hand_samples(month, engine_version, source, country, hand_length_mm, palm_width_mm, index_length_mm, middle_length_mm, height_cm, answers)
+         VALUES ('2026-12','3.4.0','scan','NL',$1,$2,90,100,$3,'{}')`,
+        [hand, palm, height],
       );
-    for (let i = 0; i < 4; i++) await add(185, 60 + i, 100);
+    for (let i = 0; i < 4; i++) await add(185, 60 + i, 175 + i);
+    // The same player again and again is still one hand.
+    for (let i = 0; i < 6; i++) await add(185, 60, 175);
     expect(await handStats(fresh)).toEqual([]);
-    await add(185, 64, 100);
-    await add(190, 64, 100); // a single card scan stays out
+    await add(185, 64, 179);
+    await add(190, 64, 180); // a single card scan stays out
     const lines = await handStats(fresh);
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('engine 3.4.0, no card, n=5: middle/palm 1.587/1.613/1.639');
+    expect(lines[0]).toContain('engine 3.4.0, no card, n=5 (11 scans): middle/palm 1.587/1.613/1.639');
     await fresh.close();
   });
 });
