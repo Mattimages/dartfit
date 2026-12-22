@@ -2842,6 +2842,7 @@ a.card {
 }
 .alert-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
   margin-top: var(--s2);
 }
@@ -4699,67 +4700,6 @@ button.hs-card {
     animation: none;
   }
 }
-.pop {
-  display: grid;
-  gap: var(--s3);
-  padding: var(--s5);
-}
-.pop h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.pop p {
-  margin: 0;
-  line-height: 1.5;
-}
-.pop-actions {
-  display: grid;
-  gap: var(--s2);
-  margin-top: var(--s2);
-}
-.pop-actions .btn {
-  width: 100%;
-}
-.pop-stay {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s2) var(--s4);
-  margin: 0 calc(-1 * var(--s5));
-  padding: var(--s3) var(--s5);
-  background: var(--ground);
-  box-shadow: 0 -1px 0 var(--line);
-}
-.pop-stay .btn {
-  padding-inline: var(--s2);
-  white-space: nowrap;
-}
-.pop-stay .btn.link {
-  width: auto;
-}
-/* Saved: "Not now" is gone, the button keeps the full width. */
-.pop-stay .btn:only-of-type {
-  grid-column: 1 / -1;
-}
-.pop-stay .alert-msg {
-  grid-column: 1 / -1;
-}
-/* The narrowest phones: the two buttons under each other, the main one on top. */
-@media (max-width: 339px) {
-  .pop-stay {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-  .pop-stay .btn.link {
-    order: 1;
-  }
-}
-
 /* The landing film's last beat: the frame dims and asks you to tap it (it is a link to the scan). */
 .hs-tap {
   position: absolute;
@@ -4818,44 +4758,49 @@ button.hs-card {
   }
 }
 
-/* "Sla je fit op" (views/save-fit.ts), inside the shared pop-up. */
-.save-fit .save-field {
-  display: grid;
-  gap: 0.35rem;
+/* "Sla je fit op" (views/save-fit.ts): the sign-up box of the result, as a pop-up. */
+.save-fit {
+  gap: var(--s2);
+  padding: var(--s5);
+  border-radius: inherit;
 }
-.save-fit input[type='email'],
-.save-fit input[type='text'] {
-  width: 100%;
+.save-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
 }
-.save-fit .alert-fine {
-  margin: 0;
-  text-align: center;
-  color: var(--ink-2);
+.save-foot .alert-later {
+  min-height: 2.75rem;
+  padding: 0;
+  white-space: nowrap;
 }
-.save-fit .alert-msg:empty {
+.save-foot a {
+  min-width: 0;
+  text-align: right;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* A phone on its side: wide and low, so "Not now" still fits. */
+@media (max-height: 430px) and (min-width: 600px) {
+  .pop-dialog:has(.save-fit) {
+    width: 36rem;
+  }
+  .save-fit {
+    padding: var(--s4) var(--s5);
+  }
+  .save-fit h2,
+  .save-fit > p {
+    max-width: none;
+  }
+  .save-fit .alert-form {
+    gap: var(--s2);
+    margin-top: 0;
+  }
+}
+.save-fit.sent > p,
+.save-fit.sent .save-foot {
   display: none;
-}
-/* The new-dart alerts: the sign-up we want, so it gets its own warm box. */
-.save-fit .save-alerts {
-  padding: var(--s3);
-  border: 1px solid var(--brass);
-  border-radius: var(--r-ctl);
-  background: color-mix(in srgb, var(--brass) 12%, transparent);
-  cursor: pointer;
-}
-.save-fit .save-alerts input {
-  accent-color: var(--cta);
-}
-.save-fit .save-alerts span {
-  display: grid;
-  gap: 0.2rem;
-}
-.save-fit .save-alerts b {
-  font-weight: 600;
-}
-.save-fit .save-alerts small {
-  color: var(--ink-2);
-  font-size: 0.86rem;
 }
 
 /* Jovial overhaul (18 Nov): fit notes on the result, the warm intro on home, shelf one-liners. */
@@ -5228,14 +5173,6 @@ button.hs-card {
   align-items: center;
   gap: var(--s2);
 }
-.save-fit .alert-msg.ok {
-  color: var(--green);
-}
-/* The pop-up is light: the sign-up box's pale error pink was hard to read there. */
-.save-fit .alert-msg.error {
-  color: var(--red-ink);
-}
-.save-fit input[aria-invalid='true'],
 .alert-signup input[aria-invalid='true'] {
   border-color: var(--red);
 }

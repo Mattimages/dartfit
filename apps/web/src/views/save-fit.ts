@@ -1,10 +1,10 @@
 /**
- * "Sla je fit op": the pop-up after the fitting film, when the player taps "Bekijk jouw darts".
- * Email, a name for this fit and "stay signed in on this browser". Like "keep me posted" it
- * attaches the fit to a new address at once and mails a 24-hour confirm link that signs in; it
- * never signs anyone in by typing an address. The highlighted "mail me when an even better dart
- * comes out" box (owner, 19 Nov) turns on the new-dart alerts too; it starts unticked, because
- * consent to emails has to be an active choice (GDPR).
+ * "Sla je fit op": the pop-up after the fitting film, when the player taps "Bekijk jouw darts". The same
+ * short box as "keep me posted" at the end of the result (owner, 22 Dec: "much more concise"): one line,
+ * the email, the button, 16+, and one tick for the new-dart alerts, which starts empty because consent to
+ * emails has to be an active choice (GDPR). It attaches the fit to a new address at once and mails a
+ * 24-hour confirm link that signs in; typing an address never signs anyone in. The fit is also listed
+ * under "Mijn fits" on this browser.
  */
 import { h } from '../h';
 import { t, type Key } from '../i18n';
@@ -15,7 +15,7 @@ import { closeDialog, shake, successMark } from '../motion';
 
 const LOCAL = 'df_fits';
 
-/** Fits saved on this browser ("stay signed in" ticked), newest first. */
+/** Fits saved on this browser, newest first. */
 export function localFits(): Array<{ id: string; name: string; at: number }> {
   try {
     const raw = JSON.parse(localStorage.getItem(LOCAL) ?? '[]');
@@ -25,9 +25,9 @@ export function localFits(): Array<{ id: string; name: string; at: number }> {
   }
 }
 
-function rememberLocally(id: string, name: string) {
+function rememberLocally(id: string) {
   try {
-    const list = [{ id, name, at: Date.now() }, ...localFits().filter((x) => x.id !== id)].slice(0, 20);
+    const list = [{ id, name: '', at: Date.now() }, ...localFits().filter((x) => x.id !== id)].slice(0, 20);
     localStorage.setItem(LOCAL, JSON.stringify(list));
   } catch {
     /* storage blocked: the confirm mail still saves it */
@@ -45,8 +45,6 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
       done();
     });
   };
-  const field = (id: string, label: string, input: HTMLElement) =>
-    h('div', { class: 'save-field' }, h('label', { class: 'label', for: id }, label), input);
   const email = h('input', {
     type: 'email',
     id: 'save-email',
@@ -56,19 +54,11 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
     required: true,
     placeholder: t('r.alert.placeholder'),
   }) as HTMLInputElement;
-  const name = h('input', {
-    type: 'text',
-    id: 'save-name',
-    maxlength: 60,
-    autocomplete: 'off',
-    placeholder: t('save.name.ph'),
-  }) as HTMLInputElement;
-  const remember = h('input', { type: 'checkbox', id: 'save-remember', checked: true }) as HTMLInputElement;
   const alerts = h('input', { type: 'checkbox', id: 'save-alerts' }) as HTMLInputElement;
   const age = h('input', { type: 'checkbox', id: 'save-age' }) as HTMLInputElement;
   const msg = h('p', { class: 'alert-msg', role: 'status' });
-  const go = h('button', { class: 'btn block', type: 'submit' }, t('save.go'));
-  const later = h('button', { class: 'btn link', type: 'button' }, t('save.later'));
+  const go = h('button', { class: 'btn', type: 'submit' }, t('save.go'));
+  const later = h('button', { class: 'btn link alert-later', type: 'button' }, t('save.later'));
   later.addEventListener('click', () => {
     trackStep('/save/later');
     finish();
@@ -76,29 +66,29 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
   email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
   const form = h(
     'form',
-    { class: 'pop save-fit', novalidate: true },
+    { class: 'alert-signup save-fit', novalidate: true },
     h('h2', { id: 'save-title' }, t('save.title')),
     h('p', null, t('save.sub')),
-    field('save-email', t('save.email'), email),
-    // The sign-up we want most: new darts that fit better, right under the email.
     h(
-      'label',
-      { class: 'check save-alerts', for: 'save-alerts' },
-      alerts,
-      h('span', null, h('b', null, t('save.alerts')), h('small', null, t('save.alerts.sub'))),
-    ),
-    field('save-name', t('save.name'), name),
-    h('label', { class: 'check', for: 'save-remember' }, remember, h('span', null, t('save.remember'))),
-    h('label', { class: 'check', for: 'save-age' }, age, h('span', null, t('r.alert.age'))),
-    // Stays in view at the bottom of the pop-up: on a phone the form is taller than the screen, and
-    // without "Nu niet" in sight it read as if an email address were the price of the result. What went
-    // wrong is said here too, right above the button that was tapped.
-    h('div', { class: 'pop-actions pop-stay' }, msg, later, go),
-    // In its own tab: behind the pop-up it would look as if nothing happened.
-    h(
-      'p',
-      { class: 'alert-fine' },
-      h('a', { href: '#/privacy', target: '_blank', rel: 'noopener' }, t('signin.privacy')),
+      'div',
+      { class: 'alert-form' },
+      h('label', { class: 'sr-only', for: 'save-email' }, t('r.alert.email')),
+      h('div', { class: 'alert-row' }, email, go),
+      msg,
+      h('label', { class: 'check', for: 'save-age' }, age, h('span', null, t('r.alert.age'))),
+      h('label', { class: 'check', for: 'save-alerts' }, alerts, h('span', null, t('save.alerts'))),
+      // "Not now" is always in sight, or the email address would look like the price of the result.
+      h(
+        'div',
+        { class: 'save-foot' },
+        later,
+        // In its own tab: behind the pop-up it would look as if nothing happened.
+        h(
+          'a',
+          { class: 'alert-fine', href: '#/privacy', target: '_blank', rel: 'noopener' },
+          t('signin.privacy'),
+        ),
+      ),
     ),
   );
   const dialog = h(
@@ -118,15 +108,11 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
       msg.classList.add('error');
       msg.textContent = t(key);
       if (el.type === 'email') el.setAttribute('aria-invalid', 'true');
-      const row = el.closest<HTMLElement>('.save-field, .check') ?? el;
-      shake(row);
-      // To the middle of the pop-up, clear of the buttons that stay at the bottom.
-      el.focus({ preventScroll: true });
-      row.scrollIntoView({ block: 'center' });
+      shake(el.closest<HTMLElement>('.check') ?? el);
+      el.focus();
     };
     if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) return fail('r.alert.bad', email);
     if (!age.checked) return fail('r.alert.needage', age);
-    const label = name.value.trim();
     go.setAttribute('disabled', '');
     try {
       const sent = DEMO
@@ -135,28 +121,26 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
             email: email.value.trim(),
             fitId: fitId ?? undefined,
             purpose: 'save',
-            fitName: label || undefined,
-            remember: remember.checked,
+            remember: true,
             alertsEmail: alerts.checked,
             feedbackEmail: false,
             confirmsAge16: true,
           });
-      if (remember.checked && fitId) rememberLocally(fitId, label);
+      if (fitId) rememberLocally(fitId);
       // Without a mail server there is no confirm link to look for: say where the fit is instead.
       const noMail = sent?.mail === false;
       update({ noMail });
       // The "keep me posted" box at the end of the result then only says it's on.
       if (alerts.checked && !session().alertsSent) update({ alertsSent: true });
       trackStep('/save/done');
-      const done: Key = !noMail
+      const done: Key = noMail
         ? alerts.checked
+          ? 'save.done.alerts'
+          : 'save.done'
+        : alerts.checked
           ? 'save.check.alerts'
-          : 'save.check'
-        : !remember.checked
-          ? 'save.done.link'
-          : alerts.checked
-            ? 'save.done.alerts'
-            : 'save.done';
+          : 'save.check';
+      form.classList.add('sent');
       msg.classList.add('ok');
       msg.replaceChildren(successMark(), h('span', null, t(done)));
       later.remove();

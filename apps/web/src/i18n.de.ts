@@ -302,27 +302,19 @@ export const de: Partial<Record<Key, string>> = {
     'Zeig deinen Freunden, mit welchem Profi du zu vergleichen bist, und fordere sie heraus, es auch zu versuchen.',
   'share.button': 'Teilen',
   'share.result': 'Mein Ergebnis teilen',
-  'save.title': 'Sollen wir diesen Fit für dich speichern?',
-  'save.sub': 'Dann steht er immer für dich bereit, und du musst deine Hand nicht noch einmal messen.',
-  'save.email': 'E-Mail-Adresse',
-  'save.name': 'Name für diesen Fit',
-  'save.name.ph': 'Zum Beispiel Meine neuen Darts',
-  'save.remember': 'In diesem Browser angemeldet bleiben',
+  'save.title': 'Sollen wir deinen Fit aufheben?',
+  'save.sub': 'Dann musst du deine Hand nicht noch einmal messen.',
   'save.go': 'Fit speichern',
   'save.later': 'Jetzt nicht',
   'save.check':
     'Dein Fit ist gespeichert. Schau noch kurz in deine E-Mails und tipp auf den Link, dann wissen wir, dass es deine Adresse ist.',
-  'save.alerts': 'Schreib mir, wenn ein Dart herauskommt, der noch besser zu mir passt',
-  'save.alerts.sub':
-    'Es kommen immer neue Darts heraus. Du hörst nur von uns, wenn einer besser zu deiner Hand passt.',
+  'save.alerts': 'Schreib mir auch, wenn ein Dart kommt, der noch besser passt',
   'save.check.alerts':
     'Dein Fit ist gespeichert, und du hörst von uns, wenn ein besserer Dart kommt. Schau noch kurz in deine E-Mails und tipp auf den Link, dann wissen wir, dass es deine Adresse ist.',
   'save.done':
     'Dein Fit ist gespeichert. Auf diesem Handy oder Computer findest du ihn immer unter Meine Fits.',
   'save.done.alerts':
     'Dein Fit ist gespeichert, und du hörst von uns, wenn ein besserer Dart kommt. Auf diesem Handy oder Computer findest du ihn unter Meine Fits.',
-  'save.done.link':
-    'Dein Fit ist gespeichert. Unten auf der nächsten Seite kannst du den Link dorthin kopieren, damit du ihn immer wiederfindest.',
   'me.local': 'Diese Fits liegen nur auf diesem Gerät.',
   'me.signin': 'Anmelden und alle Fits ansehen',
   'share.whatsapp': 'WhatsApp',

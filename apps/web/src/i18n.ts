@@ -217,26 +217,18 @@ const nl = {
   'signin.error': 'Dat lukte niet. Kijk even of je e-mailadres klopt.',
   'signin.privacy': 'Zie ons privacybeleid',
 
-  'save.title': 'Zullen we deze fit voor je bewaren?',
-  'save.sub': 'Dan staat hij altijd voor je klaar en hoef je je hand niet opnieuw te meten.',
-  'save.email': 'E-mailadres',
-  'save.name': 'Naam van deze fit',
-  'save.name.ph': 'Bijvoorbeeld Mijn nieuwe darts',
-  'save.remember': 'Blijf ingelogd op deze browser',
+  'save.title': 'Zullen we je fit bewaren?',
+  'save.sub': 'Dan hoef je je hand niet nog een keer te meten.',
   'save.go': 'Fit opslaan',
   'save.later': 'Nu niet',
   'save.check':
     'Je fit is bewaard. Kijk nog even in je mail en tik op de link, dan weten we dat het jouw adres is.',
-  'save.alerts': 'Mail me als er een dart uitkomt die nog beter bij me past',
-  'save.alerts.sub':
-    'Er komen steeds nieuwe darts uit. Je hoort het alleen als er een is die beter bij je hand past.',
+  'save.alerts': 'Mail me ook als er een dart komt die nog beter past',
   'save.check.alerts':
     'Je fit is bewaard en je hoort van ons als er een betere dart komt. Kijk nog even in je mail en tik op de link, dan weten we dat het jouw adres is.',
   'save.done': 'Je fit is bewaard. Op deze telefoon of computer vind je hem altijd terug onder Mijn fits.',
   'save.done.alerts':
     'Je fit is bewaard en je hoort van ons als er een betere dart komt. Op deze telefoon of computer vind je hem terug onder Mijn fits.',
-  'save.done.link':
-    'Je fit is bewaard. Onderaan de volgende pagina kun je de link ernaartoe kopiëren, zodat je hem altijd terugvindt.',
   'me.local': 'Deze fits staan alleen op dit apparaat.',
   'me.signin': 'Log in voor al je fits',
   'me.title': 'Mijn fits',
@@ -662,25 +654,17 @@ const en: Record<Key, string> = {
   'signin.error': 'That didn’t work. Please check that your email address is right.',
   'signin.privacy': 'See our privacy policy',
 
-  'save.title': 'Shall we keep this fit for you?',
-  'save.sub': 'Then it’s always there for you and you don’t have to measure your hand again.',
-  'save.email': 'Email address',
-  'save.name': 'Name for this fit',
-  'save.name.ph': 'For example My new darts',
-  'save.remember': 'Stay signed in on this browser',
+  'save.title': 'Shall we keep your fit?',
+  'save.sub': 'Then you won’t have to measure your hand again.',
   'save.go': 'Save fit',
   'save.later': 'Not now',
   'save.check': 'Your fit is saved. Just check your email and tap the link, so we know it’s your address.',
-  'save.alerts': 'Email me when a dart comes out that fits me even better',
-  'save.alerts.sub':
-    'New darts come out all the time. You’ll only hear from us if one suits your hand better.',
+  'save.alerts': 'Also email me when a dart comes along that fits even better',
   'save.check.alerts':
     'Your fit is saved and you’ll hear from us when a better dart comes along. Just check your email and tap the link, so we know it’s your address.',
   'save.done': 'Your fit is saved. On this phone or computer you’ll always find it under My fits.',
   'save.done.alerts':
     'Your fit is saved and you’ll hear from us when a better dart comes along. On this phone or computer you’ll find it under My fits.',
-  'save.done.link':
-    'Your fit is saved. At the bottom of the next page you can copy the link to it, so you can always find it again.',
   'me.local': 'These fits are only on this device.',
   'me.signin': 'Sign in for all your fits',
   'me.title': 'My fits',
