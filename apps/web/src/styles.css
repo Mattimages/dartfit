@@ -219,6 +219,7 @@ body::before {
   min-height: 44px;
 }
 .wordmark svg {
+  flex: none;
   width: 22px;
   height: 22px;
 }
@@ -251,6 +252,15 @@ body::before {
   }
   .site-header nav a {
     padding-inline: var(--s2);
+  }
+}
+/* The narrowest phones: the country code alone says enough, so nothing gets squashed. */
+@media (max-width: 339px) {
+  .site-header nav a {
+    padding-inline: var(--s1);
+  }
+  .region-btn .globe {
+    display: none;
   }
 }
 .site-header nav .btn.link {
@@ -822,7 +832,35 @@ input:focus-visible {
   justify-items: center;
 }
 .measure-art .hand-art {
-  width: min(62%, 14rem);
+  /* Smaller on a short screen, so what we measured shows above the button. */
+  width: min(62%, 14rem, 32svh);
+}
+/* The way on: stays at the bottom of the screen until its own place scrolls into view. On most phones
+   the questions, the hand page and the photo above the shop button are just taller than the screen. */
+.next-bar,
+.quiz-nav,
+.r-hero .offers {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding-block: var(--s3) max(var(--s3), env(safe-area-inset-bottom, 0px));
+  margin-inline: calc(-1 * var(--s4));
+  padding-inline: var(--s4);
+}
+/* The same paper as the page, so the bar only shows while something slides under it. */
+.next-bar::before,
+.quiz-nav::before,
+.r-hero .offers::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tex-paper), var(--ground);
+  mask-image: linear-gradient(to top, #000 78%, transparent);
+}
+.hand-again {
+  margin-inline: auto;
+  text-align: center;
 }
 .mm-input {
   position: relative;
@@ -965,6 +1003,8 @@ input:focus-visible {
   display: flex;
   gap: var(--s3);
   align-items: center;
+  /* Keeps its place in the page when it is not stuck to the bottom. */
+  margin-bottom: calc(-1 * var(--s3));
 }
 .quiz-nav .btn:not(.link) {
   flex: 1;
@@ -1899,9 +1939,12 @@ code {
 .media:has(> .view-toggle) {
   padding-top: 3.5rem;
 }
-/* The big product view: square, like the shop photo itself. */
+/* The big product view: square, like the shop photo itself, but on a phone never so tall that the
+   price and the shop button drop far below the screen (the photo is shown whole either way). */
 .media.has-photo[data-view='photo']:has(> .view-toggle) {
   aspect-ratio: 1 / 1;
+  width: 100%;
+  max-height: max(15rem, 42svh);
 }
 .media.has-photo[data-view='photo']:has(> .view-toggle) > .media-photo {
   inset: 0;
@@ -2738,21 +2781,20 @@ a.card {
   /* Large, but the whole name stays in the card on narrow phones. */
   font-size: min(1.06rem, 4.9cqw);
 }
-/* Stacked: name on top (two lines if it needs them), price class and weight · price on one line. */
+/* Stacked: name on top (two lines if it needs them), then the price class with weight · price beside
+   it, or under it on a narrow phone, never broken in the middle. */
 .hs-stack .hs-card > div {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
   align-items: center;
 }
 .hs-stack .hs-card > div > b {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-.hs-stack .hs-card .hs-card-top {
-  grid-row: 2;
+  order: -1;
+  flex: 1 0 100%;
 }
 .hs-stack .hs-card .hs-card-meta {
-  grid-row: 2;
+  white-space: nowrap;
 }
 .hs-card-top {
   display: flex;
@@ -3412,6 +3454,7 @@ a.card {
 }
 .fit-cta {
   animation: fit-cta-in 0.45s var(--ease);
+  scroll-margin-bottom: var(--s4);
 }
 .fit-ends {
   display: grid;
@@ -3771,6 +3814,7 @@ a.card {
   cursor: pointer;
 }
 .region-btn .globe {
+  flex: none;
   width: 15px;
   height: 15px;
   fill: none;
@@ -4746,6 +4790,21 @@ button.hs-card {
 }
 .pop-actions .btn {
   width: 100%;
+}
+.pop-stay {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s4);
+  margin: 0 calc(-1 * var(--s5));
+  padding: var(--s3) var(--s5);
+  background: var(--ground);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.pop-stay .btn.link {
+  width: auto;
 }
 
 /* The landing film's last beat: the frame dims and asks you to tap it (it is a link to the scan). */

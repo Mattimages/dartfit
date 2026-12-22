@@ -62,12 +62,10 @@ export function handView(root: HTMLElement) {
       m.unscaled
         ? null
         : h('p', { class: 'small' }, t('analyse.spread', { n: m.samples, s: num(m.spreadMm, 1) })),
-      h(
-        'div',
-        { class: 'hero-cta' },
-        h('a', { class: 'btn block', href: '#/questions' }, t('analyse.next')),
-        h('a', { class: 'btn link', href: '#/scan' }, t('r.again')),
-      ),
+      // The way on stays in sight: it used to sit below the screen on every phone, and people scanned
+      // again and again because the note about a card was the last thing they saw.
+      h('div', { class: 'next-bar' }, h('a', { class: 'btn block', href: '#/questions' }, t('analyse.next'))),
+      h('p', { class: 'hand-again' }, h('a', { class: 'btn link', href: '#/scan' }, t('r.again'))),
     ),
   );
 }

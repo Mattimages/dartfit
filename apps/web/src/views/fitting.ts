@@ -114,5 +114,7 @@ export function fittingView(root: HTMLElement) {
     cta.hidden = false;
     ends.hidden = false;
     cta.focus({ preventScroll: true });
+    // On a small phone the button lands just below the screen, and the last frame looks like the end.
+    cta.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 }

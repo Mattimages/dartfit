@@ -91,7 +91,9 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
     h('label', { class: 'check', for: 'save-remember' }, remember, h('span', null, t('save.remember'))),
     h('label', { class: 'check', for: 'save-age' }, age, h('span', null, t('r.alert.age'))),
     msg,
-    h('div', { class: 'pop-actions' }, go, later),
+    // Stays in view at the bottom of the pop-up: on a phone the form is taller than the screen, and
+    // without "Nu niet" in sight it read as if an email address were the price of the result.
+    h('div', { class: 'pop-actions pop-stay' }, later, go),
     // In its own tab: behind the pop-up it would look as if nothing happened.
     h(
       'p',
