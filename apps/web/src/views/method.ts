@@ -101,11 +101,11 @@ const COPY = {
       ],
       [
         '2. Von Antworten zu Maßen',
-        'Jeder Hinweis (deine Handgröße, deine Körpergröße, dein Grip, dein Wurf) ist eine Schätzung mit einer Unsicherheit. Wir kombinieren sie nach ihrer Sicherheit: Was wir sicher wissen, zählt mehr als das, was wir schätzen müssen.',
+        'Jeder Hinweis (deine Handgröße, deine Körpergröße, dein Griff, dein Wurf) ist eine Schätzung mit einer Unsicherheit. Wir kombinieren sie nach ihrer Sicherheit: Was wir sicher wissen, zählt mehr als das, was wir schätzen müssen.',
       ],
       [
         '3. Physik',
-        'Gewicht, Länge und Dicke hängen zusammen: Ein Barrel ist Metall mit einer Dichte. Unser Modell rechnet mit der Dichte von Wolframlegierungen (ASTM B777), den Bohrungen für Spitze und Gewinde und der Form. Es sagt das angegebene Gewicht von 34 geraden Barrels aus dem Katalog auf etwa 7 % genau voraus. Wünschst du dir etwas, das sich nicht bauen lässt, gehen wir zum nächstliegenden Barrel, das es gibt, oder sagen dir, dass du 95 % Wolfram brauchst.',
+        'Gewicht, Länge und Dicke hängen zusammen: Ein Barrel ist Metall mit einer Dichte. Unser Modell rechnet mit der Dichte von Wolframlegierungen (ASTM B777), den Bohrungen für Spitze und Gewinde und der Form. Es sagt das angegebene Gewicht von 34 geraden Barrels aus dem Katalog auf etwa 7 % genau voraus. Wünschst du dir etwas, das sich nicht bauen lässt, nehmen wir das nächstliegende Barrel, das sich bauen lässt, oder sagen dir, dass du 95 % Wolfram brauchst.',
       ],
       [
         'Deine Körpergröße',
@@ -113,7 +113,7 @@ const COPY = {
       ],
       [
         '4. Dein ideales Barrel',
-        'Wir suchen die Form (wie weit Vorder- und Hinterteil zulaufen), die genau dein Gewicht trifft und den Schwerpunkt dorthin legt, wo dein Griff ihn haben will. In der Ansicht Modellvergleich siehst du sie als rote Linie, mit dem echten Dart in Grün darüber.',
+        'Wir suchen die Form (wie weit das vordere und das hintere Ende zulaufen), die genau dein Gewicht trifft und den Schwerpunkt dorthin legt, wo dein Griff ihn haben will. In der Ansicht Modellvergleich siehst du sie als rote Linie, mit dem echten Dart in Grün darüber.',
       ],
       [
         '5. Vergleichen',

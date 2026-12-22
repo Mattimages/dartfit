@@ -3123,6 +3123,7 @@ a.card {
 .alert-signup {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
   padding: var(--s6) var(--s5) var(--s5);
   border-radius: var(--r-stage);
@@ -3166,12 +3167,15 @@ a.card {
 }
 .alert-row {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
 }
 @media (min-width: 420px) {
   .alert-row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .alert-signup .btn {
+    white-space: nowrap;
   }
 }
 .alert-signup input[type='email'] {
@@ -3181,9 +3185,6 @@ a.card {
 }
 .alert-signup input[type='email']:focus-visible {
   box-shadow: 0 0 0 4px rgb(255 255 255 / 0.25);
-}
-.alert-signup .btn {
-  white-space: nowrap;
 }
 .alert-signup .check {
   font-size: 0.9rem;
@@ -4315,6 +4316,19 @@ a.card {
 .rp-country {
   min-height: 3.25rem;
   padding-block: 0.35rem;
+}
+/* On a phone the names need the room (they were cut off after "Deutschla"); the code says the same. */
+@media (max-width: 479px) {
+  .rp {
+    padding-inline: var(--s4);
+  }
+  .rp-code {
+    display: none;
+  }
+  .rp-name {
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ── Scanning without a card ─────────────────────────────────────────── */

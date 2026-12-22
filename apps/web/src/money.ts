@@ -1,4 +1,5 @@
 import { USD_PER_EUR } from '@dartfit/engine';
+import { getLang } from './i18n';
 import { getCountry } from './region';
 
 export { USD_PER_EUR, PRICE_CLASS_EUR } from '@dartfit/engine';
@@ -37,16 +38,19 @@ function approxGbp(eur: number): number {
 export function priceLabel(usd: number, o: { approx?: boolean } = {}): string {
   const c = getCountry();
   const s =
-    c === 'US' ? `$${approxUsd(usd)}` : c === 'GB' ? `£${approxGbp(usdToEur(usd))}` : `€${approxEur(usd)}`;
+    c === 'US' ? `$${approxUsd(usd)}` : c === 'GB' ? `£${approxGbp(usdToEur(usd))}` : eur(approxEur(usd));
   return o.approx === false ? s : `≈ ${s}`;
 }
+
+/** “€55”, and in German “55 €”. */
+const eur = (n: number) => (getLang() === 'de' ? `${n}\u00a0€` : `€${n}`);
 
 /** A price-class boundary given in euros, shown in the visitor's currency. */
 export function boundLabel(eurAmount: number): string {
   const c = getCountry();
   if (c === 'US') return `$${approxUsd(eurToUsd(eurAmount))}`;
   if (c === 'GB') return `£${approxGbp(eurAmount)}`;
-  return `€${eurAmount}`;
+  return eur(eurAmount);
 }
 
 /** Budget choices offered on the questions screen, in euros (null = no limit). */

@@ -111,7 +111,7 @@ const COPY = {
       ],
       [
         'Wie lange',
-        'Fits ohne Konto und Kopien unserer E-Mails: 90 Tage. Konten, die 24 Monate nicht genutzt wurden: gelöscht. Unter Meine Fits kannst du alles selbst herunterladen oder löschen.',
+        'Fits ohne Konto und Kopien unserer E-Mails bewahren wir 90 Tage auf. Konten, die 24 Monate lang nicht genutzt wurden, löschen wir. Unter Meine Fits kannst du alles selbst herunterladen oder löschen.',
       ],
       [
         'Anonyme Messungen',
@@ -128,7 +128,7 @@ const COPY = {
       ['Alter', 'Konten und E-Mails ab 16. Für einen Fit brauchst du kein Konto.'],
       [
         'Shop-Links',
-        'Wenn du über einen Link kaufst, kann DartFit eine Provision bekommen. Sie zählt nie für die Reihenfolge.',
+        'Wenn du über einen Link kaufst, kann DartFit eine Provision bekommen. Auf die Reihenfolge hat das nie Einfluss.',
       ],
     ],
   },

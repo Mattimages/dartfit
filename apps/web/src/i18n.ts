@@ -840,7 +840,7 @@ const en: Record<Key, string> = {
   'scan.nocard.go': 'Carry on without a card',
   'scan.start': 'Start the scan',
   'scan.extra':
-    'Lay a card next to your hand for the exact size: a bank card, ID card or loyalty card, they’re all the same size. Without a card, the size is an estimate based on your height.',
+    'Lay a card in bank-card size next to your hand for the exact size, such as a bank card, loyalty card or driving licence. Without a card, the size is an estimate based on your height.',
   'scan.extra.btn': 'Scan with a card',
   'scan.extra.badge': 'Most precise',
   'scan.vf.addcard': '+ Add a card (more precise)',

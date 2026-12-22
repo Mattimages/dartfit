@@ -1,7 +1,7 @@
 /**
- * Country and language picker, as a modal. Opens by itself on the first visit (no country chosen
- * yet) and from the globe in the header. The country decides which shops are linked; the language
- * is separate.
+ * Country and language picker, as a modal, opened from the globe in the header. Its search knows
+ * every country's name in English, Dutch and German. The country decides which shops are linked; the
+ * language is separate.
  */
 import { closeDialog } from '../motion';
 import { h } from '../h';
@@ -9,40 +9,30 @@ import { getLang, LANGS, setLang, t, type Lang } from '../i18n';
 import { COUNTRIES, getCountry, setCountry } from '../region';
 
 const POPULAR = ['NL', 'BE', 'DE', 'GB', 'US', 'IE', 'FR'];
-/** English and Dutch names too, so "Germany" or "Duitsland" finds Deutschland. */
+/** Other names people type; the official ones in our languages come from the browser. */
 const ALIASES: Record<string, string> = {
-  AT: 'austria oostenrijk',
-  BE: 'belgium belgie belgië',
-  BG: 'bulgaria bulgarije',
-  HR: 'croatia kroatie kroatië',
-  CY: 'cyprus',
-  CZ: 'czech republic czechia tsjechie tsjechië',
-  DK: 'denmark denemarken',
-  EE: 'estonia estland',
-  FI: 'finland',
-  FR: 'france frankrijk',
-  DE: 'germany duitsland',
-  GR: 'greece griekenland',
-  HU: 'hungary hongarije',
-  IE: 'ireland ierland',
-  IT: 'italy italie italië',
-  LV: 'latvia letland',
-  LT: 'lithuania litouwen',
-  LU: 'luxembourg luxemburg',
-  MT: 'malta',
-  NL: 'netherlands holland nederland the netherlands',
-  NO: 'norway noorwegen',
-  PL: 'poland polen',
-  PT: 'portugal',
-  RO: 'romania roemenie roemenië',
-  SK: 'slovakia slowakije',
-  SI: 'slovenia slovenie slovenië',
-  ES: 'spain spanje',
-  SE: 'sweden zweden',
-  CH: 'switzerland zwitserland',
-  GB: 'united kingdom uk great britain england verenigd koninkrijk engeland',
-  US: 'united states usa america verenigde staten amerika',
+  GB: 'uk great britain england engeland',
+  NL: 'holland',
+  US: 'usa america amerika',
 };
+
+/** Lower case without accents, so "osterreich" finds Österreich. */
+const plain = (x: string) =>
+  x
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** A country's names in every language of the site. */
+function namesOf(code: string): string {
+  return LANGS.map((l) => {
+    try {
+      return new Intl.DisplayNames([l.id], { type: 'region' }).of(code) ?? '';
+    } catch {
+      return '';
+    }
+  }).join(' ');
+}
 
 export function openRegionPicker(onDone: () => void, first = false) {
   document.querySelector('dialog.region-dialog')?.remove();
@@ -90,7 +80,7 @@ export function openRegionPicker(onDone: () => void, first = false) {
       {
         type: 'button',
         class: `rp-country${c.code === current ? ' on' : ''}`,
-        'data-name': `${c.name} ${ALIASES[c.code] ?? ''}`.toLowerCase(),
+        'data-name': plain(`${c.name} ${namesOf(c.code)} ${ALIASES[c.code] ?? ''}`),
       },
       h('span', { class: 'rp-code' }, c.code),
       h('span', { class: 'rp-name' }, c.name),
@@ -121,7 +111,7 @@ export function openRegionPicker(onDone: () => void, first = false) {
     autocomplete: 'off',
   }) as HTMLInputElement;
   search.addEventListener('input', () => {
-    const q = search.value.trim().toLowerCase();
+    const q = plain(search.value.trim());
     lists.querySelectorAll<HTMLElement>('.rp-country').forEach((b) => {
       const code = b.querySelector('.rp-code')?.textContent?.toLowerCase() ?? '';
       b.hidden = !!q && !(b.dataset.name ?? '').includes(q) && code !== q;

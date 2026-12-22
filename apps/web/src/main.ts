@@ -95,7 +95,7 @@ function layout() {
       h('a', { class: 'wordmark', href: '#/', 'aria-label': 'DartFit' }, mark(), 'DartFit'),
       h(
         'nav',
-        { 'aria-label': 'Menu' },
+        { 'aria-label': getLang() === 'de' ? 'Menü' : 'Menu' },
         h('a', { href: '#/darts' }, t('nav.darts.short')),
         DEMO ? null : h('a', { href: '#/me' }, t('nav.me')),
         langBtn,

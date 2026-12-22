@@ -87,7 +87,7 @@ const COPY = {
   de: {
     hook: 'Falscher Dart?',
     promise: 'Welcher Profi bist du?',
-    scan: 'Scan deine Hand',
+    scan: 'Scann deine Hand',
     quiz: '3 Fragen',
     maths: 'Wir rechnen',
     darts: 'Darts',
@@ -167,7 +167,7 @@ const VARIANT = {
     },
     free: { xmas: 'gratis · 1 Minute', wc: 'gratis · bereit für die WM' },
     giftFree: 'gratis · ohne Messen',
-    dates: 'WM · 11. Dez – 3. Jan',
+    dates: 'WM · 11. Dez. – 3. Jan.',
     worlds: 'Pünktlich zur WM',
   },
 };
