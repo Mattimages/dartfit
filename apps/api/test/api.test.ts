@@ -866,9 +866,9 @@ describe('anonymous hand samples', () => {
     expect(lines[0]).toMatch(/repeat ±0\.9%$/);
     // Hands measured with a card, against what their owner's height predicts (0.1075 of it).
     for (let i = 0; i < 4; i++) await add(180 + i, 64, 181 + i);
-    expect((await handStats(fresh)).at(-1)).toMatch(
-      /^hand samples, card, n=5: hand \/ what .*0\.925\/0\.925\/0\.925$/,
-    );
+    const card = (await handStats(fresh)).find((l) => l.includes(', card,'));
+    expect(card).toContain('n=5 (5 scans)');
+    expect(card).toContain('(0.925/0.925/0.925 of what height predicts)');
     await fresh.close();
   });
 });

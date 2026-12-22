@@ -12,7 +12,7 @@ The phone measures the hand on the device (MediaPipe landmarks; height sets the 
 | `packages/catalogue` | `data/variants.csv` (every dart with its source URL and verification date), pros, photos and shops, loader, schema, link and spec checks.                                                                        |
 | `apps/api`           | Express 5 API: fits, `/go` affiliate redirect with click log, magic-link accounts, price alerts, AI explanation with a number-grounding check, background jobs. Postgres in production, PGlite in dev and tests. |
 | `apps/web`           | Vite + vanilla TS mobile site (PWA): scan, questions, fitting film, result with technical drawing, catalogue, gift flow; plus the static guide, pro and World Championship pages in `seo/`.                      |
-| `scripts`            | Calibration report (gate G1), persona report, model download, screenshots, preview build.                                                                                                                        |
+| `scripts`            | Calibration report (gate G1), scan bench (rendered hands and cards with a known answer), persona report, model download, screenshots, preview build.                                                             |
 
 ## Run it
 

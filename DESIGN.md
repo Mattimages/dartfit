@@ -61,6 +61,8 @@ Rules: text must reach 4.5 : 1 (3 : 1 at 24px and up). There is one light look; 
   that opens into an arrow on hover.
 - **Ghost button (`.btn.ghost`):** cream fill with a 1.5px charcoal outline (it must still read as
   a button).
+- **The way on:** a step's main button never waits below the fold. It sticks to the bottom of the
+  screen on the page's own paper, fading out at the top, until its own place scrolls into view.
 - **Link button (`.btn.link`):** no box, underlined 1.5px, offset 4px, min-height 48px.
 - **Inputs:** min-height 3.25rem, radius 12px, 1px `--line` border, cream fill. Focus: charcoal
   border plus a 4px faint ring. Invalid: board-red border and a shake that gets smaller each time.

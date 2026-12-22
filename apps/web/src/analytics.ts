@@ -7,11 +7,16 @@
  */
 import { inject, pageview } from '@vercel/analytics';
 import { DEMO } from './api';
+import type { Status } from './scan/scanner';
+
+/** Why the scan could not start: refused, no camera, in use elsewhere, or no hand model. */
+export type Blocked = 'denied' | 'none' | 'busy' | 'model';
 
 export type Step =
   | '/scan/camera'
-  | '/scan/blocked'
-  | '/scan/stuck'
+  | `/scan/blocked/${Blocked}`
+  /** 20 seconds in the viewfinder without a result, and the hint that was on screen by then. */
+  | `/scan/stuck/${Status}`
   | '/scan/photo'
   | '/scan/skipped'
   | '/fitting/done'

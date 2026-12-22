@@ -138,7 +138,9 @@ const MIN_HANDS = 5;
  * hand; when real hands sit far from it, every visitor gets the same "very slender" advice, and
  * nobody notices from the site itself. Someone who scans five times counts once: samples carry no
  * person, so the same country and height is taken as the same hand. Those repeats also show how far
- * two scans of one hand differ ("repeat", in %). Ends up in the server log.
+ * two scans of one hand differ ("repeat", in %). A hand measured with a card is also set against what
+ * its owner's height predicts: people differ by ±4% there, so a middle half much wider than that means
+ * the scan is off. Ends up in the server log.
  */
 export async function handStats(db: Db): Promise<string[]> {
   const q = (x: string) =>
@@ -152,16 +154,17 @@ export async function handStats(db: Db): Promise<string[]> {
          ${m('index_length_mm::float8 / hand_length_mm', 'index_hand')},
          ${m('middle_length_mm::float8 / hand_length_mm', 'middle_hand')},
          ${m('hand_length_mm::float8', 'hand')},
+         ${m('hand_length_mm::float8 / (10 * height_cm * $2::float8)', 'height')},
          coalesce(var_samp(ln(middle_length_mm::float8 / palm_width_mm)), 0) AS wobble
        FROM hand_samples
        WHERE source = 'scan' AND hand_length_mm > 0 AND palm_width_mm > 0 AND index_length_mm > 0 AND middle_length_mm > 0
        GROUP BY 1, 2, country, height_cm)
      SELECT v, free, count(*)::int AS n, sum(scans)::int AS scans,
        round((100 * sqrt(sum(wobble * (scans - 1)) / nullif(sum(scans - 1), 0)))::numeric, 1)::text AS repeat,
-       ${['middle_palm', 'palm_hand', 'index_hand', 'middle_hand', 'hand'].map(q).join(', ')}
+       ${['middle_palm', 'palm_hand', 'index_hand', 'middle_hand', 'hand', 'height'].map(q).join(', ')}
      FROM hands GROUP BY 1, 2 HAVING count(*) >= ${MIN_HANDS} ORDER BY 1, 2`,
     // A scan without a card is stored at the reference length: only its proportions are real.
-    [config.reference.handLength.mu],
+    [config.reference.handLength.mu, config.body.handPerHeight],
   );
   const show = (x: unknown) =>
     String(x)
@@ -169,21 +172,8 @@ export async function handStats(db: Db): Promise<string[]> {
       .split(',')
       .map((y) => Number(Number(y).toFixed(3)))
       .join('/');
-  // Is a hand measured with a card as long as its owner's height predicts? Far below 1 for most people
-  // means the hand model marks the wrist or the fingertip too far inside the hand.
-  const [size] = await db.query<{ n: number; vs: string }>(
-    `WITH hands AS (
-       SELECT ${m('hand_length_mm::float8 / (10 * height_cm * $2::float8)', 'vs')}
-       FROM hand_samples
-       WHERE source = 'scan' AND hand_length_mm <> $1 AND hand_length_mm BETWEEN 130 AND 240 AND height_cm > 0
-       GROUP BY country, height_cm)
-     SELECT count(*)::int AS n, ${q('vs')} FROM hands HAVING count(*) >= ${MIN_HANDS}`,
-    [config.reference.handLength.mu, config.body.handPerHeight],
-  );
-  const lines = rows.map(
+  return rows.map(
     (r) =>
-      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm, repeat ±${r.repeat ?? '?'}%`,
+      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm${r.free || r.height === null ? '' : ` (${show(r.height)} of what height predicts)`}, repeat ±${r.repeat ?? '?'}%`,
   );
-  if (size) lines.push(`hand samples, card, n=${size.n}: hand / what their height predicts ${show(size.vs)}`);
-  return lines;
 }

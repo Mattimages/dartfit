@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+// Runs the scan bench; see README.md. Everything it makes goes into a temporary folder.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..', '..');
+const dist = join(root, 'apps', 'web', 'dist');
+const out = join(tmpdir(), 'dartfit-scan-bench');
+const [mode = 'hands', count] = process.argv.slice(2);
+if (!existsSync(join(dist, 'mediapipe'))) {
+  console.error('Run `npm run build` first: the hand model is served from apps/web/dist.');
+  process.exit(1);
+}
+mkdirSync(out, { recursive: true });
+
+// ── The hand model and the 3D library, from npm, once ──────────────────────
+function fetchPackage(spec, dir, files) {
+  const to = join(out, dir);
+  if (existsSync(to)) return;
+  const tgz = execFileSync('npm', ['pack', spec, '--silent'], { cwd: out, encoding: 'utf8' }).trim();
+  mkdirSync(to);
+  execFileSync('tar', ['xzf', join(out, tgz), '-C', to, '--strip-components=1', ...files]);
+  rmSync(join(out, tgz));
+}
+fetchPackage('three@0.182.0', 'three', ['package/build', 'package/examples/jsm']);
+fetchPackage('@webxr-input-profiles/assets@1.0.20', 'hand', ['package/dist/profiles/generic-hand']);
+
+// ── A small file server: the bench, the site's hand model, and the built site ──
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let file = join(dist, path);
+  if (path === '/bench') file = join(here, 'scene.html');
+  else if (path === '/left.glb') file = join(out, 'hand', 'dist', 'profiles', 'generic-hand', 'left.glb');
+  else if (path.startsWith('/three/')) file = join(out, path);
+  else if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (!existsSync(file)) return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, r));
+const base = `http://localhost:${server.address().port}`;
+const GL = [
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+];
+
+/** Opens the bench in a few browsers and runs every case in one of them. */
+async function each(cases, workers, job) {
+  let next = 0;
+  const started = Date.now();
+  await Promise.all(
+    Array.from({ length: workers }, async () => {
+      const browser = await chromium.launch({ args: GL });
+      const page = await browser.newPage();
+      await page.goto(`${base}/bench`);
+      await page.waitForFunction('window.ready', null, { timeout: 120_000 });
+      while (next < cases.length) {
+        const i = next++;
+        await job(page, cases[i], i);
+      }
+      await browser.close();
+    }),
+  );
+  console.log(`${cases.length} pictures in ${Math.round((Date.now() - started) / 1000)} s`);
+}
+
+// ── Random cases, the same on every run ────────────────────────────────────
+let seed = 20261222;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+const between = (a, b) => Number((a + (b - a) * rnd()).toFixed(3));
+const about = (s, max = Infinity) => {
+  const n = s * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  return Number(Math.max(-max, Math.min(max, n)).toFixed(3));
+};
+const pick = (list) => list[Math.floor(rnd() * list.length)];
+const SKINS = [0xf0c8a8, 0xd9a07c, 0xb07850, 0x7a4e32, 0x4a2f20];
+const light = () => ({
+  sun: [between(-1, 1), between(-0.6, 1), between(0.2, 1)],
+  sunI: between(0.6, 2.4),
+  amb: between(1, 2.1),
+});
+
+async function hands(n) {
+  const cases = Array.from({ length: n }, (_, i) => {
+    const flat = i < n / 3;
+    const wide = !flat && rnd() < 0.15;
+    return {
+      set: flat ? 'flat' : 'any',
+      w: wide ? 960 : 540,
+      h: wide ? 540 : 960,
+      dir: Math.round(flat || rnd() < 0.5 ? between(-180, 180) : about(25)),
+      palm: rnd() < 0.45,
+      tiltX: about(flat ? 4 : 17),
+      tiltY: about(flat ? 4 : 14),
+      curl: Math.abs(about(flat ? 3 : 9)),
+      spread: between(flat ? -1 : -5, flat ? 7 : 8),
+      dist: wide ? between(0.45, 0.7) : between(0.3, 0.58),
+      color: pick(SKINS),
+      bg: pick([0x8a7a66, 0xd8d4cc, 0x5a4634, 0x2f3438, 0xb89468]),
+      ...light(),
+    };
+  });
+  const rows = [];
+  await each(cases, 3, async (page, c, i) => {
+    rows[i] = { c, ...(await page.evaluate((x) => window.shootHand(x), c)) };
+  });
+  writeFileSync(join(out, 'hands.json'), JSON.stringify(rows));
+}
+
+async function cards(n) {
+  const dir = join(out, 'cards');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir);
+  // The last sixth has no card on the table: nothing may be found there.
+  const cases = Array.from({ length: n }, (_, i) => ({
+    w: 720,
+    h: 1280,
+    nocard: i >= (n * 5) / 6,
+    look: i < n / 3,
+    table: pick(['light', 'dark', 'wood', 'oak', 'cloth', 'stone']),
+    card: pick(['white', 'blue', 'orange', 'black', 'green', 'photo']),
+    rot: about(4, 11),
+    cx: about(0.02, 0.05),
+    cy: about(0.011, 0.028),
+    height: between(0.24, 0.32),
+    tx: about(4, 12),
+    ty: about(4, 12),
+    gap: between(-0.01, 0.02),
+    hx: about(0.01),
+    handRot: about(6, 15),
+    noise: between(2, 12),
+    blur: between(0, 1.6),
+    color: pick(SKINS),
+    ...light(),
+  }));
+  const rows = [];
+  await each(cases, 3, async (page, c, i) => {
+    rows[i] = { c, ...(await page.evaluate((x) => window.shootTable(x), c)) };
+    // Raw RGBA, so the report needs no image library.
+    writeFileSync(
+      join(dir, `${i}.rgba`),
+      Buffer.from(await page.evaluate(() => window.lastPixels()), 'base64'),
+    );
+  });
+  writeFileSync(join(out, 'cards.json'), JSON.stringify(rows));
+}
+
+/* global location */
+/** Films hands and tables, and scans them on the real scan page. */
+async function live() {
+  const clips = {
+    'hand sideways': ['shootHand', { dir: 90, spread: 2, curl: 2 }],
+    'fingers up, relaxed': ['shootHand', { dir: 8, tiltX: -8, curl: 6, spread: 1 }],
+    'palm, at a slant': ['shootHand', { dir: -60, palm: true, curl: 3, spread: 2 }],
+    'card on oak': ['shootTable', { table: 'oak', card: 'blue' }],
+    'white card on a light table': ['shootTable', { table: 'light', card: 'white', rot: 4 }],
+    'black card on a dark table': ['shootTable', { table: 'dark', card: 'black', rot: -5, tx: 6, ty: 5 }],
+    'card on a checked cloth': ['shootTable', { table: 'cloth', card: 'orange', rot: 3, tx: -5 }],
+  };
+  for (const [name, [shoot, c]] of Object.entries(clips)) {
+    const film = join(out, `${name.replace(/\W+/g, '-')}.mjpeg`);
+    const frames = [];
+    await each(
+      Array.from({ length: 16 }, (_, i) => (2 * Math.PI * i) / 16),
+      1,
+      async (page, a, i) => {
+        const small = {
+          tiltX: (c.tiltX ?? 0) + 1.5 * Math.cos(a),
+          x: 0.004 * Math.sin(a),
+          tx: (c.tx ?? 0) + 0.6 * Math.cos(a),
+          cx: 0.004 * Math.sin(a),
+        };
+        const size = shoot === 'shootHand' ? { w: 540, h: 960 } : { w: 720, h: 1280, noise: 5 };
+        await page.evaluate(([f, x]) => window[f](x), [shoot, { ...c, ...size, ...small, look: false }]);
+        const url = await page.evaluate(() => window.lastPicture('image/jpeg'));
+        frames[i] = Buffer.from(url.split(',')[1], 'base64');
+      },
+    );
+    writeFileSync(film, Buffer.concat(frames));
+    const browser = await chromium.launch({
+      args: [
+        '--use-fake-device-for-media-stream',
+        '--use-fake-ui-for-media-stream',
+        `--use-file-for-fake-video-capture=${film}`,
+        ...GL,
+      ],
+    });
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const card = shoot === 'shootTable';
+    await page.goto(`${base}/#/scan${card ? '?card=1' : ''}`);
+    if (!card) await page.click('.scan-start .btn');
+    await page.waitForFunction(() => /\S/.test(document.querySelector('.status')?.textContent ?? ''));
+    const from = Date.now();
+    const done = await page
+      .waitForFunction(() => location.hash.startsWith('#/hand'), null, { timeout: 60_000 })
+      .then(() => true)
+      .catch(() => false);
+    const hint = done ? '' : ` ("${await page.textContent('.status')}")`;
+    console.log(
+      `${name}: ${done ? `measured in ${Math.round((Date.now() - from) / 1000)} s` : `never${hint}`}`,
+    );
+    await browser.close();
+  }
+}
+
+if (mode === 'hands') await hands(Number(count ?? 400));
+else if (mode === 'cards') await cards(Number(count ?? 360));
+else if (mode === 'live') await live();
+else {
+  console.error('Use: run.mjs hands [n] | cards [n] | live');
+  process.exit(1);
+}
+server.close();
+if (mode !== 'live')
+  spawnSync(
+    process.execPath,
+    [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), join(here, 'report.ts'), mode, out],
+    {
+      cwd: root,
+      stdio: 'inherit',
+    },
+  );

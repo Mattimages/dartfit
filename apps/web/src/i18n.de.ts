@@ -15,6 +15,10 @@ export const de: Partial<Record<Key, string>> = {
   'scan.blocked': 'Wir können deine Kamera nicht öffnen',
   'scan.blocked.sub':
     'Erlaube deinem Browser den Zugriff auf die Kamera und versuch es noch einmal. Ein Foto deiner Hand geht auch, und ohne Bild schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+  'scan.blocked.busy':
+    'Vielleicht benutzt gerade eine andere App deine Kamera. Schließ sie und versuch es noch einmal. Ein Foto deiner Hand geht auch, und ohne Bild schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+  'scan.blocked.none':
+    'Dieses Gerät gibt uns keine Kamera. Wähl ein Foto deiner Hand aus oder mach ohne Scan weiter, dann schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
   'scan.nomodel': 'Die Handerkennung lädt nicht',
   'scan.nomodel.sub':
     'Prüf deine Verbindung und versuch es noch einmal. Du kannst auch ohne Scan weitermachen, dann schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',

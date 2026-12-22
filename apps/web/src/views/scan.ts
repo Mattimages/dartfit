@@ -6,7 +6,7 @@ import { h, s } from '../h';
 import { getLang, t, type Key } from '../i18n';
 import { go } from '../router';
 import { session, update } from '../store';
-import { trackStep } from '../analytics';
+import { trackStep, type Blocked } from '../analytics';
 import { qrCode } from '../draw/qr';
 import { loadDetector, prefetchDetector } from '../scan/detector';
 import { cardGuide, Scanner, measureStill, measureStillFree, type Status } from '../scan/scanner';
@@ -131,6 +131,34 @@ function setupDiagram(withCard = true): SVGElement {
 }
 
 const NO_CAMERA = import.meta.env.VITE_NO_CAMERA === '1';
+
+const RESCUE: Record<Blocked, Key> = {
+  denied: 'scan.blocked.sub',
+  none: 'scan.blocked.none',
+  busy: 'scan.blocked.busy',
+  model: 'scan.nomodel.sub',
+};
+
+/** The back camera in a good size; when the phone can't give that, or was busy, whichever camera it has. */
+async function openCamera(): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false,
+    });
+  } catch (e) {
+    if (whyBlocked(e) !== 'busy') throw e;
+    await new Promise((r) => setTimeout(r, 500));
+    return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+  }
+}
+function whyBlocked(e: unknown): Blocked {
+  const name = (e as { name?: string } | null)?.name ?? '';
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'denied';
+  // No camera, or a page that may not ask for one (no https): then there is no mediaDevices at all.
+  if (name === 'NotFoundError' || name === 'TypeError') return 'none';
+  return 'busy';
+}
 
 export function scanView(root: HTMLElement, _params?: Record<string, string>, query?: URLSearchParams) {
   let stream: MediaStream | null = null;
@@ -443,13 +471,10 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const model = loadDetector();
     model.catch(() => {});
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-    } catch {
+      stream = await openCamera();
+    } catch (e) {
       starting = false;
-      if (!disposed) showRescue('blocked');
+      if (!disposed) showRescue(whyBlocked(e));
       return;
     }
     if (disposed) return stopCamera();
@@ -512,18 +537,18 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   };
 
   /** No camera, or no hand model: say so where the player is looking, with every way on. */
-  const showRescue = (why: 'blocked' | 'model') => {
-    trackStep('/scan/blocked');
+  const showRescue = (why: Blocked) => {
+    trackStep(`/scan/blocked/${why}`);
     const retry = h('button', { class: 'btn ghost', type: 'button' }, t('scan.rescue.retry'));
     retry.addEventListener('click', () => void startCamera(!noCard));
     rescue.replaceChildren(
-      h('b', null, t(why === 'blocked' ? 'scan.blocked' : 'scan.nomodel')),
-      h('p', null, t(why === 'blocked' ? 'scan.blocked.sub' : 'scan.nomodel.sub')),
+      h('b', null, t(why === 'model' ? 'scan.nomodel' : 'scan.blocked')),
+      h('p', null, t(RESCUE[why])),
       h(
         'div',
         { class: 'actions' },
         // A photo needs the same model, so it is only offered when that loads.
-        why === 'blocked' ? photoButton(true, 'btn') : null,
+        why === 'model' ? null : photoButton(true, 'btn'),
         retry,
         skipScan(),
       ),
@@ -558,12 +583,15 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   const runScanner = () => {
     if (!detector) return;
+    /** The last hint on screen: what someone who gets stuck was stuck on. */
+    let hinted: Status = 'no_hand';
     bar.style.width = '0%';
     scanner = new Scanner(
       video,
       detector,
       {
         status: (s: Status, progress: number) => {
+          hinted = s;
           bar.style.width = `${Math.round(progress * 100)}%`;
           if (s === 'measuring')
             say('scan.status.measuring', { n: Math.round(progress * 18), total: 18 }, true);
@@ -596,7 +624,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     clearTimeout(stuckTimer);
     stuckTimer = setTimeout(() => {
       if (disposed || camera.hidden) return;
-      trackStep('/scan/stuck');
+      trackStep(`/scan/stuck/${hinted}`);
       stuckText.textContent = t(noCard ? 'scan.stuck.free' : 'scan.stuck');
       stuckActions.replaceChildren(photoButton(noCard), skipScan());
       stuck.hidden = false;

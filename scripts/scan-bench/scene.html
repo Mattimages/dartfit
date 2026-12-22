@@ -1,0 +1,320 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Scan bench</title>
+<script type="importmap">
+  { "imports": { "three": "/three/build/three.module.js" } }
+</script>
+<script src="/mediapipe/hands/hands.js"></script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from '/three/examples/jsm/loaders/GLTFLoader.js';
+
+  const RAD = Math.PI / 180;
+  const CARD = { w: 0.0856, h: 0.05398 };
+  const canvas = document.createElement('canvas');
+  document.body.append(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  /** What the camera would deliver: the rendered picture with blur and noise. */
+  const picture = document.createElement('canvas');
+
+  // ── The hand ─────────────────────────────────────────────────────────
+  const { scene: model } = await new GLTFLoader().loadAsync('/left.glb');
+  const J = {};
+  let skin;
+  model.traverse((o) => {
+    if (o.name) J[o.name] = o;
+    if (o.isSkinnedMesh) skin = o;
+  });
+  skin.material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
+  skin.frustumCulled = false;
+  skin.castShadow = skin.receiveShadow = true;
+  const rest = Object.entries(J).map(([k, o]) => [k, o.quaternion.clone(), o.position.clone()]);
+  const at = (k) => J[k].getWorldPosition(new THREE.Vector3());
+  const FINGERS = ['index', 'middle', 'ring', 'pinky'];
+  const chain = (f) =>
+    ['phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'].map((p) => `${f}-finger-${p}`);
+  /** Turns joints about the first one; in this model they are siblings, so each is moved by hand. */
+  function bend(keys, axis, angle) {
+    const pivot = at(keys[0]);
+    const R = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    const next = keys.map((k) => ({
+      o: J[k],
+      p: at(k).sub(pivot).applyQuaternion(R).add(pivot),
+      q: R.clone().multiply(J[k].getWorldQuaternion(new THREE.Quaternion())),
+    }));
+    for (const { o, p, q } of next) {
+      o.position.copy(o.parent.worldToLocal(p));
+      o.quaternion.copy(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+      o.updateMatrixWorld(true);
+    }
+  }
+
+  /** The hand in its own frame: fingers up (+y), back (or palm) towards the camera (+z). */
+  function poseHand({ spread = 0, curl = 0, palm = false, color = 0xd9a07c }) {
+    for (const [k, q, p] of rest) {
+      J[k].quaternion.copy(q);
+      J[k].position.copy(p);
+    }
+    const holder = new THREE.Group();
+    holder.add(model);
+    holder.updateMatrixWorld(true);
+    const up = at('middle-finger-tip').sub(at('wrist')).normalize();
+    const side = at(chain('index')[0]).sub(at(chain('pinky')[0]));
+    side.sub(up.clone().multiplyScalar(side.dot(up))).normalize();
+    const normal = new THREE.Vector3().crossVectors(side, up).normalize();
+    FINGERS.forEach((f, i) => {
+      bend(chain(f), normal, (i - 1.5) * spread * RAD);
+      if (curl) for (let j = 0; j < 3; j++) bend(chain(f).slice(j), side, -curl * RAD);
+    });
+    const face = new THREE.Matrix4().makeRotationY(palm ? Math.PI : 0);
+    const own = new THREE.Matrix4().makeBasis(side, up, normal).invert();
+    holder.quaternion.setFromRotationMatrix(face.multiply(own));
+    holder.updateMatrixWorld(true);
+    skin.material.color.set(color);
+    return holder;
+  }
+
+  function lights(scene, { sun = [0.4, 0.6, 1], sunI = 1.8, amb = 1.5 }) {
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x998877, amb));
+    const s = new THREE.DirectionalLight(0xffffff, sunI);
+    s.position.set(...sun);
+    s.castShadow = true;
+    s.shadow.mapSize.set(1024, 1024);
+    Object.assign(s.shadow.camera, { left: -0.4, right: 0.4, top: 0.4, bottom: -0.4, near: 0.01, far: 4 });
+    scene.add(s);
+  }
+
+  function shoot(scene, cam, { w, h, blur = 0, noise = 0 }) {
+    renderer.setSize(w, h, false);
+    renderer.render(scene, cam);
+    picture.width = w;
+    picture.height = h;
+    const g = picture.getContext('2d', { willReadFrequently: true });
+    g.filter = blur ? `blur(${blur}px)` : 'none';
+    g.drawImage(canvas, 0, 0);
+    if (!noise) return;
+    const im = g.getImageData(0, 0, w, h);
+    let r = 99;
+    for (let i = 0; i < im.data.length; i += 4) {
+      r = (r * 16807) % 2147483647;
+      const z = ((r / 2147483647) * 2 - 1) * noise;
+      for (let k = 0; k < 3; k++) im.data[i + k] += z;
+    }
+    g.putImageData(im, 0, 0);
+  }
+
+  // ── The site's hand model ────────────────────────────────────────────
+  const hands = new window.Hands({ locateFile: (f) => `/mediapipe/hands/${f}` });
+  hands.setOptions({
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.5,
+  });
+  let latest = null;
+  hands.onResults((r) => (latest = r.multiHandLandmarks?.[0] ?? null));
+  await hands.initialize();
+  async function landmarks(frames = 3) {
+    hands.reset();
+    let lm = null;
+    for (let i = 0; i < frames; i++) {
+      latest = null;
+      await hands.send({ image: picture });
+      lm = latest ?? lm;
+    }
+    return lm && lm.map(({ x, y, z }) => ({ x, y, z }));
+  }
+
+  /** A hand held up to the camera. `dir`: where the fingers point (0 = up, 90 = left). */
+  window.shootHand = async (c) => {
+    const { w = 540, h = 960, dir = 0, tiltX = 0, tiltY = 0, dist = 0.42, x = 0, y = 0 } = c;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(c.bg ?? 0x8a7a66);
+    lights(scene, c);
+    const cam = new THREE.PerspectiveCamera(h > w ? 66 : 40, w / h, 0.01, 10);
+    const root = new THREE.Group();
+    const hand = poseHand(c);
+    root.add(hand);
+    scene.add(root);
+    hand.position.sub(at('wrist').add(at('middle-finger-tip')).multiplyScalar(0.5));
+    const turn = (ax, deg) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...ax), deg * RAD);
+    root.quaternion.copy(
+      turn([0, 0, 1], dir)
+        .multiply(turn([1, 0, 0], tiltX))
+        .multiply(turn([0, 1, 0], tiltY)),
+    );
+    root.position.set(x, y, -dist);
+    root.updateMatrixWorld(true);
+    shoot(scene, cam, { ...c, w, h });
+    return { lm: c.look === false ? null : await landmarks() };
+  };
+
+  // ── A card on a table ────────────────────────────────────────────────
+  function cardTexture(kind) {
+    const c = document.createElement('canvas');
+    c.width = 856;
+    c.height = 540;
+    const g = c.getContext('2d');
+    const [base, ink, chip] = {
+      white: ['#f4f4f2', '#222', '#c9a24b'],
+      blue: ['#1b3f8f', '#fff', '#d8b35c'],
+      orange: ['#ff6a00', '#fff', '#e6c36a'],
+      black: ['#17181b', '#cfcfcf', '#b9b9b9'],
+      green: ['#cfe5d3', '#1d3b2a', '#c0a050'],
+      photo: ['#7fa7c9', '#fff', '#d8b35c'],
+    }[kind];
+    g.fillStyle = base;
+    if (kind === 'photo') {
+      const gr = g.createLinearGradient(0, 0, 856, 540);
+      ['#24506e', '#e0a060', '#3d6b3a'].forEach((x, i) => gr.addColorStop(i / 2, x));
+      g.fillStyle = gr;
+    }
+    g.fillRect(0, 0, 856, 540);
+    g.fillStyle = chip;
+    g.fillRect(80, 190, 120, 95);
+    g.fillStyle = ink;
+    for (const [text, x, y, font] of [
+      ['CARD', 640, 90, 'bold 54px sans-serif'],
+      ['0000 0000 0000 0000', 80, 370, '46px monospace'],
+      ['A PLAYER', 80, 470, '30px sans-serif'],
+    ]) {
+      g.font = font;
+      g.fillText(text, x, y);
+    }
+    g.beginPath();
+    g.arc(700, 440, 48, 0, 7);
+    g.arc(760, 440, 48, 0, 7);
+    g.fill();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  function tableTexture(kind) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1024;
+    const g = c.getContext('2d');
+    g.fillStyle = {
+      light: '#e4e0d8',
+      dark: '#3a322c',
+      wood: '#a97c50',
+      oak: '#cdb089',
+      cloth: '#d9dde4',
+      stone: '#8d9094',
+    }[kind];
+    g.fillRect(0, 0, 1024, 1024);
+    let r = 7;
+    const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    if (kind === 'wood' || kind === 'oak') {
+      for (let i = 0; i < 260; i++) {
+        g.strokeStyle = `rgba(${kind === 'oak' ? '110,80,45' : '60,35,15'},${0.05 + 0.2 * R()})`;
+        g.lineWidth = 1 + 5 * R();
+        const y = 1024 * R();
+        g.beginPath();
+        g.moveTo(0, y);
+        g.bezierCurveTo(300, y + 30 * (R() - 0.5), 700, y + 30 * (R() - 0.5), 1024, y);
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(30,15,5,.55)';
+      for (let i = 1; i < 6; i++) g.fillRect(0, i * 171, 1024, 3);
+    }
+    if (kind === 'cloth') {
+      g.fillStyle = 'rgba(180,40,50,.35)';
+      for (let i = 0; i < 1024; i += 64) {
+        g.fillRect(i, 0, 22, 1024);
+        g.fillRect(0, i, 1024, 22);
+      }
+    }
+    if (kind === 'stone')
+      for (let i = 0; i < 9000; i++) {
+        const v = 90 + ((R() * 90) | 0);
+        g.fillStyle = `rgba(${v},${v},${v + 5},.5)`;
+        g.fillRect(1024 * R(), 1024 * R(), 1 + 4 * R(), 1 + 4 * R());
+      }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1.6, 1.6);
+    return t;
+  }
+
+  /** The phone above a table: the card lined up with the on-screen guide, the hand flat below it. */
+  window.shootTable = async (c) => {
+    const { w = 720, h = 1280, height = 0.27, rot = 0, tx = 0, ty = 0, cx = 0, cy = 0, gap = 0 } = c;
+    const scene = new THREE.Scene();
+    lights(scene, c);
+    const table = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.6, 1.6),
+      new THREE.MeshStandardMaterial({ map: tableTexture(c.table ?? 'oak'), roughness: 0.7 }),
+    );
+    table.receiveShadow = true;
+    scene.add(table);
+    const seenH = 2 * height * Math.tan(33 * RAD);
+    const seenW = (seenH * w) / h;
+    const guideH = (0.44 * seenW * CARD.h) / CARD.w;
+    const top = seenH / 2 - 0.1 * seenH;
+    const edge = new THREE.MeshStandardMaterial({ color: 0xdddddd });
+    const face = new THREE.MeshStandardMaterial({ map: cardTexture(c.card ?? 'blue'), roughness: 0.35 });
+    const card = new THREE.Mesh(new THREE.BoxGeometry(CARD.w, CARD.h, 0.00076), [
+      edge,
+      edge,
+      edge,
+      edge,
+      face,
+      edge,
+    ]);
+    card.castShadow = card.receiveShadow = true;
+    card.position.set(0, top - guideH / 2, 0.0004);
+    card.rotation.z = rot * RAD;
+    card.visible = !c.nocard;
+    scene.add(card);
+    const hand = poseHand(c);
+    hand.quaternion.premultiply(
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (c.handRot ?? 0) * RAD),
+    );
+    scene.add(hand);
+    hand.updateMatrixWorld(true);
+    const tip = at('middle-finger-tip');
+    hand.position.add(
+      new THREE.Vector3((c.hx ?? 0) - tip.x, top - guideH - 0.018 - gap - tip.y, 0.012 - tip.z),
+    );
+    hand.updateMatrixWorld(true);
+    const cam = new THREE.PerspectiveCamera(66, w / h, 0.01, 10);
+    cam.position.set(0, 0, height);
+    cam.rotation.set(tx * RAD, ty * RAD, 0);
+    // People move the phone until the card is in the guide: (cx, cy) is how far off they stop.
+    card.updateMatrixWorld(true);
+    const want = { x: 0.5 + cx, y: 0.1 + (0.44 * w * CARD.h) / CARD.w / 2 / h + cy };
+    for (let i = 0; i < 6; i++) {
+      cam.updateMatrixWorld(true);
+      const v = new THREE.Vector3().setFromMatrixPosition(card.matrixWorld).project(cam);
+      cam.position.x += ((v.x + 1) / 2 - want.x) * seenW;
+      cam.position.y -= ((1 - v.y) / 2 - want.y) * seenH;
+    }
+    cam.updateMatrixWorld(true);
+    shoot(scene, cam, { ...c, w, h });
+    const corners = [
+      [-1, 1],
+      [1, 1],
+      [1, -1],
+      [-1, -1],
+    ].map(([a, b]) => {
+      const v = card.localToWorld(new THREE.Vector3((a * CARD.w) / 2, (b * CARD.h) / 2, 0.0004)).project(cam);
+      return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
+    });
+    return { corners, lm: c.look === false ? null : await landmarks() };
+  };
+  window.lastPicture = (type = 'image/png') => picture.toDataURL(type, 0.85);
+  window.lastPixels = async () => {
+    const { data } = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height);
+    const url = await new Promise((done) => {
+      const r = new FileReader();
+      r.onload = () => done(r.result);
+      r.readAsDataURL(new Blob([data]));
+    });
+    return url.slice(url.indexOf(',') + 1);
+  };
+  window.ready = true;
+</script>

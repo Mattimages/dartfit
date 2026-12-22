@@ -77,6 +77,10 @@ const nl = {
   'scan.blocked': 'We kunnen je camera niet openen',
   'scan.blocked.sub':
     'Sta de camera toe in je browser en probeer het opnieuw. Een foto van je hand werkt ook, en zonder beeld schatten we je hand uit je lengte.',
+  'scan.blocked.busy':
+    'Misschien gebruikt een andere app je camera nog. Sluit die app en probeer het opnieuw. Een foto van je hand werkt ook, en zonder beeld schatten we je hand uit je lengte.',
+  'scan.blocked.none':
+    'Dit apparaat geeft ons geen camera. Kies een foto van je hand, of ga verder zonder scan, dan schatten we je hand uit je lengte.',
   'scan.nomodel': 'De handherkenning laadt niet',
   'scan.nomodel.sub':
     'Kijk of je verbinding hebt en probeer het opnieuw. Je kunt ook zonder scan verder, dan schatten we je hand uit je lengte.',
@@ -539,6 +543,10 @@ const en: Record<Key, string> = {
   'scan.blocked': 'We can’t open your camera',
   'scan.blocked.sub':
     'Allow the camera in your browser and try again. A photo of your hand works too, and without a picture we estimate your hand from your height.',
+  'scan.blocked.busy':
+    'Another app may still be using your camera. Close that app and try again. A photo of your hand works too, and without a picture we estimate your hand from your height.',
+  'scan.blocked.none':
+    'This device doesn’t give us a camera. Choose a photo of your hand, or carry on without a scan; we then estimate your hand from your height.',
   'scan.nomodel': 'Hand recognition won’t load',
   'scan.nomodel.sub':
     'Check that you’re online and try again. You can also carry on without a scan; we then estimate your hand from your height.',
