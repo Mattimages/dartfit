@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: AdDisplay; font-weight: 800; src: url(/fonts/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2); }
+  @font-face { font-family: AdHand; font-weight: 700; src: url(/fonts/caveat/files/caveat-latin-700-normal.woff2); }
+  body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; position: relative; }
+  #stage { position: absolute; inset: 0; }
+  #say { position: absolute; left: 70px; right: 130px; top: 262px; display: flex; justify-content: center; }
+  #words { box-sizing: content-box; font: 800 88px/1.04 AdDisplay; letter-spacing: -2.6px; color: #1f2937; text-align: center; text-wrap: balance; padding: 30px 44px 36px; background: #fffdf9; box-shadow: 5px 12px 18px #3b2a1452; clip-path: polygon(-5% -10%, 105% -10%, 105% 130%, -5% 130%); border-radius: 6px; }
+  #say.said #words { background: #fffdf9; border-radius: 60px; position: relative; font-size: 100px; padding: 40px 64px 48px; clip-path: none; }
+  #say.said #words::after { content: ''; position: absolute; left: 50%; bottom: -74px; border: 40px solid transparent; border-top: 78px solid #fffdf9; border-bottom: 0; }
+  #url { position: absolute; left: 60px; right: 120px; top: 1318px; display: flex; justify-content: center; }
+  #url span { font: 800 82px/1 AdDisplay; letter-spacing: -2.6px; color: #fffdf9; background: #1e4d3b; border-radius: 80px; padding: 30px 48px 38px; box-shadow: 5px 12px 18px #3b2a1466; }
+  #small { position: absolute; left: 60px; right: 120px; top: 1478px; text-align: center; font: 700 62px/1 AdHand; color: #1f2937; }
+  #grain { position: absolute; inset: 0; background: url(/grain.png) 0 0 / 200px 200px; mix-blend-mode: multiply; opacity: .55; pointer-events: none; }
+</style>
+<body>
+  <div id="stage"></div>
+  <div id="say"><div id="words"></div></div>
+  <div id="url"><span>findyourdarts.com</span></div>
+  <div id="small"></div>
+  <div id="grain"></div>
+  <script type="module" src="/page.js"></script>
+</body>

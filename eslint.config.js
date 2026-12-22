@@ -30,6 +30,18 @@ export default tseslint.config(
     },
   },
   {
+    files: ['scripts/ads/*.js'],
+    languageOptions: {
+      globals: {
+        location: 'readonly',
+        URLSearchParams: 'readonly',
+        DOMParser: 'readonly',
+        DOMMatrix: 'readonly',
+        getComputedStyle: 'readonly',
+      },
+    },
+  },
+  {
     files: ['scripts/**/*.mjs'],
     languageOptions: { globals: { Buffer: 'readonly', console: 'readonly', process: 'readonly', fetch: 'readonly', URL: 'readonly' } },
   },

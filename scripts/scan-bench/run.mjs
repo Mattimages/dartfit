@@ -125,6 +125,30 @@ async function hands(n) {
   writeFileSync(join(out, 'hands.json'), JSON.stringify(rows));
 }
 
+/** The same hand in the same pose, from both sides, as a left and as a right hand. */
+async function sides(n) {
+  const cases = Array.from({ length: n }, () => ({
+    w: 540,
+    h: 960,
+    dir: Math.round(rnd() < 0.3 ? between(-180, 180) : about(25)),
+    tiltX: about(9),
+    tiltY: about(9),
+    curl: Math.abs(about(5)),
+    spread: between(-1, 7),
+    dist: between(0.32, 0.55),
+    color: pick(SKINS),
+    bg: pick([0x8a7a66, 0xd8d4cc, 0x5a4634, 0x2f3438, 0xb89468]),
+    ...light(),
+  })).flatMap((c, pose) =>
+    [false, true].flatMap((palm) => [false, true].map((mirror) => ({ ...c, pose, palm, mirror }))),
+  );
+  const rows = [];
+  await each(cases, 2, async (page, c, i) => {
+    rows[i] = { c, ...(await page.evaluate((x) => window.shootHand(x), c)) };
+  });
+  writeFileSync(join(out, 'sides.json'), JSON.stringify(rows));
+}
+
 async function cards(n) {
   const dir = join(out, 'cards');
   rmSync(dir, { recursive: true, force: true });
@@ -232,9 +256,10 @@ async function live() {
 
 if (mode === 'hands') await hands(Number(count ?? 400));
 else if (mode === 'cards') await cards(Number(count ?? 360));
+else if (mode === 'sides') await sides(Number(count ?? 60));
 else if (mode === 'live') await live();
 else {
-  console.error('Use: run.mjs hands [n] | cards [n] | live');
+  console.error('Use: run.mjs hands [n] | sides [n] | cards [n] | live');
   process.exit(1);
 }
 server.close();

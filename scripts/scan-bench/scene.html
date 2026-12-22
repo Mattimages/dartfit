@@ -86,14 +86,17 @@
     scene.add(s);
   }
 
-  function shoot(scene, cam, { w, h, blur = 0, noise = 0 }) {
+  function shoot(scene, cam, { w, h, blur = 0, noise = 0, mirror = false }) {
     renderer.setSize(w, h, false);
     renderer.render(scene, cam);
     picture.width = w;
     picture.height = h;
     const g = picture.getContext('2d', { willReadFrequently: true });
     g.filter = blur ? `blur(${blur}px)` : 'none';
+    // The model is a left hand; in a mirror it is a right one.
+    if (mirror) g.setTransform(-1, 0, 0, 1, w, 0);
     g.drawImage(canvas, 0, 0);
+    g.resetTransform();
     if (!noise) return;
     const im = g.getImageData(0, 0, w, h);
     let r = 99;
@@ -114,7 +117,12 @@
     minTrackingConfidence: 0.5,
   });
   let latest = null;
-  hands.onResults((r) => (latest = r.multiHandLandmarks?.[0] ?? null));
+  /** Which hand the model thinks it sees: { label, score }. */
+  let which = null;
+  hands.onResults((r) => {
+    latest = r.multiHandLandmarks?.[0] ?? null;
+    if (latest) which = r.multiHandedness?.[0] ?? null;
+  });
   await hands.initialize();
   async function landmarks(frames = 3) {
     hands.reset();
@@ -148,7 +156,9 @@
     root.position.set(x, y, -dist);
     root.updateMatrixWorld(true);
     shoot(scene, cam, { ...c, w, h });
-    return { lm: c.look === false ? null : await landmarks() };
+    which = null;
+    const lm = c.look === false ? null : await landmarks();
+    return { lm, which: which && { label: which.label, score: which.score } };
   };
 
   // ── A card on a table ────────────────────────────────────────────────

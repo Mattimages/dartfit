@@ -147,7 +147,7 @@ export function questionsView(root: HTMLElement) {
   const handStep = tiles(
     'handType',
     q('q.hand'),
-    opts('q.hand', [...HAND_TYPES, 'unsure']),
+    [...HAND_TYPES, 'unsure' as const].map((v): Opt => ({ value: v, label: t(`q.hand.${v}`) })),
     a.handType ?? (gift ? 'unsure' : 'average'),
     2,
   );

@@ -19,7 +19,7 @@ import {
   type View,
 } from '@dartfit/engine';
 
-const [mode, out] = process.argv.slice(2) as ['hands' | 'cards', string];
+const [mode, out] = process.argv.slice(2) as ['hands' | 'sides' | 'cards', string];
 const pct = (x: number, d = 0) => `${(100 * x).toFixed(d)}%`;
 const at = (v: number[], p: number) => [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) * p)] ?? NaN;
 const share = <T>(list: T[], ok: (x: T) => boolean) => pct(list.filter(ok).length / Math.max(1, list.length));
@@ -51,6 +51,48 @@ function hands() {
       `${ease ? 'After a while' : 'At once'}: flat hands accepted ${share(flat, pass)} (held sideways ${share(sideways, pass)}), any pose ${share(any, pass)};`,
       `finger-to-palm proportion of those off by ${pct(at(errors, 0.5), 1)} (median), ${pct(at(errors, 0.9), 1)} (one in ten)`,
     );
+  }
+}
+
+interface SideRow {
+  c: { w: number; h: number; pose: number; palm: boolean; mirror: boolean };
+  lm: Landmark[] | null;
+  which: { label: string; score: number } | null;
+}
+/** One hand in one pose, seen from the back and from the palm: what that does to the measurements. */
+function sides() {
+  const rows = read<SideRow>('sides.json');
+  const seen = rows.filter((r) => r.lm && r.which) as Array<SideRow & { lm: Landmark[]; which: { label: string; score: number } }>;
+  console.log(`\nA hand was seen in ${seen.length} of ${rows.length} pictures.`);
+  const cross = (r: (typeof seen)[number]) => {
+    const P = (i: number) => ({ x: r.lm[i]!.x * r.c.w, y: r.lm[i]!.y * r.c.h });
+    const [a, b, c] = [P(0), P(5), P(17)];
+    return Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+  };
+  for (const palm of [false, true])
+    for (const mirror of [false, true]) {
+      const g = seen.filter((r) => r.c.palm === palm && r.c.mirror === mirror);
+      const count: Record<string, number> = {};
+      for (const r of g) {
+        const k = `${r.which.label}${cross(r) > 0 ? '+' : '-'}`;
+        count[k] = (count[k] ?? 0) + 1;
+      }
+      console.log(palm ? 'palm' : 'back', mirror ? 'right' : 'left', JSON.stringify(count), 'score', median(g.map((r) => r.which.score)).toFixed(2));
+    }
+  const dims = (r: (typeof seen)[number]) => handDimensionsPx(r.lm, r.c.w, r.c.h);
+  const get = {
+    'finger to palm': (r: (typeof seen)[number]) => dims(r).middleLength / dims(r).palmWidth,
+    'palm to hand': (r: (typeof seen)[number]) => dims(r).palmWidth / dims(r).handLength,
+    'middle finger to hand': (r: (typeof seen)[number]) => dims(r).middleLength / dims(r).handLength,
+    'index finger to hand': (r: (typeof seen)[number]) => dims(r).indexLength / dims(r).handLength,
+  };
+  for (const [name, f] of Object.entries(get)) {
+    const d: number[] = [];
+    for (const r of seen.filter((x) => x.c.palm)) {
+      const back = seen.find((x) => !x.c.palm && x.c.pose === r.c.pose && x.c.mirror === r.c.mirror);
+      if (back) d.push(f(r) / f(back) - 1);
+    }
+    console.log(`${name}: palm against back ${pct(median(d), 1)} (from ${pct(at(d, 0.1), 1)} to ${pct(at(d, 0.9), 1)}), ${d.length} pairs`);
   }
 }
 
@@ -161,4 +203,5 @@ function cards() {
 }
 
 if (mode === 'hands') hands();
+else if (mode === 'sides') sides();
 else cards();
