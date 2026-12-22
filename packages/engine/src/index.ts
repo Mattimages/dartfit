@@ -1,6 +1,6 @@
 export * from './types.js';
 export { config, provenance, provenanceOf, numericLeaves, ENGINE_VERSION } from './config.js';
-export { fit, combine, handTier, enforcePhysics, gripZone, setupFor } from './fit.js';
+export { fit, combine, handTier, enforcePhysics, gripZone, setupFor, trustedProportions } from './fit.js';
 export * from './barrel.js';
 export {
   recommend,
@@ -18,7 +18,7 @@ export {
 } from './match.js';
 export type { RecommendOptions, ProTwin, WhatIf } from './match.js';
 export * from './measure.js';
-export { calibration } from './calibration.js';
+export { calibration, storedHand } from './calibration.js';
 export * from './vision.js';
 export { allowedNumbers, findUnsupportedNumbers, templateExplanation, buildExplainInput } from './explain.js';
 export type { ExplainInput, Lang } from './explain.js';

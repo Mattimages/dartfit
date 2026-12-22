@@ -2,6 +2,7 @@ import {
   fit as runFit,
   recommend,
   scoreVariant,
+  storedHand,
   type Answers,
   type Fit,
   type Measurements,
@@ -140,18 +141,19 @@ async function alertForVariant(d: JobDeps, p: Record<string, unknown>) {
     lang: Lang;
     alerts_email: boolean;
     alerts_push: boolean;
+    engine_version: string;
     measurements: Measurements | null;
     answers: Answers;
     fit_id: string;
   }>(
-    `SELECT DISTINCT ON (f.user_id) f.user_id, u.email, u.lang, u.alerts_email, u.alerts_push, f.measurements, f.answers, f.id AS fit_id
+    `SELECT DISTINCT ON (f.user_id) f.user_id, u.email, u.lang, u.alerts_email, u.alerts_push, f.engine_version, f.measurements, f.answers, f.id AS fit_id
      FROM fits f JOIN users u ON u.id = f.user_id
      WHERE (u.alerts_email OR u.alerts_push)
      ORDER BY f.user_id, f.created_at DESC`,
   );
   for (const row of latest) {
     // Recompute with today's engine so alerts follow the current rules.
-    const f: Fit = runFit(row.measurements ?? undefined, row.answers);
+    const f: Fit = runFit(storedHand(row.measurements, row.engine_version), row.answers);
     if (f.tip !== v.tip) continue;
     const s = scoreVariant(f, v);
     if (s.quality !== 'excellent' && s.quality !== 'good') continue;

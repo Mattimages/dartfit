@@ -32,7 +32,7 @@ export function measurementsFromHeight(heightCm: number, cfg: EngineConfig = def
   return {
     handLengthMm: r1(hand.mu),
     palmWidthMm: r1(cfg.reference.palmWidth.mu * s),
-    indexLengthMm: r1(78 * s),
+    indexLengthMm: r1(cfg.reference.indexLength.mu * s),
     middleLengthMm: r1(cfg.reference.middleLength.mu * s),
     thumbIndexSpanMm: r1(120 * s),
     spreadMm: hand.sigma,

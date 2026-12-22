@@ -121,6 +121,26 @@ export function gripZone(
 }
 
 /**
+ * A hand scanned without a card, with its unusual proportions taken back towards the reference hand.
+ * Held up to the camera a hand is rarely quite flat to it, and that angle shortens the fingers in the
+ * picture: visitors' proportions spread twice as wide as real hands do, so only part of a deviation
+ * (`landmarks.freeTrust`) says something about the hand itself. A scan with a card is left as it is.
+ */
+export function trustedProportions(m: Measurements, cfg: EngineConfig = defaultConfig): Measurements {
+  if (!m.unscaled) return m;
+  const ref = cfg.reference;
+  const s = m.handLengthMm / ref.handLength.mu;
+  const toward = (measured: number, usual: number) =>
+    Number((usual * s * (measured / (usual * s)) ** cfg.landmarks.freeTrust).toFixed(1));
+  return {
+    ...m,
+    palmWidthMm: toward(m.palmWidthMm, ref.palmWidth.mu),
+    indexLengthMm: toward(m.indexLengthMm, ref.indexLength.mu),
+    middleLengthMm: toward(m.middleLengthMm, ref.middleLength.mu),
+  };
+}
+
+/**
  * How the hand itself pulls the barrel shape: stubby fingers (short for the palm) and a compact
  * grip want a bomb or torpedo; long fingers spread along the barrel want it straight.
  * Only for measured hands: manual entry and height estimates use reference proportions.
@@ -185,6 +205,7 @@ export function fit(
     // Scanned without a card: the proportions are real, the size is not. Size the hand from the
     // player's height (or the reference hand) and carry that uncertainty in the spread.
     const target = H ? handFromHeight(H, cfg) : ref.handLength;
+    m = trustedProportions(m, cfg);
     const k = target.mu / m.handLengthMm;
     const r1 = (x: number) => Number(x.toFixed(1));
     m = {
@@ -224,7 +245,7 @@ export function fit(
     const base: Measurements = m ?? {
       handLengthMm: ref.handLength.mu,
       palmWidthMm: ref.palmWidth.mu,
-      indexLengthMm: 78,
+      indexLengthMm: ref.indexLength.mu,
       middleLengthMm: ref.middleLength.mu,
       thumbIndexSpanMm: 120,
       spreadMm: ref.handLength.sigma,

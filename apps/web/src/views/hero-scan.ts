@@ -115,7 +115,7 @@ function randomThrower(): Thrower {
     throwStyle: pickOne(['flat', 'arc', 'unsure'] as const),
     gripFeel: pickOne([2, 3, 3, 4] as const),
     tone: Math.floor(Math.random() * SKIN_TONES.length),
-    // Finger-to-palm proportion varies about ±6% between adults (handShape.ratioCv); this scale moves it
+    // Finger-to-palm proportion varies about ±7.5% between adults (handShape.ratioCv); this scale moves it
     // by fk^1.5, so ±4% here; clipped to ±8%.
     fingerScale: Math.min(1.08, Math.max(0.92, 1 + 0.04 * gauss())),
   };

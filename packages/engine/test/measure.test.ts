@@ -6,16 +6,22 @@ import {
   cardScaleFromBox,
   cardScaleFromCorners,
   checkHandFrame,
+  config,
   detectCard,
+  fit,
   fitLine,
   handDimensionsPx,
   median,
   robustSigma,
   scaleProblem,
+  storedHand,
   toMm,
+  trustedProportions,
   type Dims,
   type Landmark,
+  type Measurements,
 } from '../src/index.js';
+import { baseAnswers } from './helpers.js';
 
 /** A synthetic flat open hand (normalised coords on a 1000×1000 image), fingers spread. */
 function syntheticHand(scale = 1, cx = 0.5, cy = 0.75): Landmark[] {
@@ -334,5 +340,62 @@ describe('perspective correction', () => {
     const on = [...off.slice(0, 20), { x: 0.2, y: 0.15, z: 0 }];
     expect(handOnCard(off, 1000, 1000, quad)).toBe(false);
     expect(handOnCard(on, 1000, 1000, quad)).toBe(true);
+  });
+});
+
+describe('v3.5: from the hand model’s joints to ruler sizes', () => {
+  /** A scan as the medians of real visitors' scans have it (Dec 2026), on a 185 mm hand. */
+  const typical = (over: Partial<Measurements> = {}): Measurements => ({
+    handLengthMm: 185,
+    palmWidthMm: 185 * 0.373,
+    indexLengthMm: 185 * 0.475,
+    middleLengthMm: 185 * 0.514,
+    thumbIndexSpanMm: 120,
+    spreadMm: 1,
+    samples: 18,
+    calibrated: false,
+    ...over,
+  });
+
+  it('brings a typical scan to the reference hand', () => {
+    const h = storedHand(typical(), '3.4.0')!;
+    expect(h.handLengthMm).toBe(185);
+    expect(Math.abs(h.palmWidthMm - config.reference.palmWidth.mu)).toBeLessThan(1);
+    expect(Math.abs(h.indexLengthMm - config.reference.indexLength.mu)).toBeLessThan(1);
+    expect(Math.abs(h.middleLengthMm - config.reference.middleLength.mu)).toBeLessThan(1);
+    // So a typical hand gets the barrel for its size and hold. Read as before, it got a thinner one.
+    const answers = { ...baseAnswers, heightCm: 172 };
+    const thickness = (m?: Measurements) => fit(m, answers).diameter.mu;
+    expect(Math.abs(thickness(h) - thickness())).toBeLessThan(0.05);
+    expect(thickness() - thickness(typical())).toBeGreaterThan(0.1);
+  });
+
+  it('corrects only scans stored by older engines', () => {
+    expect(storedHand(null, '3.4.0')).toBeUndefined();
+    const scan = typical();
+    expect(storedHand(scan, '3.5.0')).toBe(scan);
+    expect(storedHand(scan, '4.0.0')).toBe(scan);
+    expect(storedHand(scan, '3.10.1')).toBe(scan);
+    expect(storedHand(scan, '2.9.9')!.palmWidthMm).toBeGreaterThan(scan.palmWidthMm);
+    // Typed in from a ruler, so already right.
+    const typed = typical({ samples: 0 });
+    expect(storedHand(typed, '3.2.0')).toBe(typed);
+  });
+
+  it('believes half of an unusual proportion when there was no card', () => {
+    const hand = typical({ palmWidthMm: 78, indexLengthMm: 78, middleLengthMm: 85 * 1.21 });
+    const free = trustedProportions({ ...hand, unscaled: true });
+    expect(free.middleLengthMm).toBeCloseTo(85 * 1.1, 0);
+    expect(free.palmWidthMm).toBe(78);
+    expect(trustedProportions(hand)).toBe(hand);
+    // The same at another hand length: proportions, not sizes.
+    const big = {
+      ...hand,
+      handLengthMm: 370,
+      palmWidthMm: 156,
+      indexLengthMm: 156,
+      middleLengthMm: 170 * 1.21,
+    };
+    expect(trustedProportions({ ...big, unscaled: true }).middleLengthMm).toBeCloseTo(170 * 1.1, 0);
   });
 });

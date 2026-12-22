@@ -10,7 +10,7 @@
  *   (palmWidth on tape = across the four knuckles, not the landmark distance: the fit absorbs it).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fitLine, median, type Calibration, type DimKey } from '@dartfit/engine';
+import { calibration as current, fitLine, median, type Calibration, type DimKey } from '@dartfit/engine';
 import { parseCsv } from '@dartfit/catalogue';
 
 const [file, flag] = process.argv.slice(2);
@@ -25,15 +25,17 @@ let gate = true;
 for (const d of dims) {
   const pairs = rows.filter((r) => r.dim === d).map((r) => [Number(r.app_mm), Number(r.tape_mm)] as [number, number]);
   const people = new Set(rows.filter((r) => r.dim === d).map((r) => r.person)).size;
+  const now = current.dims[d];
   if (pairs.length < 2) {
-    cal.dims[d] = { a: 1, b: 0 };
-    console.log(`${d}: not enough data, left uncorrected`);
+    cal.dims[d] = now;
+    console.log(`${d}: not enough data, left as it is`);
     continue;
   }
   const line = fitLine(pairs);
   const before = median(pairs.map(([x, y]) => Math.abs(x - y)));
   const after = median(pairs.map(([x, y]) => Math.abs(line.a * x + line.b - y)));
-  cal.dims[d] = { a: Number(line.a.toFixed(4)), b: Number(line.b.toFixed(2)) };
+  // What the screen showed was already corrected with the current line; put the new one on top of it.
+  cal.dims[d] = { a: Number((line.a * now.a).toFixed(4)), b: Number((line.a * now.b + line.b).toFixed(2)) };
   cal.n = Math.max(cal.n, people);
   console.log(`${d}: n=${people} a=${line.a.toFixed(3)} b=${line.b.toFixed(1)} r²=${line.r2.toFixed(2)} median error ${before.toFixed(1)} → ${after.toFixed(1)} mm`);
   if ((d === 'handLength' || d === 'palmWidth') && (after > 3 || people < 10)) gate = false;

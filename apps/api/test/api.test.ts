@@ -176,6 +176,18 @@ describe('fit', () => {
     expect(await shop('?country=nonsense')).toEqual(['NL', 'amazon_nl']);
   });
 
+  it('reads a scan stored by an older engine like a new one', async () => {
+    const scan = { ...measurements, palmWidthMm: 69, indexLengthMm: 88, middleLengthMm: 95 };
+    const { body } = await request(app).post('/api/fit').send({ answers, measurements: scan }).expect(200);
+    const open = async () => (await request(app).get(`/api/fit/${body.id}`).expect(200)).body;
+    expect((await open()).measurements.palmWidthMm).toBe(69);
+    await db.query(`UPDATE fits SET engine_version='3.4.0' WHERE id=$1`, [body.id]);
+    const old = await open();
+    expect(old.measurements.palmWidthMm).toBeCloseTo(78, 0);
+    expect(old.measurements.middleLengthMm).toBeCloseTo(84.6, 0);
+    expect(old.fit.barrel.diameterMm).toBeGreaterThan(body.fit.barrel.diameterMm);
+  });
+
   it('answers a broken request as one, and is not upset by a stray cookie', async () => {
     await request(app)
       .post('/api/fit')

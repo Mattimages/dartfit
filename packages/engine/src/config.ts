@@ -5,15 +5,30 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.4.0';
+export const ENGINE_VERSION = '3.5.0';
 
 export const config = {
   reference: {
-    // Landmark-chain lengths (MediaPipe joints, not skin edges). Recalibrate with scripts/calibrate.ts.
+    // Ruler sizes: wrist crease to fingertip, finger from its crease, width across the knuckles.
     handLength: { mu: 185, sigma: 12 },
     middleLength: { mu: 85, sigma: 7 },
+    indexLength: { mu: 78 },
     palmWidth: { mu: 78, sigma: 6 },
     tierZ: { small: -0.75, large: 0.75 },
+  },
+  // The hand model marks joints, not skin: from knuckle joint to knuckle joint is narrower than a palm,
+  // and a finger starts inside it. These factors turn its distances into ruler sizes, so a scan can be
+  // compared with the reference hand. `scripts/calibrate.ts` replaces them with lines fitted to hands
+  // that were measured with a ruler too.
+  landmarks: {
+    handLength: 1,
+    palmWidth: 1.13,
+    indexLength: 0.89,
+    middleLength: 0.89,
+    thumbIndexSpan: 1,
+    // Without a card the hand is often held at an angle, which shortens the fingers in the picture:
+    // the share of an unusual proportion that is taken as real.
+    freeTrust: 0.5,
   },
   weight: {
     steel: { mu: 22, sigma: 2, min: 14, max: 32 },
@@ -85,7 +100,7 @@ export const config = {
   handShape: {
     // Middle finger / knuckle width of the reference hand (85 / 78 mm) and its spread between people.
     ratioRef: 1.09,
-    ratioCv: 0.06,
+    ratioCv: 0.075,
     zClamp: 2,
     // Per z of stubbiness (positive = shorter fingers for the palm).
     stubby: { bomb: 0.08, torpedo: 0.04, straight: -0.08, scalloped: -0.02, tapered: -0.03 },
@@ -201,15 +216,27 @@ interface Prov {
 export const provenance: Record<string, Prov> = {
   'reference.handLength': {
     p: 'heuristic',
-    note: 'Approximate adult mixed-population wrist-to-middle-tip landmark length; replace after calibration.',
+    note: 'Approximate adult mixed-population length from the wrist to the tip of the middle finger; replace after calibration.',
   },
   'reference.middleLength': {
     p: 'heuristic',
-    note: 'Approximate landmark chain MCP→tip; replace after calibration.',
+    note: 'Approximate length of the middle finger from its crease to the tip, for a 185 mm hand; replace after calibration.',
+  },
+  'reference.indexLength': {
+    p: 'heuristic',
+    note: 'Approximate length of the index finger from its crease to the tip, for a 185 mm hand; shown, not used for the fit.',
   },
   'reference.palmWidth': {
     p: 'heuristic',
-    note: 'Approximate landmark 5–17 (knuckle) distance; replace after calibration.',
+    note: 'Approximate width across the four knuckles, for a 185 mm hand; replace after calibration.',
+  },
+  landmarks: {
+    p: 'tuned',
+    note: 'Medians of 77 anonymous scans of about 29 hands (Nov–Dec 2026, engine 3.4.0): palm 0.373, index finger 0.475 and middle finger 0.514 of the hand length, with and without a card alike. The factors bring that typical hand to the reference proportions (78, 78 and 85 on 185 mm); before, every scan read as extremely slender. Replace after gate G1 (10 hands measured with a ruler).',
+  },
+  'landmarks.freeTrust': {
+    p: 'tuned',
+    note: 'Same scans: without a card two scans of one hand differ by ±7.7% in finger-to-palm proportion (±1.3% with a card), about as much as hands differ from each other (±7.8%). So half of a deviation is taken as real.',
   },
   'reference.tierZ': { p: 'heuristic', note: 'Roughly the bottom and top 23% of hands.' },
   'body.handPerHeight': {
@@ -355,8 +382,8 @@ export const provenance: Record<string, Prov> = {
     note: 'Derived from reference.middleLength.mu / reference.palmWidth.mu (85 / 78).',
   },
   'handShape.ratioCv': {
-    p: 'heuristic',
-    note: 'Finger-to-palm proportion varies less than size; ≈6% between adults is assumed until gate G1 measures it.',
+    p: 'tuned',
+    note: 'Finger-to-palm proportion between 12 hands scanned with a card (Nov–Dec 2026): 7.8% (middle half / 1.349), of which 1.3% is the scan itself.',
   },
   'handShape.zClamp': { p: 'heuristic', note: 'Proportions beyond 2 SD are treated as 2 SD.' },
   'handShape.stubby': {

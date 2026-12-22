@@ -3,10 +3,11 @@ import { num, t, type Key } from '../i18n';
 import { go } from '../router';
 import { session } from '../store';
 import { handArt } from '../draw/art';
-import { config, type Measurements } from '@dartfit/engine';
+import { config, trustedProportions, type Measurements } from '@dartfit/engine';
 
-/** Scanned without a card: no sizes to show, only the proportion we did measure, and the warning. */
-function unscaledNote(m: Measurements) {
+/** Scanned without a card: no sizes to show, only the proportion (as the engine reads it), and the note. */
+function unscaledNote(scan: Measurements) {
+  const m = trustedProportions(scan);
   const ratio = m.middleLengthMm / m.palmWidthMm;
   const ref = config.handShape.ratioRef;
   const pct = Math.round((ratio / ref - 1) * 100);

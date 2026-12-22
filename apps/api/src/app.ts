@@ -13,6 +13,7 @@ import {
   priceTiers,
   proTwin,
   recommend,
+  storedHand,
   tierBoundsUsd,
   type Answers,
   type Fit,
@@ -349,19 +350,21 @@ export function createApp(deps: AppDeps) {
       const row = (
         await db.query<{
           user_id: string | null;
+          engine_version: string;
           measurements: Measurements | null;
           answers: Answers;
           country: string;
           lang: Lang;
           verified_at: string | null;
         }>(
-          `SELECT f.user_id, f.measurements, f.answers, f.country, f.lang, u.verified_at
+          `SELECT f.user_id, f.engine_version, f.measurements, f.answers, f.country, f.lang, u.verified_at
            FROM fits f LEFT JOIN users u ON u.id = f.user_id WHERE f.id=$1`,
           [id],
         )
       )[0];
       if (!row || hidden(row, req)) return res.status(404).json({ error: 'not_found' });
-      const f = runFit(row.measurements ?? undefined, row.answers);
+      const hand = storedHand(row.measurements, row.engine_version);
+      const f = runFit(hand, row.answers);
       // Shop links for the country the visitor picked since; else the one the fit was made for.
       const asked = typeof req.query.country === 'string' ? req.query.country.toUpperCase() : '';
       const cty = /^[A-Z]{2}$/.test(asked) ? asked : row.country;
@@ -369,7 +372,7 @@ export function createApp(deps: AppDeps) {
         id,
         saved: !!row.user_id && row.user_id === req.user?.id,
         lang: row.lang,
-        measurements: row.measurements,
+        measurements: hand ?? null,
         answers: row.answers,
         ...(await buildResult(f, row.answers, cty)),
       });
@@ -386,12 +389,13 @@ export function createApp(deps: AppDeps) {
       const row = (
         await db.query<{
           user_id: string | null;
+          engine_version: string;
           measurements: Measurements | null;
           answers: Answers;
           lang: Lang;
           verified_at: string | null;
         }>(
-          `SELECT f.user_id, f.measurements, f.answers, f.lang, u.verified_at
+          `SELECT f.user_id, f.engine_version, f.measurements, f.answers, f.lang, u.verified_at
            FROM fits f LEFT JOIN users u ON u.id = f.user_id WHERE f.id=$1`,
           [body.fitId],
         )
@@ -399,7 +403,8 @@ export function createApp(deps: AppDeps) {
       if (!row || hidden(row, req)) return res.status(404).json({ error: 'not_found' });
       const lang = body.lang ?? row.lang;
       const variants = await activeVariants(db);
-      const f = runFit(row.measurements ?? undefined, row.answers);
+      const hand = storedHand(row.measurements, row.engine_version);
+      const f = runFit(hand, row.answers);
       const rec = recommend(f, variants, { budgetUsd: row.answers.budgetUsd });
       const pick = body.variantId ? rec.picks.find((p) => p.variant.id === body.variantId) : rec.picks[0];
       if (!pick) return res.status(404).json({ error: 'no_pick' });
@@ -410,7 +415,7 @@ export function createApp(deps: AppDeps) {
         )
       )[0];
       if (cached) return res.json(cached);
-      const m = row.measurements;
+      const m = hand;
       const input = buildExplainInput(
         lang,
         f,
