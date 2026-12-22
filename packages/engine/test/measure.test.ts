@@ -22,6 +22,16 @@ import {
   type Measurements,
 } from '../src/index.js';
 import { baseAnswers } from './helpers.js';
+import handFixtures from './fixtures/hands.json' with { type: 'json' };
+
+interface Hand {
+  name: string;
+  /** Width ÷ height of the picture. */
+  aspect: number;
+  flat: boolean;
+  lm: [number, number, number][];
+}
+const hands = handFixtures as unknown as Hand[];
 
 /** A synthetic flat open hand (normalised coords on a 1000×1000 image), fingers spread. */
 function syntheticHand(scale = 1, cx = 0.5, cy = 0.75): Landmark[] {
@@ -66,16 +76,37 @@ describe('hand geometry', () => {
     expect(checkHandFrame(tilted)).toBe('hand_tilted');
   });
 
-  it('allows a little tilt for a free-hand scan (no card), but not a turned hand', () => {
+  it('allows a little more after a while, but not a turned hand', () => {
     const base = syntheticHand();
     const a = base[0] as Landmark;
     const b = base[12] as Landmark;
     const span = Math.hypot(a.x - b.x, a.y - b.y);
-    const tip = (zr: number) =>
-      base.map((p, i) => ([4, 8, 12, 16, 20].includes(i) ? { ...p, z: -zr * span } : p));
+    const tip = (zr: number, fingers = [8, 12, 16, 20]) =>
+      base.map((p, i) => (fingers.includes(i) ? { ...p, z: -zr * span } : p));
     expect(checkHandFrame(tip(0.4))).toBe('hand_tilted');
-    expect(checkHandFrame(tip(0.4), { free: true })).toBeNull();
-    expect(checkHandFrame(tip(0.6), { free: true })).toBe('hand_tilted');
+    expect(checkHandFrame(tip(0.4), { ease: 1 })).toBeNull();
+    expect(checkHandFrame(tip(0.6), { ease: 1 })).toBe('hand_tilted');
+    // Never eases past its limits, however long it takes.
+    expect(checkHandFrame(tip(0.6), { ease: 50 })).toBe('hand_tilted');
+    expect(checkHandFrame(tip(0.4), { ease: -3 })).toBe('hand_tilted');
+    // The thumb hangs below the palm of a hand that lies flat.
+    expect(checkHandFrame(tip(0.6, [4]))).toBeNull();
+  });
+
+  // What the site's hand model reads from rendered hands at known angles (scripts/scan-bench). Before
+  // 22 Dec 2026 an upright phone refused most of the flat ones, and every hand held sideways.
+  describe('hands as the model sees them', () => {
+    const at = (h: Hand) => h.lm.map(([x, y, z]) => ({ x, y, z }) as Landmark);
+    for (const h of hands.filter((x) => x.flat))
+      it(`takes a hand that is ${h.name}`, () => {
+        expect(
+          checkHandFrame(at(h), { aspect: h.aspect, ease: h.name.includes('together') ? 0.5 : 0 }),
+        ).toBeNull();
+      });
+    for (const h of hands.filter((x) => !x.flat))
+      it(`refuses a hand that is ${h.name}`, () => {
+        expect(checkHandFrame(at(h), { aspect: h.aspect, ease: 1 })).toBe('hand_tilted');
+      });
   });
 
   it('rejects bent fingers', () => {

@@ -44,38 +44,51 @@ export function handDimensionsPx(lm: Landmark[], w: number, h: number): Dims {
 export type Gate = 'no_hand' | 'out_of_frame' | 'fingers_closed' | 'fingers_bent' | 'hand_tilted';
 
 /**
- * Quality gates for one frame. Returns the first failing gate, or null when the frame is usable.
- * `free`: a scan without a card, hand held up to the camera rather than laid on a table. Only the
- * proportions count there, so slightly bent fingers and a little tilt are allowed.
+ * How flat, straight and spread a hand has to be: `strict` first, `eased` for someone whose scan isn't
+ * getting anywhere.
+ *
+ * Where the numbers come from (22 Dec 2026, scripts/scan-bench): the site's own hand model run on 400
+ * rendered hands at known angles, in every direction, side, light and skin tone. Up to a depth of 0.3
+ * the finger-to-palm proportion is off by 3–4% (median), at 0.4–0.5 by 7%, past 0.5 by 16% and more.
+ * How far the fingers are spread makes no difference to it, so that gate only asks for a hand whose
+ * fingers can be told apart, and lets go after a while.
  */
-export function checkHandFrame(lm: Landmark[] | undefined, opts: { free?: boolean } = {}): Gate | null {
-  const minStraight = opts.free ? 0.86 : 0.9;
-  const maxDepth = opts.free ? 0.45 : 0.35;
+const GATES = {
+  strict: { depth: 0.35, straight: 0.88, spreadDeg: 5 },
+  eased: { depth: 0.5, straight: 0.8, spreadDeg: 0 },
+} as const;
+
+/**
+ * Quality gates for one frame. Returns the first failing gate, or null when the frame is usable.
+ * `aspect` is the picture's width ÷ height: landmarks are fractions of both, so without it every angle
+ * on an upright phone is off by a factor 1.8. `ease` runs from 0 (strict) to 1 (eased).
+ */
+export function checkHandFrame(
+  lm: Landmark[] | undefined,
+  { aspect = 1, ease = 0 }: { aspect?: number; ease?: number } = {},
+): Gate | null {
   if (!lm || lm.length < 21) return 'no_hand';
   if (lm.some((p) => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98)) return 'out_of_frame';
-  const v = (a: number, b: number) => {
-    const pa = lm[a] as Landmark;
-    const pb = lm[b] as Landmark;
-    return { x: pb.x - pa.x, y: pb.y - pa.y };
-  };
+  const limit = (k: keyof typeof GATES.strict) =>
+    GATES.strict[k] + (GATES.eased[k] - GATES.strict[k]) * Math.max(0, Math.min(1, ease));
+  // In units of the picture's height, both ways; the model gives depth in units of the width.
+  const at = lm.map((p) => ({ x: p.x * aspect, y: p.y, z: p.z * aspect }));
+  const P = (i: number) => at[i] as Landmark;
+  const v = (a: number, b: number) => ({ x: P(b).x - P(a).x, y: P(b).y - P(a).y });
   const angle = (a: Pt, b: Pt) =>
     (Math.acos(
       Math.max(-1, Math.min(1, (a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y)))),
     ) *
       180) /
     Math.PI;
-  if (angle(v(5, 8), v(17, 20)) < 18) return 'fingers_closed';
-  const straight = (i: number) => {
-    const pts = [lm[i], lm[i + 1], lm[i + 2], lm[i + 3]] as Pt[];
-    return dist(pts[0] as Pt, pts[3] as Pt) / chain(pts);
-  };
-  if (straight(5) < minStraight || straight(9) < minStraight) return 'fingers_bent';
-  // Relative depth: on a flat hand the fingertips sit at roughly the wrist's depth.
-  const span = dist(lm[0] as Pt, lm[12] as Pt);
-  const zRange = Math.max(
-    ...[4, 8, 12, 16, 20].map((i) => Math.abs((lm[i] as Landmark).z - (lm[0] as Landmark).z)),
-  );
-  if (span > 0 && zRange / span > maxDepth) return 'hand_tilted';
+  if (angle(v(5, 8), v(17, 20)) < limit('spreadDeg')) return 'fingers_closed';
+  const straight = (i: number) => dist(P(i), P(i + 3)) / chain([P(i), P(i + 1), P(i + 2), P(i + 3)]);
+  if (straight(5) < limit('straight') || straight(9) < limit('straight')) return 'fingers_bent';
+  // Relative depth: on a flat hand the fingertips sit at roughly the wrist's depth. The middle one of
+  // the four, and never the thumb: that hangs below the palm even when the hand lies flat.
+  const span = dist(P(0), P(12));
+  const depth = Math.abs(median([8, 12, 16, 20].map((i) => P(i).z)) - P(0).z);
+  if (span > 0 && depth / span > limit('depth')) return 'hand_tilted';
   return null;
 }
 

@@ -660,7 +660,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     for (let i = 0; i < 6 && !lm && !disposed; i++) lm = await look();
     if (lm) lm = (await look()) ?? lm;
     if (disposed) return;
-    const gate = checkHandFrame(lm ?? undefined, { free });
+    // A photo gets one chance, so it gets the most room.
+    const gate = checkHandFrame(lm ?? undefined, { aspect: freeze.width / freeze.height, ease: 1 });
     still = lm ? { lm, w: freeze.width, h: freeze.height } : null;
     lastLm = lm;
     drawOverlay();

@@ -110,6 +110,9 @@ function steadyProportions(frames: Dims[]): Dims[] {
 }
 
 const TAP_AFTER_MS = 8000;
+/** A hand in view this long without a finished scan: from here on the gates ease, fully after the next span. */
+const EASE_AFTER_MS = 4000;
+const EASE_OVER_MS = 5000;
 const MAX_TILT_DEG = 14;
 
 export class Scanner {
@@ -120,6 +123,8 @@ export class Scanner {
   private recent: Landmark[][] = [];
   private card: CardDetection | null = null;
   private frameNo = 0;
+  /** How long a hand has been in view, in ms. */
+  private seenMs = 0;
   private handOkSince = 0;
   private tilt: { beta: number; gamma: number } | null = null;
   private gray: HTMLCanvasElement = document.createElement('canvas');
@@ -186,12 +191,18 @@ export class Scanner {
       await new Promise((r) => requestAnimationFrame(r));
       const now = performance.now();
       if (now - lastRun < 66 || this.video.readyState < 2) continue;
+      const since = lastRun ? now - lastRun : 0;
       lastRun = now;
       this.frameNo++;
       const lm = await this.detector.detect(this.video, now).catch(() => null);
       if (!this.running) break;
       this.view.landmarks(lm);
-      const gate = checkHandFrame(lm ?? undefined, { free: this.noCard });
+      if (lm) this.seenMs += Math.min(since, 500);
+      const gate = checkHandFrame(lm ?? undefined, {
+        aspect: this.video.videoWidth / this.video.videoHeight,
+        // Rather a slightly less precise hand than someone who keeps holding one up in vain.
+        ease: (this.seenMs - EASE_AFTER_MS) / EASE_OVER_MS,
+      });
       if (gate) {
         this.handOkSince = 0;
         this.view.status(gate, this.frames.length / NEEDED);
