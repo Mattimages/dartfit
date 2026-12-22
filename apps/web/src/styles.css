@@ -4792,14 +4792,35 @@ button.hs-card {
   z-index: 1;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--s4);
+  gap: var(--s2) var(--s4);
   margin: 0 calc(-1 * var(--s5));
   padding: var(--s3) var(--s5);
   background: var(--ground);
   box-shadow: 0 -1px 0 var(--line);
 }
+.pop-stay .btn {
+  padding-inline: var(--s2);
+  white-space: nowrap;
+}
 .pop-stay .btn.link {
   width: auto;
+}
+/* Saved: "Not now" is gone, the button keeps the full width. */
+.pop-stay .btn:only-of-type {
+  grid-column: 1 / -1;
+}
+.pop-stay .alert-msg {
+  grid-column: 1 / -1;
+}
+/* The narrowest phones: the two buttons under each other, the main one on top. */
+@media (max-width: 339px) {
+  .pop-stay {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .pop-stay .btn.link {
+    order: 1;
+  }
 }
 
 /* The landing film's last beat: the frame dims and asks you to tap it (it is a link to the scan). */

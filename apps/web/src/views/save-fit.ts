@@ -90,10 +90,10 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
     field('save-name', t('save.name'), name),
     h('label', { class: 'check', for: 'save-remember' }, remember, h('span', null, t('save.remember'))),
     h('label', { class: 'check', for: 'save-age' }, age, h('span', null, t('r.alert.age'))),
-    msg,
     // Stays in view at the bottom of the pop-up: on a phone the form is taller than the screen, and
-    // without "Nu niet" in sight it read as if an email address were the price of the result.
-    h('div', { class: 'pop-actions pop-stay' }, later, go),
+    // without "Nu niet" in sight it read as if an email address were the price of the result. What went
+    // wrong is said here too, right above the button that was tapped.
+    h('div', { class: 'pop-actions pop-stay' }, msg, later, go),
     // In its own tab: behind the pop-up it would look as if nothing happened.
     h(
       'p',
@@ -118,8 +118,11 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
       msg.classList.add('error');
       msg.textContent = t(key);
       if (el.type === 'email') el.setAttribute('aria-invalid', 'true');
-      shake(el.closest('.save-field, .check') ?? el);
-      el.focus();
+      const row = el.closest<HTMLElement>('.save-field, .check') ?? el;
+      shake(row);
+      // To the middle of the pop-up, clear of the buttons that stay at the bottom.
+      el.focus({ preventScroll: true });
+      row.scrollIntoView({ block: 'center' });
     };
     if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) return fail('r.alert.bad', email);
     if (!age.checked) return fail('r.alert.needage', age);
