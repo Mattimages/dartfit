@@ -43,28 +43,39 @@ describe('the guided turn', () => {
     });
   });
 
-  it('asks for straight, then each side once, and is done', () => {
-    for (const { frames } of scans) {
-      const at = (deg: number) =>
-        [...frames].sort((a, b) => Math.abs(a.turn - deg) - Math.abs(b.turn - deg))[0]!.lm;
-      const g = new GuidedScan();
-      expect(g.ask).toBe('straight');
-      hold(g, 'straight', at(0));
-      expect(g.ask).toBe('right');
-      expect(g.add(at(0), W, H)).toBe(false);
-      hold(g, 'right', at(28));
-      expect(g.ask).toBe('left');
-      hold(g, 'left', at(-28));
-      expect(g.ask).toBeNull();
-      expect(g.taken).toBe(LOOKS_TOTAL);
-    }
+  it('asks for a straight hand and one side, and is done', () => {
+    for (const { frames } of scans)
+      for (const [deg, side] of [
+        [28, 'right'],
+        [-28, 'left'],
+      ] as const) {
+        const at = (to: number) =>
+          [...frames].sort((a, b) => Math.abs(a.turn - to) - Math.abs(b.turn - to))[0]!.lm;
+        const g = new GuidedScan();
+        expect(g.ask).toBe('straight');
+        hold(g, 'straight', at(0));
+        expect(g.ask).toBe('right');
+        expect(g.add(at(0), W, H)).toBe(false);
+        // Whichever way it is turned, that side is taken from then on.
+        g.add(at(deg), W, H);
+        expect(g.ask).toBe(side);
+        hold(g, side, at(deg));
+        expect(g.ask).toBeNull();
+        expect(g.progress).toBe(1);
+        expect(g.taken).toBe(LOOKS_TOTAL);
+      }
   });
 
-  it('takes the sides in any order', () => {
+  it('is done in one movement: the back comes round, and is held straight', () => {
     for (const { frames } of scans) {
-      const g = run([...frames].sort((a, b) => a.turn - b.turn).map((f) => f.lm));
+      const g = new GuidedScan();
+      const turned = frames.filter((f) => f.turn > 14).sort((a, b) => b.turn - a.turn);
+      // Only later does it show that these were turned: this hand reads a little to one side when straight.
+      for (let i = 0; i < 5; i++) g.add(turned[0]!.lm, W, H);
+      expect(g.ask).toBe('straight');
+      const straight = [...frames].sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn))[0]!.lm;
+      hold(g, 'straight', straight);
       expect(g.ask).toBeNull();
-      expect(g.result(same).samples).toBe(LOOKS_TOTAL);
     }
   });
 
@@ -77,6 +88,16 @@ describe('the guided turn', () => {
       const whole = run(frames.map((f) => f.lm));
       expect(Math.abs(Math.log(ratio(whole) / ratio(straight)))).toBeLessThan(0.08);
     }
+  });
+
+  it('is not stuck on a hand that stays turned', () => {
+    const g = new GuidedScan();
+    const { lm } = [...scans[0]!.frames].sort((a, b) => a.turn - b.turn)[0]!;
+    for (let i = 0; i < 30; i++) g.add(lm, W, H);
+    expect(g.ask).toBe('straight');
+    expect(g.waive()).toBe(true);
+    expect(g.ask).toBeNull();
+    expect(g.result(same).samples).toBe(10);
   });
 
   it('goes on without a side that does not come, but never without a hand', () => {

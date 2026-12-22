@@ -200,6 +200,38 @@ async function sweeps(n) {
   writeFileSync(join(out, 'sweeps.json'), JSON.stringify(rows));
 }
 
+/** One hand rotated from the palm to the back in a single movement, thumb towards the camera halfway. */
+async function rotations(n) {
+  const cases = Array.from({ length: n }, (_, i) => {
+    const hand = {
+      w: 540,
+      h: 960,
+      scan: i,
+      fingers: [0.85, 1, 1.15][i % 3],
+      mirror: rnd() < 0.5,
+      dir: Math.round(about(15)),
+      curl: Math.abs(about(5)),
+      spread: between(0, 6),
+      dist: between(0.28, 0.5),
+      color: pick(SKINS),
+      bg: pick([0x8a7a66, 0xd8d4cc, 0x5a4634, 0x2f3438, 0xb89468]),
+      ...light(),
+    };
+    const [x, y] = [about(9, 20), about(8, 18)];
+    return [-180, -155, -130, -90, -50, -25, 0, 25].map((turn) => ({
+      ...hand,
+      turn,
+      tiltX: Number((x + about(2)).toFixed(2)),
+      tiltY: Number((y + turn + about(2)).toFixed(2)),
+    }));
+  }).flat();
+  const rows = [];
+  await each(cases, 2, async (page, c, i) => {
+    rows[i] = { c, ...(await page.evaluate((x) => window.shootHand(x), c)) };
+  });
+  writeFileSync(join(out, 'rotations.json'), JSON.stringify(rows));
+}
+
 /** The same hand in the same pose, from both sides, as a left and as a right hand. */
 async function sides(n) {
   const cases = Array.from({ length: n }, () => ({
@@ -268,10 +300,15 @@ async function cards(n) {
 }
 
 /* global location */
+/** Pictures in a film: more for a hand that moves. */
+const FRAMES = (c) => (c.round ? 300 : c.sweep ? 90 : 16);
+/** Ten seconds: one of palm, two of turning it around, and then the back. `a` runs from 0 to 2π. */
+const around = (a) => -180 * (1 - Math.min(1, Math.max(0, (a / (2 * Math.PI)) * 5 - 0.5)));
 /** Films hands and tables, and scans them on the real scan page. */
 async function live() {
   const clips = {
-    'turned right, then left': ['shootHand', { dir: 6, spread: 3, curl: 3, sweep: 32 }],
+    'from the palm to the back': ['shootHand', { dir: 6, spread: 3, curl: 3, round: true }],
+    'the back, then a turn': ['shootHand', { dir: 6, spread: 3, curl: 3, sweep: 32 }],
     'turned with the fingers sideways': ['shootHand', { dir: 80, spread: 3, curl: 3, sweep: -32 }],
     // From here on people who don't turn along.
     'hand sideways': ['shootHand', { dir: 90, spread: 2, curl: 2 }],
@@ -289,12 +326,12 @@ async function live() {
     const film = join(out, `${name.replace(/\W+/g, '-')}.mjpeg`);
     const frames = [];
     await each(
-      Array.from({ length: c.sweep ? 90 : 16 }, (_, i) => (2 * Math.PI * i) / (c.sweep ? 90 : 16)),
+      Array.from({ length: FRAMES(c) }, (_, i) => (2 * Math.PI * i) / FRAMES(c)),
       1,
       async (page, a, i) => {
         const small = {
           tiltX: (c.tiltX ?? 0) + 1.5 * Math.cos(a),
-          tiltY: (c.tiltY ?? 0) + (c.sweep ?? 0) * Math.sin(a),
+          tiltY: (c.tiltY ?? 0) + (c.sweep ?? 0) * Math.sin(a) + (c.round ? around(a) : 0),
           x: 0.004 * Math.sin(a),
           tx: (c.tx ?? 0) + 0.6 * Math.cos(a),
           cx: 0.004 * Math.sin(a),
@@ -339,6 +376,7 @@ async function live() {
 if (mode === 'hands') await hands(Number(count ?? 400));
 else if (mode === 'cards') await cards(Number(count ?? 360));
 else if (mode === 'sweeps') await sweeps(Number(count ?? 45));
+else if (mode === 'rotations') await rotations(Number(count ?? 40));
 else if (mode === 'sides') await sides(Number(count ?? 60));
 else if (mode === 'turned') await turned(Number(count ?? 300));
 else if (mode === 'live') await live();
@@ -347,7 +385,7 @@ else {
   process.exit(1);
 }
 server.close();
-if (mode !== 'live' && mode !== 'sweeps')
+if (!['live', 'sweeps', 'rotations'].includes(mode))
   spawnSync(
     process.execPath,
     [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), join(here, 'report.ts'), mode, out],

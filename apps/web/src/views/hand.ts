@@ -5,12 +5,16 @@ import { session } from '../store';
 import { handArt } from '../draw/art';
 import { config, trustedProportions, type Measurements } from '@dartfit/engine';
 
-/** Out of a hundred people, how many have shorter fingers for their palm (a bell curve, `ratioCv` wide). */
-function outOf100(off: number): number {
+/**
+ * Out of ten people, how many have shorter fingers for their palm (a bell curve, `ratioCv` wide). In tens and
+ * not in hundreds: a scan is good for a few percent, and near the average that already moves the hundreds by
+ * fifteen (owner's four scans, 22 Dec: 88, 88, 74, 80).
+ */
+export function outOf10(off: number): number {
   const z = Math.log(1 + off) / config.handShape.ratioCv;
   // The logistic curve that lies within 1% of the bell curve.
   const share = 1 / (1 + Math.exp(-(0.07056 * z ** 3 + 1.5976 * z)));
-  return Math.min(99, Math.max(1, Math.round(100 * share)));
+  return Math.min(9, Math.max(1, Math.round(10 * share)));
 }
 
 /** The model finds 21 points on a hand; a photo is measured once, and counts as three (`STILL`). */
@@ -44,8 +48,8 @@ function unscaledNote(scan: Measurements, readout: Readout) {
       { class: 'readouts' },
       readout(
         off < 0 ? 'analyse.shorter' : 'analyse.longer',
-        String(off < 0 ? 101 - outOf100(off) : outOf100(off)),
-        t('analyse.of100'),
+        String(off < 0 ? 10 - outOf10(off) : outOf10(off)),
+        t('analyse.of10'),
       ),
       readout('analyse.middleLength', share(m.middleLengthMm), t('analyse.ofHand')),
       readout('analyse.palmWidth', share(m.palmWidthMm), t('analyse.ofHand')),

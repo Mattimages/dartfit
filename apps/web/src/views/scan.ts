@@ -597,9 +597,11 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   /** Viewfinder dressing for the current mode: the card guide, or the free-hand hint. */
   const setMode = () => {
-    guideTurn.hide();
-    vfHint.textContent = t(noCard ? 'scan.vf.free' : 'scan.vf.table');
-    vfHint.hidden = false;
+    // Without a card the drawing says it all, from the start: palm to the camera, and turn it around.
+    if (noCard) guideTurn.show({ ask: 'round', fingers: 0, thumbLeft: false, progress: 0 });
+    else guideTurn.hide();
+    vfHint.textContent = noCard ? '' : t('scan.vf.table');
+    vfHint.hidden = noCard;
     stuck.hidden = true;
     addCard.hidden = !noCard;
     camera.classList.toggle('nocard-live', noCard);

@@ -1,11 +1,13 @@
 /**
- * The guided scan without a card (owner, 22 Dec: "once to the right, once to the left, once in the middle,
- * just like them passport apps"). A hand held up is never quite straight to the camera, and every bit it is
- * turned makes the palm look narrower. Turning it past the camera takes the guesswork out: the hand is
- * seen from both sides, and the proportions are read where it faces the camera.
+ * The scan without a card, in one movement (owner, 22 Dec: first "just like them passport apps", then "one
+ * scan rotating the palm from inside to outside"): palm to the camera, turn the hand around, done. A hand held
+ * up is never quite straight to the camera, and every bit it is turned makes the palm look narrower. While
+ * the back comes round it is seen turned and then straight, so the proportions can be read where it faces
+ * the camera.
  *
- * It doesn't matter which way someone turns first, or whether they started turned: every good frame counts
- * for the side it shows, and only what is still missing is asked for.
+ * Any order counts: whoever starts with the back of the hand is asked for one small turn, either way. A turn
+ * to the other side as well adds next to nothing (42 rendered hands, `run.mjs rotations`: one in ten is off by
+ * 4.3 points in what the page shows, 4.0 with both sides, 5.2 with a single look).
  */
 import {
   config,
@@ -19,9 +21,17 @@ import {
 
 export type Look = 'left' | 'straight' | 'right';
 
-/** Frames wanted of each look; at 15 a second the whole scan takes a few seconds. */
-const WANTED: Record<Look, number> = { straight: 12, left: 6, right: 6 };
-export const LOOKS_TOTAL = WANTED.straight + WANTED.left + WANTED.right;
+/**
+ * Frames wanted of each look. Few of a side: someone who turns their hand around in a second shows it for a
+ * quarter of that, and a slow phone takes eight pictures a second.
+ */
+const WANTED: Record<Look, number> = { straight: 15, left: 3, right: 3 };
+/** Frames kept of a side: more than are asked for, so there is enough to go on when straight never comes. */
+const KEPT = 10;
+/** More frames than this and it is done, whatever is missing. */
+const ENOUGH = 40;
+/** Straight on, and one side. */
+export const LOOKS_TOTAL = WANTED.straight + WANTED.left;
 
 /** Straight on is a hand turned (`turnOf`) no further than this. */
 const STRAIGHT_TO = 0.28;
@@ -30,6 +40,8 @@ const STRAIGHT_TO = 0.28;
  * the other per hand, so measured from zero one side took 28° and the other 12°.
  */
 const SIDE_FROM = 0.26;
+/** From this many frames on, the middle one tells how the player holds a straight hand. */
+const OWN_FROM = 6;
 /** Further than this the far side of the palm can't be seen. */
 const SIDE_TO = 1.2;
 
@@ -55,61 +67,64 @@ export function pointing(lm: Landmark[], w: number, h: number): { fingers: numbe
   return { fingers: (Math.atan2(x, -y) * 180) / Math.PI, thumbLeft: across > 0 };
 }
 
+const lookOf = (turn: number, own: number): Look | null => {
+  if (Math.abs(turn) > SIDE_TO) return null;
+  if (Math.abs(turn - own) < SIDE_FROM) return 'straight';
+  return turn < own ? 'left' : 'right';
+};
+
 export class GuidedScan {
-  private frames: Array<{ dims: Dims; turn: number; look: Look }> = [];
+  private frames: Array<{ dims: Dims; turn: number }> = [];
   private count: Record<Look, number> = { left: 0, straight: 0, right: 0 };
   /** Looks we stopped asking for, because this hand doesn't get there. */
   private waived = new Set<Look>();
 
-  /** Takes a good frame; false when it shows a look we have enough of (then it is time to turn). */
+  /** Takes a good frame; false when that brings the scan no further (then it is time to turn). */
   add(lm: Landmark[], w: number, h: number): boolean {
     const turn = turnOf(lm, w, h);
-    const look = this.lookOf(turn);
-    if (!look || this.count[look] >= WANTED[look]) return false;
-    this.count[look]++;
+    const look = lookOf(turn, this.own);
+    if (!look || this.count[look] >= (look === 'straight' ? WANTED.straight : KEPT)) return false;
+    const before = this.progress;
     const d = freeDimensions(lm, w, h);
     const k = d.handLength > 0 ? config.reference.handLength.mu / d.handLength : 1;
     for (const key of Object.keys(d) as Array<keyof Dims>) d[key] *= k;
-    this.frames.push({ dims: d, turn, look });
-    return true;
+    this.frames.push({ dims: d, turn });
+    // Counted anew each time: a hand that comes in from the side shows only later what straight is for it.
+    this.count = { left: 0, straight: 0, right: 0 };
+    for (const f of this.frames) this.count[lookOf(f.turn, this.own) ?? 'straight']++;
+    return this.progress > before;
   }
 
-  /** Which look a turned hand shows; from the player's own straight hand once that is in. */
-  private lookOf(turn: number): Look | null {
-    if (this.count.straight < WANTED.straight && Math.abs(turn) <= STRAIGHT_TO) return 'straight';
-    const own = this.count.straight
-      ? median(this.frames.filter((f) => f.look === 'straight').map((f) => f.turn))
-      : 0;
-    const far = turn - own;
-    if (Math.abs(turn) > SIDE_TO) return null;
-    if (Math.abs(far) < SIDE_FROM) return 'straight';
-    return far < 0 ? 'left' : 'right';
+  /** How this player's straight hand reads, once enough of it is in. */
+  private get own(): number {
+    const near = this.frames.map((f) => f.turn).filter((t) => Math.abs(t) <= STRAIGHT_TO);
+    return near.length < OWN_FROM ? 0 : median(near);
   }
 
-  private missing = (look: Look) => !this.waived.has(look) && this.count[look] < WANTED[look];
+  /** The side that was turned to, or was begun. */
+  private get side(): 'left' | 'right' {
+    return this.count.left > this.count.right ? 'left' : 'right';
+  }
 
-  /** What to ask for now: first straight, then a side, then the other one. Null: everything is in. */
+  /** What to ask for now: the hand straight on, then one side. Null: everything is in. */
   get ask(): Look | null {
-    if (this.missing('straight')) return 'straight';
-    // The side that was already begun, so nobody is sent back halfway.
-    const sides = (['right', 'left'] as const).filter(this.missing);
-    return sides.sort((a, b) => this.count[b] - this.count[a])[0] ?? null;
+    if (this.frames.length >= ENOUGH) return null;
+    if (this.count.straight < WANTED.straight && !this.waived.has('straight')) return 'straight';
+    return this.count[this.side] < WANTED[this.side] && !this.waived.has(this.side) ? this.side : null;
   }
 
-  /** Which looks are in, for the drawing. */
-  has(look: Look): boolean {
-    return this.count[look] >= WANTED[look];
+  /** From 0 to 1, for the ring. */
+  get progress(): number {
+    const side = Math.min(this.count[this.side], WANTED[this.side]);
+    return (Math.min(this.count.straight, WANTED.straight) + side) / LOOKS_TOTAL;
   }
 
-  /** Someone doesn't get to this look: go on with the others. False when there is nothing to go on with. */
+  /** Someone doesn't get to this look: go on without. False when there is nothing to go on with. */
   waive(): boolean {
     const look = this.ask;
     if (!look) return true;
     if (this.frames.length < WANTED.left) return false;
     this.waived.add(look);
-    // Can't turn one way: don't ask for the other either, unless it went by itself.
-    if (look !== 'straight' && !this.count[look === 'left' ? 'right' : 'left'])
-      this.waived.add(look === 'left' ? 'right' : 'left');
     return true;
   }
 
@@ -121,7 +136,7 @@ export class GuidedScan {
   result(correct: (d: Dims) => Dims): Measurements {
     const all = this.frames.map((f) => ({ ...f, dims: correct(f.dims) }));
     // A line through what each frame says against how far the hand was turned, read off at "straight on".
-    // On 40 rendered scans that beat the middle look alone, and the average or middle of the three.
+    // On 40 rendered scans that beat the straight look alone, and the average or middle of the looks.
     const turns = all.map((f) => f.turn);
     const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
     const spread = turns.reduce((sum, t) => sum + (t - mean(turns)) ** 2, 0);

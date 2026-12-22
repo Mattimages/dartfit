@@ -1597,7 +1597,7 @@ details.more > div {
 .camera .vf-hint:empty {
   display: none;
 }
-/* The guided turn without a card: a hand that shows which way, in a ring that fills up per side. */
+/* The turn without a card: a hand that shows how, in a ring that fills up. */
 .turn-guide {
   position: absolute;
   left: 50%;
@@ -1612,7 +1612,6 @@ details.more > div {
   height: 8.5rem;
   border-radius: 50%;
   background: rgb(15 27 45 / 0.72);
-  rotate: var(--way, 0deg);
 }
 .turn-guide svg {
   position: absolute;
@@ -1621,46 +1620,71 @@ details.more > div {
   height: 100%;
   overflow: visible;
 }
-.tg-part {
+.tg-round {
   fill: none;
-  stroke: rgb(255 255 255 / 0.28);
   stroke-width: 6;
   stroke-linecap: round;
-  transition: stroke 0.25s var(--ease);
+  /* From the top. */
+  rotate: -90deg;
 }
-.tg-part.in {
+.tg-track {
+  stroke: rgb(255 255 255 / 0.28);
+}
+.tg-done {
   stroke: #3db37a;
+  stroke-dashoffset: 340;
+  transition: stroke-dashoffset 0.2s linear;
 }
 .tg-way {
   position: absolute;
   inset: 0;
   perspective: 22rem;
+  rotate: var(--way, 0deg);
 }
 .tg-flip {
   position: absolute;
   inset: 0;
+  transform-style: preserve-3d;
 }
 .tg-hand {
+  backface-visibility: hidden;
   transform: scaleX(var(--thumb, 1));
+}
+/* The palm is the other side of the same hand. */
+.tg-inside {
+  transform: rotateY(180deg) scaleX(-1) scaleX(var(--thumb, 1));
 }
 .tg-skin {
   stroke: #fff;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.tg-inside .tg-skin {
+  stroke: #f3d9c4;
+}
 .tg-palm {
   fill: #fff;
   stroke-width: 4;
+}
+.tg-inside .tg-palm {
+  fill: #f3d9c4;
 }
 .tg-fingers {
   fill: none;
   stroke-width: 8.4;
 }
-.tg-nail {
+.tg-nail,
+.tg-line {
   fill: none;
+  stroke-linecap: round;
+}
+.tg-nail {
   stroke: #9fb3ad;
   stroke-width: 4.4;
-  stroke-linecap: round;
+}
+.tg-line {
+  stroke: #b98f74;
+  stroke-width: 2;
 }
 .tg-arrow {
   fill: none;
@@ -1672,6 +1696,10 @@ details.more > div {
 [data-ask='left'] .tg-arrow {
   transform: scaleX(-1);
 }
+/* From the palm to the back the thumb comes past the front. */
+[data-ask='round'] .tg-arrow {
+  transform: scaleX(calc(-1 * var(--thumb, 1)));
+}
 [data-ask='straight'] .tg-arrow {
   opacity: 0;
 }
@@ -1681,12 +1709,18 @@ details.more > div {
 [data-ask='left'] .tg-flip {
   transform: rotateY(-38deg);
 }
+[data-ask='round'] .tg-flip {
+  transform: rotateY(calc(var(--thumb, 1) * 140deg));
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-ask='right'] .tg-flip {
     animation: tg-right 1.7s var(--move) infinite;
   }
   [data-ask='left'] .tg-flip {
     animation: tg-left 1.7s var(--move) infinite;
+  }
+  [data-ask='round'] .tg-flip {
+    animation: tg-round 2.6s var(--move) infinite;
   }
 }
 @keyframes tg-right {
@@ -1707,6 +1741,16 @@ details.more > div {
   60%,
   85% {
     transform: rotateY(-48deg);
+  }
+}
+@keyframes tg-round {
+  0%,
+  20% {
+    transform: rotateY(calc(var(--thumb, 1) * 180deg));
+  }
+  70%,
+  100% {
+    transform: rotateY(0deg);
   }
 }
 /* Found: the card's own outline, drawn over the picture, takes over. */
