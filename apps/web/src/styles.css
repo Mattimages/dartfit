@@ -1597,6 +1597,118 @@ details.more > div {
 .camera .vf-hint:empty {
   display: none;
 }
+/* The guided turn without a card: a hand that shows which way, in a ring that fills up per side. */
+.turn-guide {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s3);
+  translate: -50% 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.turn-guide .tg-ring {
+  position: relative;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 50%;
+  background: rgb(15 27 45 / 0.72);
+  rotate: var(--way, 0deg);
+}
+.turn-guide svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tg-part {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke 0.25s var(--ease);
+}
+.tg-part.in {
+  stroke: #3db37a;
+}
+.tg-way {
+  position: absolute;
+  inset: 0;
+  perspective: 22rem;
+}
+.tg-flip {
+  position: absolute;
+  inset: 0;
+}
+.tg-hand {
+  transform: scaleX(var(--thumb, 1));
+}
+.tg-skin {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tg-palm {
+  fill: #fff;
+  stroke-width: 4;
+}
+.tg-fingers {
+  fill: none;
+  stroke-width: 8.4;
+}
+.tg-nail {
+  fill: none;
+  stroke: #9fb3ad;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+.tg-arrow {
+  fill: none;
+  stroke: #ffd166;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-ask='left'] .tg-arrow {
+  transform: scaleX(-1);
+}
+[data-ask='straight'] .tg-arrow {
+  opacity: 0;
+}
+[data-ask='right'] .tg-flip {
+  transform: rotateY(38deg);
+}
+[data-ask='left'] .tg-flip {
+  transform: rotateY(-38deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ask='right'] .tg-flip {
+    animation: tg-right 1.7s var(--move) infinite;
+  }
+  [data-ask='left'] .tg-flip {
+    animation: tg-left 1.7s var(--move) infinite;
+  }
+}
+@keyframes tg-right {
+  0%,
+  15% {
+    transform: rotateY(0deg);
+  }
+  60%,
+  85% {
+    transform: rotateY(48deg);
+  }
+}
+@keyframes tg-left {
+  0%,
+  15% {
+    transform: rotateY(0deg);
+  }
+  60%,
+  85% {
+    transform: rotateY(-48deg);
+  }
+}
 /* Found: the card's own outline, drawn over the picture, takes over. */
 .camera .guide.ok {
   opacity: 0;
@@ -3974,10 +4086,6 @@ a.card {
 .unscaled-note {
   display: grid;
   gap: var(--s3);
-}
-.unscaled-scans {
-  margin: 0;
-  color: var(--ink-2);
 }
 .unscaled-ratio {
   margin: 0;

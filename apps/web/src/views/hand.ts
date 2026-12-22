@@ -24,7 +24,7 @@ type Readout = (key: Key, value: string, unit?: string) => HTMLElement;
  * with other people's, in how many points, and how the hand is divided (owner, 22 Dec: "give me the stats
  * that make people believe it"). Everything here comes out of the scan, as the engine reads it.
  */
-function unscaledNote(scan: Measurements, scans: number, readout: Readout) {
+function unscaledNote(scan: Measurements, readout: Readout) {
   const m = trustedProportions(scan);
   const ratio = m.middleLengthMm / m.palmWidthMm;
   const ref = config.handShape.ratioRef;
@@ -39,7 +39,6 @@ function unscaledNote(scan: Measurements, scans: number, readout: Readout) {
     'div',
     { class: 'unscaled-note' },
     h('p', { class: 'unscaled-ratio' }, line),
-    scans > 1 ? h('p', { class: 'unscaled-scans' }, t('analyse.scans', { n: scans })) : null,
     h(
       'dl',
       { class: 'readouts' },
@@ -57,7 +56,7 @@ function unscaledNote(scan: Measurements, scans: number, readout: Readout) {
 }
 
 export function handView(root: HTMLElement) {
-  const { measurements: m, scans, landmarksMm } = session();
+  const { measurements: m, landmarksMm } = session();
   if (!m) return go('/scan');
   const readout: Readout = (key, value, unit) =>
     h(
@@ -82,7 +81,7 @@ export function handView(root: HTMLElement) {
           className: 'scan',
         }),
       ),
-      m.unscaled ? unscaledNote(m, scans?.length ?? 1, readout) : null,
+      m.unscaled ? unscaledNote(m, readout) : null,
       m.unscaled
         ? null
         : h(
@@ -99,13 +98,7 @@ export function handView(root: HTMLElement) {
       // The way on stays in sight: it used to sit below the screen on every phone, and people scanned
       // again and again because the note about a card was the last thing they saw.
       h('div', { class: 'next-bar' }, h('a', { class: 'btn block', href: '#/questions' }, t('analyse.next'))),
-      h(
-        'p',
-        { class: 'hand-again' },
-        m.unscaled
-          ? h('a', { class: 'btn link', href: '#/scan?again=1' }, t('analyse.again'))
-          : h('a', { class: 'btn link', href: '#/scan' }, t('r.again')),
-      ),
+      h('p', { class: 'hand-again' }, h('a', { class: 'btn link', href: '#/scan' }, t('r.again'))),
     ),
   );
 }

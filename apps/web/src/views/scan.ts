@@ -1,6 +1,8 @@
 import { giftEntry } from '../draw/doors';
 import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
+import { turnGuide } from '../draw/turn-guide';
+import { LOOKS_TOTAL } from '../scan/turn';
 import { checkHandFrame, type Landmark, type Pt, type Quad } from '@dartfit/engine';
 import { h, s } from '../h';
 import { getLang, t, type Key } from '../i18n';
@@ -14,7 +16,6 @@ import {
   Scanner,
   measureStill,
   measureStillFree,
-  withEarlierScans,
   type ScanResult,
   type Status,
 } from '../scan/scanner';
@@ -239,7 +240,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const b = h('button', { class: cls, type: 'button' }, t('scan.skip'));
     b.addEventListener('click', () => {
       trackStep('/scan/skipped');
-      update({ measurements: undefined, scans: undefined, landmarksMm: undefined, answers: undefined });
+      update({ measurements: undefined, landmarksMm: undefined, answers: undefined });
       go('/questions');
     });
     return b;
@@ -257,7 +258,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   // In the viewfinder of the no-card scan: add a pasje after all, for a more precise measurement.
   const addCard = h('button', { class: 'vf-addcard', type: 'button', hidden: true }, t('scan.vf.addcard'));
-  camera.append(addCard, tapBtn);
+  // Which way to turn the hand, in the scan without a card.
+  const guideTurn = turnGuide();
+  camera.append(addCard, tapBtn, guideTurn.el);
   // Stuck in the viewfinder for a while: tips, and a photo or no scan as the way out (no dead end).
   const stuckText = h('p', null, t('scan.stuck'));
   const stuckActions = h('div', { class: 'actions' });
@@ -311,6 +314,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     'scan.status.no_hand',
     'scan.status.no_hand.free',
     'scan.status.measuring',
+    'scan.status.measuring.free',
   ]);
   const say = (key: Key, vars: Record<string, string | number> = {}, ok = false) => {
     const text = t(key, vars);
@@ -389,13 +393,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     });
   };
 
-  /** The same hand once more, from the hand page: its scans count together. Any other way in is a new hand. */
-  const sameHand = query?.get('again') === '1';
-  const keep = (r: ScanResult) => {
-    const { scans, measurements } = session();
-    const earlier = sameHand ? (scans?.length ? scans : measurements ? [measurements] : []) : [];
-    update({ ...withEarlierScans(r.measurements, earlier), landmarksMm: r.landmarksMm });
-  };
+  const keep = (r: ScanResult) => update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
 
   // ── Tap mode ────────────────────────────────────────────────────────
   let taps: Pt[] = [];
@@ -419,6 +417,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     clearTimeout(stuckTimer);
     stuck.hidden = true;
     vfHint.hidden = true;
+    guideTurn.hide();
     taps = [];
     drawOverlay();
     say('scan.tap_hint');
@@ -598,6 +597,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   /** Viewfinder dressing for the current mode: the card guide, or the free-hand hint. */
   const setMode = () => {
+    guideTurn.hide();
     vfHint.textContent = t(noCard ? 'scan.vf.free' : 'scan.vf.table');
     vfHint.hidden = false;
     stuck.hidden = true;
@@ -640,7 +640,13 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           hinted = s;
           bar.style.width = `${Math.round(progress * 100)}%`;
           if (s === 'measuring')
-            say('scan.status.measuring', { n: Math.round(progress * 18), total: 18 }, true);
+            say(
+              noCard ? 'scan.status.measuring.free' : 'scan.status.measuring',
+              noCard
+                ? { n: Math.round(progress * LOOKS_TOTAL), total: LOOKS_TOTAL }
+                : { n: Math.round(progress * 18), total: 18 },
+              true,
+            );
           else if (s === 'done') say('scan.status.done', {}, true);
           // Without a card the hand needn't lie on a table, so those hints don't say "lay".
           else if (noCard && (s === 'no_hand' || s === 'palm' || s === 'fingers_bent' || s === 'hand_tilted'))
@@ -649,8 +655,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           // The card isn't found by itself: the button to point it out takes the hint's place.
           tapHere.hidden = s !== 'tap_needed';
           tapBtn.hidden = tapHere.hidden || !stuck.hidden;
-          vfHint.hidden = !tapHere.hidden || !stuck.hidden;
+          vfHint.hidden = !tapHere.hidden || !stuck.hidden || !guideTurn.el.hidden;
         },
+        turn: (now) => guideTurn.show(now),
         landmarks: (lm) => {
           lastLm = lm;
           drawOverlay();
@@ -692,6 +699,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     stuck.hidden = true;
     addCard.hidden = true;
     vfHint.hidden = true;
+    guideTurn.hide();
     clearTimeout(stuckTimer);
     scanner?.stop();
     stopCamera();
@@ -765,7 +773,6 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
 
   // "Scan again with a card" (from the result) opens the camera straight into the card scan.
   if (query?.get('card') === '1' && !NO_CAMERA) void startCamera(true);
-  else if (sameHand && !NO_CAMERA) void startCamera(false);
 
   const onResize = () => {
     if (!camera.hidden) {

@@ -49,7 +49,6 @@ export function manualView(root: HTMLElement) {
         calibrated: false,
         proportions: 'reference',
       },
-      scans: undefined,
       landmarksMm: undefined,
       gift: false,
     });
