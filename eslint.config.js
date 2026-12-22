@@ -17,7 +17,17 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ['apps/web/public/sw.js'],
-    languageOptions: { globals: { self: 'readonly', caches: 'readonly', clients: 'readonly', fetch: 'readonly', URL: 'readonly' } },
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        clients: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        Response: 'readonly',
+        location: 'readonly',
+      },
+    },
   },
   {
     files: ['scripts/**/*.mjs'],

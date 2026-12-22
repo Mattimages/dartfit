@@ -262,7 +262,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   const twin = r.proTwin;
   const share = resultShare(r);
   const v = best?.variant;
-  const copyBtn = h('button', { class: 'btn ghost', type: 'button' }, t('r.share'));
+  const copyBtn = h('button', { class: 'btn ghost block', type: 'button' }, t('r.share'));
   copyBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(location.href);

@@ -724,7 +724,7 @@ const nl = {
   'shelf.shape.scalloped': 'getailleerde',
   'meta.title': 'DartFit: vind steeltip darts die lekker in je hand liggen',
   'meta.desc':
-    'Je weet in twee minuten welke steeltip darts het best in je hand liggen, en welke prof net zo gooit als jij.',
+    'Je weet in ongeveer een minuut welke steeltip darts het best in je hand liggen, en welke prof net zo gooit als jij.',
 };
 
 type Key = keyof typeof nl;
@@ -1450,7 +1450,7 @@ const en: Record<Key, string> = {
   'shelf.shape.scalloped': 'scalloped',
   'meta.title': 'DartFit: find steel-tip darts that feel right in your hand',
   'meta.desc':
-    'In two minutes you know which steel-tip darts sit best in your hand, and which pro throws like you.',
+    'In about a minute you know which steel-tip darts sit best in your hand, and which pro throws like you.',
 };
 
 const tables: Record<Lang, Partial<Record<Key, string>>> = { nl, en, de };

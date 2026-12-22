@@ -55,7 +55,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'When should I fit darts to my hand?',
           p: [
-            'Once you have thrown for a few weeks and your grip repeats. Then your hold, the fingers you use and the size of your hand say a lot about the barrel that suits you. DartFit scans your hand with your phone and works it out in about two minutes, for free.',
+            'Once you have thrown for a few weeks and your grip repeats. Then your hold, the fingers you use and the size of your hand say a lot about the barrel that suits you. DartFit scans your hand with your phone and works it out in about a minute, for free.',
           ],
         },
       ],
@@ -480,7 +480,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wanneer laat je darts passen bij je hand?',
           p: [
-            'Als je een paar weken gooit en je grip zich herhaalt. Dan zeggen je grip, het aantal vingers en de grootte van je hand veel over de barrel die bij je past. DartFit scant je hand met je telefoon en rekent het in ongeveer twee minuten uit, gratis.',
+            'Als je een paar weken gooit en je grip zich herhaalt. Dan zeggen je grip, het aantal vingers en de grootte van je hand veel over de barrel die bij je past. DartFit scant je hand met je telefoon en rekent het in ongeveer een minuut uit, gratis.',
           ],
         },
       ],
@@ -905,7 +905,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wann passt man Darts an die Hand an?',
           p: [
-            'Wenn du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit scannt deine Hand mit dem Handy und rechnet es in etwa zwei Minuten aus, kostenlos.',
+            'Wenn du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit scannt deine Hand mit dem Handy und rechnet es in etwa einer Minute aus, kostenlos.',
           ],
         },
       ],

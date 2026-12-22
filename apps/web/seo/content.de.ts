@@ -14,7 +14,7 @@ export const de: Site = {
   },
   ui: {
     cta: 'Meinen Dart finden',
-    ctaSub: 'In zwei Minuten weißt du, welche Darts dir am besten in der Hand liegen.',
+    ctaSub: 'In etwa einer Minute weißt du, welche Darts dir am besten in der Hand liegen.',
     ctaGift: 'Kaufst du für jemand anderen?',
     related: 'Weitere Ratgeber',
     faq: 'Häufige Fragen',
@@ -235,7 +235,7 @@ export const de: Site = {
             'Dein Arm ist nach einem langen Abend nicht müde.',
           ],
           after: [
-            'Stimmt einer dieser Punkte nicht, sind zwei Minuten Fitting es wert. DartFit vergleicht deine Hand und deinen Griff mit {darts} echten Darts.',
+            'Stimmt einer dieser Punkte nicht, lohnt sich ein Fitting von etwa einer Minute. DartFit vergleicht deine Hand und deinen Griff mit {darts} echten Darts.',
           ],
         },
       ],

@@ -9,6 +9,7 @@ import { loadEnv, type Env } from '../src/env.js';
 import type { ExplainClient } from '../src/explain.js';
 import { runDueJobs, scheduleDaily, type Pusher } from '../src/jobs.js';
 import { createMailer } from '../src/mail.js';
+import { handStats } from '../src/samples.js';
 
 const answers = {
   tip: 'steel',
@@ -809,6 +810,25 @@ describe('anonymous hand samples', () => {
     expect(head).toContain('hand_length_mm');
     expect(head).not.toContain('user');
     expect(first!.split(',').length).toBe(head!.split(',').length);
+  });
+
+  it('the nightly log compares scanned hands, never fewer than five', async () => {
+    const fresh = await openDb({});
+    await migrate(fresh);
+    const add = (hand: number, palm: number, middle: number) =>
+      fresh.query(
+        `INSERT INTO hand_samples(month, engine_version, source, hand_length_mm, palm_width_mm, index_length_mm, middle_length_mm, answers)
+         VALUES ('2026-12','3.4.0','scan',$1,$2,90,$3,'{}')`,
+        [hand, palm, middle],
+      );
+    for (let i = 0; i < 4; i++) await add(185, 60 + i, 100);
+    expect(await handStats(fresh)).toEqual([]);
+    await add(185, 64, 100);
+    await add(190, 64, 100); // a single card scan stays out
+    const lines = await handStats(fresh);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('engine 3.4.0, no card, n=5: middle/palm 1.587/1.613/1.639');
+    await fresh.close();
   });
 });
 

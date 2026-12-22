@@ -14,7 +14,7 @@ export const en: Site = {
   },
   ui: {
     cta: 'Find my dart',
-    ctaSub: 'In two minutes you know which darts sit best in your hand.',
+    ctaSub: 'In about a minute you know which darts sit best in your hand.',
     ctaGift: 'Buying for someone else?',
     related: 'More guides',
     faq: 'Frequently asked questions',
@@ -235,7 +235,7 @@ export const en: Site = {
             'Your arm is not tired after a long session.',
           ],
           after: [
-            'If any of these fails, a fitting is worth two minutes. DartFit compares your hand and grip with {darts} real darts.',
+            'If any of these fails, a one-minute fitting is worth it. DartFit compares your hand and grip with {darts} real darts.',
           ],
         },
       ],

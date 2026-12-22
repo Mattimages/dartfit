@@ -15,7 +15,7 @@ const COPY = {
     sections: [
       [
         '1. Je hand meten',
-        'Je telefoon herkent 21 punten op je hand (MediaPipe, op je toestel). Je pasje is 85,6 × 53,98 mm (ISO/IEC 7810 ID-1) en dient als liniaal. Wijs je de hoeken zelf aan, dan corrigeren we ook voor perspectief. We nemen de mediaan van 18 beelden en gooien uitschieters weg. Het beeld verlaat je telefoon nooit.',
+        'Je telefoon herkent 21 punten op je hand (MediaPipe, op je toestel) en meet hoe je vingers en je handpalm gebouwd zijn. We nemen de mediaan van 18 beelden en gooien uitschieters weg. Hoe groot je hand is, schatten we daarna uit je lengte. Leg je er een pasje naast, dan hoeven we niets te schatten: dat is altijd 85,6 × 53,98 mm (ISO/IEC 7810 ID-1) en dient als liniaal. Op een foto wijs je de hoeken van het pasje zelf aan, en dan corrigeren we ook voor perspectief. Het beeld verlaat je telefoon nooit.',
       ],
       [
         '2. Van antwoorden naar maten',
@@ -31,7 +31,7 @@ const COPY = {
       ],
       [
         '4. Je ideale barrel',
-        'We zoeken de vorm (hoe lang de voor- en achterkant taps toelopen) die precies je gewicht haalt en het zwaartepunt legt waar je grip het wil. Dat is de rode tekening.',
+        'We zoeken de vorm (hoe lang de voor- en achterkant taps toelopen) die precies je gewicht haalt en het zwaartepunt legt waar je grip het wil. In de weergave Model match zie je die als rode lijn, met de echte dart er in het groen overheen.',
       ],
       [
         '5. Matchen',
@@ -39,7 +39,7 @@ const COPY = {
       ],
       [
         '6. Wat we niet weten',
-        'Of je in een boog of vlak gooit, verandert wel je shaft en flight maar het effect op gewicht is klein en onzeker. Alle regels hieronder met "vuistregel" zijn startpunten; we stellen ze bij met wat spelers ons na hun aankoop vertellen.',
+        'Of je in een boog of vlak gooit, verandert wel je shaft en flight maar het effect op gewicht is klein en onzeker. Alle regels hieronder met "vuistregel" zijn startpunten; we stellen ze bij naarmate we meer handen gemeten hebben.',
       ],
     ],
     table: 'Elke waarde die het model gebruikt',
@@ -56,7 +56,7 @@ const COPY = {
     sections: [
       [
         '1. Measuring your hand',
-        'Your phone finds 21 points on your hand (MediaPipe, on your device). Your bank card is 85.6 × 53.98 mm (ISO/IEC 7810 ID-1) and acts as the ruler. When you point out its corners, we correct for perspective too. We take the median of 18 frames and drop outliers. The image never leaves your phone.',
+        'Your phone finds 21 points on your hand (MediaPipe, on your device) and measures how your fingers and your palm are built. We take the median of 18 frames and drop outliers. How big your hand is, we then estimate from your height. Lay a card next to it and there is nothing to estimate: a card is always 85.6 × 53.98 mm (ISO/IEC 7810 ID-1) and acts as the ruler. In a photo you point out the card’s corners yourself, and then we correct for perspective too. The image never leaves your phone.',
       ],
       [
         '2. From answers to sizes',
@@ -72,7 +72,7 @@ const COPY = {
       ],
       [
         '4. Your ideal barrel',
-        'We search for the shape (how far the front and back taper) that hits your weight exactly and puts the centre of gravity where your grip wants it. That is the red drawing.',
+        'We search for the shape (how far the front and back taper) that hits your weight exactly and puts the centre of gravity where your grip wants it. In the Model match view you see it as the red line, with the real dart drawn over it in green.',
       ],
       [
         '5. Matching',
@@ -80,7 +80,7 @@ const COPY = {
       ],
       [
         '6. What we don’t know',
-        'Whether you throw flat or in an arc changes your shaft and flight, but its effect on weight is small and uncertain. Every rule marked "rule of thumb" below is a starting point; we tune them with what players tell us after they buy.',
+        'Whether you throw flat or in an arc changes your shaft and flight, but its effect on weight is small and uncertain. Every rule marked "rule of thumb" below is a starting point; we tune them as we measure more hands.',
       ],
     ],
     table: 'Every value the model uses',
@@ -97,7 +97,7 @@ const COPY = {
     sections: [
       [
         '1. Deine Hand messen',
-        'Dein Handy erkennt 21 Punkte auf deiner Hand (MediaPipe, auf deinem Gerät). Deine Karte ist 85,6 × 53,98 mm groß (ISO/IEC 7810 ID-1) und dient als Lineal. Wenn du die Ecken selbst antippst, korrigieren wir auch die Perspektive. Wir nehmen den Median aus 18 Bildern und verwerfen Ausreißer. Das Bild verlässt dein Handy nie.',
+        'Dein Handy erkennt 21 Punkte auf deiner Hand (MediaPipe, auf deinem Gerät) und misst, wie deine Finger und deine Handfläche gebaut sind. Wir nehmen den Median aus 18 Bildern und verwerfen Ausreißer. Wie groß deine Hand ist, schätzen wir danach aus deiner Körpergröße. Legst du eine Karte daneben, müssen wir nichts schätzen: Sie ist immer 85,6 × 53,98 mm groß (ISO/IEC 7810 ID-1) und dient als Lineal. Auf einem Foto tippst du die Ecken der Karte selbst an, dann korrigieren wir auch die Perspektive. Das Bild verlässt dein Handy nie.',
       ],
       [
         '2. Von Antworten zu Maßen',
@@ -113,7 +113,7 @@ const COPY = {
       ],
       [
         '4. Dein ideales Barrel',
-        'Wir suchen die Form (wie weit Vorder- und Hinterteil zulaufen), die genau dein Gewicht trifft und den Schwerpunkt dorthin legt, wo dein Griff ihn haben will. Das ist die Zeichnung deines idealen Barrels.',
+        'Wir suchen die Form (wie weit Vorder- und Hinterteil zulaufen), die genau dein Gewicht trifft und den Schwerpunkt dorthin legt, wo dein Griff ihn haben will. In der Ansicht Modellvergleich siehst du sie als rote Linie, mit dem echten Dart in Grün darüber.',
       ],
       [
         '5. Vergleichen',
@@ -121,7 +121,7 @@ const COPY = {
       ],
       [
         '6. Was wir nicht wissen',
-        'Ob du flach oder im Bogen wirfst, ändert Schaft und Flight, aber der Einfluss auf das Gewicht ist klein und unsicher. Jede Regel, die unten als „Faustregel“ markiert ist, ist ein Startpunkt; wir verfeinern sie mit dem, was uns Spieler nach dem Kauf erzählen.',
+        'Ob du flach oder im Bogen wirfst, ändert Schaft und Flight, aber der Einfluss auf das Gewicht ist klein und unsicher. Jede Regel, die unten als „Faustregel“ markiert ist, ist ein Startpunkt; wir verfeinern sie, je mehr Hände wir gemessen haben.',
       ],
     ],
     table: 'Jeder Wert, den das Modell nutzt',
@@ -169,19 +169,24 @@ export function methodView(root: HTMLElement) {
       h('p', { class: 'lead' }, c.lead),
       ...c.sections.flatMap(([title, body]) => [h('h2', { class: 'h-sub' }, title), h('p', null, body)]),
     ),
+    // Ten screens of numbers on a phone: folded, so the page (and the photo credits below) stays in reach.
     h(
-      'section',
-      { class: 'stack' },
-      h('h2', null, c.table),
-      h('p', { class: 'small' }, `${c.version} ${ENGINE_VERSION}`),
+      'details',
+      { class: 'more' },
+      h('summary', null, c.table),
       h(
         'div',
-        { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': c.table },
+        null,
+        h('p', { class: 'small' }, `${c.version} ${ENGINE_VERSION}`),
         h(
-          'table',
-          null,
-          h('thead', null, h('tr', null, ...c.cols.map((x) => h('th', null, x)))),
-          h('tbody', null, ...rows),
+          'div',
+          { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': c.table },
+          h(
+            'table',
+            null,
+            h('thead', null, h('tr', null, ...c.cols.map((x) => h('th', null, x)))),
+            h('tbody', null, ...rows),
+          ),
         ),
       ),
     ),

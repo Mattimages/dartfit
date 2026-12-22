@@ -1444,6 +1444,9 @@ details.more {
 details.more:last-of-type {
   border-bottom: 1px solid var(--line);
 }
+main > details.more {
+  margin-block: var(--s6) var(--s7);
+}
 details.more summary {
   cursor: pointer;
   list-style: none;
@@ -1916,9 +1919,13 @@ details.more > div {
 }
 
 /* Method page */
+/* Method and privacy pages: a heading sits closer to its own text than to the text before it. */
 .h-sub {
   font-size: 1.25rem;
   margin-top: var(--s5);
+}
+.stack > .h-sub + p {
+  margin-top: var(--s2);
 }
 .table-wrap {
   overflow-x: auto;

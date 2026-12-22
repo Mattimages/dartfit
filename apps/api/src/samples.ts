@@ -3,7 +3,7 @@
  * Only rounded numbers and multiple-choice answers; no account, no fit id, no timestamp finer than
  * the month, no free text. See migrations/003_hand_samples.sql.
  */
-import type { Answers, Fit, Measurements } from '@dartfit/engine';
+import { config, type Answers, type Fit, type Measurements } from '@dartfit/engine';
 import type { Db } from './db.js';
 
 const r0 = (v: number | undefined | null) =>
@@ -127,4 +127,39 @@ export function handSamplesCsv(rows: Record<string, unknown>[]): string {
     return COLS.map((c) => cell(c in r ? r[c] : a?.[c])).join(',');
   });
   return [COLS.join(','), ...lines].join('\n') + '\n';
+}
+
+/** Medians only over at least this many hands, so a line never describes one person. */
+const MIN_HANDS = 5;
+
+/**
+ * One line per engine version on how the scanned hands compare with each other: medians (and the
+ * middle half) of their proportions. The engine reads a scan against a reference hand; when real
+ * hands sit far from it, every visitor gets the same "very slender" advice, and nobody notices from
+ * the site itself. Runs with the nightly jobs and ends up in the server log.
+ */
+export async function handStats(db: Db): Promise<string[]> {
+  const rows = await db.query<Record<string, number | string>>(
+    `SELECT engine_version AS v, (hand_length_mm = $1) AS free, count(*)::int AS n,
+       percentile_cont(ARRAY[0.25, 0.5, 0.75]) WITHIN GROUP (ORDER BY middle_length_mm::float8 / palm_width_mm)::text AS middle_palm,
+       percentile_cont(ARRAY[0.25, 0.5, 0.75]) WITHIN GROUP (ORDER BY palm_width_mm::float8 / hand_length_mm)::text AS palm_hand,
+       percentile_cont(ARRAY[0.25, 0.5, 0.75]) WITHIN GROUP (ORDER BY index_length_mm::float8 / hand_length_mm)::text AS index_hand,
+       percentile_cont(ARRAY[0.25, 0.5, 0.75]) WITHIN GROUP (ORDER BY middle_length_mm::float8 / hand_length_mm)::text AS middle_hand,
+       percentile_cont(ARRAY[0.25, 0.5, 0.75]) WITHIN GROUP (ORDER BY hand_length_mm::float8)::text AS hand
+     FROM hand_samples
+     WHERE source = 'scan' AND hand_length_mm > 0 AND palm_width_mm > 0 AND index_length_mm > 0 AND middle_length_mm > 0
+     GROUP BY 1, 2 HAVING count(*) >= ${MIN_HANDS} ORDER BY 1, 2`,
+    // A scan without a card is stored at the reference length: only its proportions are real.
+    [config.reference.handLength.mu],
+  );
+  const q = (v: unknown) =>
+    String(v)
+      .replace(/[{}]/g, '')
+      .split(',')
+      .map((x) => Number(Number(x).toFixed(3)))
+      .join('/');
+  return rows.map(
+    (r) =>
+      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n}: middle/palm ${q(r.middle_palm)}, palm/hand ${q(r.palm_hand)}, index/hand ${q(r.index_hand)}, middle/hand ${q(r.middle_hand)}, hand ${q(r.hand)} mm`,
+  );
 }

@@ -129,8 +129,8 @@ export function createApp(deps: AppDeps) {
           fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'blob:'],
           mediaSrc: ["'self'", 'blob:'],
-          // Fallback model download if the self-hosted copy is missing.
-          connectSrc: ["'self'", 'https://storage.googleapis.com'],
+          // Only our own server: nothing on this site can send a picture anywhere else.
+          connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],

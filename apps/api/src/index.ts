@@ -11,6 +11,7 @@ import { loadEnv } from './env.js';
 import { anthropicClient } from './explain.js';
 import { runDueJobs, scheduleDaily, webPusher } from './jobs.js';
 import { createMailer } from './mail.js';
+import { handStats } from './samples.js';
 
 const env = loadEnv();
 // Opened by the first query, so a server that has just started answers photos, the visitor's country
@@ -42,6 +43,7 @@ async function runJobs() {
     fetchStatus: async (url: string) =>
       (await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(10_000) })).status,
   });
+  for (const line of await handStats(db)) console.info(line);
 }
 
 export default createApp({ db, env, mailer, explainClient, runJobs });

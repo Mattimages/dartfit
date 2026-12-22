@@ -22,7 +22,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'why:0':
       'A dart that doesn’t fit makes you compensate. Too short and your fingers touch the shaft or the point; too long and it wobbles out of your hand; too heavy and your arm tires; too light and every small change in your release shows on the board; the wrong grip slips or sticks.',
     'why:3':
-      'Your current darts fit if you can find your grip without looking, your fingers sit on the barrel rather than the shaft or point, the dart leaves your hand cleanly without sticking, and your arm isn’t tired after a long session. If one of these fails, a two-minute fitting is worth it.',
+      'Your current darts fit if you can find your grip without looking, your fingers sit on the barrel rather than the shaft or point, the dart leaves your hand cleanly without sticking, and your arm isn’t tired after a long session. If one of these fails, a one-minute fitting is worth it.',
     'weight:0':
       'Most steel-tip darts weigh between {q25W} and {q75W} g: that is the middle half of the {darts} darts in our catalogue. The median is {medW} g, the lightest dart weighs {minW} g and the heaviest {maxW} g, so a dart in the middle range is a perfectly normal choice to start from.',
     'weight:1':
@@ -118,7 +118,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'why:0':
       'Met een dart die niet past ga je compenseren. Te kort en je vingers raken de shaft of de punt; te lang en hij wiebelt uit je hand; te zwaar en je arm wordt moe; te licht en elk klein verschil in je release zie je terug op het bord; verkeerde grip glijdt weg of blijft plakken.',
     'why:3':
-      'Je huidige darts passen als je je grip zonder kijken vindt, je vingers op de barrel zitten en niet op de shaft of de punt, de dart schoon uit je hand gaat zonder te plakken en je arm na een lange avond niet moe is. Klopt een van deze niet, dan is een fitting van twee minuten de moeite waard.',
+      'Je huidige darts passen als je je grip zonder kijken vindt, je vingers op de barrel zitten en niet op de shaft of de punt, de dart schoon uit je hand gaat zonder te plakken en je arm na een lange avond niet moe is. Klopt een van deze niet, dan is een fitting van een minuut de moeite waard.',
     'weight:0':
       'De meeste steeltip darts wegen tussen {q25W} en {q75W} gram: dat is de middelste helft van de {darts} darts in onze catalogus. De mediaan is {medW} gram, de lichtste dart weegt {minW} gram en de zwaarste {maxW} gram, dus een dart uit het middengebied is een heel normale keuze om mee te beginnen.',
     'weight:1':
@@ -216,7 +216,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'why:0':
       'Mit einem Dart, der nicht passt, gleichst du ständig aus. Zu kurz, und deine Finger berühren Schaft oder Spitze; zu lang, und er wackelt aus der Hand; zu schwer, und dein Arm wird müde; zu leicht, und jede kleine Änderung beim Abwurf zeigt sich auf der Scheibe; falscher Grip rutscht oder klebt.',
     'why:3':
-      'Deine jetzigen Darts passen, wenn du deinen Griff ohne Hinsehen findest, deine Finger auf dem Barrel liegen statt auf Schaft oder Spitze, der Dart sauber und ohne Kleben die Hand verlässt und dein Arm nach einem langen Abend nicht müde ist. Klappt eins davon nicht, lohnt sich ein Fitting von zwei Minuten.',
+      'Deine jetzigen Darts passen, wenn du deinen Griff ohne Hinsehen findest, deine Finger auf dem Barrel liegen statt auf Schaft oder Spitze, der Dart sauber und ohne Kleben die Hand verlässt und dein Arm nach einem langen Abend nicht müde ist. Klappt eins davon nicht, lohnt sich ein Fitting von einer Minute.',
     'weight:0':
       'Die meisten Steeldarts wiegen zwischen {q25W} und {q75W} Gramm: Das ist die mittlere Hälfte der {darts} Darts in unserem Katalog. Der Median liegt bei {medW} Gramm, der leichteste Dart wiegt {minW} Gramm und der schwerste {maxW} Gramm, ein Dart aus dem mittleren Bereich ist also ein ganz normaler Startpunkt.',
     'weight:1':

@@ -14,7 +14,7 @@ export const nl: Site = {
   },
   ui: {
     cta: 'Vind mijn dart',
-    ctaSub: 'Je weet in twee minuten welke darts het best in je hand liggen.',
+    ctaSub: 'Je weet in ongeveer een minuut welke darts het best in je hand liggen.',
     ctaGift: 'Koop je voor iemand anders?',
     related: 'Meer gidsen',
     faq: 'Veelgestelde vragen',
@@ -239,7 +239,7 @@ export const nl: Site = {
             'Je arm is niet moe na een lange avond.',
           ],
           after: [
-            'Klopt een van deze niet, dan is een fitting twee minuten waard. DartFit vergelijkt je hand en grip met {darts} echte darts.',
+            'Klopt een van deze niet, dan is een fitting van een minuut de moeite waard. DartFit vergelijkt je hand en grip met {darts} echte darts.',
           ],
         },
       ],

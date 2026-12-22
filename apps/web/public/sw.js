@@ -1,17 +1,44 @@
-// DartFit service worker: web push for new-dart alerts, and an offline shell.
-const SHELL = 'dartfit-shell-v3';
+// DartFit service worker: web push for new-dart alerts, and the app itself for when there is no signal
+// (a pub cellar). Online it stays out of the way: pages always come from the network.
+const SHELL = 'dartfit-shell-v4';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icons/icon.svg'])).then(() => self.skipWaiting()));
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL);
+      const page = await fetch('/', { cache: 'no-cache' });
+      if (!page.ok) return;
+      // The home page and the files it names (script, styles, font), kept together so they always match.
+      const files = [...(await page.clone().text()).matchAll(/(?:src|href)="\.?(\/[\w./-]+\.(?:js|css|woff2|svg|webmanifest))"/g)];
+      await cache.put('/', page);
+      await Promise.allSettled([...new Set(files.map((m) => m[1]))].map((f) => cache.add(f)));
+      await self.skipWaiting();
+    })(),
+  );
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    (async () => {
+      const old = (await caches.keys()).filter((k) => k !== SHELL);
+      await Promise.all(old.map((k) => caches.delete(k)));
+      // Lets the browser fetch the page while this worker is still starting up, so it never slows a visit.
+      await self.registration.navigationPreload?.enable();
+      await self.clients.claim();
+    })(),
+  );
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  // Never cache API calls or outbound shop redirects.
-  if (e.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/go/')) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).catch(() => caches.match('/')));
+    // Not for the API or the way out to a shop.
+    if (/^\/(api|go)\//.test(url.pathname)) return;
+    e.respondWith(
+      Promise.resolve(e.preloadResponse)
+        .then((r) => r || fetch(e.request))
+        .catch(async () => (await caches.match('/')) || Response.error()),
+    );
+  } else if (/^\/(assets|icons)\/|^\/pre\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(e.request).catch(async () => (await caches.match(url.pathname)) || Response.error()));
   }
 });
 self.addEventListener('push', (e) => {
