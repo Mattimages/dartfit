@@ -125,6 +125,33 @@ async function hands(n) {
   writeFileSync(join(out, 'hands.json'), JSON.stringify(rows));
 }
 
+/** Hands turned away from the camera, forwards and sideways, with short, usual and long fingers. */
+async function turned(n) {
+  const cases = Array.from({ length: n }, (_, i) => {
+    const straight = i % 5 === 0;
+    return {
+      w: 540,
+      h: 960,
+      straight,
+      fingers: [0.85, 1, 1.15][Math.floor(i / 5) % 3],
+      dir: Math.round(rnd() < 0.3 ? between(-180, 180) : about(20)),
+      tiltX: straight ? 0 : between(-45, 45),
+      tiltY: straight ? 0 : between(-50, 50),
+      curl: straight ? 0 : Math.abs(about(5)),
+      spread: between(0, 6),
+      dist: between(0.26, 0.5),
+      color: pick(SKINS),
+      bg: pick([0x8a7a66, 0xd8d4cc, 0x5a4634, 0x2f3438, 0xb89468]),
+      ...light(),
+    };
+  });
+  const rows = [];
+  await each(cases, 2, async (page, c, i) => {
+    rows[i] = { c, ...(await page.evaluate((x) => window.shootHand(x), c)) };
+  });
+  writeFileSync(join(out, 'turned.json'), JSON.stringify(rows));
+}
+
 /** The same hand in the same pose, from both sides, as a left and as a right hand. */
 async function sides(n) {
   const cases = Array.from({ length: n }, () => ({
@@ -200,6 +227,7 @@ async function live() {
     'fingers up, relaxed': ['shootHand', { dir: 8, tiltX: -8, curl: 6, spread: 1 }],
     'back, at a slant': ['shootHand', { dir: -60, curl: 3, spread: 2 }],
     // Asked to turn over, and measured as it is after nine seconds.
+    'turned sideways': ['shootHand', { tiltY: 38, curl: 3, spread: 2 }],
     'palm, never turned': ['shootHand', { dir: -60, palm: true, curl: 3, spread: 2 }],
     'card on oak': ['shootTable', { table: 'oak', card: 'blue' }],
     'white card on a light table': ['shootTable', { table: 'light', card: 'white', rot: 4 }],
@@ -259,9 +287,10 @@ async function live() {
 if (mode === 'hands') await hands(Number(count ?? 400));
 else if (mode === 'cards') await cards(Number(count ?? 360));
 else if (mode === 'sides') await sides(Number(count ?? 60));
+else if (mode === 'turned') await turned(Number(count ?? 300));
 else if (mode === 'live') await live();
 else {
-  console.error('Use: run.mjs hands [n] | sides [n] | cards [n] | live');
+  console.error('Use: run.mjs hands [n] | sides [n] | turned [n] | cards [n] | live');
   process.exit(1);
 }
 server.close();

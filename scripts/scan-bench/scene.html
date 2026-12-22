@@ -52,7 +52,7 @@
   }
 
   /** The hand in its own frame: fingers up (+y), back (or palm) towards the camera (+z). */
-  function poseHand({ spread = 0, curl = 0, palm = false, color = 0xd9a07c }) {
+  function poseHand({ spread = 0, curl = 0, palm = false, color = 0xd9a07c, fingers = 1 }) {
     for (const [k, q, p] of rest) {
       J[k].quaternion.copy(q);
       J[k].position.copy(p);
@@ -64,6 +64,16 @@
     const side = at(chain('index')[0]).sub(at(chain('pinky')[0]));
     side.sub(up.clone().multiplyScalar(side.dot(up))).normalize();
     const normal = new THREE.Vector3().crossVectors(side, up).normalize();
+    // Someone with longer or shorter fingers: every joint moves along its finger.
+    if (fingers !== 1)
+      for (const f of FINGERS) {
+        const base = at(chain(f)[0]);
+        for (const k of chain(f).slice(1)) {
+          const to = at(k).sub(base).multiplyScalar(fingers).add(base);
+          J[k].position.copy(J[k].parent.worldToLocal(to));
+          J[k].updateMatrixWorld(true);
+        }
+      }
     FINGERS.forEach((f, i) => {
       bend(chain(f), normal, (i - 1.5) * spread * RAD);
       if (curl) for (let j = 0; j < 3; j++) bend(chain(f).slice(j), side, -curl * RAD);
@@ -117,11 +127,14 @@
     minTrackingConfidence: 0.5,
   });
   let latest = null;
+  /** The same landmarks in metres, as the model thinks the hand is in space. */
+  let world = null;
   /** Which hand the model thinks it sees: { label, score }. */
   let which = null;
   hands.onResults((r) => {
     latest = r.multiHandLandmarks?.[0] ?? null;
     if (latest) which = r.multiHandedness?.[0] ?? null;
+    if (latest) world = r.multiHandWorldLandmarks?.[0] ?? null;
   });
   await hands.initialize();
   async function landmarks(frames = 3) {
@@ -158,7 +171,11 @@
     shoot(scene, cam, { ...c, w, h });
     which = null;
     const lm = c.look === false ? null : await landmarks();
-    return { lm, which: which && { label: which.label, score: which.score } };
+    return {
+      lm,
+      which: which && { label: which.label, score: which.score },
+      world: lm && world && world.map(({ x, y, z }) => ({ x, y, z })),
+    };
   };
 
   // ── A card on a table ────────────────────────────────────────────────

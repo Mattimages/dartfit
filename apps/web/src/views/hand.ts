@@ -5,12 +5,32 @@ import { session } from '../store';
 import { handArt } from '../draw/art';
 import { config, trustedProportions, type Measurements } from '@dartfit/engine';
 
-/** Scanned without a card: no sizes to show, only the proportion (as the engine reads it), and the note. */
-function unscaledNote(scan: Measurements) {
+/** Out of a hundred people, how many have shorter fingers for their palm (a bell curve, `ratioCv` wide). */
+function outOf100(off: number): number {
+  const z = Math.log(1 + off) / config.handShape.ratioCv;
+  // The logistic curve that lies within 1% of the bell curve.
+  const share = 1 / (1 + Math.exp(-(0.07056 * z ** 3 + 1.5976 * z)));
+  return Math.min(99, Math.max(1, Math.round(100 * share)));
+}
+
+/** The model finds 21 points on a hand; a photo is measured once, and counts as three (`STILL`). */
+const POINTS = 21;
+const LIVE_FROM = 6;
+
+type Readout = (key: Key, value: string, unit?: string) => HTMLElement;
+
+/**
+ * Scanned without a card there are no sizes to show, but there is plenty measured: how the fingers compare
+ * with other people's, in how many points, and how the hand is divided (owner, 22 Dec: "give me the stats
+ * that make people believe it"). Everything here comes out of the scan, as the engine reads it.
+ */
+function unscaledNote(scan: Measurements, readout: Readout) {
   const m = trustedProportions(scan);
   const ratio = m.middleLengthMm / m.palmWidthMm;
   const ref = config.handShape.ratioRef;
-  const pct = Math.round((ratio / ref - 1) * 100);
+  const off = ratio / ref - 1;
+  const pct = Math.round(off * 100);
+  const share = (mm: number) => `${num((100 * mm) / m.handLengthMm, 0)}%`;
   const line =
     Math.abs(pct) < 3
       ? t('analyse.ratio.avg')
@@ -19,6 +39,18 @@ function unscaledNote(scan: Measurements) {
     'div',
     { class: 'unscaled-note' },
     h('p', { class: 'unscaled-ratio' }, line),
+    h(
+      'dl',
+      { class: 'readouts' },
+      readout(
+        off < 0 ? 'analyse.shorter' : 'analyse.longer',
+        String(off < 0 ? 101 - outOf100(off) : outOf100(off)),
+        t('analyse.of100'),
+      ),
+      readout('analyse.middleLength', share(m.middleLengthMm), t('analyse.ofHand')),
+      readout('analyse.palmWidth', share(m.palmWidthMm), t('analyse.ofHand')),
+      m.samples >= LIVE_FROM ? readout('analyse.points', num(m.samples * POINTS, 0)) : null,
+    ),
     h('p', { class: 'unscaled-hint', role: 'note' }, t('analyse.unscaled')),
   );
 }
@@ -26,13 +58,14 @@ function unscaledNote(scan: Measurements) {
 export function handView(root: HTMLElement) {
   const { measurements: m, landmarksMm } = session();
   if (!m) return go('/scan');
-  const readout = (key: Key, v: number) =>
+  const readout: Readout = (key, value, unit) =>
     h(
       'div',
       { class: 'readout' },
       h('dt', null, t(key)),
-      h('dd', { class: 'num' }, num(v, 0), h('small', null, 'mm')),
+      h('dd', { class: 'num' }, value, unit ? h('small', null, unit) : null),
     );
+  const mm = (key: Key, v: number) => readout(key, num(v, 0), 'mm');
   root.append(
     h(
       'section',
@@ -48,16 +81,16 @@ export function handView(root: HTMLElement) {
           className: 'scan',
         }),
       ),
-      m.unscaled ? unscaledNote(m) : null,
+      m.unscaled ? unscaledNote(m, readout) : null,
       m.unscaled
         ? null
         : h(
             'dl',
             { class: 'readouts' },
-            readout('analyse.handLength', m.handLengthMm),
-            readout('analyse.palmWidth', m.palmWidthMm),
-            readout('analyse.middleLength', m.middleLengthMm),
-            readout('analyse.indexLength', m.indexLengthMm),
+            mm('analyse.handLength', m.handLengthMm),
+            mm('analyse.palmWidth', m.palmWidthMm),
+            mm('analyse.middleLength', m.middleLengthMm),
+            mm('analyse.indexLength', m.indexLengthMm),
           ),
       m.unscaled
         ? null

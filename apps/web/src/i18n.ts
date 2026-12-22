@@ -150,6 +150,11 @@ const nl = {
   'analyse.palmWidth': 'Knokkelbreedte',
   'analyse.middleLength': 'Middelvinger',
   'analyse.indexLength': 'Wijsvinger',
+  'analyse.longer': 'Vingers langer dan bij zo’n',
+  'analyse.shorter': 'Vingers korter dan bij zo’n',
+  'analyse.of100': 'van de 100',
+  'analyse.ofHand': 'van je hand',
+  'analyse.points': 'Gemeten punten',
   'analyse.spread': 'We hebben je hand {n} keer gemeten, en die metingen lagen ongeveer {s} mm uit elkaar.',
   'analyse.next': 'Verder',
 
@@ -587,6 +592,11 @@ const en: Record<Key, string> = {
   'analyse.palmWidth': 'Knuckle width',
   'analyse.middleLength': 'Middle finger',
   'analyse.indexLength': 'Index finger',
+  'analyse.longer': 'Longer fingers than about',
+  'analyse.shorter': 'Shorter fingers than about',
+  'analyse.of100': 'in 100',
+  'analyse.ofHand': 'of your hand',
+  'analyse.points': 'Points measured',
   'analyse.spread': 'We measured your hand {n} times, and those measurements were about {s} mm apart.',
   'analyse.next': 'Next',
 

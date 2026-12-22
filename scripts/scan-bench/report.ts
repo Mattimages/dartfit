@@ -7,6 +7,7 @@ import {
   checkHandFrame,
   dist,
   findCard,
+  freeDimensions,
   handDimensionsFromMm,
   handDimensionsPx,
   landmarksToMm,
@@ -19,7 +20,7 @@ import {
   type View,
 } from '@dartfit/engine';
 
-const [mode, out] = process.argv.slice(2) as ['hands' | 'sides' | 'cards', string];
+const [mode, out] = process.argv.slice(2) as ['hands' | 'sides' | 'turned' | 'cards', string];
 const pct = (x: number, d = 0) => `${(100 * x).toFixed(d)}%`;
 const at = (v: number[], p: number) => [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) * p)] ?? NaN;
 const share = <T>(list: T[], ok: (x: T) => boolean) => pct(list.filter(ok).length / Math.max(1, list.length));
@@ -103,6 +104,34 @@ function sides() {
     console.log(
       `${name}: palm against back ${pct(median(d), 1)} (from ${pct(at(d, 0.1), 1)} to ${pct(at(d, 0.9), 1)}), ${d.length} pairs`,
     );
+  }
+}
+
+interface TurnedRow {
+  c: { w: number; h: number; straight: boolean; fingers: number };
+  lm: Landmark[] | null;
+}
+/** Hands turned away from the camera without a card: which are measured, and how far off. */
+function turned() {
+  const rows = read<TurnedRow>('turned.json').filter((r) => r.lm) as Array<TurnedRow & { lm: Landmark[] }>;
+  const ways = {
+    'flat picture': (r: (typeof rows)[number]) => handDimensionsPx(r.lm, r.c.w, r.c.h),
+    'depth counted in': (r: (typeof rows)[number]) => freeDimensions(r.lm, r.c.w, r.c.h),
+  };
+  for (const [way, dims] of Object.entries(ways)) {
+    const ratio = (r: (typeof rows)[number]) => dims(r).middleLength / dims(r).palmWidth;
+    const truth = (fingers: number) =>
+      median(rows.filter((r) => r.c.straight && r.c.fingers === fingers).map(ratio));
+    for (const free of [false, true])
+      for (const ease of [0, 1]) {
+        const pass = rows.filter(
+          (r) => !r.c.straight && !checkHandFrame(r.lm, { aspect: r.c.w / r.c.h, ease, free }),
+        );
+        const e = pass.map((r) => Math.abs(Math.log(ratio(r) / truth(r.c.fingers))));
+        console.log(
+          `${way}, ${free ? 'facing the camera' : 'any turn'}, ${ease ? 'after a while' : 'at once'}: ${pass.length} accepted, off by ${pct(at(e, 0.5), 1)} (median), ${pct(at(e, 0.9), 1)} (one in ten), ${pct(at(e, 1))} (worst)`,
+        );
+      }
   }
 }
 
@@ -214,4 +243,5 @@ function cards() {
 
 if (mode === 'hands') hands();
 else if (mode === 'sides') sides();
+else if (mode === 'turned') turned();
 else cards();
