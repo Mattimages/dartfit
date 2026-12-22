@@ -12,7 +12,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-22';
+export const WC_UPDATED = '2026-12-23';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -281,10 +281,10 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-22', slot: 'eve', round: 'R2',
     matches: [
-      m('Dirk van Duijvenbode', 'Raymond van Barneveld'),
-      m('Gary Anderson', 'Michael Smith'),
-      m('Gian van Veen', 'Henry Coates'),
-      m('Ross Smith', 'Rob Owen'),
+      m('Dirk van Duijvenbode', 'Raymond van Barneveld', [1, 3]),
+      m('Gary Anderson', 'Michael Smith', [3, 0], [98.18, 89.25]),
+      m('Gian van Veen', 'Henry Coates', [3, 0]),
+      m('Ross Smith', 'Rob Owen', [3, 1]),
     ],
   },
   {
@@ -309,37 +309,45 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'The second round is nearly done, and Tuesday afternoon cost another seed. Justin Hood, at his first World Championship, beat Danny Noppert. Daryl Gurney came back from two sets down against Mensur Suljovic, and Stephen Bunting lost just one leg against Lukas Wenig. Tonight Gian van Veen meets Henry Coates, and Gary Anderson takes on Michael Smith.',
-  nl: 'De tweede ronde is bijna klaar, en dinsdagmiddag kostte weer een geplaatste speler. Justin Hood, op zijn eerste WK, won van Danny Noppert. Daryl Gurney kwam tegen Mensur Suljovic terug van twee sets achter, en Stephen Bunting gaf tegen Lukas Wenig maar één leg weg. Vanavond speelt Gian van Veen tegen Henry Coates, en Gary Anderson tegen Michael Smith.',
-  de: 'Die zweite Runde ist fast vorbei, und der Dienstagnachmittag kostete einen weiteren gesetzten Spieler. Justin Hood, bei seiner ersten WM, schlug Danny Noppert. Daryl Gurney lag gegen Mensur Suljovic zwei Sätze zurück und siegte, und Stephen Bunting gab gegen Lukas Wenig nur ein Leg ab. Heute Abend trifft Gian van Veen auf Henry Coates, und Gary Anderson auf Michael Smith.',
+  en: 'Round two finishes today. On Tuesday night Raymond van Barneveld knocked out Dirk van Duijvenbode, and Gary Anderson beat Michael Smith on his 56th birthday without dropping a set. Gian van Veen and Ross Smith are through too. This afternoon Niko Springer plays, and tonight Wessel Nijman faces Max Hopp and Michael van Gerwen meets Keane Barry.',
+  nl: 'Vandaag wordt de tweede ronde afgesloten. Dinsdagavond schakelde Raymond van Barneveld Dirk van Duijvenbode uit, en Gary Anderson won op zijn 56e verjaardag zonder setverlies van Michael Smith. Ook Gian van Veen en Ross Smith zijn door. Vanmiddag speelt Niko Springer, en vanavond treft Wessel Nijman Max Hopp en speelt Michael van Gerwen tegen Keane Barry.',
+  de: 'Heute endet die zweite Runde. Am Dienstagabend warf Raymond van Barneveld Dirk van Duijvenbode raus, und Gary Anderson schlug Michael Smith an seinem 56. Geburtstag ohne Satzverlust. Auch Gian van Veen und Ross Smith sind weiter. Heute Nachmittag spielt Niko Springer, und heute Abend trifft Wessel Nijman auf Max Hopp und Michael van Gerwen auf Keane Barry.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Raymond van Barneveld rolled back the years against Dirk van Duijvenbode. Van Duijvenbode threw far more maximums and even missed the final double of a nine-darter, but Barney took his chances and won 3-1. After Christmas he plays Stephen Bunting.',
+    'Gary Anderson turned 56 on Tuesday and celebrated with a clean win over Michael Smith, who hardly found a double all night. Anderson now meets Justin Hood. Gian van Veen also won in straight sets against Henry Coates, though every set went to the last leg; Daryl Gurney is next for him.',
     'Justin Hood is playing his first World Championship, and he’s already in the third round. He beat Danny Noppert, who now hasn’t got past the second round four years in a row. Hood meets the winner of Gary Anderson and Michael Smith next.',
     'Daryl Gurney was two sets down against Mensur Suljovic and looked on his way out. Then he won three sets in a row and finished the match with a 104. In round three he gets Gian van Veen or Henry Coates.',
     'Callan Rydz sent Nathan Aspinall home on Monday, even though Aspinall had been in superb form two days earlier. He actually scored better this time too, but Rydz took his chances when it mattered. Rob Cross is waiting for him now.',
-    'Archie Self is 17, and he’s in the third round. He was a set behind twice against Joe Hunt and still won, in a tie-break in the final set. Only Luke Littler was younger when he got this far.',
-    'Luke Humphries didn’t drop a set against Bradley Brooks, though it could have gone differently. Brooks had nine darts to win the second set and missed them all. In round three Humphries meets Ritchie Edhouse.',
   ],
   nl: [
+    'Raymond van Barneveld liet tegen Dirk van Duijvenbode zien dat hij het nog kan. Van Duijvenbode gooide veel meer maximums en miste zelfs de laatste dubbel van een negendarter, maar Barney pakte zijn kansen en won met 3-1. Na de kerst speelt hij tegen Stephen Bunting.',
+    'Gary Anderson werd dinsdag 56 en vierde dat met een strakke zege op Michael Smith, die de hele avond nauwelijks een dubbel vond. Anderson treft nu Justin Hood. Ook Gian van Veen won zonder setverlies, van Henry Coates, al ging elke set naar de laatste leg; Daryl Gurney is zijn volgende tegenstander.',
     'Justin Hood speelt zijn eerste WK en staat nu al in de derde ronde. Hij won van Danny Noppert, die voor het vierde jaar op rij niet verder komt dan de tweede ronde. Hood treft nu de winnaar van Gary Anderson tegen Michael Smith.',
     'Daryl Gurney stond twee sets achter tegen Mensur Suljovic en leek naar huis te gaan. Daarna won hij drie sets op rij en maakte hij de wedstrijd uit met 104. In de derde ronde wacht Gian van Veen of Henry Coates.',
     'Callan Rydz stuurde Nathan Aspinall maandag naar huis, terwijl Aspinall twee dagen eerder nog in topvorm was. Ook nu scoorde hij beter, maar Rydz pakte zijn kansen op de momenten dat het telde. Rob Cross wacht hem nu op.',
-    'Archie Self is 17 en staat in de derde ronde. Tegen Joe Hunt stond hij twee keer een set achter en toch won hij, in een tiebreak in de laatste set. Alleen Luke Littler was jonger toen hij zo ver kwam.',
-    'Luke Humphries verloor geen set tegen Bradley Brooks, al had het anders kunnen lopen. Brooks kreeg negen pijlen om de tweede set te winnen en miste ze allemaal. In de derde ronde speelt Humphries tegen Ritchie Edhouse.',
   ],
   de: [
+    'Raymond van Barneveld zeigte gegen Dirk van Duijvenbode, dass er es noch kann. Van Duijvenbode warf viel mehr 180er und verpasste sogar das letzte Doppel eines Neun-Darters, aber Barney nutzte seine Chancen und gewann 3:1. Nach Weihnachten spielt er gegen Stephen Bunting.',
+    'Gary Anderson wurde am Dienstag 56 und feierte mit einem klaren Sieg gegen Michael Smith, der den ganzen Abend kaum ein Doppel traf. Anderson trifft jetzt auf Justin Hood. Auch Gian van Veen gewann ohne Satzverlust, gegen Henry Coates, obwohl jeder Satz ins letzte Leg ging; als Nächstes wartet Daryl Gurney.',
     'Justin Hood spielt seine erste WM und steht schon in der dritten Runde. Er schlug Danny Noppert, der damit zum vierten Mal in Folge in der zweiten Runde scheitert. Als Nächstes wartet der Sieger aus Gary Anderson gegen Michael Smith.',
     'Daryl Gurney lag gegen Mensur Suljovic zwei Sätze zurück und schien schon draußen. Dann gewann er drei Sätze am Stück und machte das Match mit einer 104 zu. In Runde drei wartet Gian van Veen oder Henry Coates.',
     'Callan Rydz schickte Nathan Aspinall am Montag nach Hause, dabei war Aspinall zwei Tage zuvor noch in Topform gewesen. Auch diesmal punktete er besser, aber Rydz nutzte seine Chancen, als es darauf ankam. Jetzt wartet Rob Cross auf ihn.',
-    'Archie Self ist 17 und steht in der dritten Runde. Gegen Joe Hunt lag er zweimal einen Satz zurück und gewann trotzdem, im Tiebreak des letzten Satzes. Nur Luke Littler war jünger, als er so weit kam.',
-    'Luke Humphries gab gegen Bradley Brooks keinen Satz ab, dabei hätte es auch anders laufen können. Brooks hatte neun Darts zum Gewinn des zweiten Satzes und verfehlte mit allen. In Runde drei trifft Humphries auf Ritchie Edhouse.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Darts News: Anderson and Van Barneveld give the old guard a night to savour',
+    'https://dartsnews.com/pdc/world-darts-championship-gary-anderson-and-raymond-van-barneveld-give-darts-old-guard-a-night-to-savour-as-ross-smith-and-van-veen-make-statement-ally-pally-wins',
+  ],
+  [
+    'Darts Planet TV: Anderson celebrates his birthday in style as Van Barneveld rolls back the years',
+    'https://dartsplanet.tv/2027-world-darts-championship-day-12-gary-anderson/',
+  ],
   [
     'Darts News: World Darts Championship 2026/27 draw, schedule and format',
     'https://dartsnews.com/pdc/pdc-world-darts-championship-202627-draw-schedule-field-history-format',
