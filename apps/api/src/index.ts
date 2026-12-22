@@ -6,7 +6,7 @@
  */
 import { createApp } from './app.js';
 import { syncCatalogue } from './catalogue.js';
-import { lazyDb, migrate, openDb } from './db.js';
+import { lazyDb, migrate, openDb, type Db } from './db.js';
 import { loadEnv } from './env.js';
 import { anthropicClient } from './explain.js';
 import { runDueJobs, scheduleDaily, webPusher } from './jobs.js';
@@ -23,7 +23,8 @@ const db = lazyDb(env.DATABASE_URL ? 'pg' : 'pglite', async () => {
   // put an unreleased catalogue in it.
   if (process.env.VERCEL_ENV !== 'preview') {
     await migrate(opened);
-    await syncCatalogue(opened);
+    // The first start after a release with new darts also logs how the scanned hands compare.
+    if (await syncCatalogue(opened)) await logHandStats(opened);
   }
   return opened;
 });
@@ -43,7 +44,11 @@ async function runJobs() {
     fetchStatus: async (url: string) =>
       (await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(10_000) })).status,
   });
-  for (const line of await handStats(db)) console.info(line);
+  await logHandStats(db);
+}
+
+async function logHandStats(on: Db) {
+  for (const line of await handStats(on)) console.info(line);
 }
 
 export default createApp({ db, env, mailer, explainClient, runJobs });
