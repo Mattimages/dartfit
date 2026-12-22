@@ -28,7 +28,7 @@ import { handArt, SKIN_TONES, templateHand, type MmPoint } from '../draw/art';
 import { h } from '../h';
 import { pros, variants } from '../api';
 import { num, t } from '../i18n';
-import { priceLabel } from '../money';
+import { priceBand } from '../money';
 import { photoUrl } from '../media';
 import { variantArt } from '../score';
 import { dartName } from './words';
@@ -452,7 +452,7 @@ function askPanel(who: Who) {
 function shopCards(c: Cast, onCard?: (tier: Tier) => void) {
   const cards = c.options.map((o) => {
     const src = photoUrl(o.v.modelId, 400);
-    const eur = o.v.priceUsd ? priceLabel(o.v.priceUsd, { approx: false }) : null;
+    const eur = priceBand(o.v.priceUsd);
     // The drawing stands in when the shop photo doesn't load, never a broken-image icon.
     const img = src ? h('img', { src, alt: '', decoding: 'async' }) : null;
     img?.addEventListener('error', () => img.replaceWith(variantArt(o.v, 'hs-card-art')), { once: true });

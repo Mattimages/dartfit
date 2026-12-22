@@ -1186,15 +1186,6 @@ input:focus-visible {
   display: grid;
   gap: var(--s2);
 }
-.offers .btn:has(.price) {
-  justify-content: space-between;
-}
-.price {
-  font-weight: 500;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-}
 .twin {
   background:
     var(--tex-grain), radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.07), transparent 60%),
@@ -1988,21 +1979,6 @@ code {
   font-size: clamp(1.85rem, 8.2vw, 2.6rem);
   letter-spacing: -0.045em;
 }
-.price-line {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s2);
-}
-.price-line b {
-  font-weight: 550;
-  font-size: 1.5rem;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.price-line span {
-  color: var(--ink-2);
-  font-size: 0.887rem;
-}
 
 /* ── Country & language ───────────────────────────────────────────── */
 .region {
@@ -2033,9 +2009,13 @@ code {
   place-items: center;
 }
 .media > .media-model,
-.media > .media-photo {
+.media > .media-photo,
+.media-link > .media-photo {
   grid-area: 1 / 1;
   width: 100%;
+}
+.media-link {
+  display: contents;
 }
 .media-photo {
   /* Out of the flow: the box takes its size from the drawing or, in photo view, its aspect ratio. */
@@ -2056,7 +2036,8 @@ code {
   visibility: hidden;
   height: 0;
 }
-.media.has-photo[data-view='photo'] > .media-photo {
+.media.has-photo[data-view='photo'] > .media-photo,
+.media.has-photo[data-view='photo'] > .media-link > .media-photo {
   visibility: visible;
 }
 /* Room for the switch, so it never sits on the flight or the photo. */
@@ -2070,13 +2051,15 @@ code {
   width: 100%;
   max-height: max(15rem, 42svh);
 }
-.media.has-photo[data-view='photo']:has(> .view-toggle) > .media-photo {
+.media.has-photo[data-view='photo']:has(> .view-toggle) > .media-photo,
+.media.has-photo[data-view='photo']:has(> .view-toggle) > .media-link > .media-photo {
   inset: 0;
   width: 100%;
   height: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .media.has-photo[data-view='photo'] > .media-photo.ph-in {
+  .media.has-photo[data-view='photo'] > .media-photo.ph-in,
+  .media.has-photo[data-view='photo'] > .media-link > .media-photo.ph-in {
     animation: photo-in 0.5s var(--ease) both;
   }
 }
@@ -4307,6 +4290,10 @@ a.card {
 .bw.bc {
   background: radial-gradient(60% 50% at 50% 45%, rgb(10 18 31 / 0.9), rgb(10 18 31 / 0.98));
 }
+/* Back from the shop, still thinking: one line under the button. */
+.basket-tip:empty {
+  display: none;
+}
 /* A buy button on every card in the darts list. */
 .buy-small {
   width: 100%;
@@ -5240,7 +5227,8 @@ button.hs-card {
   background: var(--stage-2);
   opacity: 0.7;
 }
-.media.ph-wait[data-view='photo'] > .media-photo {
+.media.ph-wait[data-view='photo'] > .media-photo,
+.media.ph-wait[data-view='photo'] > .media-link > .media-photo {
   visibility: hidden;
 }
 @keyframes photo-in {

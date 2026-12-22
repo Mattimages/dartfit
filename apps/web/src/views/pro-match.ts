@@ -7,7 +7,7 @@ import { scoreVariant, type Fit, type Pro, type Variant } from '@dartfit/engine'
 import { h } from '../h';
 import { getLang, t } from '../i18n';
 import { go } from '../router';
-import { pros, shopFor, variants } from '../api';
+import { pros, shopFor, shopLabel, variants } from '../api';
 import { loadFit } from './load-fit';
 import { matchPct } from '../score';
 import { dartMedia } from '../media';
@@ -95,7 +95,7 @@ export async function proMatchView(root: HTMLElement, params: Record<string, str
           ? h(
               'a',
               { class: 'btn block', href: shop.url, target: '_blank', rel: 'noopener sponsored' },
-              t('r.search', { shop: shop.name }),
+              shopLabel(shop),
             )
           : null,
       ),

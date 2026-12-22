@@ -4,9 +4,9 @@
  */
 import {
   fit as runFit,
-  priceTiers,
   proTwin,
   recommend,
+  shopTiers,
   tierBoundsUsd,
   type PriceTier,
   type ScoredVariant,
@@ -18,10 +18,11 @@ import {
   type Recommendation,
   type Variant,
 } from '@dartfit/engine';
+import { pageOf, pageUrl, searchUrl, shopLinks } from '@dartfit/catalogue/shops';
 import { catalogue } from 'virtual:dartfit-catalogue';
 import { apiLang, getCountry, hasChosenCountry } from './region';
 import { setServablePhotos } from './media';
-import type { Lang } from './i18n';
+import { t, type Lang } from './i18n';
 
 export const DEMO = import.meta.env.MODE === 'demo';
 
@@ -50,17 +51,18 @@ export interface FitResult {
   demo?: boolean;
 }
 
-/** Best fit per price class, preferring darts with a real photo; the drawing is the fallback. */
-function photoTiers(f: ReturnType<typeof runFit>) {
-  const withPhoto = catalogue.variants.filter((v) => catalogue.photos[v.modelId]);
-  const pref = priceTiers(f, withPhoto, tierBoundsUsd());
-  const any = priceTiers(f, catalogue.variants, tierBoundsUsd());
-  return {
-    budget: pref.budget ?? any.budget,
-    standard: pref.standard ?? any.standard,
-    premium: pref.premium ?? any.premium,
-  };
-}
+const linksFor = (v: Variant) =>
+  shopLinks(v, getCountry(), catalogue.shops, catalogue.pages, catalogue.pageFallback);
+
+/** Best fit per price class: with a real photo, and one the shop really has when it fits as well. */
+const tiersOf = (f: ReturnType<typeof runFit>) =>
+  shopTiers(
+    f,
+    catalogue.variants,
+    tierBoundsUsd(),
+    (v) => !!catalogue.photos[v.modelId],
+    (v) => linksFor(v)[0]?.kind === 'product',
+  );
 
 export const variants = (): Variant[] => catalogue.variants;
 export const pros = () => catalogue.pros;
@@ -88,35 +90,48 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
 // ── Demo: the engine in the browser ────────────────────────────────────
 const LOCAL_KEY = 'df_local_result';
 
-/** Demo: the affiliate shops for the chosen country (specialists first, at most three). */
+/** Demo: the affiliate shops for the chosen country, straight to the shop (no tag). */
 function demoOffers(v: Variant): Offer[] {
-  const q = encodeURIComponent(`${v.brand} ${v.model} ${v.weightG}g`);
-  const cty = getCountry();
-  return catalogue.shops
-    .filter((s) => s.countries.includes(cty))
-    .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9))
+  return linksFor(v)
     .slice(0, 3)
-    .map((s) => ({
-      id: `search:${s.id}:${v.id}`,
-      retailer: s.id,
-      retailerName: s.name,
-      kind: 'search' as const,
-      country: cty,
-      price: null,
-      currency: null,
-      goUrl: s.searchTemplate.replace('{q}', q),
-    }));
+    .map(({ shop, kind, id }) => {
+      const asin = kind === 'product' ? pageOf(catalogue.pages, v, shop.store) : null;
+      return {
+        id,
+        retailer: shop.id,
+        retailerName: shop.name,
+        kind,
+        country: getCountry(),
+        price: null,
+        currency: null,
+        goUrl: asin ? pageUrl(shop, asin) : searchUrl(shop, v),
+      };
+    });
 }
 
 /**
  * The first shop for this country: link and name, for a buy button. On the live site the link goes
  * via /go (logged and tagged).
  */
-export function shopFor(v: Variant): { url: string; name: string } | null {
+export function shopFor(v: Variant): { url: string; name: string; kind: Offer['kind'] } | null {
   const first = demoOffers(v)[0];
   if (!first) return null;
-  return { url: DEMO ? first.goUrl : `/go/${encodeURIComponent(first.id)}`, name: first.retailerName };
+  const url = DEMO ? first.goUrl : `/go/${encodeURIComponent(first.id)}`;
+  return { url, name: first.retailerName, kind: first.kind };
 }
+
+/** The dart the film ends on, the result opens with and people share: the best of the three price classes. */
+export function bestDart(r: FitResult) {
+  const tiers = Object.values(r.tiers ?? {}).flatMap((s) => s ?? []);
+  return tiers.sort((a, b) => a.cost - b.cost)[0] ?? r.recommendation.picks[0];
+}
+
+/** What a shop button says: straight to the dart, or to a search for it. */
+export const shopLabel = (o: { name: string; kind: Offer['kind'] }) =>
+  t(o.kind === 'product' ? 'r.buy' : 'r.search', { shop: o.name });
+/** The same on a small card, where there's no room for the shop's name. */
+export const shopLabelShort = (o: { name: string; kind: Offer['kind'] }) =>
+  o.kind === 'product' ? t('r.buy.short') : shopLabel(o);
 
 function resolveCurrent(answers: Answers): Answers {
   const cur = answers.current;
@@ -153,7 +168,7 @@ export function previewFit(m: Measurements | undefined, answers: Answers): FitRe
     fit: f,
     recommendation: { ...rec, picks: rec.picks.map((p) => ({ ...p, offers: localOffers(p.variant) })) },
     tiers: Object.fromEntries(
-      Object.entries(photoTiers(f)).map(([k, s]) => [k, s ? { ...s, offers: localOffers(s.variant) } : null]),
+      Object.entries(tiersOf(f)).map(([k, s]) => [k, s ? { ...s, offers: localOffers(s.variant) } : null]),
     ) as FitResult['tiers'],
     proTwin: proTwin(f, catalogue.pros, catalogue.variants),
     country: getCountry(),

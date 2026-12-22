@@ -12,11 +12,11 @@ import { h } from '../h';
 import { num, t } from '../i18n';
 import { go } from '../router';
 import { session, update } from '../store';
-import { pros, shopFor, variants, type FitResult } from '../api';
+import { bestDart, pros, shopFor, shopLabel, variants, type FitResult } from '../api';
 import { matchPct } from '../score';
 import { dartMedia, photoUrl } from '../media';
 import { dartName } from './words';
-import { priceLabel } from '../money';
+import { priceBand } from '../money';
 import { idealDartPaths } from './hero-scan';
 import { doors, giftPicture } from '../draw/doors';
 import { monogram, proArtUrl } from '../draw/pro-art';
@@ -403,7 +403,7 @@ async function resultCard(o: {
     g.fill();
     g.fillStyle = '#ffffff';
     g.fillText(label, tx + 16, ry + 29);
-    const eur = x.v.priceUsd ? priceLabel(x.v.priceUsd, { approx: false }) : null;
+    const eur = priceBand(x.v.priceUsd);
     g.fillStyle = '#5b6b82';
     g.font = font(500, 32);
     g.fillText(`${num(x.v.weightG)} g${eur ? ` · ${eur}` : ''}`, tx + lw + 14, ry + 30);
@@ -445,7 +445,7 @@ type ShareInput = {
 
 /** What a fit result shares: the best dart, its %, the pro and the price classes. */
 export function resultShare(r: FitResult): ShareInput | null {
-  const best = r.recommendation.picks[0];
+  const best = bestDart(r);
   if (!best) return null;
   const all = (['budget', 'standard', 'premium'] as const).flatMap((tier) => {
     const sv = r.tiers?.[tier];
@@ -566,7 +566,7 @@ export function sharedView(root: HTMLElement, _p: Record<string, string>, q: URL
           ? h(
               'a',
               { class: 'btn block', href: shop.url, target: '_blank', rel: 'noopener sponsored' },
-              t('r.search', { shop: shop.name }),
+              shopLabel(shop),
             )
           : null,
       ),

@@ -24,7 +24,7 @@ export const SITES: Site[] = [nl, en, de].map((s) => ({
 }));
 export const LANGS: Lang[] = ['nl', 'en', 'de'];
 /** Shown on every page and used as dateModified; bump when the guides change. */
-export const UPDATED = '2026-12-22';
+export const UPDATED = '2026-12-23';
 /** When a page first went online (structured data); the guides and pro pages started together. */
 export const FIRST_PUBLISHED = '2026-11-13';
 const PUBLISHED: Partial<Record<Page['key'], string>> = {
@@ -753,7 +753,7 @@ ${cat.pros
 - Catalogue: ${f('{darts}', 'en')} steel-tip darts, ${f('{models}', 'en')} models, ${f('{brands}', 'en')} brands; median weight ${f('{medW}', 'en')} g; ${f('{share2224}', 'en')} weigh 22–24 g.
 - Method: hand landmarks on the phone; height sets the size of the hand, and a bank card (85.6 × 53.98 mm) laid alongside makes it exact; estimates with uncertainty, a barrel physics model (tungsten density, ASTM B777) and a match score per dart.
 - Privacy: no image leaves the device; only measurements in millimetres are used.
-- Shop links may earn a commission; it never changes the ranking.
+- Shop links may earn a commission. Darts are ranked by fit; of two that fit almost equally well, the one the shop sells is shown.
 `;
 }
 
@@ -862,10 +862,11 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 .table{overflow-x:auto;margin:0 0 1rem}table{border-collapse:collapse;width:100%;font-size:.95rem}
 th,td{text-align:left;padding:.65rem .5rem .65rem 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-weight:500;color:var(--ink-2);font-size:.88rem}tbody th{font-weight:550}
 .checkout td,.checkout th{padding-block:.45rem;font-variant-numeric:tabular-nums}
-.plain{list-style:none;padding:0}.plain li{margin:0;padding:.7rem 0;border-bottom:1px solid var(--line);max-width:none}.plain b{display:block;font-weight:600;letter-spacing:-.015em}.plain span,.plain small{display:block;color:var(--ink-2)}.plain small{font-size:.85rem}.plain a{display:inline-block;padding:.15rem 0;font-size:.95rem}.wc-todo a,.wc-day a,.wc-seeds a{display:inline-block;padding:.1rem 0}
+.plain{list-style:none;padding:0}.plain li{margin:0;padding:.7rem 0;border-bottom:1px solid var(--line);max-width:none}.plain b{display:block;font-weight:600;letter-spacing:-.015em}.plain span,.plain small{display:block;color:var(--ink-2)}.plain small{font-size:.85rem}.plain a{display:inline-block;margin-right:1.1rem;padding:.15rem 0;font-size:.95rem}.wc-todo a,.wc-day a,.wc-seeds a{display:inline-block;padding:.1rem 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.plain span.sr{display:inline}.dart-buy{margin:1.5rem 0 2rem;padding:1.1rem 1.2rem 1.2rem;border-radius:20px;background:#fff;border:1px solid var(--line)}.dart-buy p{margin:.2rem 0 .9rem;font-size:1.1rem}.dart-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:16rem;object-fit:contain}
 .links{list-style:none;padding:0}.links li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.links a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}.links a:hover{color:var(--cta)}
 .related{margin-top:2.5rem}.related ul:not(.pros){list-style:none;padding:0}.related ul:not(.pros) li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.related ul:not(.pros) a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}
-.pro-photo{margin:0 0 1.2rem;max-width:20rem;position:relative;border-radius:16px;overflow:hidden;background:#1d3762}.pro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}.pro-photo figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .45rem;background:linear-gradient(to top,rgb(10 18 31/.82),rgb(10 18 31/0));color:rgb(255 255 255/.88);font-size:.72rem;text-align:right}.pro-photo figcaption a{color:inherit}
+.pro-photo{margin:0 0 1.2rem;max-width:26rem;position:relative;border-radius:16px;overflow:hidden;background:#1d3762}.pro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 5%}.pro-photo figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .45rem;background:linear-gradient(to top,rgb(10 18 31/.82),rgb(10 18 31/0));color:rgb(255 255 255/.88);font-size:.72rem;text-align:right}.pro-photo figcaption a{color:inherit}
 .pros{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:0 1.5rem}.pros li{margin:0;border-bottom:1px solid var(--line)}.pros a{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.5rem 0;color:var(--ink);text-decoration:none;font-weight:550}.pros img{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#1d3762}.pro-name small{display:block;color:var(--ink-2);font-weight:450;font-size:.88rem}
 .brand-darts summary{font-size:1.2rem;letter-spacing:-.02em;font-weight:600}
 .wc-next{margin:0 0 1rem;padding:1.1rem 1.2rem .9rem;border-radius:16px;background:var(--stage)}.wc-when{margin:.3rem 0 .4rem;font-weight:600}.wc-todo{list-style:none;padding:0}.wc-todo li{margin:.4rem 0}

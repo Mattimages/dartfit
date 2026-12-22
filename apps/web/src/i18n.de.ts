@@ -150,7 +150,6 @@ export const de: Partial<Record<Key, string>> = {
   'r.tier.standard': 'Ligaabend',
   'r.tier.premium': 'Profi-Edition',
   'r.tier.none': 'kein Match',
-  'r.guide': 'Richtpreis',
   'hs.tap': 'Tipp hier und miss deine eigene Hand',
   'hs.aria':
     'Animation: Eine Hand wird vermessen, der ideale Dart entsteht und drei Darts werden darübergelegt.',
@@ -211,8 +210,11 @@ export const de: Partial<Record<Key, string>> = {
   'r.role.alternative': 'Auch gut',
   'r.role.value': 'Preis-Leistungs-Tipp',
   'r.role.branch_out': 'Mal etwas anderes',
-  'r.buy': 'Bei {shop} ansehen',
+  'r.buy': 'Preis bei {shop} ansehen',
+  'r.buy.short': 'Preis ansehen',
   'r.search': 'Bei {shop} suchen',
+  'r.basket':
+    'Du überlegst noch? Leg sie in den Warenkorb, dann musst du sie später nicht noch einmal suchen.',
   'r.twin': 'Du wirfst wie',
   'pp.photo': 'Foto:',
   'pp.cropped': '(zugeschnitten)',
@@ -264,7 +266,7 @@ export const de: Partial<Record<Key, string>> = {
   'footer.popular': 'Lesenswert',
   'a11y.skip': 'Zum Inhalt',
   'footer.disclosure':
-    'Wenn du über einen Link auf dieser Seite kaufst, bekommen wir manchmal eine kleine Provision. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Welche Darts du siehst, ändert sich dadurch nicht.',
+    'Wenn du über einen Link auf dieser Seite kaufst, bekommen wir manchmal eine kleine Provision. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Passen zwei Darts fast gleich gut, zeigen wir dir den, den es dort wirklich zu kaufen gibt.',
   'footer.privacy': 'Datenschutz',
   'footer.method': 'So funktioniert es',
   'error.generic': 'Das lag an uns. Versuch es noch einmal, dann klappt es meistens.',

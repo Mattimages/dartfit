@@ -8,6 +8,7 @@ import { PRO_COPY } from './pros';
 import { FIRST_PUBLISHED, LABELS, LANGS, UPDATED, app, chrome, cta, esc, fold, head, org, pathOf, siteOf, website } from './render';
 import type { PageKey } from './types';
 import type { EngineFacts } from './samples';
+import { priceBand, shopBox, shopLink } from './shop';
 
 export interface VariantRowLite {
   id: string;
@@ -46,10 +47,12 @@ export interface CatalogueRows {
   pros: ProRowLite[];
   /** Pro photos (pro-photos.json), served from /pros/. */
   photos: Record<string, ProPhotoLite>;
+  /** Models we have a product photo of (photos.csv), served from /img/. */
+  dartPhotos: Set<string>;
 }
 
 /** Steel-tip rows from variants.csv (no quoted fields in it). */
-export function catalogueRows(variantsCsv: string, prosJson: string, photosJson = '{}'): CatalogueRows {
+export function catalogueRows(variantsCsv: string, prosJson: string, photosJson = '{}', dartPhotosCsv = ''): CatalogueRows {
   const [headLine, ...rows] = variantsCsv.trim().split(/\r?\n/);
   const cols = headLine!.split(',');
   const variants = rows
@@ -75,7 +78,8 @@ export function catalogueRows(variantsCsv: string, prosJson: string, photosJson 
     .map(({ tip: _tip, ...v }) => v);
   const ids = new Set(variants.map((v) => v.id));
   const pros = (JSON.parse(prosJson) as ProRowLite[]).filter((p) => ids.has(p.variantId));
-  return { variants, pros, photos: JSON.parse(photosJson) as Record<string, ProPhotoLite> };
+  const dartPhotos = new Set(dartPhotosCsv.split(/\r?\n/).slice(1).map((l) => l.split(',')[0]!));
+  return { variants, pros, photos: JSON.parse(photosJson) as Record<string, ProPhotoLite>, dartPhotos };
 }
 
 const PHOTO_WORD = { nl: ['Foto', 'bijgesneden'], en: ['Photo', 'cropped'], de: ['Foto', 'zugeschnitten'] };
@@ -208,9 +212,10 @@ export function renderProPage(
   ];
   const sim = similar(v, cat.variants);
   const simLine = (x: VariantRowLite) => {
-    const pr = facts?.prices[x.id];
-    const about = pr ? tpl(c.about, { w: num(lang, x.weight), p: `€${pr.eur}` }) : `${num(lang, x.weight)} g`;
-    return `<li><b>${esc(`${x.brand} ${x.model}`)}</b><span>${esc(about)}</span></li>`;
+    const p = priceBand(lang, x.id, facts);
+    const about = p ? tpl(c.about, { w: num(lang, x.weight), p }) : `${num(lang, x.weight)} g`;
+    const name = `${x.brand} ${x.model}`;
+    return `<li><b>${esc(name)}</b><span>${esc(about)}</span>${shopLink(lang, x.id, name)}</li>`;
   };
   // The next six on the list, so every pro's page is linked from others without naming all of them.
   const at = cat.pros.findIndex((p) => p.id === pro.id);
@@ -227,6 +232,7 @@ export function renderProPage(
   const inner = `<article>
 <h1>${esc(f(c.h1))}</h1>
 ${figure}${opening}
+${shopBox(lang, v, cat.dartPhotos.has(v.modelId))}
 <h2 id="fit">${esc(c.fitH2)}</h2>
 ${suits}
 ${cta(site, f(c.cta))}

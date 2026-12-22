@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { physicsOutliers, type Pro, type Variant } from '@dartfit/engine';
+import { physicsOutliers, USD_PER_EUR, type Pro, type Variant } from '@dartfit/engine';
+import type { ShopPages } from './shops.js';
+
+export * from './shops.js';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', 'data');
 
@@ -55,6 +58,8 @@ export const Retailer = z.object({
   /** How the outbound link is tagged: bol partner link, Amazon tag, eBay Partner Network, or a network deeplink template. */
   affiliateType: z.enum(['bol', 'amazon', 'ebay', 'deeplink', 'affid']).nullable().optional(),
   ebayRotation: z.string().optional(),
+  /** The store's name in amazon.csv. */
+  store: z.enum(['nl', 'de', 'uk', 'com']).optional(),
   /** Lower shows first: darts specialists, then big marketplaces. */
   priority: z.number().optional(),
   note: z.string().optional(),
@@ -80,6 +85,44 @@ export const PhotoRow = z.object({
   cleared: z.enum(['yes', 'no']),
   verified_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** A product page on Amazon, found through a web search; the title is what told us it is this dart. */
+export const AmazonRow = z.object({
+  model_id: z.string().regex(/^[a-z0-9-]+$/),
+  store: z.enum(['nl', 'de', 'uk', 'com']),
+  asin: z.string().regex(/^B0[0-9A-Z]{8}$/),
+  weights: z.string().regex(/^(\d+(\.\d)?( \d+(\.\d)?)*)?$/),
+  title: z.string().min(5),
+  seen_at: day,
+});
+
+/** What a dart costs in a European shop: only for its price class, never shown as a price. */
+export const EuPriceRow = z.object({
+  model_id: z.string().regex(/^[a-z0-9-]+$/),
+  eur: num(5, 1000),
+  shop_price: z.string().min(2),
+  shop: z.string().min(4),
+  url: z.string().url().startsWith('https://'),
+  seen_at: day,
+});
+
+/** Rows of a per-model file: valid, and of a model we have. */
+function perModel<S extends z.ZodType<{ model_id: string }>>(csv: string, row: S, models: Set<string>) {
+  const issues: CatalogueIssue[] = [];
+  const rows = parseCsv(csv).flatMap((raw, i) => {
+    const r = row.safeParse(raw);
+    const bad = !r.success
+      ? r.error.issues.map((x) => `${x.path.join('.')}: ${x.message}`).join('; ')
+      : models.has(r.data.model_id)
+        ? null
+        : 'unknown model';
+    if (bad) issues.push({ row: i + 2, id: raw.model_id, message: bad });
+    return r.success && !bad ? [r.data] : [];
+  });
+  return { rows, issues };
+}
 
 export interface Photo {
   modelId: string;
@@ -220,6 +263,10 @@ let cache: {
   photos: Photo[];
   /** Affiliate types that get buy buttons (null: every affiliate shop). */
   buyButtons: string[] | null;
+  /** Amazon product pages per model (amazon.csv). */
+  pages: ShopPages;
+  /** Stores to look in when a country's own store has no page for a dart. */
+  pageFallback: Record<string, string[]>;
 } | null = null;
 
 /** Load and validate the bundled catalogue. Throws when any row is invalid. */
@@ -232,17 +279,44 @@ export function loadCatalogue() {
   /** Affiliate types that get buy buttons; the other shops stay configured but unlinked. */
   const buyButtons = z.array(z.string()).optional().parse(retailerFile.buyButtons) ?? null;
   const photoRes = validatePhotos(parseCsv(readFileSync(join(DATA, 'photos.csv'), 'utf8')), variants);
-  const all = [...issues, ...prosRes.issues, ...photoRes.issues];
+  const pageFallback =
+    z.record(z.string(), z.array(z.string())).optional().parse(retailerFile.pageFallback) ?? {};
+  const models = new Set(variants.map((v) => v.modelId));
+  const amazon = perModel(readFileSync(join(DATA, 'amazon.csv'), 'utf8'), AmazonRow, models);
+  const eu = perModel(readFileSync(join(DATA, 'prices-eu.csv'), 'utf8'), EuPriceRow, models);
+  const pages: ShopPages = {};
+  for (const r of amazon.rows)
+    (pages[r.model_id] ??= []).push({
+      store: r.store,
+      asin: r.asin,
+      weights: r.weights ? r.weights.split(' ').map(Number) : [],
+    });
+  const all = [...issues, ...prosRes.issues, ...photoRes.issues, ...amazon.issues, ...eu.issues];
   if (all.length)
     throw new Error(
       `catalogue invalid:\n${all.map((i) => `  row ${i.row} ${i.id ?? ''}: ${i.message}`).join('\n')}`,
     );
   // Flag listings the barrel physics model cannot reconcile (kept browsable, not recommended).
   const flagged = new Map(physicsOutliers(variants).map((o) => [o.id, o]));
+  // The specs come from a US shop, and so did its prices. What the dart costs over here decides its class.
+  const eur = new Map(eu.rows.map((r) => [r.model_id, r.eur]));
   const checked = variants.map((v) => {
     const o = flagged.get(v.id);
-    return o ? { ...v, specCheck: { listedG: o.listedG, modelG: o.modelG } } : v;
+    const e = eur.get(v.modelId);
+    return {
+      ...v,
+      ...(e === undefined ? {} : { priceUsd: Math.round(e * USD_PER_EUR * 100) / 100 }),
+      ...(o ? { specCheck: { listedG: o.listedG, modelG: o.modelG } } : {}),
+    };
   });
-  cache = { variants: checked, pros: prosRes.pros, retailers, photos: photoRes.photos, buyButtons };
+  cache = {
+    variants: checked,
+    pros: prosRes.pros,
+    retailers,
+    photos: photoRes.photos,
+    buyButtons,
+    pages,
+    pageFallback,
+  };
   return cache;
 }

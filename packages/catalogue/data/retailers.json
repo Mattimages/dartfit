@@ -1,9 +1,13 @@
 {
   "_note": "Shops per country. Only retailers with an affiliate programme are ever linked (affiliateEnv); in production the env var must be set. Lower priority shows first. Every template and rotation ID must be checked in the network dashboard before launch.",
-  "buyButtons": [
-    "amazon"
-  ],
+  "buyButtons": ["amazon"],
   "_buyButtonsNote": "Which affiliate types get buy buttons (owner's decision 24 Oct: Amazon only). The other shops stay configured; add their type here to show them again.",
+  "pageFallback": {
+    "NL": ["amazon_de"],
+    "BE": ["amazon_de"],
+    "IE": ["amazon_de"]
+  },
+  "_pageFallbackNote": "When a country's own Amazon store has no product page for a dart (amazon.csv), the one here that does goes first: amazon.de ships there.",
   "countries": [
     "AT",
     "BE",
@@ -41,9 +45,7 @@
     {
       "id": "azdarts",
       "name": "A-Z Darts",
-      "countries": [
-        "*"
-      ],
+      "countries": ["*"],
       "kind": "product",
       "currency": "USD",
       "affiliateEnv": null,
@@ -94,9 +96,7 @@
     {
       "id": "dartscorner_uk",
       "name": "Darts Corner",
-      "countries": [
-        "GB"
-      ],
+      "countries": ["GB"],
       "kind": "search",
       "searchTemplate": "https://www.dartscorner.co.uk/search?q={q}",
       "affiliateEnv": "DARTSCORNER_UK_DEEPLINK",
@@ -107,10 +107,7 @@
     {
       "id": "dartsturm",
       "name": "Dartsturm",
-      "countries": [
-        "DE",
-        "AT"
-      ],
+      "countries": ["DE", "AT"],
       "kind": "search",
       "searchTemplate": "https://www.dartsturm.de/search?search={q}",
       "affiliateEnv": "DARTSTURM_DEEPLINK",
@@ -121,10 +118,7 @@
     {
       "id": "bol",
       "name": "bol.com",
-      "countries": [
-        "NL",
-        "BE"
-      ],
+      "countries": ["NL", "BE"],
       "kind": "search",
       "searchTemplate": "https://www.bol.com/nl/nl/s/?searchtext={q}",
       "affiliateEnv": "BOL_PARTNER_SITE_ID",
@@ -135,10 +129,8 @@
     {
       "id": "amazon_uk",
       "name": "Amazon.co.uk",
-      "countries": [
-        "GB",
-        "IE"
-      ],
+      "store": "uk",
+      "countries": ["GB", "IE"],
       "kind": "search",
       "searchTemplate": "https://www.amazon.co.uk/s?k={q}",
       "affiliateEnv": "AMAZON_TAG_UK",
@@ -149,6 +141,7 @@
     {
       "id": "amazon_de",
       "name": "Amazon.de",
+      "store": "de",
       "countries": [
         "DE",
         "AT",
@@ -220,10 +213,8 @@
     {
       "id": "amazon_nl",
       "name": "Amazon.nl",
-      "countries": [
-        "NL",
-        "BE"
-      ],
+      "store": "nl",
+      "countries": ["NL", "BE"],
       "kind": "search",
       "searchTemplate": "https://www.amazon.nl/s?k={q}",
       "affiliateEnv": "AMAZON_TAG_NL",
@@ -267,9 +258,7 @@
     {
       "id": "ebay_uk",
       "name": "eBay.co.uk",
-      "countries": [
-        "GB"
-      ],
+      "countries": ["GB"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.co.uk/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -281,9 +270,7 @@
     {
       "id": "ebay_de",
       "name": "eBay.de",
-      "countries": [
-        "DE"
-      ],
+      "countries": ["DE"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.de/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -295,9 +282,7 @@
     {
       "id": "ebay_at",
       "name": "eBay.at",
-      "countries": [
-        "AT"
-      ],
+      "countries": ["AT"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.at/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -309,9 +294,7 @@
     {
       "id": "ebay_ch",
       "name": "eBay.ch",
-      "countries": [
-        "CH"
-      ],
+      "countries": ["CH"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.ch/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -323,9 +306,7 @@
     {
       "id": "ebay_fr",
       "name": "eBay.fr",
-      "countries": [
-        "FR"
-      ],
+      "countries": ["FR"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.fr/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -337,9 +318,7 @@
     {
       "id": "ebay_it",
       "name": "eBay.it",
-      "countries": [
-        "IT"
-      ],
+      "countries": ["IT"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.it/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -351,9 +330,7 @@
     {
       "id": "ebay_es",
       "name": "eBay.es",
-      "countries": [
-        "ES"
-      ],
+      "countries": ["ES"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.es/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -365,9 +342,7 @@
     {
       "id": "ebay_nl",
       "name": "eBay.nl",
-      "countries": [
-        "NL"
-      ],
+      "countries": ["NL"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.nl/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -379,9 +354,7 @@
     {
       "id": "ebay_be",
       "name": "eBay.be",
-      "countries": [
-        "BE"
-      ],
+      "countries": ["BE"],
       "kind": "search",
       "searchTemplate": "https://www.benl.ebay.be/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -393,9 +366,7 @@
     {
       "id": "ebay_ie",
       "name": "eBay.ie",
-      "countries": [
-        "IE"
-      ],
+      "countries": ["IE"],
       "kind": "search",
       "searchTemplate": "https://www.ebay.ie/sch/i.html?_nkw={q}",
       "affiliateEnv": "EBAY_CAMPAIGN_ID",
@@ -407,9 +378,7 @@
     {
       "id": "darting_us",
       "name": "Darting.com",
-      "countries": [
-        "US"
-      ],
+      "countries": ["US"],
       "kind": "search",
       "searchTemplate": "https://www.darting.com/",
       "affiliateEnv": "DARTING_AFF_ID",
@@ -420,9 +389,8 @@
     {
       "id": "amazon_us",
       "name": "Amazon.com",
-      "countries": [
-        "US"
-      ],
+      "store": "com",
+      "countries": ["US"],
       "kind": "search",
       "searchTemplate": "https://www.amazon.com/s?k={q}",
       "affiliateEnv": "AMAZON_TAG_US",

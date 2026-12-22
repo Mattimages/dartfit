@@ -17,6 +17,7 @@
     "baseUrl": ".",
     "paths": {
       "@dartfit/engine": ["packages/engine/src/index.ts"],
+      "@dartfit/catalogue/shops": ["packages/catalogue/src/shops.ts"],
       "@dartfit/catalogue": ["packages/catalogue/src/index.ts"]
     }
   },

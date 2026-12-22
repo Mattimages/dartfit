@@ -1,6 +1,5 @@
 import {
   silhouetteOverlap,
-  tierBoundsUsd,
   variantBarrel,
   type Fit,
   type Pick as RecPick,
@@ -11,11 +10,11 @@ import { h } from '../h';
 import { getLang, num, t, type Key } from '../i18n';
 import { HOW_LINK } from '../guide-links';
 import { session } from '../store';
-import { createFit, DEMO, type FitResult, type Offer } from '../api';
+import { bestDart, createFit, DEMO, shopLabel, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
 import { dartDrawing } from '../draw/dart';
 import { dartName } from './words';
-import { priceLabel } from '../money';
+import { bandLabel, classOf, priceBand } from '../money';
 import { matchPct } from '../score';
 import { dartMedia } from '../media';
 import { alertSignup } from './alert-signup';
@@ -27,19 +26,12 @@ import { resultShare, shareBox } from './share';
 const k = (s: string) => s as Key;
 type FullPick = RecPick & { offers: Offer[] };
 
-const priceText = (usd: number) => priceLabel(usd);
-
 function offerLink(o: Offer, fitId: string | null, primary: boolean): HTMLElement {
   const href = DEMO || !fitId ? o.goUrl : `${o.goUrl}?fit=${encodeURIComponent(fitId)}`;
   return h(
     'a',
     { class: primary ? 'btn' : 'btn ghost', href, target: '_blank', rel: 'noopener sponsored' },
-    h(
-      'span',
-      null,
-      o.kind === 'search' ? t('r.search', { shop: o.retailerName }) : t('r.buy', { shop: o.retailerName }),
-    ),
-    o.price !== null && o.currency === 'USD' ? h('span', { class: 'price' }, priceText(o.price)) : null,
+    h('span', null, shopLabel({ name: o.retailerName, kind: o.kind })),
     // A chevron that opens into an arrow on hover: "this takes you to the shop".
     h('i', { class: 'go-arrow', 'aria-hidden': 'true' }),
   );
@@ -67,8 +59,8 @@ function altCard(r: FitResult, p: FullPick): HTMLElement {
       h(
         'span',
         { class: 'small' },
-        p.role === 'alternative' && tierOf(v.priceUsd)
-          ? t(k(`r.tier.${tierOf(v.priceUsd)}`))
+        p.role === 'alternative' && classOf(v.priceUsd)
+          ? t(k(`r.tier.${classOf(v.priceUsd)}`))
           : t(k(`r.role.${p.role}`)),
       ),
       h('b', { class: `q-${p.quality}` }, `${matchPct(p.cost)}%`),
@@ -79,21 +71,30 @@ function altCard(r: FitResult, p: FullPick): HTMLElement {
       'p',
       { class: 'specline' },
       h('span', null, `${num(v.weightG)} g`),
-      v.priceUsd ? h('span', { class: 'eur' }, priceText(v.priceUsd)) : null,
+      v.priceUsd ? h('span', { class: 'eur' }, priceBand(v.priceUsd)) : null,
     ),
     o ? offerLink(o, r.id, false) : null,
   );
 }
 
+/**
+ * Back from the shop without having decided: put it in the basket. That saves the player a second
+ * search, and Amazon counts a basket for weeks where a visit counts for a day.
+ */
+function basketTip(buttons: HTMLElement[]): HTMLElement {
+  const tip = h('p', { class: 'small basket-tip', role: 'status' });
+  const back = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', back);
+    if (tip.isConnected) tip.textContent = t('r.basket');
+  };
+  for (const b of buttons)
+    b.addEventListener('click', () => document.addEventListener('visibilitychange', back), { once: true });
+  return tip;
+}
+
 type TierKey = 'budget' | 'standard' | 'premium';
 const TIERS: TierKey[] = ['budget', 'standard', 'premium'];
-
-/** Which price class a price falls in (same bounds as the engine). */
-function tierOf(usd: number | null): TierKey | null {
-  if (usd === null) return null;
-  const b = tierBoundsUsd();
-  return usd <= b.budgetMaxUsd ? 'budget' : usd <= b.standardMaxUsd ? 'standard' : 'premium';
-}
 
 /**
  * "Model match": this dart's outline drawn over the player's mathematically ideal barrel, with how
@@ -116,10 +117,16 @@ function matchView(f: Fit, v: Variant): HTMLElement {
   );
 }
 
-/** The price classes for the share picture: the one holding your best match first, then by match. */
 /** The big product view: photo or model match, with the switch. */
-const productMedia = (f: Fit, v: Variant) =>
-  dartMedia(v, { width: 800, toggle: true, model: matchView(f, v), modelLabel: t('media.match') });
+const productMedia = (f: Fit, v: Variant, offer?: HTMLElement) =>
+  dartMedia(v, {
+    width: 800,
+    toggle: true,
+    model: matchView(f, v),
+    modelLabel: t('media.match'),
+    // People tap the picture of a thing they want: it goes where the button goes.
+    href: offer?.getAttribute('href') ?? undefined,
+  });
 
 /**
  * The answer, in three price classes: a tab per class, each showing the best-fitting dart in it
@@ -148,11 +155,7 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
           disabled: !sv,
         },
         h('span', { class: 'tab-name' }, t(k(`r.tier.${x}`))),
-        h(
-          'span',
-          { class: 'tab-sub' },
-          sv?.variant.priceUsd ? priceText(sv.variant.priceUsd) : t('r.tier.none'),
-        ),
+        h('span', { class: 'tab-sub' }, sv ? bandLabel(x) : t('r.tier.none')),
       );
       b.addEventListener('click', () => {
         if (cur === x) return;
@@ -182,23 +185,17 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
     panel.setAttribute('aria-labelledby', `tab-${cur}`);
     const sv = tiers[cur]!;
     const v = sv.variant;
+    const buttons = sv.offers.slice(0, 2).map((o, i) => offerLink(o, r.id, i === 0));
     const kids: Array<HTMLElement | null> = [
       h('h2', { class: 'dart-name' }, dartName(v)),
-      productMedia(r.fit, v),
-      // Price and shop first, then the sizes, then why it fits (owner, 19 Nov).
-      v.priceUsd
-        ? h(
-            'p',
-            { class: 'price-line' },
-            h('b', null, popNumber(priceText(v.priceUsd))),
-            h('span', null, t('r.guide')),
-          )
-        : null,
-      h('div', { class: 'offers' }, ...sv.offers.slice(0, 2).map((o, i) => offerLink(o, r.id, i === 0))),
+      productMedia(r.fit, v, buttons[0]),
+      // Shop first, then the sizes, then why it fits (owner, 19 Nov). What it costs is the shop's to say.
+      h('div', { class: 'offers' }, ...buttons),
+      basketTip(buttons),
       h(
         'div',
         { class: 'specs3' },
-        // The digits pop in one after another, after the price.
+        // The digits pop in one after another, after the button.
         spec(num(v.weightG), 'g', t('fit.r.weight'), 4),
         spec(num(v.lengthMm), 'mm', t('fit.r.length'), 7),
         spec(num(v.diameterMm, 1), 'mm', t('fit.r.diameter'), 10),
@@ -227,7 +224,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   const best = picks[0];
 
   const pc = session().priceClass;
-  const hero = tierHero(r, pc && pc !== 'any' ? pc : tierOf(best?.variant.priceUsd ?? null));
+  const hero = tierHero(r, pc && pc !== 'any' ? pc : classOf(bestDart(r)?.variant.priceUsd ?? null));
 
   const su = f.setup;
   const s0 = session();

@@ -7,6 +7,7 @@ import type { Lang, Site } from './types';
 import { LABELS, LANGS, UPDATED, chrome, cta, esc, fill, fold, head, org, pathOf, website, type Stats } from './render';
 import { proPaths, type CatalogueRows, type VariantRowLite } from './pro-pages';
 import type { EngineFacts } from './samples';
+import { priceBand, shopLink } from './shop';
 
 export const CATALOGUE_SLUG = 'darts';
 export const cataloguePath = (lang: Lang) => pathOf(lang, CATALOGUE_SLUG);
@@ -17,12 +18,11 @@ interface CatalogueCopy {
   h1: string;
   intro: string;
   and: string;
-  /** "21 and 23 grams, around €70". */
+  /** "21 and 23 grams, up to €80". */
   line: string;
   linePlain: string;
   pro: string;
   doubt: string;
-  prices: string;
 }
 
 export const CATALOGUE: Record<Lang, CatalogueCopy> = {
@@ -34,11 +34,10 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
     intro:
       'These are the {darts} darts we choose from. You don’t have to read through them all, because if you let us look at your hand we’ll pick out yours. But if you just like looking at darts, be our guest.',
     and: 'and',
-    line: '{w} grams, around {p}',
+    line: '{w} grams, {p}',
     linePlain: '{w} grams',
     pro: '{name}’s dart',
     doubt: 'We’re still checking this weight',
-    prices: 'The shop decides the price, so it may be a little different there.',
   },
   nl: {
     title: 'Alle {darts} steeltip darts waar we uit kiezen | DartFit',
@@ -48,11 +47,10 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
     intro:
       'Dit zijn de {darts} darts waar we uit kiezen. Je hoeft ze niet allemaal door te lezen, want als je ons naar je hand laat kijken, zoeken wij de jouwe eruit. Maar vind je het gewoon leuk om darts te bekijken, ga dan vooral je gang.',
     and: 'en',
-    line: '{w} gram, ongeveer {p}',
+    line: '{w} gram, {p}',
     linePlain: '{w} gram',
     pro: 'De dart van {name}',
     doubt: 'We kijken dit gewicht nog na',
-    prices: 'De winkel bepaalt de prijs, dus daar kan die iets anders zijn.',
   },
   de: {
     title: 'Alle {darts} Steeldarts, aus denen wir wählen | DartFit',
@@ -62,11 +60,10 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
     intro:
       'Das sind die {darts} Darts, aus denen wir wählen. Du musst sie nicht alle durchlesen, denn wenn wir deine Hand anschauen dürfen, suchen wir dir deine heraus. Aber wenn du einfach gern Darts anschaust, nur zu.',
     and: 'und',
-    line: '{w} Gramm, ungefähr {p}',
+    line: '{w} Gramm, {p}',
     linePlain: '{w} Gramm',
     pro: 'Der Dart von {name}',
     doubt: 'Dieses Gewicht prüfen wir noch',
-    prices: 'Den Preis bestimmt der Shop, dort kann er also etwas anders sein.',
   },
 };
 
@@ -94,16 +91,16 @@ export function renderCatalogue(site: Site, st: Stats, base: string, cat: Catalo
   const brands = [...new Set(cat.variants.map((v) => v.brand))].sort(
     (a, b) => of(b).length - of(a).length || a.localeCompare(b),
   );
-  /** One line per model: "21, 23 and 25 grams, around €70". */
+  /** One line per model: "21, 23 and 25 grams, up to €80". */
   const line = (list: VariantRowLite[]) => {
     const ws = [...new Set(list.map((v) => n(v.weight)))];
     const w = ws.length > 1 ? `${ws.slice(0, -1).join(', ')} ${C.and} ${ws[ws.length - 1]}` : ws[0]!;
-    const eur = list.map((v) => facts?.prices[v.id]?.eur).filter((x): x is number => x !== undefined);
-    const text = eur.length ? say(C.line, { w, p: `€${Math.min(...eur)}` }) : say(C.linePlain, { w });
+    const p = priceBand(lang, list[0]!.id, facts);
+    const text = p ? say(C.line, { w, p }) : say(C.linePlain, { w });
     const pros = list.map((v) => proOf.get(v.id)).filter((p) => p !== undefined);
     return `<li><b>${esc(list[0]!.model)}</b><span>${esc(text)}</span>${pros
       .map((p) => `<a href="${proPaths.pro(lang, p)}">${esc(say(C.pro, { name: p.name }))}</a>`)
-      .join('')}${list.some((v) => flagged.has(v.id)) ? `<small>${esc(C.doubt)}</small>` : ''}</li>`;
+      .join('')}${list.some((v) => flagged.has(v.id)) ? `<small>${esc(C.doubt)}</small>` : ''}${shopLink(lang, list[0]!.id, `${list[0]!.brand} ${list[0]!.model}`)}</li>`;
   };
   const sections = brands
     .map((brand) => {
@@ -119,7 +116,6 @@ export function renderCatalogue(site: Site, st: Stats, base: string, cat: Catalo
 <p class="opening">${esc(f(C.intro))}</p>
 ${cta(site)}
 ${sections}
-<p class="note">${esc(C.prices)}</p>
 </article>`;
   const langLinks = alternates
     .map((a) =>

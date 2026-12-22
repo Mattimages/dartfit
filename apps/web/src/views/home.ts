@@ -3,9 +3,9 @@ import { giftEntry } from '../draw/doors';
 import type { Variant } from '@dartfit/engine';
 import { h } from '../h';
 import { num, t, type Key } from '../i18n';
-import { pros, variants } from '../api';
+import { pros, shopFor, shopLabelShort, variants } from '../api';
 import { clearSession, session, update } from '../store';
-import { boundLabel, priceLabel, approxEur, PRICE_CLASS_EUR } from '../money';
+import { bandLabel, classOf, priceBand } from '../money';
 import { dartMedia, photoUrl } from '../media';
 import { dartName } from './words';
 import { heroScan } from './hero-scan';
@@ -21,17 +21,6 @@ type Tier = 'budget' | 'standard' | 'premium';
  * not a new node drawn after the bundle.
  */
 let preTitle: HTMLElement | null = document.getElementById('pre-h1');
-
-const eur = (v: Variant) => (v.priceUsd ? approxEur(v.priceUsd) : null);
-const tierOf = (v: Variant): Tier | null => {
-  const e = eur(v);
-  if (e === null) return null;
-  return e <= PRICE_CLASS_EUR.budgetMax
-    ? 'budget'
-    : e <= PRICE_CLASS_EUR.standardMax
-      ? 'standard'
-      : 'premium';
-};
 
 /** Darts we can show with a real photo, one per model, steel tip, specs that check out. */
 function showable(): Variant[] {
@@ -52,7 +41,7 @@ function tierPicks(all: Variant[]): Record<Tier, Variant | undefined> {
   };
   const out = {} as Record<Tier, Variant | undefined>;
   for (const tier of ['budget', 'standard', 'premium'] as Tier[]) {
-    const inTier = all.filter((v) => tierOf(v) === tier);
+    const inTier = all.filter((v) => classOf(v.priceUsd) === tier);
     out[tier] =
       prefer[tier].map((id) => inTier.find((v) => v.modelId === id)).find(Boolean) ??
       inTier.sort((a, b) => (b.priceUsd ?? 0) - (a.priceUsd ?? 0))[0];
@@ -61,16 +50,17 @@ function tierPicks(all: Variant[]): Record<Tier, Variant | undefined> {
 }
 
 /**
- * The shop shelf leads with everyday prices (owner's brief, 18 Nov): darts of about €45 to €90
- * first, cheapest first, then the rest by price. Collector boxes come last.
+ * The shop shelf leads with everyday prices (owner's brief, 18 Nov): the middle class first, then
+ * the cheap ones. The dearest come last.
  */
 function everyday(list: Variant[]): Variant[] {
-  const e = (v: Variant) => eur(v) ?? 999;
-  const inRange = (v: Variant) => e(v) >= 45 && e(v) <= 90;
-  return [
-    ...list.filter(inRange).sort((a, b) => e(a) - e(b)),
-    ...list.filter((v) => !inRange(v)).sort((a, b) => e(a) - e(b)),
-  ];
+  const order: Tier[] = ['standard', 'budget', 'premium'];
+  const rank = (v: Variant) => order.indexOf(classOf(v.priceUsd) ?? 'premium');
+  // "In the shop" means in the shop: darts with a page there before darts we'd have to search for.
+  const there = (v: Variant) => (shopFor(v)?.kind === 'product' ? 0 : 1);
+  return [...list].sort(
+    (a, b) => there(a) - there(b) || rank(a) - rank(b) || (a.priceUsd ?? 999) - (b.priceUsd ?? 999),
+  );
 }
 
 /** "Lovely if you hold your dart in the middle. It has a nice medium grip." */
@@ -113,12 +103,6 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
   const tierCard = (tier: Tier) => {
     const v = picks[tier];
     if (!v) return null;
-    const max =
-      tier === 'budget'
-        ? PRICE_CLASS_EUR.budgetMax
-        : tier === 'standard'
-          ? PRICE_CLASS_EUR.standardMax
-          : null;
     return h(
       'li',
       { class: `tier-card tier-${tier}` },
@@ -126,22 +110,11 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
         'div',
         { class: 'tier-top' },
         h('b', null, t(`land.tier.${tier}` as Key)),
-        h(
-          'span',
-          null,
-          max
-            ? t('land.tier.upto', { price: boundLabel(max) })
-            : t('land.tier.top', { price: boundLabel(PRICE_CLASS_EUR.standardMax) }),
-        ),
+        h('span', null, bandLabel(tier)),
       ),
       dartMedia(v),
       h('p', { class: 'tier-name' }, dartName(v)),
-      h(
-        'p',
-        { class: 'tier-meta' },
-        `${num(v.weightG)} g`,
-        v.priceUsd ? h('span', { class: 'eur' }, priceLabel(v.priceUsd)) : null,
-      ),
+      h('p', { class: 'tier-meta' }, `${num(v.weightG)} g`),
     );
   };
 
@@ -251,21 +224,25 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
         { class: 'rail' },
         ...everyday(all.filter((v) => !fanDarts.includes(v)))
           .slice(0, 10)
-          .map((v) =>
-            h(
+          .map((v) => {
+            const shop = shopFor(v);
+            return h(
               'a',
-              { class: 'card', href: '#/darts' },
+              shop
+                ? { class: 'card', href: shop.url, target: '_blank', rel: 'noopener sponsored' }
+                : { class: 'card', href: '#/darts' },
               dartMedia(v),
               h('h3', null, dartName(v)),
               h(
                 'p',
                 { class: 'specline' },
                 h('span', null, `${num(v.weightG)} g`),
-                v.priceUsd ? h('span', { class: 'eur' }, priceLabel(v.priceUsd)) : null,
+                v.priceUsd ? h('span', { class: 'eur' }, priceBand(v.priceUsd)) : null,
               ),
               shelfLine(v) ? h('p', { class: 'small shelf-line' }, shelfLine(v)) : null,
-            ),
-          ),
+              shop ? h('span', { class: 'btn ghost buy-small' }, shopLabelShort(shop)) : null,
+            );
+          }),
       ),
     ),
 

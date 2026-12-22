@@ -40,7 +40,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
     faq: [
       [
         'Kost het iets?',
-        'Nee, en je hebt ook geen account nodig. Koop je je darts via een link op onze site, dan krijgen wij soms een kleine commissie van de winkel. Welke darts je te zien krijgt, verandert daar niet door.',
+        'Nee, en je hebt ook geen account nodig. Koop je je darts via een link op onze site, dan krijgen wij soms een kleine commissie van de winkel. Passen twee darts bijna even goed, dan laten we de dart zien die daar echt te koop is.',
       ],
       [
         'Zien jullie de foto van mijn hand?',
@@ -80,7 +80,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
     faq: [
       [
         'Does it cost anything?',
-        'No, it’s free and you don’t need an account. If you buy your darts through a link on our site, the shop sometimes pays us a small commission. It doesn’t change which darts you get to see.',
+        'No, it’s free and you don’t need an account. If you buy your darts through a link on our site, the shop sometimes pays us a small commission. If two darts fit you almost equally well, we show you the one they really have for sale.',
       ],
       [
         'Do you see the photo of my hand?',
@@ -120,7 +120,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
     faq: [
       [
         'Kostet das etwas?',
-        'Nein, es ist kostenlos, und du brauchst kein Konto. Wenn du deine Darts über einen Link auf unserer Seite kaufst, zahlt uns der Shop manchmal eine kleine Provision. Welche Darts du siehst, ändert sich dadurch nicht.',
+        'Nein, es ist kostenlos, und du brauchst kein Konto. Wenn du deine Darts über einen Link auf unserer Seite kaufst, zahlt uns der Shop manchmal eine kleine Provision. Passen zwei Darts fast gleich gut, zeigen wir dir den, den es dort wirklich zu kaufen gibt.',
       ],
       [
         'Seht ihr das Foto von meiner Hand?',
