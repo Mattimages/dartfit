@@ -8,7 +8,7 @@ import {
 } from '@dartfit/engine';
 import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
-import { num, range, t, type Key } from '../i18n';
+import { num, t, type Key } from '../i18n';
 import { session } from '../store';
 import { createFit, DEMO, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
@@ -78,17 +78,8 @@ function altCard(r: FitResult, p: FullPick): HTMLElement {
       'p',
       { class: 'specline' },
       h('span', null, `${num(v.weightG)} g`),
-      h('span', null, `${num(v.lengthMm)} mm`),
-      h('span', null, `Ø ${num(v.diameterMm, 1)}`),
+      v.priceUsd ? h('span', { class: 'eur' }, priceText(v.priceUsd)) : null,
     ),
-    v.priceUsd
-      ? h(
-          'p',
-          { class: 'price-line alt-price' },
-          h('b', null, priceText(v.priceUsd)),
-          h('span', null, t('r.guide')),
-        )
-      : null,
     o ? offerLink(o, r.id, false) : null,
   );
 }
@@ -114,13 +105,7 @@ function matchView(f: Fit, v: Variant): HTMLElement {
     'div',
     { class: 'match-view' },
     h('p', { class: 'overlap' }, h('b', null, `${overlap}%`), h('span', null, t('r.overlap'))),
-    dartDrawing({
-      ideal: f.barrel,
-      lengthBand: f.length.band,
-      diameterBand: f.diameter.band,
-      animate: false,
-      match: { ...g, label: dartName(v) },
-    }),
+    dartDrawing(f.barrel, g),
     h(
       'div',
       { class: 'legend', 'aria-hidden': 'true' },
@@ -244,28 +229,14 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   const hero = tierHero(r, pc && pc !== 'any' ? pc : tierOf(best?.variant.priceUsd ?? null));
 
   const su = f.setup;
+  const s0 = session();
   const setup = h(
-    'div',
-    { class: 'setup' },
-    h(
-      'div',
-      null,
-      h('span', { class: 'small' }, t('r.setup.shaft')),
-      h('b', null, t(k(`r.setup.${su.shaft}`))),
-      h('span', { class: 'small num' }, range(su.shaftMm, 'mm', 0)),
-    ),
-    h(
-      'div',
-      null,
-      h('span', { class: 'small' }, t('r.setup.flight')),
-      h('b', null, t(k(`r.setup.${su.flight}`))),
-    ),
-    h(
-      'div',
-      null,
-      h('span', { class: 'small' }, t('r.setup.point')),
-      h('b', { class: 'num' }, range(su.pointMm, 'mm', 0)),
-    ),
+    'p',
+    null,
+    t(s0.gift ? 'r.setup.line.gift' : 'r.setup.line', {
+      shaft: t(k(`r.setup.${su.shaft}`)),
+      flight: t(k(`r.setup.${su.flight}`)),
+    }),
   );
   const twin = r.proTwin;
   const share = resultShare(r);
@@ -283,8 +254,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
   // Scanned without a card, or not scanned at all (this visit, for yourself): say so first, with
   // the way to a precise result.
   const code = (c: string) => f.reasons.some((x) => x.code === c);
-  const s = session();
-  const noScan = !r.measurements && !s.gift && !!s.answers;
+  const noScan = !r.measurements && !s0.gift && !!s0.answers;
   const unscaled =
     noScan || code('hand_unscaled') || code('hand_unscaled_height')
       ? h(
@@ -306,7 +276,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
             { class: 'r-hero' },
             h('h1', null, dartName(v)),
             productMedia(f, v),
-            fitNotes(best, f.barrel, !!session().gift),
+            fitNotes(best, f.barrel, !!s0.gift),
             h(
               'div',
               { class: 'specs3' },
@@ -351,7 +321,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
           h('div', { class: 'rail' }, ...picks.slice(1).map((p) => altCard(r, p))),
         )
       : null,
-    // Shaft and flight tips stay; the other expanders are gone (owner, 21 Nov).
+    // Shaft and flight: one tip in plain words (owner, 21 Nov: no expanders; 22 Dec: no spec tiles).
     h('section', { class: 'stack r-setup' }, h('h2', null, t('r.setup.title')), setup),
     partnerBanner(),
     // Keep me posted: at the end of the result.

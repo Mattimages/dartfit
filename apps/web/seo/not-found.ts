@@ -38,7 +38,7 @@ export function renderNotFound(): string {
 <h1>${esc(c.h1)}</h1>
 <p>${esc(c.p)}</p>
 ${cta(siteOf(lang))}
-<section><h2>${esc(c.more)}</h2><ul class="hub">${links
+<section><h2>${esc(c.more)}</h2><ul class="links">${links
       .map(([path, label]) => `<li><a href="${path}">${esc(label)}</a></li>`)
       .join('')}</ul></section>
 </div>`;
@@ -50,7 +50,7 @@ ${cta(siteOf(lang))}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-nl="${esc(NOT_FOUND.nl.title)}" data-de="${esc(NOT_FOUND.de.title)}">${esc(NOT_FOUND.en.title)}</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf8f5">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/guides/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/guides.css">

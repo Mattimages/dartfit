@@ -3,7 +3,10 @@
  * the WC page (./wc.ts). A scheduled task updates this file after every session:
  *   1. fill in `score` (sets) and `avg` (three-dart averages) for each match just played,
  *   2. add the order of play of the next sessions once it is published (`SESSIONS`),
- *   3. rewrite `LATEST` (40–60 words per language; the guide test checks it) and `STORIES`,
+ *   3. rewrite `LATEST` (40–60 words per language; the guide test checks it) and `STORIES`: tell it like you'd
+ *      tell a friend who missed the evening. Who won, what was special, who comes next. No averages, no
+ *      percentages at the doubles, no strings of numbers (they are in the results already); at most five
+ *      stories of two or three sentences,
  *   4. bump `WC_UPDATED` (the page's date and its sitemap lastmod).
  * Only results confirmed by a source in `WC_SOURCES`; names as the PDC writes them.
  */

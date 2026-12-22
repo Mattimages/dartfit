@@ -91,6 +91,8 @@ for (const file of htmlFiles(dist)) {
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<nav class="langs"[\s\S]*?<\/nav>/gi, ' ')
+      // An article's title in a source list is marked with its own language.
+      .replace(/<li lang="[a-z]{2}">[\s\S]*?<\/li>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' '),
   );

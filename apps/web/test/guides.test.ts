@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildGuides, fill, GUIDES_CSS, LANGS, SITES, statsFromCsv } from '../seo/render';
-import { LEADS } from '../seo/leads';
+import { buildGuides, GUIDES_CSS, LANGS, SITES, statsFromCsv } from '../seo/render';
+import { parse, plain, RELATED, SHELVES } from '../seo/guides';
+import { LATEST } from '../seo/wc2027';
 import { catalogueRows } from '../seo/pro-pages';
 import { engineFacts } from '../seo/samples';
 import { GUIDE_LINKS } from '../src/guide-links';
@@ -28,14 +29,16 @@ describe('guide pages (SEO)', () => {
 
   it('checkout table: every finish, and the bogey numbers the copy names', () => {
     const page = files['en/darts-checkout-chart/index.html']!;
-    expect(page).toContain('<th scope="row">170</th><td>3</td><td>T20 · T20 · Bull</td>');
-    const none = [...page.matchAll(/<th scope="row">(\d+)<\/th><td>–<\/td>/g)].map((m) => Number(m[1]));
+    expect(page).toContain('<th scope="row">170</th><td>T20 · T20 · Bull</td>');
+    const none = [...page.matchAll(/<th scope="row">(\d+)<\/th><td>Not possible<\/td>/g)].map((m) =>
+      Number(m[1]),
+    );
     expect(none).toEqual([169, 168, 166, 165, 163, 162, 159]);
   });
 
   it('pro pages quote the dart from the catalogue', () => {
     const p = files['nl/profs/luke-littler/index.html']!;
-    expect(p).toContain('Welke darts gooit Luke Littler?');
+    expect(p).toContain('Met welke darts gooit Luke Littler?');
     expect(p).toContain('Target Luke Littler G1');
     expect(files['de/profis/beau-greaves/index.html']).toContain('Beau Greaves');
     expect(files['nl/profs/dimitri-van-den-bergh/index.html']).toContain('Dimitri Van den Bergh');
@@ -117,15 +120,19 @@ describe('guide pages (SEO)', () => {
     expect(files['llms-full.txt']).toContain('| Luke Littler | Target Luke Littler G1 |');
   });
 
-  it('landing pages lead with the tool, real sample fits, and the root as x-default', () => {
-    expect(facts.samples).toHaveLength(9);
+  it('landing pages: why, the button, and every guide to read on, with the root as x-default', () => {
     for (const l of LANGS) {
       const page = files[`${l}/index.html`]!;
       expect(page).toContain(`<link rel="alternate" hreflang="x-default" href="${base}/">`);
-      expect(page).toContain('id="samples"');
       expect(page).toContain(`href="/#/scan?lang=${l}"`);
       expect(page).toContain('"@type":"FAQPage"');
       expect(page).toContain('"featureList"');
+      const all = SHELVES.flatMap((x) => x.keys);
+      expect(new Set(all).size).toBe(all.length);
+      for (const p of SITES.find((x) => x.lang === l)!.pages) {
+        expect(all, p.key).toContain(p.key);
+        expect(page).toContain(`href="/${l}/${p.slug}/"`);
+      }
     }
     expect(files['en/index.html']).toContain('<h1>Find darts that fit your hand</h1>');
     expect(files['nl/index.html']).toContain('<h1>Vind darts die bij je hand passen</h1>');
@@ -135,22 +142,22 @@ describe('guide pages (SEO)', () => {
     );
   });
 
-  it('pro pages: catalogue benchmark, spec links into the guides, alternatives with deltas, no Product schema', () => {
+  it('pro pages talk about the dart; the sizes are there to unfold, with links into the guides', () => {
     const p = files['en/pros/luke-littler/index.html']!;
-    expect(p).toContain('id="compare"');
-    expect(p).toMatch(/heavier than \d+% of the \d+ steel-tip darts/);
-    expect(p).toContain('<a href="/en/what-weight-darts/">Weight</a>');
+    expect(p).toContain('Would that dart suit you too?');
+    expect(p).toMatch(/<details id="sizes">.*<a href="\/en\/what-weight-darts\/">Weight<\/a>/s);
     expect(p).toContain('<a href="/en/barrel-shapes-explained/">Shape</a>');
-    expect(p).toMatch(/<span class="nw">\d+ g \((±0|[+−][\d.]+)\)<\/span>/);
     expect(p).toContain('"@type":"ItemList"');
     for (const [file, page] of html) expect(page, file).not.toContain('"@type":"Product"');
-  });
-
-  it('guides link to the pros whose darts show the topic', () => {
-    expect(files['en/what-weight-darts/index.html']).toContain('href="/en/pros/');
-    expect(files['nl/barrelvormen-uitgelegd/index.html']).toContain('href="/nl/profs/');
-    expect(files['de/wolfram-anteil-darts/index.html']).toContain('href="/de/profis/');
-    expect(files['en/darts-checkout-chart/index.html']).toContain('Know your outs?');
+    // Every pro's page is reached from another pro's.
+    const linked = html
+      .filter(([f]) => /^nl\/profs\/.+\/index/.test(f))
+      .map(([, x]) => x.split('class="related"')[1]!);
+    for (const x of cat.pros)
+      expect(
+        linked.some((l) => l.includes(`>${x.name}<`)),
+        x.name,
+      ).toBe(true);
   });
 
   it('the app footer links only to built guide pages', () => {
@@ -158,43 +165,61 @@ describe('guide pages (SEO)', () => {
       for (const [path] of GUIDE_LINKS[l]) expect(files[`${path.slice(1)}index.html`], path).toBeDefined();
   });
 
-  it('opens every guide section with a 40–60 word answer, in every language (answer-first)', () => {
-    const words = (x: string) => x.split(/\s+/).filter(Boolean).length;
+  it('guides read like someone talking: short pages, whole paragraphs, nothing said twice (owner, 22 Dec)', () => {
+    const count = (x: string) => x.split(/\s+/).filter(Boolean).length;
     for (const site of SITES)
-      for (const page of site.pages)
-        page.sections.forEach((sec, i) => {
-          const key = `${page.key}:${i}`;
-          const lead = LEADS[site.lang][key];
-          const own = sec.p?.[0] ? words(fill(sec.p[0], stats, site.lang)) : 0;
-          const first = lead ? words(fill(lead, stats, site.lang)) : own;
-          expect(first, `${site.lang} ${key}`).toBeGreaterThanOrEqual(40);
-          expect(first, `${site.lang} ${key}`).toBeLessThanOrEqual(60);
-          // A lead only where the section's own opening isn't already the answer.
-          if (lead) expect(own >= 40 && own <= 60, `${site.lang} ${key} needs no lead`).toBe(false);
-        });
-    for (const l of LANGS)
-      for (const key of Object.keys(LEADS[l])) {
-        const [k, i] = key.split(':');
-        const page = SITES.find((x) => x.lang === l)!.pages.find((p) => p.key === k);
-        expect(page?.sections[Number(i)], `${l} ${key} points at a section`).toBeDefined();
+      for (const page of site.pages) {
+        const at = `${site.lang} ${page.key}`;
+        const blocks = parse(page.text);
+        const ps = blocks.flatMap((b) => (b.kind === 'p' ? [plain(b.text)] : []));
+        const words = ps.reduce((n, p) => n + count(p), 0);
+        expect(words, `${at}: words`).toBeLessThanOrEqual(330);
+        if (page.key !== 'wc') expect(words, `${at}: words`).toBeGreaterThanOrEqual(65);
+        expect(blocks.filter((b) => b.kind === 'h2').length, `${at}: headings`).toBeLessThanOrEqual(5);
+        for (const p of ps) {
+          expect(count(p), `${at}: “${p.slice(0, 40)}…”`).toBeLessThanOrEqual(85);
+          // Whole sentences: no strings of loose facts.
+          expect(p, at).not.toMatch(/ · |^[-•]|[÷≈±]/);
+          expect(p, at).toMatch(/[.!?]$/);
+        }
+        const sentences = ps.flatMap((p) => p.split(/(?<=[.!?])\s+/)).filter((x) => count(x) > 4);
+        expect(new Set(sentences).size, `${at}: says something twice`).toBe(sentences.length);
+        expect(RELATED[page.key], at).not.toContain(page.key);
       }
-    expect(files['en/what-weight-darts/index.html']).toContain(
-      '<p class="lead-answer">Most steel-tip darts weigh between',
-    );
   });
 
-  it('catalogue page: every steel-tip dart, by brand, with pros linked and flagged listings noted', () => {
+  it('championship news: 40–60 words per language, and the next session is easy to find', () => {
+    for (const l of LANGS) {
+      const n = LATEST[l].split(/\s+/).filter(Boolean).length;
+      expect(n, l).toBeGreaterThanOrEqual(40);
+      expect(n, l).toBeLessThanOrEqual(60);
+      const page =
+        files[`${l}/${SITES.find((x) => x.lang === l)!.pages.find((p) => p.key === 'wc')!.slug}/index.html`]!;
+      expect(page.match(/id="next"/g)).toHaveLength(1);
+      expect(page.match(/class="wc-date"/g)!.length).toBe(20);
+    }
+  });
+
+  it('the weights the weight guide names are the ones in the data', () => {
+    const of = (id: string) => {
+      const p = cat.pros.find((x) => x.name === id)!;
+      return p.playingWeightG ?? cat.variants.find((v) => v.id === p.variantId)!.weight;
+    };
+    expect([of('Gian van Veen'), of('Ryan Searle')]).toEqual([21, 32]);
+  });
+
+  it('all darts: one line per model with its weights, by brand, and the pro who throws it', () => {
+    const models = new Set(cat.variants.map((v) => v.modelId)).size;
     for (const l of LANGS) {
       const page = files[`${l}/darts/index.html`]!;
-      expect(page, l).toBeDefined();
-      const rows = page.match(/<tr><th scope="row">/g)?.length ?? 0;
-      expect(rows, l).toBe(cat.variants.length);
+      expect(page.match(/<li><b>/g)?.length, l).toBe(models);
       expect(page).toContain(`hreflang="x-default" href="${base}/en/darts/"`);
       expect(page).not.toContain('"@type":"Product"');
     }
     const en = files['en/darts/index.html']!;
     expect(en).toContain('<a href="/en/pros/luke-littler/">Luke Littler’s dart</a>');
-    expect(en).toContain('leaves it out of fits until it is checked');
+    expect(en).toContain('We’re still checking this weight');
+    expect(en).toMatch(/\d+ and \d+ grams, around €\d+/);
     expect(files['en/index.html']).toContain('href="/en/darts/"');
     expect(files['nl/profs/index.html']).toContain('href="/nl/darts/"');
   });

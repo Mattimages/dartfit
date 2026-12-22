@@ -1,243 +1,211 @@
-/** Copy for the pro pages ("which darts does Luke Littler throw?"), one block per language. */
-import type { Lang, ProCopy } from './types';
+/** Copy for the pro pages ("which darts does Luke Littler throw?"). How to write: see ./guides.ts. */
+import type { Lang } from './types';
+
+type Shape = 'straight' | 'torpedo' | 'tapered' | 'bomb' | 'scalloped';
+
+/** {name}, {model}, {w} (g), {pw} (the weight they throw themselves), {src} (who says so), {n} (pros). */
+export interface ProCopy {
+  slug: string;
+  index: { title: string; description: string; h1: string; intro: string; photos: string; photosP: string };
+  /** The first that fits in a search result is used. */
+  titles: string[];
+  descriptions: string[];
+  h1: string;
+  /** What they throw; `Plain` when we don't know the barrel's shape. */
+  exact: string;
+  signature: string;
+  aBarrel: Record<Shape, string>;
+  aBarrelPlain: string;
+  plays: string;
+  played: string;
+  fitH2: string;
+  hold: Record<Shape, string>;
+  length: { short: string; mid: string; long: string };
+  thick: { slim: string; chunky: string };
+  fitEnd: string;
+  cta: string;
+  similarH2: string;
+  about: string;
+  sizes: string;
+  specs: Record<'weight' | 'length' | 'diameter' | 'shape' | 'tungsten', string>;
+  shapes: Record<Shape, string>;
+  othersH2: string;
+  all: string;
+}
 
 export const PRO_COPY: Record<Lang, ProCopy> = {
-  en: {
-    slug: 'pros',
-    index: {
-      title: 'Which darts do the pros throw? Weights and barrels',
-      description:
-        'The darts of {n} professional players: weight, length, barrel shape and tungsten of each signature dart, and whether that dart would fit your hand.',
-      h1: 'Which darts do the pros throw?',
-      answer:
-        'The {n} professionals below throw darts of {minW} to {maxW} g; most have a straight barrel of 90% tungsten. A pro’s dart is built around the player’s own grip, so it fits you only if your hand and hold are similar. DartFit tells you which pro throws the same type of dart as you.',
-      col: ['Player', 'Dart', 'Weight'],
-    },
-    title: '{name} darts: weight, barrel and specs',
-    description:
-      'Which darts does {name} throw? The {model}: {w} g, {L} mm, {shape} barrel, {t}% tungsten. Does it fit your hand? Check for free with DartFit.',
-    h1: 'Which darts does {name} throw?',
-    answerExact:
-      '{name} throws the {model}: {w} g, {L} mm long and {D} mm thick, a {shape} barrel in {t}% tungsten.',
-    answerSignature:
-      '{name}’s signature dart is the {model}: {w} g, {L} mm long and {D} mm thick, a {shape} barrel in {t}% tungsten.',
-    answerPlaying: 'According to {src}, {name} plays with {pw} g.',
-    answerPlayed: 'According to {src}, {name} played with {pw} g.',
-    faqPlaying: '{name} plays with {pw} g, according to {src}. The {model} in our catalogue weighs {w} g.',
-    faqPlayed: '{name} played with {pw} g, according to {src}. The {model} in our catalogue weighs {w} g.',
-    answerFit:
-      'Whether it suits you depends on your hand and grip; DartFit compares it with your hand for free.',
-    specsH2: 'Specs of the {model}',
-    specs: {
-      weight: 'Weight',
-      length: 'Barrel length',
-      diameter: 'Thickness',
-      shape: 'Shape',
-      tungsten: 'Tungsten',
-      grip: 'Grip (1–5)',
-      balance: 'Balance',
-    },
-    suitsH2: 'Who does {name}’s dart suit?',
-    suits: {
-      hold: {
-        straight: 'A straight barrel suits a grip in the middle and long fingers.',
-        torpedo: 'A torpedo puts the weight forward and suits a grip at the front.',
-        tapered: 'A tapered barrel leaves room at the back and suits a rear grip.',
-        bomb: 'A bomb suits a compact grip with short fingers.',
-        scalloped: 'The scalloped waist gives your fingers a fixed spot.',
-      },
-      fingers: {
-        short: 'At {L} mm it is short: comfortable with two or three fingers on the barrel.',
-        mid: 'At {L} mm it is a medium length: room for three fingers.',
-        long: 'At {L} mm it is long: room for three or four fingers.',
-      },
-      thick: {
-        slim: 'At {D} mm it is slim, which suits slender hands and a light grip.',
-        mid: 'At {D} mm it is a medium thickness.',
-        chunky: 'At {D} mm it is thick, which suits broad hands.',
-      },
-    },
-    similarH2: 'Darts like the {model}',
-    similarIntro: 'The closest darts in the DartFit catalogue by weight, length, thickness and shape:',
-    fitH2: 'Does {name}’s dart fit me?',
-    fitP: 'A pro picks a dart around their own grip, so the right dart for you is the one that fits your hand. DartFit scans your hand with your phone, asks five questions and shows the darts that fit you best, and which pro throws the same type of dart as you.',
-    faq: [
-      ['How heavy is {name}’s dart?', 'The {model} weighs {w} g.'],
-      [
-        'What darts does {name} use?',
-        '{name}’s dart is the {model}, a {shape} barrel of {L} mm in {t}% tungsten.',
-      ],
-      [
-        'Should I buy the same darts as {name}?',
-        'Only if they fit your hand and grip. Check with DartFit first: it compares the {model} with your own hand.',
-      ],
-    ],
-    shapes: {
-      straight: 'straight',
-      torpedo: 'torpedo',
-      tapered: 'tapered',
-      bomb: 'bomb',
-      scalloped: 'scalloped',
-    },
-    balance: { front: 'front-weighted', centre: 'centre', rear: 'rear-weighted' },
-  },
   nl: {
     slug: 'profs',
     index: {
-      title: 'Welke darts gooien de profs? Gewichten en barrels',
+      title: 'Met welke darts gooien de profs?',
       description:
-        'De darts van {n} profs: gewicht, lengte, barrelvorm en tungsten van elke signature-dart, en of die dart bij jouw hand zou passen.',
-      h1: 'Welke darts gooien de profs?',
-      answer:
-        'De {n} profs hieronder gooien met darts van {minW} tot {maxW} gram; de meeste hebben een rechte barrel van 90% tungsten. De dart van een prof is gebouwd rond diens eigen grip, dus hij past alleen bij jou als je hand en grip erop lijken. DartFit vertelt je welke prof hetzelfde type dart gooit als jij.',
-      col: ['Speler', 'Dart', 'Gewicht'],
+        'De een zweert bij {minW} gram en de ander gooit met {maxW}. Kijk met welke darts je favoriete prof gooit, en of die ook iets voor jou zouden zijn.',
+      h1: 'Met welke darts gooien de profs?',
+      intro:
+        'De een zweert bij {minW} gram en de ander gooit met {maxW}, en toch staan ze op hetzelfde podium. Tik op je favoriet om te zien welke dart het is en of die ook iets voor jou zou zijn.',
+      photos: 'Wie heeft deze foto’s gemaakt?',
+      photosP: 'De foto’s komen van Wikimedia Commons. We gebruiken ze met een Creative Commons-licentie en hebben ze bijgesneden.',
     },
-    title: 'Darts van {name}: gewicht, barrel en specificaties',
-    description:
-      'Welke darts gooit {name}? De {model}: {w} gram, {L} mm, {shape} barrel, {t}% tungsten. Past hij bij jouw hand? Check het gratis met DartFit.',
-    h1: 'Welke darts gooit {name}?',
-    answerExact:
-      '{name} gooit de {model}: {w} gram, {L} mm lang en {D} mm dik, een {shape} barrel van {t}% tungsten.',
-    answerSignature:
-      'De signature-dart van {name} is de {model}: {w} gram, {L} mm lang en {D} mm dik, een {shape} barrel van {t}% tungsten.',
-    answerPlaying: 'Volgens {src} gooit {name} zelf met {pw} gram.',
-    answerPlayed: 'Volgens {src} gooide {name} zelf met {pw} gram.',
-    faqPlaying: '{name} gooit met {pw} gram, volgens {src}. De {model} in onze catalogus weegt {w} gram.',
-    faqPlayed: '{name} gooide met {pw} gram, volgens {src}. De {model} in onze catalogus weegt {w} gram.',
-    answerFit:
-      'Of hij bij jou past, hangt af van je hand en grip; DartFit vergelijkt hem gratis met jouw hand.',
-    specsH2: 'Specificaties van de {model}',
-    specs: {
-      weight: 'Gewicht',
-      length: 'Lengte barrel',
-      diameter: 'Dikte',
-      shape: 'Vorm',
-      tungsten: 'Tungsten',
-      grip: 'Grip (1–5)',
-      balance: 'Balans',
-    },
-    suitsH2: 'Voor wie is de dart van {name} geschikt?',
-    suits: {
-      hold: {
-        straight: 'Een rechte barrel past bij een grip in het midden en lange vingers.',
-        torpedo: 'Een torpedo legt het gewicht naar voren en past bij een grip voorin.',
-        tapered: 'Een tapse barrel laat achterin ruimte en past bij een grip achterin.',
-        bomb: 'Een bomb past bij een compacte grip met korte vingers.',
-        scalloped: 'De taille van een scalloped barrel geeft je vingers een vaste plek.',
-      },
-      fingers: {
-        short: 'Met {L} mm is hij kort: prettig met twee of drie vingers op de barrel.',
-        mid: 'Met {L} mm is hij gemiddeld lang: ruimte voor drie vingers.',
-        long: 'Met {L} mm is hij lang: ruimte voor drie of vier vingers.',
-      },
-      thick: {
-        slim: 'Met {D} mm is hij slank, en dat past bij smalle handen en een lichte grip.',
-        mid: 'Met {D} mm is hij gemiddeld dik.',
-        chunky: 'Met {D} mm is hij dik, en dat past bij brede handen.',
-      },
-    },
-    similarH2: 'Darts die op de {model} lijken',
-    similarIntro:
-      'De darts in de DartFit-catalogus die er qua gewicht, lengte, dikte en vorm het dichtst bij komen:',
-    fitH2: 'Past de dart van {name} bij mij?',
-    fitP: 'Een prof kiest een dart rond de eigen grip, dus de juiste dart voor jou is de dart die bij jouw hand past. DartFit scant je hand met je telefoon, stelt vijf vragen en laat zien welke darts het best bij je passen, en welke prof hetzelfde type dart gooit als jij.',
-    faq: [
-      ['Hoe zwaar is de dart van {name}?', 'De {model} weegt {w} gram.'],
-      [
-        'Welke darts gebruikt {name}?',
-        'De dart van {name} is de {model}, een {shape} barrel van {L} mm in {t}% tungsten.',
-      ],
-      [
-        'Moet ik dezelfde darts kopen als {name}?',
-        'Alleen als ze bij je hand en grip passen. Check het eerst met DartFit: die vergelijkt de {model} met jouw hand.',
-      ],
+    titles: ['Met welke darts gooit {name}?', 'De darts van {name}'],
+    descriptions: [
+      'Benieuwd met welke darts {name} gooit? Het is de {model}. Lees voor wie die fijn in de hand ligt en welke darts erop lijken.',
+      '{name} gooit met de {model}. Lees voor wie die dart fijn in de hand ligt en welke darts er het meest op lijken.',
+      '{name} gooit met de {model}. Lees voor wie die fijn in de hand ligt.',
     ],
-    shapes: {
-      straight: 'rechte',
-      torpedo: 'torpedo',
-      tapered: 'tapse',
-      bomb: 'bomb',
-      scalloped: 'scalloped',
+    h1: 'Met welke darts gooit {name}?',
+    exact: '{name} gooit met de {model}.',
+    signature: 'Er is een dart naar {name} vernoemd, en dat is de {model}.',
+    aBarrel: {
+      straight: 'Die weegt {w} gram en heeft een rechte barrel.',
+      torpedo: 'Die weegt {w} gram en heeft de vorm van een torpedo, dus met het gewicht voorin.',
+      tapered: 'Die weegt {w} gram en heeft een barrel die naar achteren toe steeds dunner wordt.',
+      bomb: 'Die weegt {w} gram en heeft een korte, dikke barrel die darters een bomb noemen.',
+      scalloped: 'Die weegt {w} gram en heeft een barrel met een kuiltje voor je vingers.',
     },
-    balance: { front: 'voorzwaar', centre: 'midden', rear: 'achterzwaar' },
+    aBarrelPlain: 'Die weegt {w} gram.',
+    plays: 'Volgens {src} gooit {name} zelf trouwens met {pw} gram.',
+    played: 'Volgens {src} gooide {name} zelf trouwens met {pw} gram.',
+    fitH2: 'Is die dart ook iets voor jou?',
+    hold: {
+      straight: 'Een rechte barrel kun je pakken waar je wilt, dus daar komen de meeste mensen goed mee uit de voeten.',
+      torpedo: 'Hij ligt het fijnst als je je dart voorin vasthoudt.',
+      tapered: 'Hij ligt het fijnst als je je dart wat verder naar achteren vasthoudt.',
+      bomb: 'Hij ligt het fijnst als je je vingers dicht bij elkaar houdt.',
+      scalloped: 'Je vingers vinden er vanzelf steeds dezelfde plek op.',
+    },
+    length: {
+      short: 'Lang is hij niet, dus gooi je met vier vingers, dan wordt het krap.',
+      mid: 'Met drie vingers heb je er genoeg ruimte op.',
+      long: 'Hij is aan de lange kant, dus ook met vier vingers heb je ruimte genoeg.',
+    },
+    thick: {
+      slim: 'Heb je grote handen, dan kan hij wat dun aanvoelen.',
+      chunky: 'Hij is lekker dik, en dat is prettig als je grote handen hebt.',
+    },
+    fitEnd: 'Maar een prof kiest een dart voor de eigen hand, en die van jou is weer anders gebouwd.',
+    cta: 'In ongeveer een minuut weet je of de dart van {name} ook in jouw hand past.',
+    similarH2: 'Deze darts lijken erop',
+    about: '{w} gram, ongeveer {p}',
+    sizes: 'Alle maten van de {model}',
+    specs: { weight: 'Gewicht', length: 'Lengte', diameter: 'Dikte', shape: 'Vorm', tungsten: 'Tungsten' },
+    shapes: { straight: 'Recht', torpedo: 'Torpedo', tapered: 'Taps', bomb: 'Bomb', scalloped: 'Scalloped' },
+    othersH2: 'Kijk ook eens bij',
+    all: 'Alle profs',
+  },
+  en: {
+    slug: 'pros',
+    index: {
+      title: 'Which darts do the pros throw?',
+      description:
+        'One swears by {minW} grams and another throws {maxW}. See which darts your favourite pro uses, and whether they might be something for you too.',
+      h1: 'Which darts do the pros throw?',
+      intro:
+        'One swears by {minW} grams and another throws {maxW}, and yet they share the same stage. Tap your favourite to see which dart it is and whether it might be something for you too.',
+      photos: 'Who took these photos?',
+      photosP: 'The photos come from Wikimedia Commons. We use them under a Creative Commons licence and have cropped them.',
+    },
+    titles: ['Which darts does {name} throw?', '{name}’s darts'],
+    descriptions: [
+      'Wondering which darts {name} throws? It’s the {model}. Read whose hand they sit well in and which darts are most like them.',
+      '{name} throws the {model}. Read whose hand that dart sits well in and which other darts are most like it.',
+      '{name} throws the {model}. Read whose hand that dart sits well in.',
+    ],
+    h1: 'Which darts does {name} throw?',
+    exact: '{name} throws the {model}.',
+    signature: 'There’s a dart named after {name}, and that’s the {model}.',
+    aBarrel: {
+      straight: 'It weighs {w} grams and has a straight barrel.',
+      torpedo: 'It weighs {w} grams and is shaped like a torpedo, so the weight sits at the front.',
+      tapered: 'It weighs {w} grams and has a barrel that gets thinner and thinner towards the back.',
+      bomb: 'It weighs {w} grams and has a short, fat barrel that darts players call a bomb.',
+      scalloped: 'It weighs {w} grams and has a barrel with a dip in it for your fingers.',
+    },
+    aBarrelPlain: 'It weighs {w} grams.',
+    plays: 'According to {src}, though, {name} throws {pw} grams.',
+    played: 'According to {src}, though, {name} threw {pw} grams.',
+    fitH2: 'Would that dart suit you too?',
+    hold: {
+      straight: 'You can hold a straight barrel wherever you like, so most people get along with it just fine.',
+      torpedo: 'It feels best if you hold your dart near the front.',
+      tapered: 'It feels best if you hold your dart a little further back.',
+      bomb: 'It feels best if you keep your fingers close together.',
+      scalloped: 'Your fingers will find the same spot on it by themselves every time.',
+    },
+    length: {
+      short: 'It isn’t very long, so if you throw with four fingers it gets a bit tight.',
+      mid: 'With three fingers you have plenty of room on it.',
+      long: 'It’s on the long side, so even with four fingers you have plenty of room.',
+    },
+    thick: {
+      slim: 'If you have big hands, it may feel a little thin.',
+      chunky: 'It’s nice and thick, which is pleasant if you have big hands.',
+    },
+    fitEnd: 'But a pro chooses a dart for their own hand, and yours is built differently.',
+    cta: 'In about a minute you’ll know whether {name}’s dart fits your hand too.',
+    similarH2: 'These darts are a lot like it',
+    about: '{w} grams, around {p}',
+    sizes: 'All the sizes of the {model}',
+    specs: { weight: 'Weight', length: 'Length', diameter: 'Thickness', shape: 'Shape', tungsten: 'Tungsten' },
+    shapes: { straight: 'Straight', torpedo: 'Torpedo', tapered: 'Tapered', bomb: 'Bomb', scalloped: 'Scalloped' },
+    othersH2: 'Have a look at these too',
+    all: 'All the pros',
   },
   de: {
     slug: 'profis',
     index: {
-      title: 'Welche Darts werfen die Profis? Gewichte und Barrels',
+      title: 'Mit welchen Darts werfen die Profis?',
       description:
-        'Die Darts von {n} Profis: Gewicht, Länge, Barrelform und Wolframanteil jedes Signature-Darts, und ob dieser Dart zu deiner Hand passen würde.',
-      h1: 'Welche Darts werfen die Profis?',
-      answer:
-        'Die {n} Profis unten werfen Darts von {minW} bis {maxW} Gramm; die meisten haben ein gerades Barrel aus 90% Wolfram. Der Dart eines Profis ist auf dessen Griff zugeschnitten, deshalb passt er nur zu dir, wenn deine Hand und dein Griff ähnlich sind. DartFit sagt dir, welcher Profi denselben Typ Dart wirft wie du.',
-      col: ['Spieler', 'Dart', 'Gewicht'],
+        'Der eine schwört auf {minW} Gramm, der andere wirft {maxW}. Schau, mit welchen Darts dein Lieblingsprofi wirft und ob sie auch etwas für dich wären.',
+      h1: 'Mit welchen Darts werfen die Profis?',
+      intro:
+        'Der eine schwört auf {minW} Gramm, der andere wirft {maxW}, und trotzdem stehen beide auf derselben Bühne. Tipp auf deinen Favoriten, dann siehst du, welcher Dart es ist und ob er auch etwas für dich wäre.',
+      photos: 'Wer hat diese Fotos gemacht?',
+      photosP: 'Die Fotos stammen von Wikimedia Commons. Wir nutzen sie unter einer Creative-Commons-Lizenz und haben sie zugeschnitten.',
     },
-    title: 'Darts von {name}: Gewicht, Barrel und Daten',
-    description:
-      'Welche Darts wirft {name}? Der {model}: {w} Gramm, {L} mm, {shape} Barrel, {t}% Wolfram. Passt er zu deiner Hand? Kostenlos prüfen mit DartFit.',
-    h1: 'Welche Darts wirft {name}?',
-    answerExact:
-      '{name} wirft den {model}: {w} Gramm, {L} mm lang und {D} mm dick, ein {shape} Barrel aus {t}% Wolfram.',
-    answerSignature:
-      'Der Signature-Dart von {name} ist der {model}: {w} Gramm, {L} mm lang und {D} mm dick, ein {shape} Barrel aus {t}% Wolfram.',
-    answerPlaying: 'Laut {src} spielt {name} selbst mit {pw} Gramm.',
-    answerPlayed: 'Laut {src} spielte {name} selbst mit {pw} Gramm.',
-    faqPlaying: 'Laut {src} spielt {name} mit {pw} Gramm. Der {model} in unserem Katalog wiegt {w} Gramm.',
-    faqPlayed: 'Laut {src} spielte {name} mit {pw} Gramm. Der {model} in unserem Katalog wiegt {w} Gramm.',
-    answerFit:
-      'Ob er zu dir passt, hängt von deiner Hand und deinem Griff ab; DartFit vergleicht ihn kostenlos mit deiner Hand.',
-    specsH2: 'Daten des {model}',
-    specs: {
-      weight: 'Gewicht',
-      length: 'Barrellänge',
-      diameter: 'Dicke',
-      shape: 'Form',
-      tungsten: 'Wolfram',
-      grip: 'Grip (1–5)',
-      balance: 'Balance',
-    },
-    suitsH2: 'Für wen eignet sich der Dart von {name}?',
-    suits: {
-      hold: {
-        straight: 'Ein gerades Barrel passt zu einem Griff in der Mitte und langen Fingern.',
-        torpedo: 'Ein Torpedo legt das Gewicht nach vorne und passt zu einem Griff vorne.',
-        tapered: 'Ein konisches Barrel lässt hinten Platz und passt zu einem Griff hinten.',
-        bomb: 'Eine Bomb passt zu einem kompakten Griff mit kurzen Fingern.',
-        scalloped: 'Die Taille eines Scalloped-Barrels gibt deinen Fingern eine feste Stelle.',
-      },
-      fingers: {
-        short: 'Mit {L} mm ist er kurz: angenehm mit zwei oder drei Fingern am Barrel.',
-        mid: 'Mit {L} mm ist er mittellang: Platz für drei Finger.',
-        long: 'Mit {L} mm ist er lang: Platz für drei oder vier Finger.',
-      },
-      thick: {
-        slim: 'Mit {D} mm ist er schlank, was zu schmalen Händen und einem leichten Griff passt.',
-        mid: 'Mit {D} mm ist er mitteldick.',
-        chunky: 'Mit {D} mm ist er dick, was zu breiten Händen passt.',
-      },
-    },
-    similarH2: 'Darts wie der {model}',
-    similarIntro: 'Die Darts im DartFit-Katalog, die nach Gewicht, Länge, Dicke und Form am nächsten kommen:',
-    fitH2: 'Passt der Dart von {name} zu mir?',
-    fitP: 'Profis wählen ihren Dart passend zum eigenen Griff, deshalb ist der richtige Dart für dich der, der zu deiner Hand passt. DartFit scannt deine Hand mit dem Handy, stellt fünf Fragen und zeigt, welche Darts am besten zu dir passen, und welcher Profi denselben Typ Dart wirft wie du.',
-    faq: [
-      ['Wie schwer ist der Dart von {name}?', 'Der {model} wiegt {w} Gramm.'],
-      [
-        'Welche Darts benutzt {name}?',
-        'Der Dart von {name} ist der {model}, ein {shape} Barrel mit {L} mm aus {t}% Wolfram.',
-      ],
-      [
-        'Soll ich dieselben Darts kaufen wie {name}?',
-        'Nur wenn sie zu deiner Hand und deinem Griff passen. Prüf es zuerst mit DartFit: Es vergleicht den {model} mit deiner Hand.',
-      ],
+    titles: ['Mit welchen Darts wirft {name}?', 'Die Darts von {name}'],
+    descriptions: [
+      'Mit welchen Darts wirft {name}? Es ist der {model}. Lies, für welche Hände er sich gut eignet und welche Darts ihm ähnlich sind.',
+      '{name} wirft den {model}. Lies, für welche Hände sich dieser Dart gut eignet und welche Darts ihm am ähnlichsten sind.',
+      '{name} wirft den {model}. Lies, für welche Hände sich dieser Dart gut eignet.',
     ],
-    shapes: {
-      straight: 'gerades',
-      torpedo: 'Torpedo-',
-      tapered: 'konisches',
-      bomb: 'Bomb-',
-      scalloped: 'Scalloped-',
+    h1: 'Mit welchen Darts wirft {name}?',
+    exact: '{name} wirft den {model}.',
+    signature: 'Nach {name} ist ein Dart benannt, und das ist der {model}.',
+    aBarrel: {
+      straight: 'Er wiegt {w} Gramm und hat ein gerades Barrel.',
+      torpedo: 'Er wiegt {w} Gramm und ist geformt wie ein Torpedo, das Gewicht sitzt also vorne.',
+      tapered: 'Er wiegt {w} Gramm und hat ein Barrel, das nach hinten immer dünner wird.',
+      bomb: 'Er wiegt {w} Gramm und hat ein kurzes, dickes Barrel, das Dartspieler Bomb nennen.',
+      scalloped: 'Er wiegt {w} Gramm und hat ein Barrel mit einer Mulde für deine Finger.',
     },
-    balance: { front: 'frontlastig', centre: 'mittig', rear: 'hecklastig' },
+    aBarrelPlain: 'Er wiegt {w} Gramm.',
+    plays: 'Laut {src} wirft {name} selbst übrigens {pw} Gramm.',
+    played: 'Laut {src} warf {name} selbst übrigens {pw} Gramm.',
+    fitH2: 'Wäre der Dart auch etwas für dich?',
+    hold: {
+      straight: 'Ein gerades Barrel kannst du greifen, wo du willst, deshalb kommen die meisten gut damit zurecht.',
+      torpedo: 'Am angenehmsten liegt er, wenn du deinen Dart vorne hältst.',
+      tapered: 'Am angenehmsten liegt er, wenn du deinen Dart etwas weiter hinten hältst.',
+      bomb: 'Am angenehmsten liegt er, wenn du deine Finger eng beieinander hältst.',
+      scalloped: 'Deine Finger finden darauf von allein immer dieselbe Stelle.',
+    },
+    length: {
+      short: 'Lang ist er nicht, mit vier Fingern wird es also etwas eng.',
+      mid: 'Mit drei Fingern hast du darauf genug Platz.',
+      long: 'Er ist eher lang, du hast also auch mit vier Fingern genug Platz.',
+    },
+    thick: {
+      slim: 'Hast du große Hände, kann er sich etwas dünn anfühlen.',
+      chunky: 'Er ist schön dick, und das ist angenehm, wenn du große Hände hast.',
+    },
+    fitEnd: 'Aber ein Profi wählt seinen Dart für die eigene Hand, und deine ist wieder anders gebaut.',
+    cta: 'In etwa einer Minute weißt du, ob der Dart von {name} auch in deine Hand passt.',
+    similarH2: 'Diese Darts sind ihm ähnlich',
+    about: '{w} Gramm, ungefähr {p}',
+    sizes: 'Alle Maße des {model}',
+    specs: { weight: 'Gewicht', length: 'Länge', diameter: 'Dicke', shape: 'Form', tungsten: 'Wolfram' },
+    shapes: { straight: 'Gerade', torpedo: 'Torpedo', tapered: 'Konisch', bomb: 'Bomb', scalloped: 'Scalloped' },
+    othersH2: 'Schau auch mal hier',
+    all: 'Alle Profis',
   },
 };

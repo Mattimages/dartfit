@@ -30,7 +30,9 @@ describe('static first paint (pre.js)', () => {
   });
 
   it('is a same-origin file loaded right after the title (no inline script under the CSP)', () => {
-    expect(html).toMatch(/<h1 id="pre-h1">[^<]+<\/h1><\/section>\s*<\/main>\s*<script src="\.\/pre\.js"><\/script>/);
+    expect(html).toMatch(
+      /<h1 id="pre-h1">[^<]+<\/h1><\/section>\s*<\/main>\s*<script src="\.\/pre\.js"><\/script>/,
+    );
     expect(html).not.toMatch(/<script>(?!\s*<\/script>)/);
   });
 });

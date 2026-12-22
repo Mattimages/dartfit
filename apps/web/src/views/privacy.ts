@@ -8,41 +8,44 @@ const COPY = {
     draft: 'Concepttekst: wordt voor de lancering juridisch gecontroleerd.',
     blocks: [
       [
-        'Wat blijft op je telefoon',
-        'Het camerabeeld, en ook een foto die je kiest. Handherkenning draait in je browser; er gaat nooit een foto of video naar ons of naar iemand anders.',
+        'Je foto blijft van jou',
+        'Je telefoon kijkt zelf naar je hand. Het camerabeeld, of de foto die je kiest, blijft daar en gaat nooit naar ons of naar iemand anders.',
       ],
       [
-        'Wat we bewaren',
-        'Je handmaten in millimeters en je antwoorden, om je fit te berekenen, en op welke winkellinks er geklikt wordt. Zonder account is je fit alleen bereikbaar via de unieke link. Met een account bewaren we ook je e-mailadres, je fits met de naam die je ze gaf, je toestemmingen (met datum en de tekst die je zag) en een kopie van de mails die we je sturen.',
+        'Wat we wel bewaren',
+        'Om je darts te vinden bewaren we de maten van je hand in millimeters en je antwoorden. Heb je geen account, dan kan alleen iemand met de unieke link bij je fit. We houden ook bij op welke winkellinks er geklikt wordt.\n\nMaak je een account, dan bewaren we ook je e-mailadres, je fits met de naam die je ze gaf, waar je toestemming voor gaf (met de datum en de tekst die je zag) en een kopie van de mails die we je sturen.',
       ],
       [
-        'Waarom',
-        'Om je fit te berekenen en te tonen (uitvoering van wat je vraagt). Mails over nieuwe darts krijg je alleen met je aparte toestemming, die je met één klik intrekt.',
+        'Waarom we dat doen',
+        'We gebruiken het om te doen wat je vraagt: je fit uitrekenen en laten zien. Een mailtje over nieuwe darts krijg je alleen als je daar apart ja op zegt, en je kunt je altijd met één klik bedenken.',
       ],
       [
-        'Wie het verwerkt',
-        'Onze hosting en onze database in de EU en, als we je mailen, onze e-mailprovider. Zoals bij elke website ziet de hosting je IP-adres; wij bewaren het niet en leiden er alleen je land uit af, zodat je winkels ziet die bij jou bezorgen.',
+        'Wie er nog meer bij kan',
+        'Onze website en onze database staan in de EU. Als we je mailen, gaat dat via een e-mailprovider. De partij die onze website draait ziet je IP-adres, zoals bij elke website. Wij bewaren het niet en kijken er alleen aan af in welk land je bent, zodat je winkels ziet die bij jou bezorgen.',
       ],
       [
-        'Hoe lang',
-        'Fits zonder account en kopieën van onze mails: 90 dagen. Accounts die 24 maanden niet gebruikt zijn: verwijderd. Je kunt alles zelf downloaden of verwijderen onder Mijn fits.',
+        'Hoe lang we het bewaren',
+        'Een fit zonder account en de kopieën van onze mails verdwijnen na 90 dagen. Een account dat je 24 maanden niet gebruikt, verwijderen we. Je kunt ook zelf alles downloaden of weggooien, onder Mijn fits.',
       ],
       [
-        'Anonieme maten',
-        'Van elke fit bewaren we los een anonieme regel: je handmaten in hele millimeters, lengte, je antwoorden over hoe je gooit, land, maand en de uitgerekende ideale dart. Zonder account, zonder link naar je fit, zonder tijdstip en zonder beeld. Zo maken we de meting en het advies beter.',
+        'Wat we ervan leren',
+        'Van elke fit bewaren we apart één anonieme regel, zodat we beter leren meten en beter advies kunnen geven. Daarin staan de maten van je hand in hele millimeters, je lengte, je antwoorden over hoe je gooit, je land, de maand en de dart die we uitrekenden. Er zit geen account, link, tijdstip of foto bij, dus we weten niet dat jij het bent.',
       ],
       [
         'Cookies',
-        'Alleen een inlogcookie als je een account gebruikt. Je taal, je land en de fits van dit toestel onthoudt je browser zelf, die blijven dus bij jou. Er zijn geen advertentie- of trackingcookies.',
+        'We gebruiken één cookie, en alleen als je inlogt. Je taal, je land en de fits die je op dit toestel maakt, onthoudt je eigen browser. We volgen je niet en we tonen geen advertenties die je volgen.',
       ],
       [
-        'Bezoekersstatistieken',
-        'We tellen paginabezoeken met Vercel Web Analytics: zonder cookies, zonder je IP-adres op te slaan en alleen als totalen. We zien welk soort pagina er bekeken wordt en hoe ver de scan komt, nooit je maten of je fit-nummer.',
+        'Hoeveel mensen er langskomen',
+        'We tellen met Vercel Web Analytics hoe vaak een pagina bekeken wordt en hoe ver mensen komen met de scan. Dat gaat zonder cookies en zonder je IP-adres te bewaren, en we zien alleen totalen. Je maten en het nummer van je fit zitten er nooit bij.',
       ],
-      ['Leeftijd', 'Accounts en mails vanaf 16 jaar. Een fit maken kan zonder account.'],
       [
-        'Winkellinks',
-        'Koop je via een link, dan kan DartFit een commissie krijgen. Dat telt nooit mee in de ranglijst.',
+        'Ben je jonger dan 16?',
+        'Dan kun je gewoon een fit maken, want daar heb je geen account voor nodig. Een account of mails van ons kunnen pas vanaf je zestiende.',
+      ],
+      [
+        'Als je iets koopt',
+        'Koop je darts via een link op onze site, dan krijgen we soms een commissie van de winkel. Dat heeft nooit invloed op de volgorde waarin je de darts ziet.',
       ],
     ],
   },
@@ -51,41 +54,44 @@ const COPY = {
     draft: 'Draft text: to be reviewed by a lawyer before launch.',
     blocks: [
       [
-        'What stays on your phone',
-        'The camera image, and a photo if you choose one. Hand recognition runs in your browser; no photo or video is ever sent to us or anyone else.',
+        'Your photo stays yours',
+        'Your phone looks at your hand all by itself. The camera image, or the photo you choose, stays there and is never sent to us or to anyone else.',
       ],
       [
-        'What we keep',
-        'Your hand measurements in millimetres and your answers, to work out your fit, and which shop links get clicked. Without an account, your fit is reachable only through its unique link. With an account we also keep your email address, your fits with the names you gave them, your consents (with the date and the wording you saw) and a copy of the emails we send you.',
+        'What we do keep',
+        'To find your darts we keep the measurements of your hand in millimetres and your answers. If you don’t have an account, only someone with the unique link can get to your fit. We also keep track of which shop links get clicked.\n\nIf you make an account, we also keep your email address, your fits with the names you gave them, what you gave your consent to (with the date and the wording you saw) and a copy of the emails we send you.',
       ],
       [
-        'Why',
-        'To work out and show your fit (doing what you asked). You only get emails about new darts with your separate consent, which you can withdraw in one click.',
+        'Why we do that',
+        'We use it to do what you ask: work out your fit and show it to you. You only get an email about new darts if you separately say yes to that, and you can always change your mind with one click.',
       ],
       [
-        'Who processes it',
-        'Our hosting and our database in the EU and, when we email you, our email provider. As with every website, the hosting sees your IP address; we don’t store it and only derive your country from it, so you see shops that deliver to you.',
+        'Who else is involved',
+        'Our website and our database are in the EU. When we email you, that goes through an email provider. The company that runs our website sees your IP address, as with every website. We don’t store it, and only use it to see which country you’re in, so that you get shops that deliver to you.',
       ],
       [
-        'How long',
-        'Fits without an account and copies of our emails: 90 days. Accounts unused for 24 months: deleted. You can download or delete everything yourself under My fits.',
+        'How long we keep it',
+        'A fit without an account and the copies of our emails disappear after 90 days. An account you haven’t used for 24 months gets deleted. You can also download or throw away everything yourself, under My fits.',
       ],
       [
-        'Anonymous measurements',
-        'From every fit we also keep one anonymous line: your hand sizes in whole millimetres, height, your answers about how you throw, country, month and the calculated ideal dart. No account, no link to your fit, no time of day and no image. It helps us make the measuring and the advice better.',
+        'What we learn from it',
+        'From every fit we separately keep one anonymous line, so that we get better at measuring and advising. It holds the measurements of your hand in whole millimetres, your height, your answers about how you throw, your country, the month and the dart we worked out. There’s no account, link, time or photo with it, so we don’t know that it’s you.',
       ],
       [
         'Cookies',
-        'Only a sign-in cookie if you use an account. Your browser itself remembers your language, your country and the fits made on this device, so those stay with you. There are no advertising or tracking cookies.',
+        'We use one cookie, and only if you sign in. Your own browser remembers your language, your country and the fits you make on this device. We don’t track you, and we don’t show ads that do.',
       ],
       [
-        'Visitor statistics',
-        'We count page views with Vercel Web Analytics: no cookies, no stored IP address, only totals. We see which kind of page is viewed and how far the scan gets, never your measurements or your fit number.',
+        'How many people drop by',
+        'We use Vercel Web Analytics to count how often a page is viewed and how far people get with the scan. That works without cookies and without storing your IP address, and we only see totals. Your measurements and the number of your fit are never part of it.',
       ],
-      ['Age', 'Accounts and emails from 16. Making a fit needs no account.'],
       [
-        'Shop links',
-        'If you buy through a link, DartFit may earn a commission. It never counts in the ranking.',
+        'Are you under 16?',
+        'Then you can still make a fit, because you don’t need an account for that. An account or emails from us are only possible from the age of sixteen.',
+      ],
+      [
+        'If you buy something',
+        'If you buy darts through a link on our site, we sometimes get a commission from the shop. That never affects the order in which you see the darts.',
       ],
     ],
   },
@@ -94,41 +100,44 @@ const COPY = {
     draft: 'Entwurf: Der Text wird vor dem Start juristisch geprüft.',
     blocks: [
       [
-        'Was auf deinem Handy bleibt',
-        'Das Kamerabild und auch ein Foto, wenn du eins auswählst. Die Handerkennung läuft in deinem Browser; kein Foto und kein Video wird jemals an uns oder an andere geschickt.',
+        'Dein Foto bleibt deins',
+        'Dein Handy schaut sich deine Hand ganz allein an. Das Kamerabild oder das Foto, das du auswählst, bleibt dort und geht nie an uns oder an jemand anderen.',
       ],
       [
-        'Was wir speichern',
-        'Deine Handmaße in Millimetern und deine Antworten, um deinen Fit zu berechnen, und welche Shop-Links angeklickt werden. Ohne Konto ist dein Fit nur über seinen eigenen Link erreichbar. Mit Konto speichern wir auch deine E-Mail-Adresse, deine Fits mit den Namen, die du ihnen gegeben hast, deine Einwilligungen (mit Datum und dem Wortlaut, den du gesehen hast) und eine Kopie der E-Mails, die wir dir schicken.',
+        'Was wir aber speichern',
+        'Um deine Darts zu finden, speichern wir die Maße deiner Hand in Millimetern und deine Antworten. Hast du kein Konto, kommt nur jemand mit dem eigenen Link an deinen Fit. Wir halten auch fest, welche Shop-Links angeklickt werden.\n\nLegst du ein Konto an, speichern wir außerdem deine E-Mail-Adresse, deine Fits mit den Namen, die du ihnen gegeben hast, wozu du eingewilligt hast (mit Datum und dem Wortlaut, den du gesehen hast) und eine Kopie der E-Mails, die wir dir schicken.',
       ],
       [
-        'Warum',
-        'Um deinen Fit zu berechnen und zu zeigen (das, worum du gebeten hast). E-Mails zu neuen Darts bekommst du nur mit deiner gesonderten Einwilligung, die du mit einem Klick widerrufen kannst.',
+        'Warum wir das tun',
+        'Wir nutzen es, um zu tun, worum du uns bittest: deinen Fit auszurechnen und dir zu zeigen. Eine E-Mail zu neuen Darts bekommst du nur, wenn du dazu gesondert Ja sagst, und du kannst es dir jederzeit mit einem Klick anders überlegen.',
       ],
       [
-        'Wer die Daten verarbeitet',
-        'Unser Hosting und unsere Datenbank in der EU und, wenn wir dir schreiben, unser E-Mail-Anbieter. Wie bei jeder Website sieht das Hosting deine IP-Adresse; wir speichern sie nicht und leiten daraus nur dein Land ab, damit du Shops siehst, die zu dir liefern.',
+        'Wer sonst noch beteiligt ist',
+        'Unsere Website und unsere Datenbank liegen in der EU. Wenn wir dir schreiben, läuft das über einen E-Mail-Anbieter. Die Firma, die unsere Website betreibt, sieht deine IP-Adresse, wie bei jeder Website. Wir speichern sie nicht und lesen daraus nur ab, in welchem Land du bist, damit du Shops siehst, die zu dir liefern.',
       ],
       [
-        'Wie lange',
-        'Fits ohne Konto und Kopien unserer E-Mails bewahren wir 90 Tage auf. Konten, die 24 Monate lang nicht genutzt wurden, löschen wir. Unter Meine Fits kannst du alles selbst herunterladen oder löschen.',
+        'Wie lange wir es behalten',
+        'Ein Fit ohne Konto und die Kopien unserer E-Mails verschwinden nach 90 Tagen. Ein Konto, das du 24 Monate lang nicht nutzt, löschen wir. Unter Meine Fits kannst du auch selbst alles herunterladen oder löschen.',
       ],
       [
-        'Anonyme Messungen',
-        'Von jedem Fit behalten wir außerdem eine anonyme Zeile: deine Handmaße in ganzen Millimetern, deine Größe, deine Antworten zu deinem Wurf, Land, Monat und den berechneten idealen Dart. Kein Konto, keine Verbindung zu deinem Fit, keine Uhrzeit und kein Bild. Das hilft uns, das Messen und die Empfehlungen zu verbessern.',
+        'Was wir daraus lernen',
+        'Von jedem Fit behalten wir getrennt davon eine anonyme Zeile, damit wir besser messen und besser beraten können. Darin stehen die Maße deiner Hand in ganzen Millimetern, deine Körpergröße, deine Antworten zu deinem Wurf, dein Land, der Monat und der Dart, den wir ausgerechnet haben. Ein Konto, ein Link, eine Uhrzeit oder ein Foto ist nicht dabei, wir wissen also nicht, dass du es bist.',
       ],
       [
         'Cookies',
-        'Nur ein Anmelde-Cookie, wenn du ein Konto nutzt. Deine Sprache, dein Land und die Fits von diesem Gerät merkt sich dein Browser selbst, sie bleiben also bei dir. Es gibt keine Werbe- oder Tracking-Cookies.',
+        'Wir verwenden ein einziges Cookie, und das nur, wenn du dich anmeldest. Deine Sprache, dein Land und die Fits, die du auf diesem Gerät machst, merkt sich dein eigener Browser. Wir verfolgen dich nicht und zeigen keine Werbung, die das tut.',
       ],
       [
-        'Besucherstatistik',
-        'Wir zählen Seitenaufrufe mit Vercel Web Analytics: ohne Cookies, ohne gespeicherte IP-Adresse, nur Summen. Wir sehen, welche Art von Seite aufgerufen wird und wie weit der Scan kommt, nie deine Maße oder die Nummer deines Fits.',
+        'Wie viele Leute vorbeischauen',
+        'Mit Vercel Web Analytics zählen wir, wie oft eine Seite aufgerufen wird und wie weit die Leute beim Scan kommen. Das geht ohne Cookies und ohne deine IP-Adresse zu speichern, und wir sehen nur Summen. Deine Maße und die Nummer deines Fits sind nie dabei.',
       ],
-      ['Alter', 'Konten und E-Mails ab 16. Für einen Fit brauchst du kein Konto.'],
       [
-        'Shop-Links',
-        'Wenn du über einen Link kaufst, kann DartFit eine Provision bekommen. Auf die Reihenfolge hat das nie Einfluss.',
+        'Bist du unter 16?',
+        'Dann kannst du trotzdem einen Fit machen, denn dafür brauchst du kein Konto. Ein Konto oder E-Mails von uns gibt es erst ab sechzehn.',
+      ],
+      [
+        'Wenn du etwas kaufst',
+        'Kaufst du Darts über einen Link auf unserer Seite, bekommen wir manchmal eine Provision vom Shop. Auf die Reihenfolge, in der du die Darts siehst, hat das nie Einfluss.',
       ],
     ],
   },
@@ -142,7 +151,10 @@ export function privacyView(root: HTMLElement) {
       { class: 'stack' },
       h('h1', null, c.title),
       h('p', { class: 'small' }, c.draft),
-      ...c.blocks.flatMap(([title, body]) => [h('h2', { class: 'h-sub' }, title), h('p', null, body)]),
+      ...c.blocks.flatMap(([title, body]) => [
+        h('h2', { class: 'h-sub' }, title),
+        ...body.split('\n\n').map((p) => h('p', null, p)),
+      ]),
     ),
   );
 }

@@ -1,17 +1,17 @@
 /**
- * "Je gooit als …": a page about the pro whose dart is closest to your fit. Their dart next to your
- * ideal, what you have in common, the next pros on the list, and a share. Everything comes from the
+ * "Je gooit als …": a page about the pro whose dart is closest to your fit: their dart, what you have in
+ * common in a few sentences, the next pros on the list, and a share. Everything comes from the
  * same scoring as the result (engine `scoreVariant` on the catalogue's pro darts).
  */
 import { scoreVariant, type Fit, type Pro, type Variant } from '@dartfit/engine';
 import { h } from '../h';
-import { getLang, num, t } from '../i18n';
+import { getLang, t } from '../i18n';
 import { go } from '../router';
 import { pros, shopFor, variants } from '../api';
 import { loadFit } from './load-fit';
 import { matchPct } from '../score';
 import { dartMedia } from '../media';
-import { balanceName, dartName, shapeName } from './words';
+import { dartName } from './words';
 import { shareBox } from './share';
 import { proAvatar, proPortrait } from '../draw/pro-photo';
 
@@ -48,32 +48,20 @@ export function rankPros(f: Fit): RankedPro[] {
     .sort((a, b) => b.pct - a.pct);
 }
 
-/** Plain sentences on what your ideal dart and the pro's dart share, and where they differ. */
-function common(f: Fit, v: Variant, name: string): string[] {
-  const out: string[] = [];
+/** What your ideal dart and the pro's dart share, and where they differ, in a few plain sentences. */
+function common(f: Fit, v: Variant, name: string): string {
   const ideal = f.barrel;
-  if (v.shape && ideal.shape === v.shape) out.push(t('pm.same.shape', { shape: shapeName(v.shape) }));
   const dw = v.weightG - ideal.massG;
-  out.push(
-    Math.abs(dw) < 1
-      ? t('pm.same.weight', { w: num(v.weightG, 0) })
-      : t(dw > 0 ? 'pm.heavier' : 'pm.lighter', { d: num(Math.abs(dw), 0), name }),
-  );
   const dl = v.lengthMm - ideal.lengthMm;
-  out.push(
-    Math.abs(dl) < 2
-      ? t('pm.same.length')
-      : t(dl > 0 ? 'pm.longer' : 'pm.shorter', { d: num(Math.abs(dl), 0), name }),
-  );
   const dd = v.diameterMm - ideal.diameterMm;
-  out.push(
-    Math.abs(dd) < 0.3
-      ? t('pm.same.thick')
-      : t(dd > 0 ? 'pm.thicker' : 'pm.thinner', { d: num(Math.abs(dd), 1), name }),
-  );
-  if (v.balance && v.balance === f.preferredBalance)
-    out.push(t('pm.same.balance', { b: balanceName(v.balance) }));
-  return out;
+  return [
+    v.shape ? t(ideal.shape === v.shape ? 'pm.same.shape' : 'pm.other.shape') : '',
+    t(Math.abs(dw) < 1 ? 'pm.same.weight' : dw > 0 ? 'pm.heavier' : 'pm.lighter', { name }),
+    t(Math.abs(dl) < 2 ? 'pm.same.length' : dl > 0 ? 'pm.longer' : 'pm.shorter', { name }),
+    Math.abs(dd) < 0.3 ? '' : t(dd > 0 ? 'pm.thicker' : 'pm.thinner'),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 export async function proMatchView(root: HTMLElement, params: Record<string, string>) {
@@ -84,9 +72,6 @@ export async function proMatchView(root: HTMLElement, params: Record<string, str
   const top = ranked[0];
   if (!top) return go(`/fit/${params.id}`);
   const { pro, v, pct } = top;
-  const ideal = f.barrel;
-  const row = (label: string, you: string, him: string) =>
-    h('tr', null, h('th', { scope: 'row' }, label), h('td', null, you), h('td', null, him));
   const shop = shopFor(v);
   root.append(
     h(
@@ -98,7 +83,7 @@ export async function proMatchView(root: HTMLElement, params: Record<string, str
         proPortrait(pro, { credit: true, eager: true }),
         h('p', { class: 'kicker' }, t('r.twin')),
         h('h1', null, pro.name),
-        h('p', null, t('pm.dart', { dart: dartName(v), w: num(v.weightG) })),
+        h('p', null, dartName(v)),
         h('p', { class: 'pm-pct' }, t('fit.win.total', { n: pct })),
       ),
       h('p', { class: 'lead' }, t(pro.exactDart ? 'pm.lead.exact' : 'pm.lead.signature', { name: pro.name })),
@@ -114,27 +99,8 @@ export async function proMatchView(root: HTMLElement, params: Record<string, str
             )
           : null,
       ),
-      h('h2', null, t('pm.compare', { name: pro.name })),
-      h(
-        'div',
-        { class: 'table-wrap' },
-        h(
-          'table',
-          { class: 'pm-table' },
-          h('thead', null, h('tr', null, h('td', null), h('th', null, t('pm.you')), h('th', null, pro.name))),
-          h(
-            'tbody',
-            null,
-            row(t('fit.r.weight'), `${num(ideal.massG, 0)} g`, `${num(v.weightG)} g`),
-            row(t('fit.r.length'), `${num(ideal.lengthMm)} mm`, `${num(v.lengthMm)} mm`),
-            row(t('fit.r.diameter'), `${num(ideal.diameterMm, 1)} mm`, `${num(v.diameterMm, 1)} mm`),
-            row(t('pm.shape'), shapeName(ideal.shape), shapeName(v.shape)),
-            row(t('r.balance'), balanceName(f.preferredBalance), balanceName(v.balance)),
-          ),
-        ),
-      ),
-      h('h2', null, t('pm.common', { name: pro.name })),
-      h('ul', { class: 'pm-common' }, ...common(f, v, pro.name).map((x) => h('li', null, x))),
+      h('h2', null, t('pm.common')),
+      h('p', null, common(f, v, pro.name)),
       ranked.length > 1
         ? h(
             'section',

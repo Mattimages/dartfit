@@ -37,12 +37,24 @@ export function dartsView(root: HTMLElement) {
       );
       b.addEventListener('click', () => {
         range = key;
+        room = PAGE;
         chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         render();
       });
       return b;
     }),
   );
+  /** A first shelf to look at; the rest comes when someone asks for it. */
+  const PAGE = 24;
+  let room = PAGE;
+  const more = h('button', { class: 'btn ghost block', type: 'button' }, t('darts.more'));
+  more.addEventListener('click', () => {
+    const at = room;
+    room += PAGE;
+    render();
+    // Carry on where they were: the first new dart gets the focus, without the page jumping.
+    list.children[at]?.querySelector('a')?.focus({ preventScroll: true });
+  });
   const render = () => {
     const s = q.value.trim().toLowerCase();
     const [, lo, hi] = ranges.find((r) => r[0] === range) ?? ranges[0]!;
@@ -51,7 +63,7 @@ export function dartsView(root: HTMLElement) {
     );
     count.textContent = t('darts.count', { n: shown.length });
     list.replaceChildren(
-      ...shown.map((v) =>
+      ...shown.slice(0, room).map((v) =>
         h(
           'li',
           { class: 'card' },
@@ -65,7 +77,6 @@ export function dartsView(root: HTMLElement) {
             'p',
             { class: 'specline' },
             h('span', null, `${num(v.weightG)} g`),
-            h('span', null, `${num(v.lengthMm)} mm`),
             v.priceUsd ? h('span', { class: 'eur' }, priceLabel(v.priceUsd)) : null,
           ),
           v.specCheck ? h('p', { class: 'flag small' }, t('darts.check')) : null,
@@ -87,9 +98,13 @@ export function dartsView(root: HTMLElement) {
         ),
       ),
     );
+    more.hidden = shown.length <= room;
     if (!shown.length) list.append(h('li', { class: 'small' }, t('darts.empty')));
   };
-  q.addEventListener('input', render);
+  q.addEventListener('input', () => {
+    room = PAGE;
+    render();
+  });
   root.append(
     h(
       'section',
@@ -100,6 +115,7 @@ export function dartsView(root: HTMLElement) {
       chips,
       h('div', { class: 'list-head' }, count, viewToggle()),
       list,
+      more,
     ),
   );
   render();

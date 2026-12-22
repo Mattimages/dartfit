@@ -73,13 +73,11 @@ function everyday(list: Variant[]): Variant[] {
   ];
 }
 
-/** "A 23 g straight barrel with a medium ring grip, which suits almost any middle grip." */
+/** "Lovely if you hold your dart in the middle. It has a nice medium grip." */
 function shelfLine(v: Variant): string | null {
-  if (!v.shape || !v.gripIntensity) return null;
+  if (!v.gripIntensity) return null;
   const hold = v.balance === 'front' ? 'front' : v.balance === 'rear' ? 'rear' : 'middle';
   return t('shelf.line', {
-    w: num(v.weightG),
-    shape: t(`shelf.shape.${v.shape}` as Key),
     grip: t(`shelf.grip.${Math.min(5, Math.max(1, Math.round(v.gripIntensity)))}` as Key),
     hold: t(`shelf.hold.${hold}` as Key),
   });

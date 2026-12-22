@@ -5,25 +5,22 @@
  * No inline scripts or styles (strict CSP): one stylesheet at /guides/guides.css, and JSON-LD as a
  * data block (`application/ld+json` is never executed, so script-src does not apply to it).
  */
-import type { Lang, Page, Section, Site } from './types';
+import type { Lang, Page, PageKey, Site } from './types';
 import { en } from './content.en';
 import { nl } from './content.nl';
 import { de } from './content.de';
-import { TOPICS } from './topics';
-import { EVENTS, SOURCES } from './events';
-import { WC_CTA, WC_PAGES, wcBlocks } from './wc';
+import { guidePages, parse, plain, questions, RELATED, SHELVES } from './guides';
+import { SOURCES } from './sources';
+import { WC_CTA, WC_PAGES, wcSlots } from './wc';
 import { WC_SOURCES, WC_UPDATED } from './wc2027';
-import { ARTICLES } from './articles';
 import { checkout, hitLabel } from '../src/draw/checkout';
-import { proHubItem, proWeight, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
+import { ALL_DARTS, proHubLink, proWeight, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
 import { GIFT_CTA, LANDING, UTILITY_CTA, type EngineFacts } from './landing';
-import { proExamples } from './pro-links';
-import { LEADS } from './leads';
-import { CATALOGUE_SLUG, catalogueHubItem, cataloguePath, renderCatalogue } from './catalogue';
+import { CATALOGUE_SLUG, cataloguePath, renderCatalogue } from './catalogue';
 
 export const SITES: Site[] = [nl, en, de].map((s) => ({
   ...s,
-  pages: [...s.pages, ...ARTICLES[s.lang], ...TOPICS[s.lang], ...EVENTS[s.lang], ...WC_PAGES[s.lang]],
+  pages: [...guidePages(s.lang), WC_PAGES[s.lang]],
 }));
 export const LANGS: Lang[] = ['nl', 'en', 'de'];
 /** Shown on every page and used as dateModified; bump when the guides change. */
@@ -177,7 +174,7 @@ ${xDefault ? `<link rel="alternate" hreflang="x-default" href="${o.base}${xDefau
 <meta property="og:image:width" content="${img.width}">
 <meta property="og:image:height" content="${img.height}">
 <meta name="twitter:card" content="${o.image ? 'summary' : 'summary_large_image'}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf8f5">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/guides/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/guides.css">
@@ -208,7 +205,7 @@ ${inner}
 </main>
 <footer class="wrap foot">
 <p>${esc(u.disclosure)}</p>
-<p><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> · <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> · <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> · <a href="${appLink(site.lang, 'method')}">${esc(METHOD_LABEL[site.lang])}</a> · <a href="${appLink(site.lang, 'privacy')}">${site.lang === 'de' ? 'Datenschutz' : 'Privacy'}</a></p>
+<p class="foot-links"><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> <a href="${appLink(site.lang, 'method')}">${esc(METHOD_LABEL[site.lang])}</a> <a href="${appLink(site.lang, 'privacy')}">${site.lang === 'de' ? 'Datenschutz' : 'Privacy'}</a></p>
 </footer>
 </body>
 </html>
@@ -223,8 +220,7 @@ const PROS_LABEL: Record<Lang, string> = {
   nl: 'Darts van de profs',
   de: 'Darts der Profis',
 };
-const METHOD_LABEL: Record<Lang, string> = { en: 'Method', nl: 'Methode', de: 'Methode' };
-const ALL_DARTS: Record<Lang, string> = { en: 'All darts', nl: 'Alle darts', de: 'Alle Darts' };
+const METHOD_LABEL: Record<Lang, string> = { en: 'How it works', nl: 'Hoe het werkt', de: 'So funktioniert es' };
 
 export function cta(site: Site, sub?: string): string {
   const u = site.ui;
@@ -252,38 +248,49 @@ export const LABELS: Record<Lang, { langs: string; crumbs: string }> = {
 /** Marks the gift page's CTA: only the gift questions, no scan. */
 const GIFT = '\u0000gift';
 
-/** A column header; the empty corner above the row names is a plain cell, or it is read out as a blank one. */
-export const colHead = (html: string) => (html ? `<th scope="col">${html}</th>` : '<td></td>');
-
-/** One guide section; `lead` is its answer-first paragraph (./leads.ts) when its own text opens otherwise. */
-function section(s: Section, st: Stats, lang: Lang, lead?: string): string {
-  const f = (x: string) => esc(fill(x, st, lang));
-  const id = fill(s.h2, st, lang)
+const slug = (s: string) =>
+  s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  const parts = [`<h2 id="${id}">${f(s.h2)}</h2>`];
-  if (lead) parts.push(`<p class="lead-answer">${f(lead)}</p>`);
-  for (const p of s.p ?? []) parts.push(`<p>${f(p)}</p>`);
-  if (s.list) parts.push(`<ul>${s.list.map((x) => `<li>${f(x)}</li>`).join('')}</ul>`);
-  for (const p of s.after ?? []) parts.push(`<p>${f(p)}</p>`);
-  if (s.table) {
-    const t = s.table;
-    parts.push(
-      `<div class="table"><table>${t.caption ? `<caption>${f(t.caption)}</caption>` : ''}<thead><tr>${t.head
-        .map((x) => colHead(f(x)))
-        .join('')}</tr></thead><tbody>${t.rows
-        .map(
-          (r) =>
-            `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${f(c)}</th>` : `<td>${f(c)}</td>`)).join('')}</tr>`,
-        )
-        .join('')}</tbody></table></div>`,
-    );
-  }
-  return `<section>${parts.join('\n')}</section>`;
+
+/** A link in a guide's text: another guide, the app's scan or gift questions, the pros, or all darts. */
+function linkTo(lang: Lang, to: string): string {
+  if (to === 'scan' || to === 'gift') return appLink(lang, to);
+  if (to === 'pros') return proPaths.index(lang);
+  if (to === 'darts') return cataloguePath(lang);
+  const page = siteOf(lang).pages.find((p) => p.key === to);
+  if (!page) throw new Error(`no page “${to}” to link to`);
+  return pathOf(lang, page.slug);
 }
+
+/** A guide's text as HTML; `slots` fills the {name} blocks. The first paragraph is the opening. */
+export function renderText(text: string, st: Stats, lang: Lang, slots: Record<string, string> = {}): string {
+  const f = (x: string) =>
+    esc(fill(x, st, lang)).replace(
+      /\[([^\]]+)\]\((\w+)\)/g,
+      (_, words: string, to: string) => `<a href="${linkTo(lang, to)}">${words}</a>`,
+    );
+  return parse(text)
+    .map((b, i) => {
+      if (b.kind === 'h2') return `<h2 id="${slug(fill(b.text, st, lang))}">${f(b.text)}</h2>`;
+      if (b.kind === 'p') return i === 0 ? `<p class="opening">${f(b.text)}</p>` : `<p>${f(b.text)}</p>`;
+      if (b.kind === 'slot') {
+        if (!(b.name in slots)) throw new Error(`nothing to put at {${b.name}}`);
+        return slots[b.name]!;
+      }
+      return `<div class="table"><table><thead><tr>${b.head.map((x) => `<th scope="col">${f(x)}</th>`).join('')}</tr></thead><tbody>${b.rows
+        .map((r) => `<tr>${r.map((c, j) => (j ? `<td>${f(c)}</td>` : `<th scope="row">${f(c)}</th>`)).join('')}</tr>`)
+        .join('')}</tbody></table></div>`;
+    })
+    .join('\n');
+}
+
+/** Something to open for whoever wants it: details that would only be in the way otherwise. */
+export const fold = (title: string, html: string, attrs = '') =>
+  `<details${attrs}><summary>${esc(title)}</summary>${html}</details>`;
 
 /** Set by buildGuides: the catalogue facts the shared structured data quotes. */
 let current: Stats | null = null;
@@ -352,29 +359,28 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
             ? f(util.other)
             : undefined;
   const updated = updatedOf(page.key);
-  const related = site.pages
-    .filter((p) => p.key !== page.key)
-    .map(
-      (p) =>
-        `<li><a href="${pathOf(site.lang, p.slug)}">${esc(f(p.h1))}</a><span>${esc(f(p.description))}</span></li>`,
-    )
+  const related = RELATED[page.key]
+    .map((k) => pageOf(site.lang, k))
+    .map((p) => `<li><a href="${pathOf(site.lang, p.slug)}">${esc(f(p.h1))}</a></li>`)
     .join('');
+  const wc = page.key === 'wc';
+  const slots: Record<string, string> = wc ? wcSlots(site.lang, cat) : page.key === 'checkout' ? { table: checkoutTable(site.lang) } : {};
+  const body = renderText(page.text, st, site.lang, slots);
+  const date = new Date(updated).toLocaleDateString(site.locale.replace('_', '-'), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   const inner = `<article>
 <h1>${esc(f(page.h1))}</h1>
-${page.key === 'wc' ? `${cta(site, ctaSub)}\n<p class="answer">${esc(f(page.answer))}</p>` : `<p class="answer">${esc(f(page.answer))}</p>\n${cta(site, ctaSub)}`}
-${page.sections.map((s, i) => section(s, st, site.lang, LEADS[site.lang][`${page.key}:${i}`])).join('\n')}
-${page.key === 'wc' ? wcBlocks(site.lang, cat) : ''}
-${page.key === 'checkout' ? checkoutTable(site.lang) : ''}
-${cat ? proExamples(page.key, site.lang, cat) : ''}
-<section class="faq">
-<h2 id="faq">${esc(u.faq)}</h2>
-${page.faq.map(([q, a]) => `<h3>${esc(f(q))}</h3>\n<p>${esc(f(a))}</p>`).join('\n')}
-</section>
-${sourcesList(page.key, site.lang)}
-<p class="updated">${esc(u.updated)}: <time datetime="${updated}">${new Date(updated).toLocaleDateString(site.locale.replace('_', '-'), { day: 'numeric', month: 'long', year: 'numeric' })}</time> · DartFit</p>
+${wc ? cta(site, ctaSub) : ''}
+${body}
+${sourcesList(page.key, site)}
+${wc || page.key === 'events' ? `<p class="updated">${esc(u.updated)} <time datetime="${updated}">${date}</time></p>` : ''}
 </article>
-${cta(site, ctaSub)}
-<nav class="related" aria-label="${esc(u.related)}"><h2>${esc(u.related)}</h2><ul>${related}</ul></nav>`;
+${wc ? '' : cta(site, ctaSub)}
+<nav class="related" aria-label="${esc(u.related)}"><h2>${esc(u.related)}</h2><ul>${related}<li><a href="${pathOf(site.lang, '')}#guides">${esc(u.allGuides)}</a></li></ul></nav>`;
+  const asked = questions(page.text);
   const url = base + path;
   const jsonld = [
     {
@@ -420,24 +426,20 @@ ${cta(site, ctaSub)}
               },
             ]
           : []),
-        {
-          '@type': 'FAQPage',
-          '@id': `${url}#faq`,
-          inLanguage: site.lang,
-          mainEntity: [
-            ...(page.faqSections
-              ? page.sections.flatMap((s, i): Array<[string, string]> => {
-                  const a = LEADS[site.lang][`${page.key}:${i}`] ?? s.p?.[0];
-                  return a ? [[s.h2, a]] : [];
-                })
-              : []),
-            ...page.faq,
-          ].map(([q, a]) => ({
-            '@type': 'Question',
-            name: f(q),
-            acceptedAnswer: { '@type': 'Answer', text: f(a) },
-          })),
-        },
+        ...(asked.length
+          ? [
+              {
+                '@type': 'FAQPage',
+                '@id': `${url}#faq`,
+                inLanguage: site.lang,
+                mainEntity: asked.map(([q, a]) => ({
+                  '@type': 'Question',
+                  name: f(q),
+                  acceptedAnswer: { '@type': 'Answer', text: f(a) },
+                })),
+              },
+            ]
+          : []),
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -454,40 +456,51 @@ ${cta(site, ctaSub)}
   );
 }
 
-const CHECKOUT_HEAD: Record<Lang, [string, string, string]> = {
-  en: ['Score', 'Darts', 'Route'],
-  nl: ['Score', 'Darts', 'Route'],
-  de: ['Rest', 'Darts', 'Weg'],
+const CHECKOUT_COPY: Record<Lang, { cols: [string, string]; none: string; range: (hi: number, lo: number) => string }> = {
+  en: { cols: ['Left', 'Your way out'], none: 'Not possible', range: (hi, lo) => `You have ${hi} to ${lo} left` },
+  nl: { cols: ['Nog', 'Zo gooi je uit'], none: 'Kan niet', range: (hi, lo) => `Je hebt nog ${hi} tot ${lo}` },
+  de: { cols: ['Rest', 'So wirst du fertig'], none: 'Geht nicht', range: (hi, lo) => `Du hast noch ${hi} bis ${lo}` },
 };
-const NO_FINISH: Record<Lang, string> = { en: 'No finish', nl: 'Geen uitgooi', de: 'Kein Finish' };
 
-/** Every finish from 170 to 2, from the same code that throws the darts in the film. */
+/** Every finish from 170 to 2, from the same code that throws the darts in the film, folded per stretch. */
 function checkoutTable(lang: Lang): string {
-  const rows: string[] = [];
-  for (let n = 170; n >= 2; n--) {
-    const c = checkout(n);
-    rows.push(
-      `<tr><th scope="row">${n}</th><td>${c ? c.length : '–'}</td><td>${c ? esc(c.map(hitLabel).join(' · ')) : esc(NO_FINISH[lang])}</td></tr>`,
+  const c = CHECKOUT_COPY[lang];
+  const stretch = (hi: number, lo: number) => {
+    const rows: string[] = [];
+    for (let n = hi; n >= lo; n--) {
+      const way = checkout(n);
+      rows.push(`<tr><th scope="row">${n}</th><td>${way ? esc(way.map(hitLabel).join(' · ')) : esc(c.none)}</td></tr>`);
+    }
+    return fold(
+      c.range(hi, lo),
+      `<div class="table"><table class="checkout"><thead><tr>${c.cols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`,
     );
-  }
-  const [a, b, c] = CHECKOUT_HEAD[lang];
-  return `<section><div class="table"><table class="checkout"><thead><tr><th scope="col">${a}</th><th scope="col">${b}</th><th scope="col">${c}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`;
+  };
+  return [stretch(170, 131), stretch(130, 101), stretch(100, 61), stretch(60, 41), stretch(40, 2)].join('\n');
 }
 
-const SOURCES_H: Record<Lang, string> = { en: 'Sources', nl: 'Bronnen', de: 'Quellen' };
-function sourcesList(key: Page['key'], lang: Lang): string {
+/** The language an article's title is in, so a screen reader pronounces it right. */
+const sourceLang = (url: string): Lang => {
+  const host = new URL(url).hostname;
+  return /\.de$|\.at$/.test(host) ? 'de' : /\.nl$|^dartsnieuws/.test(host) ? 'nl' : 'en';
+};
+
+/** Where dates and results come from: there for whoever wants to check, folded for everyone else. */
+function sourcesList(key: PageKey, site: Site): string {
   const list = key === 'wc' ? WC_SOURCES : SOURCES[key];
   if (!list?.length) return '';
-  return `<section class="sources"><h2>${SOURCES_H[lang]}</h2><ul>${list
-    .map(([label, url]) => `<li><a href="${esc(url)}" rel="noopener nofollow">${esc(label)}</a></li>`)
-    .join('')}</ul></section>`;
+  return fold(
+    site.ui.sources,
+    `<ul>${list.map(([label, url]) => `<li lang="${sourceLang(url)}"><a href="${esc(url)}" rel="noopener nofollow">${esc(label)}</a></li>`).join('')}</ul>`,
+    ' class="sources"',
+  );
 }
 
 /**
- * The locale landing page (/en/, /nl/, /de/): the tool first (what it does, how it measures, what
- * the engine suggests for three heights and three grips), then every guide and the pros.
+ * The locale landing page (/en/, /nl/, /de/): why you'd try it, the button, what happens, and then the
+ * guides for whoever wants to read on.
  */
-export function renderLanding(site: Site, st: Stats, base: string, facts?: EngineFacts): string {
+export function renderLanding(site: Site, st: Stats, base: string): string {
   const lang = site.lang;
   const L = LANDING[lang];
   const f = (x: string) => fill(x, st, lang);
@@ -501,38 +514,21 @@ export function renderLanding(site: Site, st: Stats, base: string, facts?: Engin
         : `<a href="${a.path}" hreflang="${a.lang}" lang="${a.lang}">${a.lang.toUpperCase()}</a>`,
     )
     .join('');
-  const loc = site.locale.replace('_', '-');
-  const n = (x: number) => x.toLocaleString(loc, { maximumFractionDigits: 1 });
-  const span = ([lo, hi]: [number, number], unit: string) =>
-    lo === hi ? `${n(lo)} ${unit}` : `${n(lo)}–${n(hi)} ${unit}`;
-  const samples = facts?.samples ?? [];
-  const table = samples.length
-    ? `<section><h2 id="samples">${esc(L.samplesH2)}</h2>
-<p>${esc(L.samplesP)}</p>
-<div class="table"><table><thead><tr>${L.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${samples
-        .map(
-          (x) =>
-            `<tr><th scope="row">${x.heightCm} cm, ${esc(L.holds[x.hold])}</th><td><span class="nw">${span(x.weight, 'g')}</span> · <span class="nw">${span(x.length, 'mm')}</span></td><td>${esc(`${x.dart.brand} ${x.dart.model}`)}, ${n(x.dart.weightG)} g <span class="nw">(${x.matchPct}% ${esc(L.match)})</span></td></tr>`,
-        )
-        .join('')}</tbody></table></div></section>`
-    : '';
-  const list = site.pages
-    .map(
-      (p) =>
-        `<li><a href="${pathOf(lang, p.slug)}"><b>${esc(f(p.h1))}</b><span>${esc(f(p.description))}</span></a></li>`,
-    )
-    .join('');
+  const link = (href: string, words: string) => `<li><a href="${href}">${esc(words)}</a></li>`;
+  const shelf = ({ id, keys }: (typeof SHELVES)[number]) => {
+    const pages = keys.map((k) => pageOf(lang, k)).map((p) => link(pathOf(lang, p.slug), f(p.h1)));
+    if (id === 'watch') pages.push(proHubLink(lang), link(cataloguePath(lang), ALL_DARTS[lang]));
+    return `<h2>${esc(L.shelves[id])}</h2><ul class="links">${pages.join('')}</ul>`;
+  };
   const faq = L.faq.map(([q, a]) => [f(q), f(a)] as const);
   const inner = `<h1>${esc(f(L.h1))}</h1>
-<p class="answer">${esc(f(L.answer))}</p>
+<p class="opening">${esc(f(L.intro))}</p>
 ${cta(site)}
 <section><h2 id="how">${esc(L.stepsH2)}</h2><ol class="steps">${L.steps.map((x) => `<li>${esc(f(x))}</li>`).join('')}</ol></section>
-${table}
-<section><h2 id="guides">${esc(L.guidesH2)}</h2><ul class="hub">${list}${proHubItem(site)}${catalogueHubItem(site, st)}</ul></section>
-<section class="faq"><h2 id="faq">${esc(site.ui.faq)}</h2>
+<section class="faq"><h2 id="faq">${esc(L.faqH2)}</h2>
 ${faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 </section>
-${cta(site)}`;
+<section id="guides">${SHELVES.map(shelf).join('\n')}</section>`;
   const jsonld = [
     {
       '@context': 'https://schema.org',
@@ -583,9 +579,6 @@ ${cta(site)}`;
     }) + chrome(site, inner, langLinks, '')
   );
 }
-/** @deprecated The guide hub became the landing page; kept for callers outside the build. */
-export const renderHub = (site: Site, st: Stats, base: string) => renderLanding(site, st, base);
-
 /** Every guide file: path (without leading slash) → contents. */
 export function buildGuides(
   st: Stats,
@@ -596,7 +589,7 @@ export function buildGuides(
   current = st;
   const out: Record<string, string> = {};
   for (const site of SITES) {
-    out[`${site.lang}/index.html`] = renderLanding(site, st, base, facts);
+    out[`${site.lang}/index.html`] = renderLanding(site, st, base);
     for (const p of site.pages) out[`${site.lang}/${p.slug}/index.html`] = renderPage(site, p, st, base, cat);
     out[`${proPaths.index(site.lang).slice(1)}index.html`] = renderProIndex(site, cat, base);
     out[`${site.lang}/${CATALOGUE_SLUG}/index.html`] = renderCatalogue(site, st, base, cat, facts);
@@ -723,7 +716,7 @@ function llms(st: Stats, base: string, cat: CatalogueRows): string {
   const f = (x: string, l: Lang) => fill(x, st, l);
   const block = (site: Site) =>
     site.pages
-      .map((p) => `- [${f(p.h1, site.lang)}](${base}${pathOf(site.lang, p.slug)}): ${f(p.answer, site.lang)}`)
+      .map((p) => `- [${f(p.h1, site.lang)}](${base}${pathOf(site.lang, p.slug)}): ${f(plain(p.description), site.lang)}`)
       .join('\n');
   return `# DartFit
 
@@ -772,10 +765,21 @@ function llmsFull(st: Stats, base: string, cat: CatalogueRows): string {
   const e = siteOf('en');
   const f = (x: string) => fill(x, st, 'en');
   const guides = e.pages
-    .map(
-      (p) =>
-        `## ${f(p.h1)}\n\nURL: ${base}${pathOf('en', p.slug)}\n\n${f(p.answer)}\n\n${p.faq.map(([q, a]) => `- Q: ${f(q)}\n  A: ${f(a)}`).join('\n')}`,
-    )
+    .map((p) => {
+      const text = parse(p.text)
+        .filter((b) => b.kind !== 'slot')
+        .map((b) =>
+          b.kind === 'h2'
+            ? `### ${f(b.text)}`
+            : b.kind === 'p'
+              ? f(plain(b.text))
+              : b.kind === 'table'
+                ? [b.head, b.head.map(() => '---'), ...b.rows].map((r) => `| ${r.join(' | ')} |`).join('\n')
+                : '',
+        )
+        .join('\n\n');
+      return `## ${f(p.h1)}\n\nURL: ${base}${pathOf('en', p.slug)}\n\n${text}`;
+    })
     .join('\n\n');
   const pros = cat.pros
     .map((p) => {
@@ -788,7 +792,7 @@ function llmsFull(st: Stats, base: string, cat: CatalogueRows): string {
     .join('\n');
   return `# DartFit (full)
 
-> ${f(LANDING.en.answer)}
+> ${f(LANDING.en.appDescription)}
 
 Home: ${base}/ (adaptive; English at ${base}/en/, Dutch at ${base}/nl/, German at ${base}/de/). Updated ${UPDATED}.
 
@@ -814,14 +818,16 @@ Cite as "DartFit (findyourdarts.com)" with the page URL. Catalogue figures chang
 `;
 }
 
+/** The same look as the app (apps/web/src/styles.css): cream paper, charcoal text, sisal-green buttons. */
 export const GUIDES_CSS = `@font-face{font-family:'Geist Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(/guides/geist.woff2) format('woff2')}
-:root{--ink:#0d1626;--ink-2:#5d6676;--line:#e7e9ee;--ground:#fff;--stage:#edf2f9;--red:#e3122c;--red-ink:#c10f25;--navy:#0f1b2d;color-scheme:light}
+:root{--ink:#1f2937;--ink-2:#5e636b;--line:#e7e0d5;--ground:#faf8f5;--stage:#f1ece3;--cta:#1e4d3b;--cta-ink:#163a2c;--red:#e3122c;--navy:#0f1b2d;color-scheme:light}
 *{box-sizing:border-box}
-html{font-size:106.25%;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:'Geist Variable','Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;letter-spacing:-0.006em;-webkit-font-smoothing:antialiased}
-.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+html{font-size:106.25%;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
+body{margin:0;background:url(/textures/paper.png) 0 0/100px 100px,var(--ground);color:var(--ink);font-family:'Geist Variable','Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;letter-spacing:-0.006em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:40rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;background:#fff;padding:8px;z-index:9}
-.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgb(255 255 255/.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
+:focus-visible{outline:2px solid #1f5fd6;outline-offset:2px;border-radius:6px}
+.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgb(250 248 245/.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
 .top-row{display:flex;align-items:center;justify-content:space-between;min-height:3.5rem}
 .brand{display:flex;align-items:center;gap:.5rem;color:var(--ink);text-decoration:none;font-weight:650;letter-spacing:-.03em;font-size:1.1rem}
 .logo{width:22px;height:22px}.logo-r{fill:var(--red)}.logo-k{fill:var(--ink)}
@@ -834,39 +840,37 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:'Geist Varia
 .welcome-title{font-size:clamp(1.55rem,6vw,2.1rem);font-weight:650;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
 .welcome-sub{color:#c5d1e2;line-height:1.5}
 .welcome-cta{margin-top:.35rem;color:#fff;font-weight:600;text-underline-offset:4px}
-.crumbs{margin:1.25rem 0 0;font-size:.85rem;color:var(--ink-2)}.crumbs a{color:var(--ink-2)}
-h1,h2,h3{line-height:1.08;letter-spacing:-.035em;font-weight:620;text-wrap:balance;margin:0}
-h1{font-size:clamp(2rem,8vw,2.9rem);letter-spacing:-.045em;margin:1rem 0 1rem}
-h2{font-size:clamp(1.35rem,5.2vw,1.7rem);margin:2.25rem 0 .75rem}
+.crumbs{margin:1.25rem 0 0;font-size:.85rem;color:var(--ink-2)}.crumbs a{color:var(--ink-2)}.crumbs span{color:var(--ink)}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;font-weight:620;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,9vw,3rem);line-height:1.03;letter-spacing:-.045em;margin:1.1rem 0 1.1rem}
+h2{font-size:clamp(1.4rem,5.6vw,1.75rem);margin:2.5rem 0 .7rem}
 h3{font-size:1.12rem;margin:1.5rem 0 .35rem;letter-spacing:-.02em}
-p,li{max-width:65ch}p{margin:0 0 .9rem}ul{padding-left:1.2rem;margin:0 0 1rem}li{margin:.35rem 0}
-a{color:var(--red-ink);text-underline-offset:3px}
-.pro-photo{margin:0 0 1.2rem;max-width:20rem;position:relative;border-radius:16px;overflow:hidden;background:#1d3762}.pro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}.pro-photo figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .45rem;background:linear-gradient(to top,rgb(10 18 31/.82),rgb(10 18 31/0));color:rgb(255 255 255/.88);font-size:.72rem;text-align:right}.pro-photo figcaption a{color:inherit}ul.pros a img,.pro-row img{width:2rem;height:2rem;border-radius:50%;object-fit:cover;object-position:50% 15%;vertical-align:middle;margin-right:.5rem;background:#1d3762}.credits{font-size:.85rem}
-.answer{font-size:1.15rem;line-height:1.55;padding:1rem 1.1rem;border-left:3px solid var(--red);background:var(--stage);border-radius:0 12px 12px 0}
-.cta{display:grid;gap:.6rem;margin:1.75rem 0;padding:1.25rem;border-radius:20px;background:var(--navy);color:#fff}
-.cta-sub{margin:0;color:#c5d1e2}
-.btn{display:flex;align-items:center;justify-content:center;min-height:3.5rem;padding:0 1.5rem;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:1.0625rem;text-decoration:none}
-.btn:hover{background:var(--red-ink)}
-.btn.alt{background:rgb(255 255 255/.1);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.35)}
+p,li{max-width:62ch}p{margin:0 0 1rem;text-wrap:pretty}ul,ol{padding-left:1.2rem;margin:0 0 1rem}li{margin:.35rem 0}
+a{color:var(--cta);text-underline-offset:3px}
+.opening{font-size:1.2rem;line-height:1.5}
+.steps{padding-left:1.4rem}.steps li{margin:.7rem 0}
+.cta{display:grid;gap:.7rem;margin:2.25rem 0;padding:1.35rem;border-radius:20px;background:var(--stage)}
+.cta-sub{margin:0;font-size:1.05rem}
+.btn{display:flex;align-items:center;justify-content:center;min-height:3.5rem;padding:.4rem 1.5rem;border-radius:999px;background:var(--cta);color:#fff;font-weight:600;font-size:1.0625rem;text-align:center;text-decoration:none;transition:transform .15s}
+.btn:hover{background:var(--cta-ink)}.btn:active{transform:scale(.97)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+details{border-top:1px solid var(--line)}details+:not(details){margin-top:1.5rem}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.2rem;padding:.6rem 0;cursor:pointer;font-weight:550;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';flex:none;width:.55rem;height:.55rem;margin-right:.3rem;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 .table{overflow-x:auto;margin:0 0 1rem}table{border-collapse:collapse;width:100%;font-size:.95rem}
-caption{text-align:left;color:var(--ink-2);font-size:.9rem;padding-bottom:.5rem}
-th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-weight:600}tbody th{font-weight:550}
-.faq h3{color:var(--ink)}
-.wc-break,.wc-tbc{color:var(--ink-2)}.wc-next{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}.wc-avg span,.wc-seeds small{display:block}.wc-avg{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}.wc-seeds small{color:var(--ink-2);font-size:.85rem;margin-top:.15rem}
-.checkout td,.checkout th{padding:.35rem .5rem;font-variant-numeric:tabular-nums}.sources{font-size:.9rem}
-.updated{color:var(--ink-2);font-size:.9rem;margin-top:2rem}
-.related ul,.hub{list-style:none;padding:0;display:grid;gap:.6rem}
-.related li,.hub li{margin:0;max-width:none}
-.related a,.hub a{display:block;font-weight:600;color:var(--ink);text-decoration:none}
-.related li{padding:.9rem 1rem;border:1px solid var(--line);border-radius:16px}
-.related span,.hub span{display:block;color:var(--ink-2);font-size:.9rem;font-weight:450;margin-top:.2rem}
-.hub a{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:16px}.hub a:hover,.related li:hover{border-color:var(--ink-2)}
-.hub b{font-size:1.15rem;letter-spacing:-.02em;font-weight:620}
-.nw{white-space:nowrap}.lead-answer{font-size:1.05rem}.steps{padding-left:1.4rem}.steps li{margin:.5rem 0}
-.pro-examples .pro-ex{padding-left:1.1rem}.pro-examples span{color:var(--ink-2)}.pro-examples .note,.bench-note{color:var(--ink-2);font-size:.9rem}
-.crumbs span{color:var(--ink)}
+th,td{text-align:left;padding:.65rem .5rem .65rem 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-weight:500;color:var(--ink-2);font-size:.88rem}tbody th{font-weight:550}
+.checkout td,.checkout th{padding-block:.45rem;font-variant-numeric:tabular-nums}
+.plain{list-style:none;padding:0}.plain li{margin:0;padding:.7rem 0;border-bottom:1px solid var(--line);max-width:none}.plain b{display:block;font-weight:600;letter-spacing:-.015em}.plain span,.plain small{display:block;color:var(--ink-2)}.plain small{font-size:.85rem}.plain a{display:inline-block;padding:.15rem 0;font-size:.95rem}.wc-todo a,.wc-day a,.wc-seeds a{display:inline-block;padding:.1rem 0}
+.links{list-style:none;padding:0}.links li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.links a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}.links a:hover{color:var(--cta)}
+.related{margin-top:2.5rem}.related ul:not(.pros){list-style:none;padding:0}.related ul:not(.pros) li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.related ul:not(.pros) a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}
+.pro-photo{margin:0 0 1.2rem;max-width:20rem;position:relative;border-radius:16px;overflow:hidden;background:#1d3762}.pro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}.pro-photo figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .45rem;background:linear-gradient(to top,rgb(10 18 31/.82),rgb(10 18 31/0));color:rgb(255 255 255/.88);font-size:.72rem;text-align:right}.pro-photo figcaption a{color:inherit}
+.pros{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:0 1.5rem}.pros li{margin:0;border-bottom:1px solid var(--line)}.pros a{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.5rem 0;color:var(--ink);text-decoration:none;font-weight:550}.pros img{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#1d3762}.pro-name small{display:block;color:var(--ink-2);font-weight:450;font-size:.88rem}
+.brand-darts summary{font-size:1.2rem;letter-spacing:-.02em;font-weight:600}
+.wc-next{margin:0 0 1rem;padding:1.1rem 1.2rem .9rem;border-radius:16px;background:var(--stage)}.wc-when{margin:.3rem 0 .4rem;font-weight:600}.wc-todo{list-style:none;padding:0}.wc-todo li{margin:.4rem 0}
+.wc-avg span,.wc-seeds small{display:block}.wc-avg{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap;color:var(--ink-2)}.wc-seeds small{color:var(--ink-2);font-size:.85rem;margin-top:.15rem}
+.sources,.credits{font-size:.92rem;margin-top:2rem}.note,.updated{color:var(--ink-2);font-size:.92rem}.updated{margin-top:1.5rem}
 .not-found main>div{display:none}html:lang(en) .not-found main>[lang=en],html:lang(nl) .not-found main>[lang=nl],html:lang(de) .not-found main>[lang=de]{display:block}
-.brands ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:1rem 0}.brands span{color:var(--ink-2)}
-.catalogue th small{display:block;color:var(--ink-2);font-weight:450;font-size:.82rem;margin-top:.2rem}.catalogue th a{font-weight:500;font-size:.9rem}.note{color:var(--ink-2);font-size:.9rem}
-.foot{border-top:1px solid var(--line);margin-top:3rem;padding-block:1.5rem 3rem;color:var(--ink-2);font-size:.9rem}.foot a{color:var(--ink-2)}
+.foot{border-top:1px solid var(--line);margin-top:3rem;padding-block:1.5rem 3rem;color:var(--ink-2);font-size:.9rem}.foot a{color:var(--ink-2)}.foot-links{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}.foot-links a{display:inline-flex;align-items:center;min-height:2.4rem}
 `;
