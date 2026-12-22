@@ -2559,16 +2559,17 @@ a.card {
 .hs-hand.scanning .hs-beam {
   animation: hs-beam 1.4s cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
+/* 7.5 times its own height: from just above the hand to just below it. A transform, not `top`, so the
+   page doesn't count every frame as a layout shift. */
 @keyframes hs-beam {
   0% {
-    top: -18%;
     opacity: 1;
   }
   85% {
     opacity: 1;
   }
   100% {
-    top: 102%;
+    transform: translateY(750%);
     opacity: 0;
   }
 }
@@ -4910,6 +4911,18 @@ a.card {
 .pro-card h3 .pro-avatar {
   width: 2.2rem;
   height: 2.2rem;
+}
+/* The whole card is the link to the pro's page. */
+.rail .pro-card {
+  position: relative;
+}
+.pro-card h3 a {
+  text-decoration: none;
+}
+.pro-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 .shared-pro {
   width: min(13rem, 60%);

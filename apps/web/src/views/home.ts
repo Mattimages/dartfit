@@ -11,6 +11,7 @@ import { dartName } from './words';
 import { heroScan } from './hero-scan';
 import { proAvatar } from '../draw/pro-photo';
 import { partnerBanner } from './partner';
+import { proGuideUrl } from './pro-match';
 
 type Tier = 'budget' | 'standard' | 'premium';
 
@@ -205,7 +206,14 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
       { class: 'land-block' },
       h('h2', null, t('land.tiers.title')),
       h('p', { class: 'sub' }, t('land.tiers.sub')),
-      h('ul', { class: 'tier-cards' }, tierCard('budget'), tierCard('standard'), tierCard('premium')),
+      // Slides sideways on a phone, so the keyboard must be able to get at it.
+      h(
+        'ul',
+        { class: 'tier-cards', tabindex: 0 },
+        tierCard('budget'),
+        tierCard('standard'),
+        tierCard('premium'),
+      ),
     ),
 
     proCards.length
@@ -222,7 +230,8 @@ export function homeView(root: HTMLElement, _params?: Record<string, string>, qu
                 'div',
                 { class: 'card pro-card' },
                 dartMedia(v),
-                h('h3', null, proAvatar(p), h('span', null, p.name)),
+                // The whole card opens the page about this pro's darts.
+                h('h3', null, proAvatar(p), h('a', { href: proGuideUrl(p.name) }, p.name)),
                 h('p', { class: 'small' }, dartName(v)),
               ),
             ),

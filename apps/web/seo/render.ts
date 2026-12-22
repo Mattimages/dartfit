@@ -218,20 +218,23 @@ export function cta(site: Site, sub?: string): string {
   const u = site.ui;
   if (sub === GIFT) {
     const g = GIFT_CTA[site.lang];
-    return `<aside class="cta" aria-label="${esc(g.btn)}">
+    return `<div class="cta">
 <p class="cta-sub">${esc(g.sub)}</p>
 <a class="btn" href="${appLink(site.lang, 'gift')}">${esc(g.btn)}</a>
-</aside>`;
+</div>`;
   }
-  return `<aside class="cta" aria-label="${esc(u.cta)}">
+  return `<div class="cta">
 <p class="cta-sub">${esc(sub ?? u.ctaSub)}</p>
 <a class="btn" href="${appLink(site.lang, 'scan')}">${esc(u.cta)}</a>
 <a class="btn alt" href="${appLink(site.lang, 'gift')}">${esc(u.ctaGift)}</a>
-</aside>`;
+</div>`;
 }
 
 /** Marks the gift page's CTA: only the gift questions, no scan. */
 const GIFT = '\u0000gift';
+
+/** A column header; the empty corner above the row names is a plain cell, or it is read out as a blank one. */
+export const colHead = (html: string) => (html ? `<th scope="col">${html}</th>` : '<td></td>');
 
 /** One guide section; `lead` is its answer-first paragraph (./leads.ts) when its own text opens otherwise. */
 function section(s: Section, st: Stats, lang: Lang, lead?: string): string {
@@ -251,7 +254,7 @@ function section(s: Section, st: Stats, lang: Lang, lead?: string): string {
     const t = s.table;
     parts.push(
       `<div class="table"><table>${t.caption ? `<caption>${f(t.caption)}</caption>` : ''}<thead><tr>${t.head
-        .map((x) => `<th scope="col">${f(x)}</th>`)
+        .map((x) => colHead(f(x)))
         .join('')}</tr></thead><tbody>${t.rows
         .map(
           (r) =>

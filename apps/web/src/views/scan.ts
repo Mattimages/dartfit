@@ -181,9 +181,18 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   // here (with the photo route, which needs the card for scale) and in the viewfinder itself.
   const startBtn = h('button', { class: 'btn block', type: 'button' }, t('scan.start'));
   startBtn.addEventListener('click', () => void startCamera(false));
+  /** A photo with the card beside the hand (exact size) or of the hand alone (its proportions). */
+  const photoField = (id: string) =>
+    h('input', { type: 'file', accept: 'image/*', id, hidden: true }) as HTMLInputElement;
+  const photoInput = photoField('photo');
+  const photoFree = photoField('photo-free');
+  const photoButton = (free: boolean, cls = 'btn ghost') => {
+    const b = h('button', { class: cls, type: 'button' }, t(free ? 'scan.photo.free' : 'scan.photo'));
+    b.addEventListener('click', () => (free ? photoFree : photoInput).click());
+    return b;
+  };
   const cardBtn = h('button', { class: 'btn ghost', type: 'button' }, t('scan.extra.btn'));
   cardBtn.addEventListener('click', () => void startCamera(true));
-  const photoIntro = h('label', { class: 'btn link', for: 'photo' }, t('scan.photo'));
   const startRow = h('div', { class: 'stack scan-start' }, startBtn);
   const extra = h(
     'div',
@@ -191,20 +200,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     // The precise route stands out (owner, 16 Dec): a badge in the page's own green, no new colour.
     h('span', { class: 'scan-extra-badge' }, t('scan.extra.badge')),
     h('p', null, t('scan.extra')),
-    h('div', { class: 'scan-extra-actions' }, cardBtn, photoIntro),
+    h('div', { class: 'scan-extra-actions' }, cardBtn, photoButton(false, 'btn link')),
   );
   const giftOnly = giftEntry(t('home.gift.title'), t('home.gift.sub'));
-  /** A photo with the card beside the hand (exact size) or of the hand alone (its proportions). */
-  const photoField = (id: string) =>
-    h('input', { type: 'file', accept: 'image/*', id, class: 'visually-hidden' }) as HTMLInputElement;
-  const photoInput = photoField('photo');
-  const photoFree = photoField('photo-free');
-  const photoLabel = (free: boolean, cls = 'btn ghost') =>
-    h(
-      'label',
-      { class: cls, for: free ? 'photo-free' : 'photo' },
-      t(free ? 'scan.photo.free' : 'scan.photo'),
-    );
   /** Under a photo that did not work: pick another one. */
   const again = h('div', { class: 'actions scan-again' });
   /** On to the questions without a scan: the hand is then estimated from height and hand type. */
@@ -512,7 +510,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         'div',
         { class: 'actions' },
         // A photo needs the same model, so it is only offered when that loads.
-        why === 'blocked' ? photoLabel(true, 'btn') : null,
+        why === 'blocked' ? photoButton(true, 'btn') : null,
         retry,
         skipScan(),
       ),
@@ -589,7 +587,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       if (disposed || camera.hidden) return;
       trackStep('/scan/stuck');
       stuckText.textContent = t(noCard ? 'scan.stuck.free' : 'scan.stuck');
-      stuckActions.replaceChildren(photoLabel(noCard), skipScan());
+      stuckActions.replaceChildren(photoButton(noCard), skipScan());
       stuck.hidden = false;
       vfHint.hidden = true;
     }, 20000);
@@ -611,7 +609,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     again.replaceChildren();
     const retry = (key: Key) => {
       say(key);
-      again.replaceChildren(photoLabel(free), skipScan());
+      again.replaceChildren(photoButton(free), skipScan());
     };
     const img = new Image();
     const url = URL.createObjectURL(file);

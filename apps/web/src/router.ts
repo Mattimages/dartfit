@@ -54,7 +54,7 @@ export async function render() {
     // goes on after the visitor left then writes into its own detached one, not into the new page.
     const root = old.cloneNode(false) as HTMLElement;
     old.replaceWith(root);
-    window.scrollTo({ top: 0 });
+    if (mine > 1) window.scrollTo({ top: 0 });
     let c: Cleanup;
     try {
       const done = r.view(root, params, query);
@@ -72,9 +72,10 @@ export async function render() {
       return;
     }
     cleanup = typeof c === 'function' ? c : null;
-    // Move focus to the new page's heading for screen-reader and keyboard users.
+    // Move focus to the new page's heading for screen-reader and keyboard users. Not on the first
+    // page: that one starts at the top, with the skip link and the menu, like any other page.
     const h1 = root.querySelector('h1');
-    if (h1) {
+    if (h1 && mine > 1) {
       h1.setAttribute('tabindex', '-1');
       h1.focus({ preventScroll: true });
     }

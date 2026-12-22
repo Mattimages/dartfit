@@ -5,7 +5,7 @@
  */
 import type { Lang, Site } from './types';
 import { PRO_COPY } from './pros';
-import { LANGS, UPDATED, app, chrome, cta, esc, head, org, pathOf, siteOf, website } from './render';
+import { LANGS, UPDATED, app, chrome, colHead, cta, esc, head, org, pathOf, siteOf, website } from './render';
 import type { PageKey } from './types';
 import type { EngineFacts } from './samples';
 import { PRICE_CLASS } from './landing';
@@ -367,7 +367,7 @@ ${cta(site, f(X.cta))}
 <section><h2 id="specs">${esc(f(c.specsH2))}</h2>
 <div class="table"><table><tbody>${rows.map(([key, k, x]) => `<tr><th scope="row"><a href="${guidePath(lang, SPEC_GUIDE[key]!)}">${esc(k)}</a></th><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div></section>
 <section><h2 id="compare">${esc(f(X.benchH2))}</h2><p>${esc(tpl(X.benchLead, BV, lang))}</p>
-<div class="table"><table><thead><tr>${X.benchCols.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${bench
+<div class="table"><table><thead><tr>${X.benchCols.map((h) => colHead(esc(h))).join('')}</tr></thead><tbody>${bench
   .map(([k, a, m, b]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(a)}</td><td>${esc(m)}</td><td>${esc(b)}</td></tr>`)
   .join('')}</tbody></table></div><p class="bench-note">${esc(X.ratioNote)}</p></section>
 <section><h2>${esc(f(c.suitsH2))}</h2><ul>${suits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>

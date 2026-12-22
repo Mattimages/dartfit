@@ -121,11 +121,7 @@ export async function proMatchView(root: HTMLElement, params: Record<string, str
         h(
           'table',
           { class: 'pm-table' },
-          h(
-            'thead',
-            null,
-            h('tr', null, h('th', null, ''), h('th', null, t('pm.you')), h('th', null, pro.name)),
-          ),
+          h('thead', null, h('tr', null, h('td', null), h('th', null, t('pm.you')), h('th', null, pro.name))),
           h(
             'tbody',
             null,
