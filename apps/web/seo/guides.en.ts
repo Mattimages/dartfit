@@ -36,10 +36,10 @@ You don’t need to know any of this to find your darts. But maybe you’re just
 Your phone recognises your fingers and your palm and sees how they compare. We estimate how big your hand is from your height. If you put a bank card next to it we don’t have to guess, because every card is exactly the same size. The photo stays on your phone and all we get is the measurements.
 
 ## Then we draw the dart you should have
-Your hand and your answers give us a barrel that suits you. We also check that a dart like that can really be made, because a heavy dart as thin as a straw simply doesn’t exist.
+If you hold your dart near the front, that’s where you want the weight, and with four fingers you need more room. That’s how every answer becomes a bit of your dart. We also check that a dart like that can really be made, because a heavy dart as thin as a straw simply doesn’t exist.
 
 ## And then we look for the real dart that comes closest
-We put {darts} existing darts next to that drawing. You get to see the ones that come closest, one for each budget, with a percentage that tells you how good the match is.
+We put {darts} existing darts next to that drawing. You get to see the ones that come closest, one for each budget, with a percentage that tells you how good the match is. Whether we earn anything from a dart makes no difference.
 
 ## What we don’t know
 Nobody has ever proved which dart belongs to which hand, and neither have we. Think of our advice as a very good place to start, and throw them for a few evenings before you decide.

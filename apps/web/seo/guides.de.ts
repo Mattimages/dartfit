@@ -36,10 +36,10 @@ Um deine Darts zu finden, musst du nichts davon wissen. Aber vielleicht bist du 
 Dein Handy erkennt deine Finger und deine Handfläche und sieht, wie sie sich zueinander verhalten. Wie groß deine Hand ist, schätzen wir aus deiner Körpergröße. Legst du eine Karte daneben, müssen wir nicht schätzen, denn jede Karte ist genau gleich groß. Das Foto bleibt auf deinem Handy, wir bekommen nur die Maße.
 
 ## Dann zeichnen wir den Dart, den du haben solltest
-Aus deiner Hand und deinen Antworten wird ein Barrel, das zu dir passt. Wir rechnen auch gleich nach, ob man so einen Dart überhaupt bauen kann, denn einen schweren Dart, der so dünn ist wie ein Strohhalm, gibt es nun mal nicht.
+Hältst du deinen Dart vorne, willst du dort auch das Gewicht haben, und mit vier Fingern brauchst du mehr Platz. So wird aus jeder Antwort ein Stück deines Darts. Wir rechnen auch gleich nach, ob man so einen Dart überhaupt bauen kann, denn einen schweren Dart, der so dünn ist wie ein Strohhalm, gibt es nun mal nicht.
 
 ## Und dann suchen wir den echten Dart, der ihm am nächsten kommt
-Wir legen {darts} echte Darts neben diese Zeichnung. Die ähnlichsten bekommst du zu sehen, einen für jedes Budget, und die Prozentzahl daneben sagt dir, wie gut er passt.
+Wir legen {darts} echte Darts neben diese Zeichnung. Die ähnlichsten bekommst du zu sehen, einen für jedes Budget, und die Prozentzahl daneben sagt dir, wie gut er passt. Ob wir an einem Dart etwas verdienen, spielt dabei keine Rolle.
 
 ## Was wir nicht wissen
 Niemand hat je bewiesen, welcher Dart genau zu welcher Hand gehört, und wir auch nicht. Nimm unseren Rat als richtig guten Anfang und wirf ein paar Abende damit, bevor du dich entscheidest.

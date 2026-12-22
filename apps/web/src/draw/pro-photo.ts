@@ -73,14 +73,3 @@ export function proAvatar(pro: ProLike): HTMLElement | null {
     title: creditText(p),
   });
 }
-
-/** Every photo's credit, for the method page. */
-export function photoCredits(pros: { id: string; name: string }[]): HTMLElement {
-  return h(
-    'ul',
-    { class: 'pp-credits' },
-    ...pros
-      .filter((x) => proPhotos[x.id])
-      .map((x) => h('li', null, h('strong', null, x.name), ' · ', photoCredit(proPhotos[x.id]!))),
-  );
-}

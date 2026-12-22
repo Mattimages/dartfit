@@ -36,10 +36,10 @@ Je hoeft hier niets van te weten om je darts te vinden. Maar misschien ben je ge
 Je telefoon herkent je vingers en je handpalm en ziet hoe die zich tot elkaar verhouden. Hoe groot je hand is, schatten we uit je lengte. Leg je er een pasje naast, dan hoeven we niet te schatten, want elk pasje is precies even groot. De foto blijft op je telefoon en wij krijgen alleen de maten.
 
 ## Dan tekenen we de dart die jij zou moeten hebben
-Met je hand en je antwoorden maken we een barrel die bij je past. We rekenen meteen na of je zo'n dart echt kunt maken, want een zware dart die zo dun is als een rietje bestaat nu eenmaal niet.
+Houd je je dart voorin vast, dan wil je het gewicht daar ook hebben, en met vier vingers heb je meer ruimte nodig. Zo wordt elk antwoord een stukje van je dart. We rekenen meteen na of je zo'n dart echt kunt maken, want een zware dart die zo dun is als een rietje bestaat nu eenmaal niet.
 
 ## En dan zoeken we de echte dart die erop lijkt
-We leggen {darts} bestaande darts naast die tekening. De darts die er het dichtst bij komen krijg jij te zien, eentje voor elk budget. Het percentage erbij zegt hoe goed hij past.
+We leggen {darts} bestaande darts naast die tekening. De darts die er het dichtst bij komen krijg jij te zien, eentje voor elk budget. Het percentage erbij zegt hoe goed hij past. Of wij iets aan een dart verdienen, speelt daarbij geen rol.
 
 ## Wat we niet weten
 Niemand heeft ooit bewezen welke dart precies bij welke hand hoort, en wij dus ook niet. Zie ons advies als een heel goed begin en gooi er een paar avonden mee voordat je beslist.

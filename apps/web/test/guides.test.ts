@@ -6,7 +6,7 @@ import { parse, plain, RELATED, SHELVES } from '../seo/guides';
 import { LATEST } from '../seo/wc2027';
 import { catalogueRows } from '../seo/pro-pages';
 import { engineFacts } from '../seo/samples';
-import { GUIDE_LINKS } from '../src/guide-links';
+import { GUIDE_LINKS, HOW_LINK } from '../src/guide-links';
 import { NOT_FOUND, renderNotFound } from '../seo/not-found';
 
 const data = join(__dirname, '..', '..', '..', 'packages', 'catalogue', 'data');
@@ -162,7 +162,8 @@ describe('guide pages (SEO)', () => {
 
   it('the app footer links only to built guide pages', () => {
     for (const l of LANGS)
-      for (const [path] of GUIDE_LINKS[l]) expect(files[`${path.slice(1)}index.html`], path).toBeDefined();
+      for (const path of [HOW_LINK[l], ...GUIDE_LINKS[l].map(([p]) => p)])
+        expect(files[`${path.slice(1)}index.html`], path).toBeDefined();
   });
 
   it('guides read like someone talking: short pages, whole paragraphs, nothing said twice (owner, 22 Dec)', () => {

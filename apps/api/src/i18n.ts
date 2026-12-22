@@ -16,7 +16,7 @@ const strings: Record<Lang, Record<string, string>> = {
       'Er is een nieuwe dart, de {name}, en die past nog beter bij je hand dan de dart die bovenaan stond.\n\nJe kunt hem hier bekijken, naast je andere darts:\n{url}',
     'feedback.subject': 'Welke dart heb je gekozen?',
     'feedback.body':
-      'Twee weken geleden bekeek je darts via DartFit. Heb je er een gekocht, en hoe voelt het gewicht? Twee klikken, en de fits voor iedereen worden beter:\n{url}',
+      'Twee weken geleden zocht je darts bij ons. Heb je er een gekocht, en ligt hij lekker? Als je ons dat laat weten, kunnen we de volgende beter helpen:\n{url}',
     'quality.excellent': 'uitstekend',
     'quality.good': 'goed',
     'quality.fair': 'redelijk',
@@ -38,7 +38,7 @@ const strings: Record<Lang, Record<string, string>> = {
       'There’s a new dart, the {name}, and it suits your hand even better than the one at the top of your list.\n\nYou can have a look at it here, next to your other darts:\n{url}',
     'feedback.subject': 'Which dart did you pick?',
     'feedback.body':
-      'Two weeks ago you looked at darts on DartFit. Did you buy one, and how does the weight feel? Two clicks, and fits get better for everyone:\n{url}',
+      'Two weeks ago you were looking for darts with us. Did you buy one, and does it feel good? If you let us know, we can help the next person better:\n{url}',
     'quality.excellent': 'excellent',
     'quality.good': 'good',
     'quality.fair': 'fair',
@@ -60,7 +60,7 @@ const strings: Record<Lang, Record<string, string>> = {
       'Es gibt einen neuen Dart, den {name}, und er passt noch besser zu deiner Hand als der, der bisher ganz oben stand.\n\nHier kannst du ihn dir neben deinen anderen Darts anschauen:\n{url}',
     'feedback.subject': 'Welchen Dart hast du genommen?',
     'feedback.body':
-      'Vor zwei Wochen hast du dir bei DartFit Darts angesehen. Hast du einen gekauft, und wie fühlt sich das Gewicht an? Zwei Klicks, und die Fits werden für alle besser:\n{url}',
+      'Vor zwei Wochen hast du bei uns nach Darts gesucht. Hast du einen gekauft, und liegt er gut in der Hand? Wenn du uns das verrätst, können wir dem Nächsten besser helfen:\n{url}',
     'quality.excellent': 'hervorragend',
     'quality.good': 'gut',
     'quality.fair': 'ordentlich',

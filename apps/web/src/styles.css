@@ -4475,19 +4475,6 @@ a.card {
 .shared-pro .pro-photo {
   aspect-ratio: 4 / 5;
 }
-.pp-credits {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--s2);
-  font-size: 0.85rem;
-  color: var(--ink-2);
-}
-.pp-credits strong {
-  color: var(--ink);
-  font-weight: 600;
-}
 .twin.has-art::after {
   display: none;
 }

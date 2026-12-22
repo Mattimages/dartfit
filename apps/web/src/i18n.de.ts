@@ -9,18 +9,18 @@ export const de: Partial<Record<Key, string>> = {
   'scan.setup':
     'Leg eine Bankkarte auf den Tisch, deine Hand flach direkt darunter mit leicht gespreizten Fingern, und halte dein Handy gerade darüber, damit beides ins Bild passt.',
   'scan.slow':
-    'Das Laden dauert länger als sonst, wahrscheinlich liegt es an deiner Verbindung. Du kannst kurz warten oder ohne Scan weitermachen.',
+    'Das Laden dauert etwas länger als sonst, wahrscheinlich wegen deiner Verbindung. Warte ruhig noch kurz oder mach ohne Scan weiter.',
   'scan.loading': 'Handerkennung lädt…',
   'scan.blocked': 'Wir können deine Kamera nicht öffnen',
   'scan.blocked.sub':
-    'Erlaube deinem Browser den Zugriff auf die Kamera und versuch es noch einmal. Ein Foto deiner Hand geht auch, und ohne Bild schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+    'Dein Browser muss deine Kamera benutzen dürfen. Erlaub es ihm und versuch es noch einmal, oder nimm einen der anderen Wege unten.',
   'scan.blocked.busy':
-    'Vielleicht benutzt gerade eine andere App deine Kamera. Schließ sie und versuch es noch einmal. Ein Foto deiner Hand geht auch, und ohne Bild schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+    'Vielleicht benutzt gerade eine andere App deine Kamera. Schließ sie und versuch es noch einmal, oder nimm einen der anderen Wege unten.',
   'scan.blocked.none':
-    'Dieses Gerät gibt uns keine Kamera. Wähl ein Foto deiner Hand aus oder mach ohne Scan weiter, dann schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+    'Wir finden auf diesem Gerät keine Kamera. Das macht nichts, denn du kannst auch ein Foto deiner Hand auswählen oder ohne Scan weitermachen.',
   'scan.nomodel': 'Die Handerkennung lädt nicht',
   'scan.nomodel.sub':
-    'Prüf deine Verbindung und versuch es noch einmal. Du kannst auch ohne Scan weitermachen, dann schätzen wir aus deiner Körpergröße, wie groß deine Hand ist.',
+    'Wahrscheinlich ist deine Verbindung kurz weg. Versuch es gleich noch einmal oder mach ohne Scan weiter.',
   'scan.rescue.retry': 'Noch einmal versuchen',
   'scan.skip': 'Ohne Scan weitermachen',
   'scan.photo.free': 'Foto deiner Hand machen',
@@ -79,15 +79,16 @@ export const de: Partial<Record<Key, string>> = {
   'scan.status.hand_tilted.free': 'Halte deine Hand gerade vor die Kamera, nicht schräg',
   'scan.vf.table': 'Leg Hand und Karte nebeneinander flach auf den Tisch.',
   'scan.vf.free': 'Dreh die Handfläche von der Kamera weg oder leg die Hand flach auf den Tisch.',
-  'scan.status.tap_needed': 'Wir finden deine Karte nicht. Tippe die Ecken selbst an.',
+  'scan.status.tap_needed': 'Wir sehen deine Karte nicht richtig. Zeigst du uns die Ecken selbst?',
   'scan.tap_hint': 'Tippe die vier Ecken deiner Karte an',
   'scan.tap_fallback': 'Ecken selbst antippen',
   'scan.tap_count': '{n} von 4 Ecken',
   'scan.tap_back': 'Zurück zur Kamera',
   'scan.photo': 'Foto wählen',
-  'scan.photo.unreadable': 'Dieses Foto können wir nicht öffnen. Versuch es mit einem JPG oder PNG.',
+  'scan.photo.unreadable':
+    'Dieses Foto bekommen wir nicht geöffnet. Probier ein anderes oder mach ein neues.',
   'scan.photo.badcorners':
-    'Diese Ecken ergeben eine unmögliche Handgröße. Tippe die vier Kartenecken erneut an.',
+    'Das kann nicht ganz stimmen, denn so hätte deine Hand eine sehr seltsame Größe. Tipp die vier Ecken deiner Karte noch einmal an.',
   'scan.unavailable': 'In dieser Vorschau gibt es keine Kamera. Miss mit einem Lineal.',
 
   'manual.title': 'Miss deine Hand',
@@ -102,7 +103,8 @@ export const de: Partial<Record<Key, string>> = {
   'analyse.palmWidth': 'Handbreite',
   'analyse.middleLength': 'Mittelfinger',
   'analyse.indexLength': 'Zeigefinger',
-  'analyse.spread': '{n} Bilder · ± {s} mm',
+  'analyse.spread':
+    'Wir haben deine Hand {n} Mal gemessen, und die Messungen lagen ungefähr {s} mm auseinander.',
   'analyse.next': 'Weiter',
 
   'q.title': 'Wie wirfst du am liebsten?',
@@ -158,7 +160,7 @@ export const de: Partial<Record<Key, string>> = {
   'fit.skip': 'Überspringen',
   'fit.working': 'Wir suchen deine Darts…',
   'partner.tag': 'Partner',
-  'partner.darting.sub': 'Jetzt GameMaster. Schneller Versand in den USA und Kanada.',
+  'partner.darting.sub': 'Der Shop heißt jetzt GameMaster und liefert schnell in die USA und nach Kanada.',
   'partner.darting.go': 'Bei Darting.com kaufen',
   'hs.ideal': 'dein Ideal',
   'land.title': 'Finde Darts, die richtig gut in deiner Hand liegen',
@@ -226,12 +228,12 @@ export const de: Partial<Record<Key, string>> = {
   'r.alert.send': 'Halte mich auf dem Laufenden',
   'r.alert.age': 'Ich bin 16 Jahre oder älter',
   'r.alert.fine': 'Abmelden kannst du dich jederzeit mit einem Klick.',
-  'r.alert.on': 'Du bist dabei! Wir schreiben dir, sobald ein Dart dazukommt, der noch besser zu dir passt.',
-  'r.alert.bad': 'Gib eine gültige E-Mail-Adresse ein.',
-  'r.alert.needage': 'Bestätige, dass du 16 Jahre oder älter bist.',
-  'r.alert.error': 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+  'r.alert.on': 'Alles klar. Sobald ein Dart kommt, der noch besser zu dir passt, bekommst du eine E-Mail.',
+  'r.alert.bad': 'Mit dieser E-Mail-Adresse stimmt etwas nicht. Schaust du noch mal nach?',
+  'r.alert.needage': 'Setz noch kurz den Haken, dass du 16 oder älter bist.',
+  'r.alert.error': 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.',
   'r.again': 'Neu starten',
-  'r.share': 'Link kopieren',
+  'r.share': 'Link zu deinen Darts sichern',
   'r.copied': 'Link kopiert',
   'r.method': 'Wie wir das ausrechnen',
   'r.none':
@@ -257,7 +259,7 @@ export const de: Partial<Record<Key, string>> = {
   'error.title': 'Etwas ist schiefgegangen',
   'error.retry': 'Noch einmal versuchen',
   'error.offline':
-    'Wir können deine Darts gerade nicht laden. Prüf deine Verbindung und versuch es dann noch einmal.',
+    'Wir können deine Darts gerade nicht laden. Wahrscheinlich ist deine Verbindung weg, also versuch es gleich noch einmal.',
   'q.shop': 'Wo kaufst du deine Darts meistens?',
   'q.shop.gift': 'Wo kaufst du die Darts?',
   'q.shop.hint': 'So zeigen wir dir nur Shops, die bis zu deiner Haustür liefern.',
@@ -277,8 +279,9 @@ export const de: Partial<Record<Key, string>> = {
   'start.gift': 'Darts als Geschenk?',
   'r.alert.later': 'Jetzt nicht, zeig meine Darts',
   'r.alert.check':
-    'Du bist dabei! Bestätige deine E-Mail-Adresse über den Link in deinem Postfach, damit dein Konto gespeichert bleibt. Dann musst du deine Hand nicht noch einmal messen.',
-  'r.alert.confirmed': 'Bestätigt. Dein Konto ist gespeichert und deine Benachrichtigungen sind an.',
+    'Alles klar. Wir haben dir auch eine E-Mail mit einem Link geschickt; tipp ihn an, wenn wir deinen Fit aufbewahren sollen.',
+  'r.alert.confirmed':
+    'Danke dir, dein Fit ist gespeichert, und du hörst von uns, wenn ein besserer Dart kommt.',
   'q.hand': 'Was für Hände hast du?',
   'q.hand.gift': 'Was für Hände hat der Spieler?',
   'q.hand.hint': 'Vergleich deine Finger mit deiner Handfläche.',
@@ -288,7 +291,7 @@ export const de: Partial<Record<Key, string>> = {
   'q.hand.stubby': 'Kurz und kräftig',
   'q.hand.unsure': 'Weiß nicht',
   'q.body.gift': 'Wie groß ist der Spieler?',
-  'q.body.why.gift': 'Eine Schätzung reicht. Damit schätzen wir, wie groß die Hand ist.',
+  'q.body.why.gift': 'Du musst es nicht genau wissen. Wir schätzen damit nur, wie groß die Hand ist.',
   'q.hold.gift': 'Wo hält der Spieler den Dart?',
   'q.fingers.gift': 'Mit wie vielen Fingern wirft der Spieler?',
   'q.throw.gift': 'Wie fliegt der Dart des Spielers?',
@@ -296,7 +299,7 @@ export const de: Partial<Record<Key, string>> = {
   'q.grip.hint.gift': 'Weißt du es nicht? Dann lass den Regler in der Mitte stehen.',
   'share.title': 'Teile dein Ergebnis',
   'share.sub':
-    'Zeig deinen Freunden, welcher Profi so wirft wie du, und fordere sie heraus, ihren zu finden.',
+    'Zeig deinen Freunden, mit welchem Profi du zu vergleichen bist, und fordere sie heraus, es auch zu versuchen.',
   'share.button': 'Teilen',
   'share.result': 'Mein Ergebnis teilen',
   'save.title': 'Sollen wir diesen Fit für dich speichern?',
@@ -307,18 +310,20 @@ export const de: Partial<Record<Key, string>> = {
   'save.remember': 'In diesem Browser angemeldet bleiben',
   'save.go': 'Fit speichern',
   'save.later': 'Jetzt nicht',
-  'save.check': 'Schau in dein Postfach und bestätige deine Adresse, dann bleibt dein Fit gespeichert.',
+  'save.check':
+    'Dein Fit ist gespeichert. Schau noch kurz in deine E-Mails und tipp auf den Link, dann wissen wir, dass es deine Adresse ist.',
   'save.alerts': 'Schreib mir, wenn ein Dart herauskommt, der noch besser zu mir passt',
   'save.alerts.sub':
     'Es kommen immer neue Darts heraus. Du hörst nur von uns, wenn einer besser zu deiner Hand passt.',
   'save.check.alerts':
-    'Super, deine Benachrichtigungen sind an! Schau in dein Postfach und bestätige deine Adresse, dann bleibt dein Fit gespeichert.',
-  'save.done': 'Dein Fit ist gespeichert. Du findest ihn unter Meine Fits, in diesem Browser.',
+    'Dein Fit ist gespeichert, und du hörst von uns, wenn ein besserer Dart kommt. Schau noch kurz in deine E-Mails und tipp auf den Link, dann wissen wir, dass es deine Adresse ist.',
+  'save.done':
+    'Dein Fit ist gespeichert. Auf diesem Handy oder Computer findest du ihn immer unter Meine Fits.',
   'save.done.alerts':
-    'Super, deine Benachrichtigungen sind an! Deinen Fit findest du unter Meine Fits, in diesem Browser.',
+    'Dein Fit ist gespeichert, und du hörst von uns, wenn ein besserer Dart kommt. Auf diesem Handy oder Computer findest du ihn unter Meine Fits.',
   'save.done.link':
-    'Dein Fit ist gespeichert. Kopiere am Ende deines Ergebnisses den Link, dann findest du ihn jederzeit wieder.',
-  'me.local': 'In diesem Browser gespeichert.',
+    'Dein Fit ist gespeichert. Unten auf der nächsten Seite kannst du den Link dorthin kopieren, damit du ihn immer wiederfindest.',
+  'me.local': 'Diese Fits liegen nur auf diesem Gerät.',
   'me.signin': 'Anmelden und alle Fits ansehen',
   'share.whatsapp': 'WhatsApp',
   'share.copy': 'Kopieren',
@@ -333,7 +338,7 @@ export const de: Partial<Record<Key, string>> = {
   'share.gift.title': 'Schick dein Ergebnis zurück',
   'share.gift.title.named': 'Schick dein Ergebnis an {name}',
   'share.gift.sub':
-    'So weiß der Schenkende, welcher Dart zu dir passt. Nur der Dart wird geschickt, nicht deine Handmaße.',
+    'Dann weiß die Person genau, welcher Dart zu dir passt. Es geht nur der Dart mit, nicht die Maße deiner Hand.',
   'shared.kicker': 'Geteiltes Ergebnis',
   'shared.like': 'Dein Kumpel wirft wie {pro}',
   'shared.title': 'Der Dart deines Kumpels',
@@ -347,17 +352,17 @@ export const de: Partial<Record<Key, string>> = {
   'gift.title': 'Darts als Geschenk?',
   'gift.send.title': 'Willst du es ganz genau wissen?',
   'gift.send.sub':
-    'Dann misst die Person über einen Link von dir die eigene Hand, und du bekommst den besten Treffer zurück. Ein bisschen verrät das allerdings.',
+    'Schick der Person einen Link zum Selbermessen, dann bekommst du den besten Dart zurück. Es verrät nur ein bisschen, was du vorhast.',
   'gift.send.make': 'Link erstellen',
-  'gift.send.text': 'Hi! Mach diese kurze Messung, dann weiß ich, welcher Dart zu dir passt:',
+  'gift.send.text': 'Hi! Lässt du hier kurz deine Hand messen? Dann weiß ich, welcher Dart zu dir passt.',
   'gift.self.title': 'Lass es eine Überraschung bleiben',
   'gift.self.sub':
     'In einer Minute weißt du, welche Darts ihm oder ihr gut in der Hand liegen, und die Person merkt nichts davon.',
   'gift.self.go': 'Passende Darts finden',
   'gift.banner':
-    'Jemand möchte wissen, welcher Dart zu dir passt. Mach die Messung; am Ende schickst du das Ergebnis zurück.',
+    'Jemand möchte gern wissen, welcher Dart zu dir passt. Lass deine Hand messen, dann schickst du am Ende das Ergebnis zurück.',
   'gift.banner.named':
-    '{name} möchte wissen, welcher Dart zu dir passt. Mach die Messung; am Ende schickst du das Ergebnis zurück.',
+    '{name} möchte gern wissen, welcher Dart zu dir passt. Lass deine Hand messen, dann schickst du am Ende das Ergebnis zurück.',
   'pm.open': 'Schau dir an, was ihr gemeinsam habt',
   'pm.lead.exact':
     'Von allen Profis, die wir kennen, wirft {name} den Dart, der deinem idealen am ähnlichsten ist.',
@@ -426,21 +431,24 @@ export const de: Partial<Record<Key, string>> = {
   'q.grip.hint': 'Je rauer das Barrel, desto fester sitzt der Dart in deinen Fingern.',
   'r.drawing': 'Der Umriss deines idealen Barrels, darüber der von diesem Dart',
   'signin.title': 'Speichere deinen Fit',
-  'signin.lead': 'Wir schicken dir einen Anmeldelink. Kein Passwort nötig.',
+  'signin.lead':
+    'Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Link, mit dem du sofort angemeldet bist. Ein Passwort brauchst du nicht.',
   'signin.email': 'E-Mail-Adresse',
   'signin.alerts': 'Schreib mir, wenn ein neuer Dart herauskommt, der besser zu mir passt',
   'signin.age': 'Ich bin 16 Jahre oder älter',
   'signin.send': 'Anmeldelink schicken',
-  'signin.sent': 'Schau in dein Postfach. Der Link funktioniert 20 Minuten lang.',
-  'signin.expired': 'Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.',
-  'signin.error': 'Das hat nicht geklappt. Prüf deine E-Mail-Adresse.',
+  'signin.sent': 'Schau in deine E-Mails, dort ist dein Link. Er funktioniert zwanzig Minuten lang.',
+  'signin.expired':
+    'Dieser Link funktioniert nicht mehr, weil er zu alt ist oder schon benutzt wurde. Lass dir einfach einen neuen schicken.',
+  'signin.error': 'Das hat nicht geklappt. Schau kurz, ob deine E-Mail-Adresse stimmt.',
   'signin.privacy': 'Zu unserer Datenschutzerklärung',
   'me.title': 'Meine Fits',
-  'me.empty': 'Noch keine gespeicherten Fits.',
-  'me.alerts': 'E-Mails zu neuen Darts',
+  'me.empty': 'Du hast noch nichts gespeichert. Miss deine Hand, dann warten deine Darts hier auf dich.',
+  'me.alerts': 'Schreib mir, wenn es einen neuen Dart gibt, der besser zu mir passt',
   'me.feedback': 'Feedbackfrage nach einem Kauf',
   'me.export': 'Meine Daten herunterladen',
   'me.delete': 'Mein Konto löschen',
-  'me.delete.confirm': 'Bist du sicher? Deine Fits und Einstellungen werden sofort gelöscht.',
+  'me.delete.confirm':
+    'Bist du sicher? Wir löschen dann sofort alle deine Fits und Einstellungen, und das können wir nicht rückgängig machen.',
   'me.signout': 'Abmelden',
 };

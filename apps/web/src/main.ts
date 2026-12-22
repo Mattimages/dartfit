@@ -1,4 +1,4 @@
-import { GUIDE_LINKS } from './guide-links';
+import { GUIDE_LINKS, HOW_LINK } from './guide-links';
 import '@fontsource-variable/geist/wght.css';
 import './styles.css';
 import { h, mount } from './h';
@@ -19,7 +19,6 @@ import { fittingView } from './views/fitting';
 import { resultView } from './views/result';
 import { dartsView } from './views/darts';
 import { adView } from './views/ad';
-import { methodView } from './views/method';
 import { privacyView } from './views/privacy';
 import { signinView, meView } from './views/account';
 
@@ -40,7 +39,8 @@ route('/darts', dartsView);
 // The motion ad for TikTok/Reels, recorded by scripts/tiktok/ad.mjs. Demo build only (the check is
 // a build-time constant, so production drops the module).
 if (import.meta.env.MODE === 'demo') route('/ad', adView);
-route('/method', methodView);
+// Old links to the method page end up at the guide that tells the same.
+route('/method', () => location.replace(HOW_LINK[getLang()]));
 route('/privacy', privacyView);
 route('/signin', signinView);
 route('/me', meView);
@@ -120,7 +120,7 @@ function layout() {
         'div',
         { class: 'links small' },
         h('a', { href: `/${getLang()}/` }, t('footer.guides')),
-        h('a', { href: '#/method' }, t('footer.method')),
+        h('a', { href: HOW_LINK[getLang()] }, t('footer.method')),
         h('a', { href: '#/privacy' }, t('footer.privacy')),
       ),
     ),

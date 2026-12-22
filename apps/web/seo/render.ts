@@ -205,7 +205,7 @@ ${inner}
 </main>
 <footer class="wrap foot">
 <p>${esc(u.disclosure)}</p>
-<p class="foot-links"><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> <a href="${appLink(site.lang, 'method')}">${esc(METHOD_LABEL[site.lang])}</a> <a href="${appLink(site.lang, 'privacy')}">${site.lang === 'de' ? 'Datenschutz' : 'Privacy'}</a></p>
+<p class="foot-links"><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> <a href="${pathOf(site.lang, pageOf(site.lang, 'algorithm').slug)}">${esc(METHOD_LABEL[site.lang])}</a> <a href="${appLink(site.lang, 'privacy')}">${site.lang === 'de' ? 'Datenschutz' : 'Privacy'}</a></p>
 </footer>
 </body>
 </html>
@@ -213,7 +213,7 @@ ${inner}
 }
 
 /** A link into the app (hash routes), carrying the page's language so the app opens in it. */
-export const appLink = (lang: Lang, route: 'scan' | 'gift' | 'method' | 'privacy' | '') =>
+export const appLink = (lang: Lang, route: 'scan' | 'gift' | 'privacy') =>
   `/#/${route}?lang=${lang}`;
 const PROS_LABEL: Record<Lang, string> = {
   en: 'Darts of the pros',
@@ -232,7 +232,7 @@ export function cta(site: Site, sub?: string): string {
 </div>`;
   }
   return `<div class="cta">
-<p class="cta-sub">${esc(sub ?? u.ctaSub)}</p>
+${sub === '' ? '' : `<p class="cta-sub">${esc(sub ?? u.ctaSub)}</p>`}
 <a class="btn" href="${appLink(site.lang, 'scan')}">${esc(u.cta)}</a>
 <a class="btn alt" href="${appLink(site.lang, 'gift')}">${esc(u.ctaGift)}</a>
 </div>`;
@@ -523,7 +523,7 @@ export function renderLanding(site: Site, st: Stats, base: string): string {
   const faq = L.faq.map(([q, a]) => [f(q), f(a)] as const);
   const inner = `<h1>${esc(f(L.h1))}</h1>
 <p class="opening">${esc(f(L.intro))}</p>
-${cta(site)}
+${cta(site, '')}
 <section><h2 id="how">${esc(L.stepsH2)}</h2><ol class="steps">${L.steps.map((x) => `<li>${esc(f(x))}</li>`).join('')}</ol></section>
 <section class="faq"><h2 id="faq">${esc(L.faqH2)}</h2>
 ${faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}

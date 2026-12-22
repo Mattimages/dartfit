@@ -8,7 +8,8 @@ import {
 } from '@dartfit/engine';
 import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
-import { num, t, type Key } from '../i18n';
+import { getLang, num, t, type Key } from '../i18n';
+import { HOW_LINK } from '../guide-links';
 import { session } from '../store';
 import { createFit, DEMO, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
@@ -335,7 +336,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
       DEMO ? null : copyBtn,
       h('a', { class: 'btn ghost block', href: '#/' }, t('r.again')),
       // The commission line is in the footer; here only how we rank.
-      h('p', { class: 'disclosure' }, h('a', { href: '#/method' }, t('r.method'))),
+      h('p', { class: 'disclosure' }, h('a', { href: HOW_LINK[getLang()] }, t('r.method'))),
     ),
   ];
   root.append(...parts.filter((x): x is HTMLElement => x !== null));

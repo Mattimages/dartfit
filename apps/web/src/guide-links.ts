@@ -28,3 +28,10 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/de/darts/', 'Alle Darts'],
   ],
 };
+
+/** "How it works" is one page, the guide; the app links to it instead of telling it again. */
+export const HOW_LINK: Record<Lang, string> = {
+  en: '/en/how-dartfit-works/',
+  nl: '/nl/hoe-werkt-dartfit/',
+  de: '/de/wie-dartfit-funktioniert/',
+};
