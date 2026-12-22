@@ -1,6 +1,6 @@
 // DartFit service worker: web push for new-dart alerts, and the app itself for when there is no signal
 // (a pub cellar). Online it stays out of the way: pages always come from the network.
-const SHELL = 'dartfit-shell-v4';
+const SHELL = 'dartfit-shell-v5';
 self.addEventListener('install', (e) => {
   e.waitUntil(
     (async () => {
@@ -20,8 +20,9 @@ self.addEventListener('activate', (e) => {
     (async () => {
       const old = (await caches.keys()).filter((k) => k !== SHELL);
       await Promise.all(old.map((k) => caches.delete(k)));
-      // Lets the browser fetch the page while this worker is still starting up, so it never slows a visit.
-      await self.registration.navigationPreload?.enable();
+      // Version 4 had this on for a few hours: the browser then asked for every page itself as well, so
+      // a tap on a shop link was counted twice.
+      await self.registration.navigationPreload?.disable();
       await self.clients.claim();
     })(),
   );
@@ -32,13 +33,15 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate') {
     // Not for the API or the way out to a shop.
     if (/^\/(api|go)\//.test(url.pathname)) return;
-    e.respondWith(
-      Promise.resolve(e.preloadResponse)
-        .then((r) => r || fetch(e.request))
-        .catch(async () => (await caches.match('/')) || Response.error()),
-    );
+    e.respondWith(fetch(e.request).catch(async () => (await caches.match('/')) || Response.error()));
   } else if (/^\/(assets|icons)\/|^\/pre\.js$/.test(url.pathname)) {
-    e.respondWith(fetch(e.request).catch(async () => (await caches.match(url.pathname)) || Response.error()));
+    // The kept page may ask for the files of its own version when the site has moved on.
+    const kept = () => caches.match(url.pathname);
+    e.respondWith(
+      fetch(e.request)
+        .then(async (r) => (r.ok ? r : (await kept()) || r))
+        .catch(async () => (await kept()) || Response.error()),
+    );
   }
 });
 self.addEventListener('push', (e) => {
