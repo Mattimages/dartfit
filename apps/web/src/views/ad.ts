@@ -374,12 +374,20 @@ const later = (fn: () => void, ms: number) => setTimeout(fn, ms * PACE);
 function paceAnimations() {
   const orig = Element.prototype.animate;
   if ((orig as { paced?: boolean }).paced) return;
-  const paced = function (this: Element, k: Keyframe[] | PropertyIndexedKeyframes | null, o?: number | KeyframeAnimationOptions) {
+  const paced = function (
+    this: Element,
+    k: Keyframe[] | PropertyIndexedKeyframes | null,
+    o?: number | KeyframeAnimationOptions,
+  ) {
     const opts =
       typeof o === 'number'
         ? o * PACE
         : o
-          ? { ...o, duration: typeof o.duration === 'number' ? o.duration * PACE : o.duration, delay: (o.delay ?? 0) * PACE }
+          ? {
+              ...o,
+              duration: typeof o.duration === 'number' ? o.duration * PACE : o.duration,
+              delay: (o.delay ?? 0) * PACE,
+            }
           : o;
     return orig.call(this, k, opts);
   };
@@ -1496,7 +1504,12 @@ export async function adView(root: HTMLElement, _p: Record<string, string>, q: U
     await wait(260);
     show(boxName, 260);
     box.animate(
-      [{ transform: 'none' }, { transform: 'rotate(-2deg) scale(1.02)' }, { transform: 'rotate(2deg) scale(1.02)' }, { transform: 'none' }],
+      [
+        { transform: 'none' },
+        { transform: 'rotate(-2deg) scale(1.02)' },
+        { transform: 'rotate(2deg) scale(1.02)' },
+        { transform: 'none' },
+      ],
       { duration: 700, delay: 300, easing: 'ease-in-out' },
     );
     await wait(1250);

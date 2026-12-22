@@ -275,6 +275,26 @@ describe('perspective correction', () => {
     expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(185, 3);
   });
 
+  it('takes the card corners in whatever order they are tapped', () => {
+    const quad = [
+      { x: 70, y: 40 },
+      { x: 410, y: 75 },
+      { x: 395, y: 290 },
+      { x: 52, y: 262 },
+    ];
+    const point = { x: 240, y: 700 };
+    const right = applyH(cardHomography(quad as never), point);
+    for (const order of [
+      [2, 0, 3, 1],
+      [3, 2, 1, 0],
+      [1, 3, 0, 2],
+    ]) {
+      const p = applyH(cardHomography(order.map((i) => quad[i]!) as never), point);
+      expect(p.x).toBeCloseTo(right.x, 6);
+      expect(p.y).toBeCloseTo(right.y, 6);
+    }
+  });
+
   it('computes hand dimensions from table-plane landmarks', () => {
     const W = 1000;
     const Hh = 1000;

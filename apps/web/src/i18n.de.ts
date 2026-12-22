@@ -27,8 +27,19 @@ export const de: Partial<Record<Key, string>> = {
     'Leg eine Bankkarte auf den Tisch, deine Hand flach direkt darunter mit leicht gespreizten Fingern, und halte dein Handy gerade darüber, damit beides ins Bild passt.',
   'scan.camera': 'Kamera starten',
   'scan.loading': 'Handerkennung lädt…',
-  'scan.no_camera': 'Die Kamera lässt sich nicht öffnen. Erlaube sie im Browser oder miss selbst.',
-  'scan.no_model': 'Die Handerkennung lädt nicht. Prüfe deine Verbindung oder miss selbst.',
+  'scan.blocked': 'Wir können deine Kamera nicht öffnen',
+  'scan.blocked.sub':
+    'Erlaube die Kamera in deinem Browser und versuch es noch einmal. Ein Foto deiner Hand geht auch, und ohne Bild schätzen wir deine Hand aus deiner Körpergröße.',
+  'scan.nomodel': 'Die Handerkennung lädt nicht',
+  'scan.nomodel.sub':
+    'Prüf deine Verbindung und versuch es noch einmal. Du kannst auch ohne Scan weitermachen, dann schätzen wir deine Hand aus deiner Körpergröße.',
+  'scan.rescue.retry': 'Noch einmal versuchen',
+  'scan.skip': 'Ohne Scan weitermachen',
+  'scan.photo.free': 'Foto deiner Hand machen',
+  'scan.photo.nocard': 'Auf dem Foto liegt keine Karte',
+  'scan.qr.title': 'Sitzt du am Computer?',
+  'scan.qr.sub': 'Halte die Kamera deines Handys auf diesen Code, dann geht es dort weiter.',
+  'scan.qr.alt': 'QR-Code, der den Scan auf deinem Handy öffnet',
   'scan.manual': 'Lieber mit dem Lineal messen',
   'scan.nocard': 'Keine Bankkarte zur Hand?',
   'scan.nocard.title': 'Die Karte ist unser kleines Lineal',
@@ -66,6 +77,12 @@ export const de: Partial<Record<Key, string>> = {
   'r.unscaled':
     'Deine Handgröße ist aus deiner Körpergröße geschätzt. Mit einer Karte daneben messen wir sie exakt.',
   'r.unscaled.again': 'Noch einmal mit Karte scannen',
+  'r.unscaled.avg':
+    'Wir sind von einer durchschnittlichen Hand ausgegangen, weil wir deine Körpergröße nicht kennen. Mit einer Karte daneben messen wir sie exakt.',
+  'r.noscan.again': 'Hand scannen',
+  'r.gone.title': 'Diesen Fit können wir nicht öffnen',
+  'r.gone.sub':
+    'Er ist abgelaufen (ohne Konto speichern wir einen Fit 90 Tage) oder er gehört zu einem Konto. Miss deine Hand noch einmal, dann weißt du in einer Minute wieder, welche Darts zu dir passen.',
   'why.hand_unscaled':
     'Ohne Karte gescannt: Wir kennen die Proportionen deiner Hand, nicht ihre Größe. Wir gehen von einer durchschnittlichen Hand aus ({handLengthMm} mm).',
   'why.hand_unscaled_height':
@@ -87,12 +104,12 @@ export const de: Partial<Record<Key, string>> = {
   'scan.status.done': 'Hab sie!',
   'scan.status.no_hand.free': 'Halte deine Hand flach vor die Kamera',
   'scan.status.fingers_bent.free': 'Streck deine Finger schön aus',
-  'scan.status.hand_tilted.free': 'Dreh deine Handfläche gerade zur Kamera',
+  'scan.status.hand_tilted.free': 'Halte deine Hand gerade vor die Kamera, nicht schräg',
   'scan.vf.table': 'Leg Hand und Karte nebeneinander flach auf den Tisch.',
   'scan.vf.free': 'Dreh die Handfläche von der Kamera weg oder leg die Hand flach auf den Tisch.',
   'scan.status.tap_needed': 'Wir finden deine Karte nicht. Zeige die Ecken selbst an.',
   'scan.tap_mode': 'Karte nicht gefunden. Tippe die vier Ecken deiner Karte an',
-  'scan.tap_hint': 'Oben links, oben rechts, unten rechts, unten links',
+  'scan.tap_hint': 'Tippe die vier Ecken deiner Karte an',
   'scan.tap_retry': 'Neu antippen',
   'scan.tap_fallback': 'Ecken selbst anzeigen',
   'scan.tap_count': '{n} von 4 Ecken',
@@ -378,7 +395,11 @@ export const de: Partial<Record<Key, string>> = {
     'Shop-Links können uns eine kleine Provision bringen, und das ändert nie die Reihenfolge, in der wir dir Darts zeigen.',
   'footer.privacy': 'Datenschutz',
   'footer.method': 'Methode',
-  'error.generic': 'Etwas ist schiefgegangen. Versuche es erneut.',
+  'error.generic': 'Das lag an uns. Versuch es noch einmal, dann klappt es meistens.',
+  'error.title': 'Etwas ist schiefgegangen',
+  'error.retry': 'Noch einmal versuchen',
+  'error.offline':
+    'Wir können deine Darts gerade nicht laden. Prüf deine Verbindung und versuch es dann noch einmal.',
   back: 'Zurück',
   'why.hand_from_height': 'Kein Scan: zu {heightCm} cm passt eine Hand von etwa {handLengthMm} mm.',
   'why.hand_height_mismatch':
@@ -445,6 +466,11 @@ export const de: Partial<Record<Key, string>> = {
     'Es kommen ständig neue Darts dazu. Du hörst nur von uns, wenn einer besser zu deiner Hand passt.',
   'save.check.alerts':
     'Super, deine Benachrichtigungen sind an! Schau in dein Postfach und bestätige deine Adresse, dann bleibt dein Fit gespeichert.',
+  'save.done': 'Dein Fit ist gespeichert. Du findest ihn unter Meine Fits, in diesem Browser.',
+  'save.done.alerts':
+    'Super, deine Alerts sind an! Deinen Fit findest du unter Meine Fits, in diesem Browser.',
+  'save.done.link':
+    'Dein Fit ist gespeichert. Kopiere am Ende deines Ergebnisses den Link, dann findest du ihn immer wieder.',
   'me.local': 'In diesem Browser gespeichert.',
   'me.signin': 'Anmelden für alle deine Fits',
   'share.whatsapp': 'WhatsApp',

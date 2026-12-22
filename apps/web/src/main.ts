@@ -5,8 +5,8 @@ import { h, mount } from './h';
 import { getLang, LANGS, t } from './i18n';
 import { COUNTRIES, getCountry, guessCountryFromNetwork } from './region';
 import { openRegionPicker } from './views/region-picker';
-import { route, start, render, current } from './router';
-import { inject, pageview } from '@vercel/analytics';
+import { route, start, render } from './router';
+import { startAnalytics, trackPage } from './analytics';
 import { DEMO, refreshCatalogue } from './api';
 import { homeView } from './views/home';
 import { giftChoiceView, sharedView } from './views/share';
@@ -133,20 +133,24 @@ function refreshAll() {
   void render();
 }
 
-layout();
-const routeOf = (path: string) => path.replace(/^\/fit\/[^/]+/, '/fit/[id]');
-// Visitor counts (Vercel Web Analytics: cookieless, aggregated). Hash routes are sent as paths,
-// and ids are replaced by the route pattern, so no fit id ever leaves the page.
-if (!DEMO) {
-  inject({
-    mode: import.meta.env.PROD ? 'production' : 'development',
-    disableAutoTrack: true,
-    beforeSend: (e) => ({ ...e, url: location.origin + routeOf(current().path) }),
-  });
+/** A view broke (or could not load): say so, with a way on, instead of an empty page. */
+function brokenView(root: HTMLElement) {
+  const retry = h('button', { class: 'btn', type: 'button' }, t('error.retry'));
+  retry.addEventListener('click', () => void render());
+  root.replaceChildren(
+    h(
+      'section',
+      { class: 'stack' },
+      h('h1', null, t('error.title')),
+      h('p', { class: 'lead' }, t('error.generic')),
+      h('div', { class: 'actions' }, retry),
+    ),
+  );
 }
-start((path) => {
-  if (!DEMO) pageview({ route: routeOf(path), path: routeOf(path) });
-});
+
+layout();
+startAnalytics();
+start(trackPage, brokenView);
 // No pop-up on the first visit: the questionnaire asks where they buy (browser guess pre-selected).
 void refreshCatalogue();
 // First visit: a better country guess from the connection; redraw only where it shows.

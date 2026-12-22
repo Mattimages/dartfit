@@ -20,6 +20,8 @@ export interface Session {
   giftRequest?: { from: string };
   /** They signed up for alerts this visit (confirmation mail on its way). */
   alertsSent?: boolean;
+  /** The server has no mail set up yet, so nothing on screen may promise a message. */
+  noMail?: boolean;
 }
 
 const KEY = 'df_session';

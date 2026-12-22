@@ -39,10 +39,7 @@ export const creditText = (p: ProPhoto) =>
  * off only where the credit is shown next to it (or for the film's short-lived badge, which the
  * credits list on the method page covers).
  */
-export function proPortrait(
-  pro: ProLike,
-  o: { credit?: boolean | 'text'; eager?: boolean } = {},
-): Element {
+export function proPortrait(pro: ProLike, o: { credit?: boolean | 'text'; eager?: boolean } = {}): Element {
   const p = proPhoto(pro.id);
   if (!p) return proArt(pro);
   return h(

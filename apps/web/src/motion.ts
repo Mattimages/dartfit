@@ -14,7 +14,8 @@ const reduced = () => {
   }
 };
 
-const pending = new WeakMap<HTMLElement, string>();
+/** What to show after a swap that is still running: another soft swap, or a plain new text (a tick). */
+const pending = new WeakMap<HTMLElement, { text: string; soft: boolean }>();
 const OUT_MS = 130;
 const IN_MS = 220;
 
@@ -24,7 +25,7 @@ const IN_MS = 220;
  */
 export function softSwap(el: HTMLElement, text: string): void {
   if (el.dataset.swapping) {
-    pending.set(el, text);
+    pending.set(el, { text, soft: true });
     return;
   }
   if (el.textContent === text) return;
@@ -36,21 +37,26 @@ export function softSwap(el: HTMLElement, text: string): void {
   el.classList.remove('swap-in');
   el.classList.add('swap-out');
   setTimeout(() => {
-    el.textContent = text;
+    // A counter that ticked on meanwhile comes in with its latest value.
+    const tick = pending.get(el);
+    if (tick && !tick.soft) pending.delete(el);
+    el.textContent = tick && !tick.soft ? tick.text : text;
     el.classList.replace('swap-out', 'swap-in');
     setTimeout(() => {
       el.classList.remove('swap-in');
       delete el.dataset.swapping;
       const next = pending.get(el);
       pending.delete(el);
-      if (next !== undefined) softSwap(el, next);
+      if (!next) return;
+      if (next.soft) softSwap(el, next.text);
+      else el.textContent = next.text;
     }, IN_MS);
   }, OUT_MS);
 }
 
 /** Set text without a swap (a counter ticking), but never in the middle of one. */
 export function setText(el: HTMLElement, text: string): void {
-  if (el.dataset.swapping) pending.set(el, text);
+  if (el.dataset.swapping) pending.set(el, { text, soft: false });
   else el.textContent = text;
 }
 

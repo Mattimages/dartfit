@@ -56,8 +56,14 @@ export interface ScanView {
   done(r: ScanResult): void;
 }
 
-/** Guide rectangle for the card, as fractions of the video frame. */
-export const CARD_GUIDE = { x: 0.2, y: 0.05, w: 0.6 } as const;
+/**
+ * Where the card goes, as fractions of the video frame. Upright phone: at the top, and small enough
+ * that a large hand (215 mm, fingers spread) still fits under it in the same picture. A computer's
+ * wide picture: on the left, the hand beside it.
+ */
+export function cardGuide(w: number, h: number): { x: number; y: number; w: number } {
+  return h >= w ? { x: 0.28, y: 0.1, w: 0.44 } : { x: 0.15, y: 0.35, w: 0.2 };
+}
 
 const NEEDED = 18;
 /** Pixels as they are: without a card there is no scale, only proportions. */
@@ -144,9 +150,9 @@ export class Scanner {
   guideRect() {
     const w = this.video.videoWidth;
     const h = this.video.videoHeight;
-    const gw = CARD_GUIDE.w * w;
-    const gh = gw / (85.6 / 53.98);
-    return { x: CARD_GUIDE.x * w, y: CARD_GUIDE.y * h, w: gw, h: gh };
+    const g = cardGuide(w, h);
+    const gw = g.w * w;
+    return { x: g.x * w, y: g.y * h, w: gw, h: gw / (85.6 / 53.98) };
   }
 
   private findCard(): CardDetection | null {
@@ -203,7 +209,7 @@ export class Scanner {
         // phone may point any way. Each frame is set to one hand length, so moving the hand closer
         // or further away doesn't matter; only the proportions are kept.
         const px = toUnitHand(landmarksToMm(hand, w, h, PIXELS));
-        this.frames.push(handDimensionsFromMm(px));
+        this.frames.push(calibrate(handDimensionsFromMm(px), calibration));
         this.framesMm.push(px);
         this.view.status('measuring', this.frames.length / NEEDED);
         if (this.frames.length >= NEEDED) {
@@ -293,9 +299,33 @@ export class Scanner {
   }
 }
 
+/** One photo has no spread between frames to measure, so a conservative 2 mm stands in. */
+const STILL = { spreadMm: 2, samples: 3 } as const;
+
+/**
+ * One still photo of a hand without a card: like the live scan without one, its proportions are
+ * real and its size is a placeholder the fit replaces (from the player's height).
+ */
+export function measureStillFree(lm: Landmark[], w: number, h: number): ScanResult {
+  const px = toUnitHand(landmarksToMm(lm, w, h, PIXELS));
+  const d = calibrate(handDimensionsFromMm(px), calibration);
+  return unscaledResult(
+    {
+      handLengthMm: d.handLength,
+      palmWidthMm: d.palmWidth,
+      indexLengthMm: d.indexLength,
+      middleLengthMm: d.middleLength,
+      thumbIndexSpanMm: d.thumbIndexSpan,
+      calibrated: false,
+      ...STILL,
+    },
+    [px],
+  );
+}
+
 /**
  * One still photo: landmarks from the detector plus the four card corners tapped by the player
- * (pixels of that photo). A single frame has no spread to measure, so a conservative 2 mm is used.
+ * (pixels of that photo).
  */
 export function measureStill(
   lm: Landmark[],
@@ -314,8 +344,7 @@ export function measureStill(
       indexLengthMm: r1(d.indexLength),
       middleLengthMm: r1(d.middleLength),
       thumbIndexSpanMm: r1(d.thumbIndexSpan),
-      spreadMm: 2,
-      samples: 3,
+      ...STILL,
       calibrated: calibration.calibrated,
     },
     landmarksMm: mm,

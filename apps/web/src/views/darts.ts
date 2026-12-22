@@ -1,6 +1,6 @@
 import { h } from '../h';
 import { num, t, type Key } from '../i18n';
-import { shopFor, shopLink, variants } from '../api';
+import { shopFor, variants } from '../api';
 import { priceLabel } from '../money';
 import { dartMedia, photoUrl, viewToggle } from '../media';
 import { dartName } from './words';
@@ -57,7 +57,7 @@ export function dartsView(root: HTMLElement) {
           { class: 'card' },
           h(
             'a',
-            { href: shopLink(v), target: '_blank', rel: 'noopener sponsored' },
+            { href: shopFor(v)?.url, target: '_blank', rel: 'noopener sponsored' },
             dartMedia(v),
             h('h2', null, dartName(v)),
           ),

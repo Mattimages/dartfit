@@ -33,7 +33,7 @@ export function alertSignup(
   // Signed up earlier this visit (at the start of the film): no second form.
   if (session().alertsSent && !opts.onDone) {
     box.classList.add('done');
-    box.append(title, h('p', null, t('r.alert.check')));
+    box.append(title, h('p', null, t(session().noMail ? 'r.alert.on' : 'r.alert.check')));
     return box;
   }
 
@@ -109,7 +109,7 @@ export function alertSignup(
     }
     send.setAttribute('disabled', '');
     try {
-      await requestLogin({
+      const { mail } = await requestLogin({
         email: email.value.trim(),
         fitId: await fitId,
         purpose: 'alerts',
@@ -117,9 +117,10 @@ export function alertSignup(
         feedbackEmail: false,
         confirmsAge16: true,
       });
+      const noMail = mail === false;
       box.classList.add('sent');
-      msg.replaceChildren(successMark(), h('span', null, t('r.alert.check')));
-      update({ alertsSent: true });
+      msg.replaceChildren(successMark(), h('span', null, t(noMail ? 'r.alert.on' : 'r.alert.check')));
+      update({ alertsSent: true, noMail });
       finish();
     } catch {
       send.removeAttribute('disabled');

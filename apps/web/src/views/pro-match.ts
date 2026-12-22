@@ -7,7 +7,8 @@ import { scoreVariant, type Fit, type Pro, type Variant } from '@dartfit/engine'
 import { h } from '../h';
 import { getLang, num, t } from '../i18n';
 import { go } from '../router';
-import { getFit, pros, shopFor, variants } from '../api';
+import { pros, shopFor, variants } from '../api';
+import { loadFit } from './load-fit';
 import { matchPct } from '../score';
 import { dartMedia } from '../media';
 import { balanceName, dartName, shapeName } from './words';
@@ -76,12 +77,8 @@ function common(f: Fit, v: Variant, name: string): string[] {
 }
 
 export async function proMatchView(root: HTMLElement, params: Record<string, string>) {
-  let r;
-  try {
-    r = await getFit(params.id ?? '');
-  } catch {
-    return go('/questions');
-  }
+  const r = await loadFit(root, params.id ?? '');
+  if (!r) return;
   const f = r.fit;
   const ranked = rankPros(f);
   const top = ranked[0];

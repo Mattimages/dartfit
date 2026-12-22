@@ -3,13 +3,10 @@
  * engine in the browser against the bundled catalogue. Both return the same shapes.
  */
 import {
-  buildExplainInput,
   fit as runFit,
   priceTiers,
   proTwin,
   recommend,
-  sensitivity,
-  templateExplanation,
   tierBoundsUsd,
   type PriceTier,
   type ScoredVariant,
@@ -20,10 +17,9 @@ import {
   type ProTwin,
   type Recommendation,
   type Variant,
-  type WhatIf,
 } from '@dartfit/engine';
 import { catalogue } from 'virtual:dartfit-catalogue';
-import { apiLang, getCountry } from './region';
+import { apiLang, getCountry, hasChosenCountry } from './region';
 import { setServablePhotos } from './media';
 import type { Lang } from './i18n';
 
@@ -48,7 +44,6 @@ export interface FitResult {
   /** Best fit per price class (budget ≤ €50, standard ≤ €80, premium above), affiliate offers attached. */
   tiers?: Record<PriceTier, (ScoredVariant & { offers: Offer[] }) | null>;
   proTwin: ProTwin | null;
-  whatIf: WhatIf[];
   country: string;
   measurements?: Measurements | null;
   answers?: Answers;
@@ -70,14 +65,24 @@ function photoTiers(f: ReturnType<typeof runFit>) {
 export const variants = (): Variant[] => catalogue.variants;
 export const pros = () => catalogue.pros;
 
+/** Give up on a request after this long; a phone on a bad line must not wait forever. */
+const TIMEOUT_MS = 15_000;
+
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(path, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    credentials: 'same-origin',
-  });
-  if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-  return (await r.json()) as T;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(path, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      credentials: 'same-origin',
+      signal: stop.signal,
+    });
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+    return (await r.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ── Demo: the engine in the browser ────────────────────────────────────
@@ -103,18 +108,14 @@ function demoOffers(v: Variant): Offer[] {
     }));
 }
 
-/** The first affiliate shop link for any dart in the chosen country. In the live site it goes via /go (logged and tagged). */
-/** The first shop for this country: link and name, for a buy button. */
+/**
+ * The first shop for this country: link and name, for a buy button. On the live site the link goes
+ * via /go (logged and tagged).
+ */
 export function shopFor(v: Variant): { url: string; name: string } | null {
   const first = demoOffers(v)[0];
   if (!first) return null;
   return { url: DEMO ? first.goUrl : `/go/${encodeURIComponent(first.id)}`, name: first.retailerName };
-}
-
-export function shopLink(v: Variant): string | null {
-  const first = demoOffers(v)[0];
-  if (!first) return null;
-  return DEMO ? first.goUrl : `/go/${encodeURIComponent(first.id)}`;
 }
 
 function resolveCurrent(answers: Answers): Answers {
@@ -141,11 +142,12 @@ function localOffers(v: Variant): Offer[] {
   return DEMO ? offers : offers.map((o) => ({ ...o, goUrl: `/go/${encodeURIComponent(o.id)}` }));
 }
 
-function localFit(m: Measurements | undefined, answers: Answers): FitResult {
+/** The fit worked out in the browser: the same engine and catalogue as the server, in a few ms. */
+export function previewFit(m: Measurements | undefined, answers: Answers): FitResult {
   const a = resolveCurrent(answers);
   const f = runFit(m, a);
   const rec = recommend(f, catalogue.variants, { budgetUsd: a.budgetUsd });
-  const result: FitResult = {
+  return {
     id: 'local',
     saved: false,
     fit: f,
@@ -154,28 +156,41 @@ function localFit(m: Measurements | undefined, answers: Answers): FitResult {
       Object.entries(photoTiers(f)).map(([k, s]) => [k, s ? { ...s, offers: localOffers(s.variant) } : null]),
     ) as FitResult['tiers'],
     proTwin: proTwin(f, catalogue.pros, catalogue.variants),
-    whatIf: sensitivity(m, a, catalogue.variants, { budgetUsd: a.budgetUsd }).slice(0, 4),
     country: getCountry(),
     measurements: m ?? null,
     answers: a,
     demo: DEMO,
   };
+}
+
+/** A fit that only lives in this browser tab (demo, or the server could not be reached). */
+function localFit(m: Measurements | undefined, answers: Answers): FitResult {
+  const result = previewFit(m, answers);
   try {
-    sessionStorage.setItem(LOCAL_KEY, JSON.stringify({ m: m ?? null, a }));
+    sessionStorage.setItem(LOCAL_KEY, JSON.stringify({ m: m ?? null, a: result.answers }));
   } catch {
     /* ignore */
   }
   return result;
 }
 
+/**
+ * Fits this page has already loaded. The result opens at once after the film, and coming back to it
+ * doesn't ask the server again. Another shop country needs other shop links, so that does.
+ */
+const seen = new Map<string, FitResult>();
+
 // ── Public API ─────────────────────────────────────────────────────────
 export async function createFit(m: Measurements | undefined, answers: Answers): Promise<FitResult> {
   if (DEMO) return localFit(m, answers);
   try {
-    return await json<FitResult>('/api/fit', {
+    const r = await json<FitResult>('/api/fit', {
       method: 'POST',
       body: JSON.stringify({ measurements: m, answers, lang: apiLang(), country: getCountry() }),
     });
+    const full = { ...r, measurements: m ?? null, answers };
+    if (full.id) seen.set(full.id, full);
+    return full;
   } catch {
     // Never leave a player on an error (owner, 18 Nov): the engine and the catalogue are in the page,
     // so the phone works the fit out itself. It just can't be saved to an account from here.
@@ -196,33 +211,18 @@ export async function getFit(id: string): Promise<FitResult> {
     const { m, a } = JSON.parse(raw) as { m: Measurements | null; a: Answers };
     return localFit(m ?? undefined, a);
   }
-  return json<FitResult>(`/api/fit/${encodeURIComponent(id)}`);
-}
-
-export async function explain(
-  r: FitResult,
-  pick: Pick,
-  lang: Lang,
-): Promise<{ text: string; source: 'ai' | 'template' }> {
-  if (DEMO || !r.id || r.id === 'local') {
-    const m = r.measurements ?? null;
-    const input = buildExplainInput(
-      lang,
-      r.fit,
-      r.answers as Answers,
-      pick,
-      r.proTwin,
-      m ? { handLengthMm: m.handLengthMm, middleLengthMm: m.middleLengthMm } : null,
-    );
-    return { text: templateExplanation(input), source: 'template' };
-  }
-  return json('/api/explain', {
-    method: 'POST',
-    body: JSON.stringify({ fitId: r.id, variantId: pick.variant.id, lang }),
-  });
+  const hit = seen.get(id);
+  if (hit && (hit.country === getCountry() || !hasChosenCountry())) return hit;
+  // The shops follow the country the visitor picked; without a pick, the one the fit was made for.
+  const q = hasChosenCountry() ? `?country=${encodeURIComponent(getCountry())}` : '';
+  const r = await json<FitResult>(`/api/fit/${encodeURIComponent(id)}${q}`);
+  seen.set(id, r);
+  return r;
 }
 
 export interface Me {
+  /** False while the site has no mail server: then no sign-in link or confirmation can arrive. */
+  mail?: boolean;
   user: null | {
     id: string;
     email: string;
@@ -242,7 +242,8 @@ export interface Me {
   }>;
 }
 
-export const me = (): Promise<Me> => (DEMO ? Promise.resolve({ user: null }) : json<Me>('/api/me'));
+export const me = (): Promise<Me> =>
+  DEMO ? Promise.resolve({ user: null, mail: false }) : json<Me>('/api/me');
 
 export const requestLogin = (body: {
   email: string;
@@ -253,13 +254,19 @@ export const requestLogin = (body: {
   alertsEmail: boolean;
   feedbackEmail: boolean;
   confirmsAge16: boolean;
-}) => json('/api/auth/request', { method: 'POST', body: JSON.stringify({ ...body, lang: apiLang() }) });
+}) =>
+  // `mail`: whether a message is really on its way, so the page never sends anyone to an empty inbox.
+  json<{ ok: true; mail?: boolean }>('/api/auth/request', {
+    method: 'POST',
+    body: JSON.stringify({ ...body, lang: apiLang() }),
+  });
 
 export const setOptins = (o: { alertsEmail?: boolean; feedbackEmail?: boolean; alertsPush?: boolean }) =>
   json('/api/me/optins', { method: 'POST', body: JSON.stringify(o) });
 
-export const logout = () => json('/api/auth/logout', { method: 'POST', body: '{}' });
-export const deleteAccount = () => json('/api/me', { method: 'DELETE' });
+export const logout = () =>
+  json('/api/auth/logout', { method: 'POST', body: '{}' }).finally(() => seen.clear());
+export const deleteAccount = () => json('/api/me', { method: 'DELETE' }).finally(() => seen.clear());
 
 /** Refresh the bundled catalogue from the API (admin-added darts), when one is running. */
 export async function refreshCatalogue(): Promise<void> {

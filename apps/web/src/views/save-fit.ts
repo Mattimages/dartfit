@@ -10,6 +10,7 @@ import { h } from '../h';
 import { t, type Key } from '../i18n';
 import { DEMO, requestLogin } from '../api';
 import { session, update } from '../store';
+import { trackStep } from '../analytics';
 import { closeDialog, shake, successMark } from '../motion';
 
 const LOCAL = 'df_fits';
@@ -68,7 +69,10 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
   const msg = h('p', { class: 'alert-msg', role: 'status' });
   const go = h('button', { class: 'btn block', type: 'submit' }, t('save.go'));
   const later = h('button', { class: 'btn link', type: 'button' }, t('save.later'));
-  later.addEventListener('click', finish);
+  later.addEventListener('click', () => {
+    trackStep('/save/later');
+    finish();
+  });
   email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
   const form = h(
     'form',
@@ -115,22 +119,36 @@ export function saveFitPopup(fitId: string | null, done: () => void): void {
     const label = name.value.trim();
     go.setAttribute('disabled', '');
     try {
-      if (!DEMO)
-        await requestLogin({
-          email: email.value.trim(),
-          fitId: fitId ?? undefined,
-          purpose: 'save',
-          fitName: label || undefined,
-          remember: remember.checked,
-          alertsEmail: alerts.checked,
-          feedbackEmail: false,
-          confirmsAge16: true,
-        });
+      const sent = DEMO
+        ? null
+        : await requestLogin({
+            email: email.value.trim(),
+            fitId: fitId ?? undefined,
+            purpose: 'save',
+            fitName: label || undefined,
+            remember: remember.checked,
+            alertsEmail: alerts.checked,
+            feedbackEmail: false,
+            confirmsAge16: true,
+          });
       if (remember.checked && fitId) rememberLocally(fitId, label);
+      // Without a mail server there is no confirm link to look for: say where the fit is instead.
+      const noMail = sent?.mail === false;
+      update({ noMail });
       // The "keep me posted" box at the end of the result then only says it's on.
       if (alerts.checked && !session().alertsSent) update({ alertsSent: true });
+      trackStep('/save/done');
+      const done: Key = !noMail
+        ? alerts.checked
+          ? 'save.check.alerts'
+          : 'save.check'
+        : !remember.checked
+          ? 'save.done.link'
+          : alerts.checked
+            ? 'save.done.alerts'
+            : 'save.done';
       msg.classList.add('ok');
-      msg.replaceChildren(successMark(), h('span', null, t(alerts.checked ? 'save.check.alerts' : 'save.check')));
+      msg.replaceChildren(successMark(), h('span', null, t(done)));
       later.remove();
       setTimeout(finish, 2200);
     } catch {

@@ -262,10 +262,22 @@ export function applyH(H: Homography, p: Pt): Pt {
 }
 
 /**
- * Image → table-millimetre homography from card corners (TL, TR, BR, BL in pixels). The longer
+ * Four corners in the order top-left, top-right, bottom-right, bottom-left, whatever order they were
+ * tapped in: sorted by their direction from the middle (image pixels, so y runs down).
+ */
+export function orderCorners(c: [Pt, Pt, Pt, Pt]): [Pt, Pt, Pt, Pt] {
+  const cx = c.reduce((s, p) => s + p.x, 0) / 4;
+  const cy = c.reduce((s, p) => s + p.y, 0) / 4;
+  const turn = (p: Pt) => Math.atan2(p.y - cy, p.x - cx);
+  return [...c].sort((a, b) => turn(a) - turn(b)) as [Pt, Pt, Pt, Pt];
+}
+
+/**
+ * Image → table-millimetre homography from the four card corners (pixels, in any order). The longer
  * pair of sides is taken as the card's 85.6 mm edge, whichever way the card lies.
  */
-export function cardHomography(c: [Pt, Pt, Pt, Pt]): Homography {
+export function cardHomography(corners: [Pt, Pt, Pt, Pt]): Homography {
+  const c = orderCorners(corners);
   const [tl, tr, br, bl] = c;
   const horiz = (dist(tl, tr) + dist(bl, br)) / 2;
   const vert = (dist(tl, bl) + dist(tr, br)) / 2;

@@ -236,10 +236,22 @@ body::before {
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   color: var(--ink-2);
 }
 .site-header nav a:hover {
   color: var(--ink);
+}
+@media (max-width: 379px) {
+  .site-header {
+    gap: var(--s2);
+  }
+  .site-header nav {
+    gap: 0;
+  }
+  .site-header nav a {
+    padding-inline: var(--s2);
+  }
 }
 .site-header nav .btn.link {
   border: 0;
@@ -259,6 +271,13 @@ legend[tabindex='-1']:focus {
 main {
   flex: 1;
   padding-bottom: var(--s8);
+}
+/* Air between the header and what a page starts with (home, questions and fitting film have their own). */
+main > :first-child:not(.land-hero, .q-page, .fit-screen) {
+  margin-top: var(--s5);
+}
+main > .scan-page:first-child {
+  margin-top: var(--s4);
 }
 .site-footer {
   border-top: 1px solid var(--line);
@@ -1291,8 +1310,7 @@ input:focus-visible {
 }
 .twin {
   background:
-    var(--tex-grain),
-    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    var(--tex-grain), radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.07), transparent 60%),
     var(--navy);
   color: #fff;
   border-radius: var(--r-card);
@@ -1658,18 +1676,44 @@ details.more > div {
 }
 
 /* ── Scan ─────────────────────────────────────────────────────────── */
+/* As tall as fits with the hints under it still on screen: in Safari on an iPhone the page is only
+   about 660px high, and the line that says what to do used to fall below it. */
 .camera {
   position: relative;
   background: #000;
-  margin-inline: calc(-1 * var(--s4));
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 2 / 3;
+  height: min(150vw, 100vh - 10rem);
+  height: min(150vw, 100svh - 10rem);
+  min-height: 20rem;
+  margin-inline: auto;
+  border-radius: var(--r-stage);
   overflow: hidden;
 }
-@media (min-width: 40rem) {
-  .camera {
-    margin-inline: 0;
-    border-radius: var(--r-stage);
-  }
+/* A computer's webcam, or a photo: the picture's own shape. */
+.camera.wide,
+.camera.still {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+.camera.wide {
+  aspect-ratio: 4 / 3;
+}
+/* While scanning, the title makes room (screen readers keep it). */
+.scan-page.scanning {
+  gap: var(--s3);
+  padding-top: var(--s2);
+}
+.scan-page.scanning > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.scan-page.scanning .status {
+  margin-top: 0;
+  text-align: center;
 }
 .camera video,
 .camera canvas {
@@ -1688,13 +1732,20 @@ details.more > div {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  padding: 0 var(--s1) var(--s1);
+  justify-content: center;
+  padding: var(--s1);
   text-align: center;
   text-shadow: 0 1px 2px #000;
 }
+/* Right under the card's place (the frame itself is card-sized); gone once the card is found. */
 .camera .guide small {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 80vw;
+  transition: opacity 0.2s ease;
   padding: 0.2rem 0.7rem;
   border-radius: 10px;
   white-space: pre-line;
@@ -1729,6 +1780,9 @@ details.more > div {
 .camera .guide.ok {
   border-color: #3db37a;
   border-style: solid;
+}
+.camera .guide.ok small {
+  opacity: 0;
 }
 .status {
   margin-top: var(--s3);
@@ -2443,8 +2497,7 @@ code {
   padding: var(--s6) var(--s5);
   border-radius: var(--r-stage);
   background:
-    var(--tex-grain),
-    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%),
+    var(--tex-grain), radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.08), transparent 60%),
     var(--navy);
   color: #fff;
 }
@@ -2759,8 +2812,7 @@ a.card {
 /* ── Livelier pass (22 Oct): arena stage for the film, colour where it means something ── */
 .hs {
   background:
-    var(--tex-grain),
-    radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
+    var(--tex-grain), radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
     radial-gradient(120% 100% at 50% 0%, #1d3762 0%, #0f1b2d 58%, #0a121f 100%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
@@ -2916,8 +2968,7 @@ a.card {
 /* The close: a sisal-green band with a warm brass glow. */
 .land-end {
   background:
-    var(--tex-grain),
-    radial-gradient(120% 140% at 100% 0%, rgb(180 83 9 / 0.45), transparent 55%),
+    var(--tex-grain), radial-gradient(120% 140% at 100% 0%, rgb(180 83 9 / 0.45), transparent 55%),
     linear-gradient(150deg, #24604a 0%, #163a2c 100%);
 }
 .land-end p {
@@ -3070,8 +3121,7 @@ a.card {
   overflow: hidden;
   isolation: isolate;
   background:
-    var(--tex-grain),
-    radial-gradient(90% 120% at 100% 0%, rgb(227 18 44 / 0.28), transparent 60%),
+    var(--tex-grain), radial-gradient(90% 120% at 100% 0%, rgb(227 18 44 / 0.28), transparent 60%),
     linear-gradient(160deg, #16243a 0%, var(--navy) 70%);
   color: #fff;
 }
@@ -3731,8 +3781,7 @@ a.card {
   min-height: 30rem;
   border-radius: var(--r-stage);
   background:
-    var(--tex-grain),
-    radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
+    var(--tex-grain), radial-gradient(70% 55% at 50% 30%, rgb(70 120 200 / 0.35) 0%, transparent 70%),
     radial-gradient(120% 100% at 50% 0%, #1d3762 0%, #0f1b2d 58%, #0a121f 100%);
   position: relative;
   overflow: hidden;
@@ -4925,6 +4974,31 @@ a.card {
 .hs-end.hs-stack .hs-card .hs-card-meta {
   font-size: 0.78rem;
 }
+/* In the player's own film every card is a button to that dart. */
+button.hs-card {
+  width: auto;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hs-end button.hs-card:active {
+  transform: scale(0.98);
+}
+/* The drawing, where a shop photo is missing. */
+.hs-card .hs-card-art {
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #edf2f9;
+}
+/* Waiting for the server after a tap: the button stays, a little lighter, and can't be tapped twice. */
+.btn[aria-busy='true'] {
+  opacity: 0.7;
+  pointer-events: none;
+}
 
 /* Questionnaire, first step: the shop country. */
 .shop-other {
@@ -5263,8 +5337,8 @@ a.card {
   right: 0;
   bottom: 0;
   z-index: 20;
-  padding: var(--s2) max(var(--s4), env(safe-area-inset-right, 0px)) calc(var(--s2) + env(safe-area-inset-bottom, 0px))
-    max(var(--s4), env(safe-area-inset-left, 0px));
+  padding: var(--s2) max(var(--s4), env(safe-area-inset-right, 0px))
+    calc(var(--s2) + env(safe-area-inset-bottom, 0px)) max(var(--s4), env(safe-area-inset-left, 0px));
   background: linear-gradient(to top, var(--ground) 70%, transparent);
   transform: translateY(110%);
   transition: transform 0.25s ease;
@@ -5358,6 +5432,32 @@ a.card {
 .camera .vf-addcard:active {
   transform: scale(0.97);
 }
+/* The card isn't found by itself: point out its corners. */
+.camera .vf-tap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s3);
+  translate: -50% 0;
+  z-index: 3;
+  min-height: 3rem;
+  padding: 0 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cta);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.camera .vf-tap:active {
+  transform: scale(0.97);
+}
+.scan-tap {
+  justify-content: center;
+}
 .scan-stuck {
   position: absolute;
   left: var(--s3);
@@ -5379,6 +5479,75 @@ a.card {
 }
 .scan-stuck p {
   margin: 0;
+}
+.scan-stuck .actions {
+  justify-content: center;
+  gap: var(--s1) var(--s4);
+}
+.scan-stuck .btn {
+  min-height: 2.75rem;
+}
+/* No camera or no hand model: what to do, in the place of the start button. */
+.scan-rescue {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--brass-soft);
+  text-align: center;
+}
+.scan-rescue b {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.scan-rescue p {
+  font-size: 0.95rem;
+}
+.scan-rescue .actions,
+.scan-again {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  margin-top: var(--s2);
+}
+.scan-again:empty {
+  display: none;
+}
+/* At a computer: a code to carry on on the phone. Not on phones and tablets themselves. */
+.scan-qr {
+  display: none;
+}
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .scan-qr {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--s5);
+    align-items: center;
+    padding: var(--s4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tile);
+    background: rgb(255 255 255 / 0.55);
+    text-align: left;
+  }
+  .scan-qr .qr {
+    width: 8.5rem;
+    height: 8.5rem;
+    border-radius: var(--r-ctl);
+  }
+  .scan-qr b {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .scan-qr p {
+    margin-top: var(--s1);
+  }
 }
 
 /* The title index.html paints before the app (public/pre.js shows it once Geist has loaded). */

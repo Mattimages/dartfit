@@ -1,11 +1,20 @@
 import { h } from '../h';
-import { t } from '../i18n';
+import { date, t } from '../i18n';
 import { go } from '../router';
-import { DEMO, deleteAccount, logout, me, requestLogin, setOptins } from '../api';
+import { DEMO, deleteAccount, logout, me, requestLogin, setOptins, type Me } from '../api';
 import { localFits } from './save-fit';
+
+/** A day on the visitor's own calendar, written in the site's language. */
+const day = (d: Date) =>
+  date([d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'));
 
 export function signinView(root: HTMLElement, _p: Record<string, string>, query: URLSearchParams) {
   if (DEMO) return go('/');
+  // No mail server, no sign-in link: "Mijn fits" shows what this browser has instead.
+  void me().then(
+    (d) => d.mail === false && root.isConnected && go('/me'),
+    () => {},
+  );
   const fitId = query.get('fit') ?? undefined;
   const email = h('input', {
     type: 'email',
@@ -66,7 +75,7 @@ export function signinView(root: HTMLElement, _p: Record<string, string>, query:
 
 export async function meView(root: HTMLElement) {
   if (DEMO) return go('/');
-  const data = await me().catch(() => ({ user: null }));
+  const data: Me = await me().catch(() => ({ user: null }));
   const local = localFits();
   // Not signed in, but fits were saved on this browser: list those, with the way to sign in.
   if (!data.user && local.length) {
@@ -80,10 +89,22 @@ export async function meView(root: HTMLElement) {
           'ul',
           { class: 'whatif' },
           ...local.map((f) =>
-            h('li', null, h('a', { href: `#/fit/${f.id}` }, f.name || new Date(f.at).toLocaleDateString())),
+            h('li', null, h('a', { href: `#/fit/${f.id}` }, f.name || day(new Date(f.at)))),
           ),
         ),
-        h('a', { class: 'btn ghost', href: '#/signin' }, t('me.signin')),
+        data.mail === false ? null : h('a', { class: 'btn ghost', href: '#/signin' }, t('me.signin')),
+      ),
+    );
+    return;
+  }
+  if (!data.user && data.mail === false) {
+    root.append(
+      h(
+        'section',
+        { class: 'stack' },
+        h('h1', null, t('me.title')),
+        h('p', { class: 'lead' }, t('me.empty')),
+        h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#/scan' }, t('land.cta'))),
       ),
     );
     return;
@@ -124,7 +145,7 @@ export async function meView(root: HTMLElement) {
                 h(
                   'a',
                   { href: `#/fit/${f.id}` },
-                  `${f.label ? `${f.label} · ` : ''}${new Date(f.created_at).toLocaleDateString()} · ${f.brand ?? ''} ${f.name ?? ''} ${f.weight_g ? `${f.weight_g} g` : ''}`,
+                  `${f.label ? `${f.label} · ` : ''}${day(new Date(f.created_at))} · ${f.brand ?? ''} ${f.name ?? ''} ${f.weight_g ? `${f.weight_g} g` : ''}`,
                 ),
               ),
             ),

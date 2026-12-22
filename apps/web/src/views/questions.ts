@@ -3,6 +3,7 @@ import { h } from '../h';
 import { getLang, t, type Key } from '../i18n';
 import { COUNTRIES, getCountry, setCountry } from '../region';
 import { go } from '../router';
+import { shake } from '../motion';
 import { session, update } from '../store';
 import { pictogram } from '../draw/art';
 import { quizDart, type Focus } from './quiz-dart';
@@ -34,23 +35,21 @@ function tiles(
     h(
       'div',
       { class: pics ? 'tiles' : 'tiles short', style: `--cols:${cols}` },
-      ...opts.map((o) =>
-        {
-          const pic = o.big
-            ? h('span', { class: 'big', 'aria-hidden': 'true' }, o.big)
-            : pics
-              ? pictogram(name, o.value)
-              : null;
-          const words = o.label ?? o.big ?? o.value;
-          return h(
-            'label',
-            { class: pic ? 'tile pic-only' : 'tile' },
-            h('input', { type: 'radio', name, value: o.value, checked: o.value === value }),
-            pic,
-            h('span', { class: pic ? 'visually-hidden' : undefined }, words),
-          );
-        },
-      ),
+      ...opts.map((o) => {
+        const pic = o.big
+          ? h('span', { class: 'big', 'aria-hidden': 'true' }, o.big)
+          : pics
+            ? pictogram(name, o.value)
+            : null;
+        const words = o.label ?? o.big ?? o.value;
+        return h(
+          'label',
+          { class: pic ? 'tile pic-only' : 'tile' },
+          h('input', { type: 'radio', name, value: o.value, checked: o.value === value }),
+          pic,
+          h('span', { class: pic ? 'visually-hidden' : undefined }, words),
+        );
+      }),
     ),
   );
 }
@@ -137,9 +136,9 @@ export function questionsView(root: HTMLElement) {
     'fieldset',
     { class: 'field' },
     h('legend', null, q('q.body')),
-    // Scanned without a card: the height sizes the hand, so that is the reason given (owner, 16 Dec:
-    // no "you scanned without a card" telling-off right when we ask for one more thing).
-    h('p', { class: 'hint' }, s.measurements?.unscaled ? t('q.body.unscaled') : q('q.body.why')),
+    // No card, or no scan at all: the height sizes the hand, so that is the reason given (owner,
+    // 16 Dec: no "you scanned without a card" telling-off right when we ask for one more thing).
+    h('p', { class: 'hint' }, !gift && (!m || m.unscaled) ? t('q.body.unscaled') : q('q.body.why')),
     h('label', { class: 'visually-hidden', for: 'height' }, t('q.body.height')),
     h('div', { class: 'mm-input' }, heightIn, h('span', { 'aria-hidden': 'true' }, 'cm')),
   );
@@ -316,8 +315,33 @@ export function questionsView(root: HTMLElement) {
     if (input.type !== 'radio' || !steps[at]?.auto || Date.now() - lastPointer > 800) return;
     setTimeout(() => show(at + 1), 240);
   });
+  /** The height typed in, if any; false (with the reason on screen) when it can't be right. */
+  const heightOk = (): number | undefined | false => {
+    const cm = heightIn.value ? Number(heightIn.value) : undefined;
+    if (cm === undefined && !heightIn.validity.badInput) return undefined;
+    if (cm !== undefined && cm >= 130 && cm <= 220) return cm;
+    show(
+      steps.findIndex((st) => st.el === body),
+      false,
+    );
+    err.textContent = t('q.body.range');
+    err.hidden = false;
+    heightIn.setAttribute('aria-invalid', 'true');
+    shake(heightIn);
+    heightIn.focus();
+    return false;
+  };
+  heightIn.addEventListener('input', () => {
+    heightIn.removeAttribute('aria-invalid');
+    err.hidden = true;
+  });
+  const next = () => {
+    // A height that can't be right is put straight here, not after the last question.
+    if (steps[at]?.el === body && heightOk() === false) return;
+    show(at + 1);
+  };
   backBtn.addEventListener('click', () => show(at - 1));
-  nextBtn.addEventListener('click', () => show(at + 1));
+  nextBtn.addEventListener('click', next);
 
   const form = h(
     'form',
@@ -335,6 +359,9 @@ export function questionsView(root: HTMLElement) {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    // Enter (or "Go" on a phone's keyboard) in the height field submits the form: that means "next"
+    // here, not "skip the other questions".
+    if (at < steps.length - 1) return next();
     const fd = new FormData(form as HTMLFormElement);
     const val = (key: string) => String(fd.get(key) ?? '');
     // "Not sure" (gift) falls back to the most common answer.
@@ -350,22 +377,18 @@ export function questionsView(root: HTMLElement) {
       gripFeel: Number(val('gripFeel')) as Answers['gripFeel'],
       thickness: 'auto',
     };
-    const hgt = heightIn.value ? Number(heightIn.value) : undefined;
-    if (hgt !== undefined && !(hgt >= 130 && hgt <= 220)) {
-      show(1, false);
-      err.textContent = t('q.body.range');
-      err.hidden = false;
-      heightIn.focus();
-      return;
-    }
+    const hgt = heightOk();
+    if (hgt === false) return;
     if (hgt) answers.heightCm = hgt;
     const ht = val('handType') as HandType;
     if (askHand && HAND_TYPES.includes(ht)) answers.handType = ht;
+    // Going through the questions confirms the shop country, also when the guess was left as it was.
+    setCountry(getCountry());
     // No current-dart or price-class questions: every price class is shown on the result.
     update({ answers, currentName: undefined, priceClass: 'any' });
     go('/fitting');
   });
 
-  root.append(h('section', null, h('h1', { class: 'visually-hidden' }, t('q.title')), form));
+  root.append(h('section', { class: 'q-page' }, h('h1', { class: 'visually-hidden' }, t('q.title')), form));
   show(0, false);
 }

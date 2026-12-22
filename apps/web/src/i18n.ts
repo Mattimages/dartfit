@@ -92,9 +92,19 @@ const nl = {
     'Leg een pasje op tafel, leg je hand er plat onder met je vingers een beetje uit elkaar, en houd je telefoon recht erboven zodat allebei in beeld zijn.',
   'scan.camera': 'Start camera',
   'scan.loading': 'Handherkenning laden…',
-  'scan.no_camera':
-    'We kunnen de camera niet openen. Geef toestemming in je browser, of vul je maat zelf in.',
-  'scan.no_model': 'De handherkenning laadt niet. Controleer je verbinding, of vul je maat zelf in.',
+  'scan.blocked': 'We kunnen je camera niet openen',
+  'scan.blocked.sub':
+    'Sta de camera toe in je browser en probeer het opnieuw. Een foto van je hand werkt ook, en zonder beeld schatten we je hand uit je lengte.',
+  'scan.nomodel': 'De handherkenning laadt niet',
+  'scan.nomodel.sub':
+    'Kijk of je verbinding hebt en probeer het opnieuw. Je kunt ook zonder scan verder, dan schatten we je hand uit je lengte.',
+  'scan.rescue.retry': 'Probeer het opnieuw',
+  'scan.skip': 'Verder zonder scan',
+  'scan.photo.free': 'Maak een foto van je hand',
+  'scan.photo.nocard': 'Er ligt geen pasje op de foto',
+  'scan.qr.title': 'Zit je achter een computer?',
+  'scan.qr.sub': 'Richt de camera van je telefoon op deze code, dan ga je daar verder.',
+  'scan.qr.alt': 'QR-code die de scan op je telefoon opent',
   'scan.manual': 'Meet liever met een liniaal',
   'scan.nocard': 'Geen pasje bij de hand?',
   'scan.nocard.title': 'Het pasje is ons liniaaltje',
@@ -128,6 +138,12 @@ const nl = {
   'q.body.unscaled': 'Vul je lengte in, dan schatten we daaruit hoe groot je hand is.',
   'r.unscaled': 'De maat van je hand is geschat uit je lengte. Met een pasje erbij meten we hem exact.',
   'r.unscaled.again': 'Opnieuw scannen met een pasje',
+  'r.unscaled.avg':
+    'We zijn uitgegaan van een gemiddelde hand, omdat we je lengte niet weten. Met een pasje erbij meten we hem exact.',
+  'r.noscan.again': 'Scan je hand',
+  'r.gone.title': 'Deze fit kunnen we niet openen',
+  'r.gone.sub':
+    'Hij is verlopen (zonder account bewaren we een fit 90 dagen) of hij hoort bij een account. Meet je hand opnieuw, dan weet je over een minuut weer welke darts bij je passen.',
   'why.hand_unscaled':
     'Gescand zonder pasje: we kennen de verhoudingen van je hand, niet de grootte. We gaan uit van een gemiddelde hand ({handLengthMm} mm).',
   'why.hand_unscaled_height':
@@ -149,11 +165,11 @@ const nl = {
   'scan.status.done': 'Gelukt!',
   'scan.status.no_hand.free': 'Houd je hand plat voor de camera',
   'scan.status.fingers_bent.free': 'Strek je vingers lekker',
-  'scan.status.hand_tilted.free': 'Draai je handpalm recht naar de camera',
+  'scan.status.hand_tilted.free': 'Houd je hand recht voor de camera, niet schuin',
   'scan.vf.table': 'Leg je hand en het pasje naast elkaar plat op tafel.',
   'scan.vf.free': 'Draai je palm weg van de camera, of leg je hand plat op tafel.',
   'scan.tap_mode': 'Pasje niet gevonden. Tik op de vier hoeken van je pasje',
-  'scan.tap_hint': 'Tik linksboven, rechtsboven, rechtsonder, linksonder',
+  'scan.tap_hint': 'Tik op de vier hoeken van je pasje',
   'scan.tap_retry': 'Opnieuw tikken',
   'scan.tap_fallback': 'Hoeken zelf aanwijzen',
 
@@ -336,6 +352,9 @@ const nl = {
     'Er komen steeds nieuwe darts bij. Je hoort het alleen als er een is die beter bij je hand past.',
   'save.check.alerts':
     'Top, je alerts staan aan! Check je mail en bevestig je adres, dan staat je fit voor altijd klaar.',
+  'save.done': 'Je fit is bewaard. Je vindt hem terug onder Mijn fits, in deze browser.',
+  'save.done.alerts': 'Top, je alerts staan aan! Je fit vind je terug onder Mijn fits, in deze browser.',
+  'save.done.link': 'Je fit is bewaard. Kopieer onderaan je resultaat de link, dan vind je hem altijd terug.',
   'me.local': 'Bewaard op deze browser.',
   'me.signin': 'Log in voor al je fits',
   'me.title': 'Mijn fits',
@@ -365,7 +384,11 @@ const nl = {
     'Winkellinks kunnen ons een kleine commissie opleveren, en dat verandert nooit de volgorde van de darts.',
   'footer.privacy': 'Privacy',
   'footer.method': 'Methode',
-  'error.generic': 'Er ging iets mis. Probeer het opnieuw.',
+  'error.generic': 'Dat lag aan ons. Probeer het nog een keer, dan lukt het meestal wel.',
+  'error.title': 'Er ging iets mis',
+  'error.retry': 'Probeer het opnieuw',
+  'error.offline':
+    'We kunnen je darts nu niet ophalen. Kijk of je verbinding hebt en probeer het dan nog een keer.',
   back: 'Terug',
   'nav.darts': 'Alle darts',
   'nav.darts.short': 'Darts',
@@ -796,8 +819,19 @@ const en: Record<Key, string> = {
     'Lay a bank card on the table, put your hand flat just below it with your fingers slightly apart, and hold your phone straight above so both fit in the picture.',
   'scan.camera': 'Start camera',
   'scan.loading': 'Loading hand recognition…',
-  'scan.no_camera': 'We can’t open the camera. Allow it in your browser, or enter your size yourself.',
-  'scan.no_model': 'Hand recognition won’t load. Check your connection, or enter your size yourself.',
+  'scan.blocked': 'We can’t open your camera',
+  'scan.blocked.sub':
+    'Allow the camera in your browser and try again. A photo of your hand works too, and without a picture we estimate your hand from your height.',
+  'scan.nomodel': 'Hand recognition won’t load',
+  'scan.nomodel.sub':
+    'Check that you’re online and try again. You can also carry on without a scan; we then estimate your hand from your height.',
+  'scan.rescue.retry': 'Try again',
+  'scan.skip': 'Carry on without a scan',
+  'scan.photo.free': 'Take a photo of your hand',
+  'scan.photo.nocard': 'There’s no card in the photo',
+  'scan.qr.title': 'Sitting at a computer?',
+  'scan.qr.sub': 'Point your phone’s camera at this code and carry on there.',
+  'scan.qr.alt': 'QR code that opens the scan on your phone',
   'scan.manual': 'Measure with a ruler instead',
   'scan.nocard': 'No bank card at hand?',
   'scan.nocard.title': 'The card is our little ruler',
@@ -832,6 +866,12 @@ const en: Record<Key, string> = {
   'r.unscaled':
     'Your hand size is estimated from your height. With a card next to your hand, we measure it exactly.',
   'r.unscaled.again': 'Scan again with a card',
+  'r.unscaled.avg':
+    'We assumed an average hand, because we don’t know your height. With a card next to your hand, we measure it exactly.',
+  'r.noscan.again': 'Scan your hand',
+  'r.gone.title': 'We can’t open this fit',
+  'r.gone.sub':
+    'It has expired (without an account we keep a fit for 90 days) or it belongs to an account. Measure your hand again, and in a minute you’ll know which darts suit you.',
   'why.hand_unscaled':
     "Scanned without a card: we know your hand's proportions, not its size. We assume an average hand ({handLengthMm} mm).",
   'why.hand_unscaled_height':
@@ -853,11 +893,11 @@ const en: Record<Key, string> = {
   'scan.status.done': 'Got it!',
   'scan.status.no_hand.free': 'Hold your hand up flat to the camera',
   'scan.status.fingers_bent.free': 'Stretch your fingers out',
-  'scan.status.hand_tilted.free': 'Turn your palm straight towards the camera',
+  'scan.status.hand_tilted.free': 'Hold your hand straight on to the camera, not at an angle',
   'scan.vf.table': 'Lay your hand and the card flat on the table, side by side.',
   'scan.vf.free': 'Turn your palm away from the camera, or lay your hand flat on the table.',
   'scan.tap_mode': 'Card not found. Tap the four corners of your card',
-  'scan.tap_hint': 'Tap top left, top right, bottom right, bottom left',
+  'scan.tap_hint': 'Tap the four corners of your card',
   'scan.tap_retry': 'Tap again',
   'scan.tap_fallback': 'Point out the corners myself',
 
@@ -1037,6 +1077,10 @@ const en: Record<Key, string> = {
   'save.alerts.sub': 'New darts arrive all the time. You only hear from us when one suits your hand better.',
   'save.check.alerts':
     'Lovely, your alerts are on! Check your email and confirm your address, and your fit is kept for good.',
+  'save.done': 'Your fit is saved. You’ll find it under My fits, in this browser.',
+  'save.done.alerts': 'Lovely, your alerts are on! You’ll find your fit under My fits, in this browser.',
+  'save.done.link':
+    'Your fit is saved. Copy the link at the end of your result, and you can always find it again.',
   'me.local': 'Saved on this browser.',
   'me.signin': 'Sign in for all your fits',
   'me.title': 'My fits',
@@ -1066,7 +1110,10 @@ const en: Record<Key, string> = {
     'Shop links may earn us a small commission, which never changes the order we show darts in.',
   'footer.privacy': 'Privacy',
   'footer.method': 'Method',
-  'error.generic': 'Something went wrong. Try again.',
+  'error.generic': 'That one’s on us. Give it another go, and it usually works.',
+  'error.title': 'Something went wrong',
+  'error.retry': 'Try again',
+  'error.offline': 'We can’t fetch your darts right now. Check that you’re online, then try again.',
   back: 'Back',
   'nav.darts': 'All darts',
   'nav.darts.short': 'Darts',

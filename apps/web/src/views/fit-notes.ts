@@ -46,7 +46,11 @@ export function fitNotes(sv: ScoredVariant, ideal: IdealBarrel, gift = false): H
       'p',
       { class: 'fit-notes-head' },
       h('b', null, t('r.notes.title')),
-      h('span', { class: `fit-notes-pct q-${sv.quality}` }, t('r.note.match', { n: Math.round(matchPct(sv.cost)) })),
+      h(
+        'span',
+        { class: `fit-notes-pct q-${sv.quality}` },
+        t('r.note.match', { n: Math.round(matchPct(sv.cost)) }),
+      ),
     ),
     h('ul', null, h('li', null, len), h('li', null, weight), shape ? h('li', null, shape) : null),
   );

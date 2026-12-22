@@ -39,6 +39,46 @@ export function giftRequestLink(from: string): string {
   return `${base()}#/?${q}`;
 }
 
+/**
+ * The share picture, made before it is needed. An iPhone only opens its share sheet right after a
+ * tap: drawing the picture first took so long that nothing happened at all.
+ */
+interface Picture {
+  prepare(): void;
+  /** The picture, if it is ready within `ms`; else null, and the link is shared without it. */
+  within(ms: number): Promise<File | null>;
+}
+function pictureOf(card: () => Promise<Blob | null>): Picture {
+  let file: Promise<File | null> | null = null;
+  const prepare = () => {
+    file ??= card()
+      .then((b) => (b ? new File([b], 'dartfit.png', { type: 'image/png' }) : null))
+      .catch(() => null);
+    return file;
+  };
+  return {
+    prepare: () => void prepare(),
+    within: (ms) => Promise.race([prepare(), new Promise<null>((r) => setTimeout(() => r(null), ms))]),
+  };
+}
+
+/** Opens the phone's share sheet, with the picture when it is ready. False when it would not open. */
+async function openShareSheet(text: string, url: string, picture: Picture | null): Promise<boolean> {
+  const link: ShareData = { title: 'DartFit', text, url };
+  const file = picture ? await picture.within(500) : null;
+  const tries = file && navigator.canShare?.({ files: [file] }) ? [{ ...link, files: [file] }, link] : [link];
+  for (const data of tries) {
+    try {
+      await navigator.share(data);
+      return true;
+    } catch (e) {
+      // Closed without sharing: that's an answer, not a failure.
+      if ((e as Error).name === 'AbortError') return true;
+    }
+  }
+  return false;
+}
+
 /** Share with the phone's own share sheet when there is one; otherwise WhatsApp and copy. */
 function shareButtons(text: string, url: string, card?: () => Promise<Blob | null>): HTMLElement {
   const msg = h('p', { class: 'share-msg', role: 'status' });
@@ -53,30 +93,36 @@ function shareButtons(text: string, url: string, card?: () => Promise<Blob | nul
     t('share.whatsapp'),
   );
   const copy = h('button', { class: 'btn ghost', type: 'button' }, t('share.copy'));
-  copy.addEventListener('click', async () => {
+  const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(url);
       softSwap(msg, t('share.copied'));
     } catch {
       msg.textContent = url;
     }
-  });
+  };
+  copy.addEventListener('click', () => void copyLink());
   const row = h('div', { class: 'share-row' }, wa, copy);
   const box = h('div', { class: 'share-actions' });
   if (typeof navigator.share === 'function') {
     const native = h('button', { class: 'btn block', type: 'button' }, t('share.button'));
+    const picture = card ? pictureOf(card) : null;
     native.addEventListener('click', async () => {
-      const data: ShareData = { title: 'DartFit', text, url };
-      try {
-        const blob = card ? await card() : null;
-        const file = blob ? new File([blob], 'dartfit.png', { type: 'image/png' }) : null;
-        if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
-        await navigator.share(data);
-      } catch {
-        /* cancelled, or the share sheet refused the picture: the other buttons still work */
-      }
+      if (!(await openShareSheet(text, url, picture))) await copyLink();
     });
     box.append(native);
+    // Draw the picture when the button comes near the screen.
+    if (picture && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          picture.prepare();
+        },
+        { rootMargin: '300px' },
+      );
+      io.observe(native);
+    }
   }
   box.append(row, msg);
   return box;
@@ -441,25 +487,17 @@ function shareParts(o: ShareInput) {
 
 /**
  * One "Deel mijn resultaat" button (the end of the fitting film): the phone's share sheet with the
- * picture, or the link copied where there is no share sheet. `onUse` fires on tap.
+ * picture, or the link copied where there is no share sheet.
  */
-export function shareResultButton(o: ShareInput, onUse?: () => void): HTMLElement {
+export function shareResultButton(o: ShareInput): HTMLElement {
   const { url, text, card } = shareParts(o);
   const btn = h('button', { class: 'btn ghost block', type: 'button' }, t('share.result'));
+  const picture = pictureOf(card);
+  const canSheet = typeof navigator.share === 'function';
+  // The film has just ended, so the photos are in: draw the picture now, ready for the tap.
+  if (canSheet) setTimeout(picture.prepare, 400);
   btn.addEventListener('click', async () => {
-    onUse?.();
-    if (typeof navigator.share === 'function') {
-      const data: ShareData = { title: 'DartFit', text, url };
-      try {
-        const blob = await card();
-        const file = blob ? new File([blob], 'dartfit.png', { type: 'image/png' }) : null;
-        if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
-        await navigator.share(data);
-      } catch {
-        /* cancelled, or the share sheet refused the picture */
-      }
-      return;
-    }
+    if (canSheet && (await openShareSheet(text, url, picture))) return;
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);
       softSwap(btn, t('share.copied'));

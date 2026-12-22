@@ -9,9 +9,9 @@ import {
 import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
 import { num, range, t, type Key } from '../i18n';
-import { go } from '../router';
 import { session } from '../store';
-import { DEMO, getFit, type FitResult, type Offer } from '../api';
+import { DEMO, type FitResult, type Offer } from '../api';
+import { loadFit } from './load-fit';
 import { dartDrawing } from '../draw/dart';
 import { dartName } from './words';
 import { priceLabel } from '../money';
@@ -46,7 +46,12 @@ function offerLink(o: Offer, fitId: string | null, primary: boolean): HTMLElemen
 
 /** One of the three sizes; `pop` > 0 makes its digits pop in after that many characters. */
 const spec = (value: string, unit: string, label: string, pop = 0) =>
-  h('div', null, h('b', null, pop ? popNumber(value, pop) : value, h('small', null, unit)), h('span', null, label));
+  h(
+    'div',
+    null,
+    h('b', null, pop ? popNumber(value, pop) : value, h('small', null, unit)),
+    h('span', null, label),
+  );
 
 function altCard(r: FitResult, p: FullPick): HTMLElement {
   const v = p.variant;
@@ -221,12 +226,8 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
 }
 
 export async function resultView(root: HTMLElement, params: Record<string, string>, query?: URLSearchParams) {
-  let r: FitResult;
-  try {
-    r = await getFit(params.id ?? '');
-  } catch {
-    return go('/questions');
-  }
+  const r = await loadFit(root, params.id ?? '');
+  if (!r) return;
   const f = r.fit;
   const picks = r.recommendation.picks as FullPick[];
   const best = picks[0];
@@ -271,16 +272,23 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
     }
   });
 
-  // Scanned without a card: say so first, with the way to a precise result.
-  const unscaled = f.reasons.some((x) => x.code === 'hand_unscaled' || x.code === 'hand_unscaled_height')
-    ? h(
-        'p',
-        { class: 'unscaled-hint', role: 'note' },
-        t('r.unscaled'),
-        ' ',
-        h('a', { href: '#/scan?card=1' }, t('r.unscaled.again')),
-      )
-    : null;
+  // Scanned without a card, or not scanned at all (this visit, for yourself): say so first, with
+  // the way to a precise result.
+  const code = (c: string) => f.reasons.some((x) => x.code === c);
+  const s = session();
+  const noScan = !r.measurements && !s.gift && !!s.answers;
+  const unscaled =
+    noScan || code('hand_unscaled') || code('hand_unscaled_height')
+      ? h(
+          'p',
+          { class: 'unscaled-hint', role: 'note' },
+          t(code('hand_unscaled_height') || code('hand_from_height') ? 'r.unscaled' : 'r.unscaled.avg'),
+          ' ',
+          noScan
+            ? h('a', { href: '#/scan' }, t('r.noscan.again'))
+            : h('a', { href: '#/scan?card=1' }, t('r.unscaled.again')),
+        )
+      : null;
   const parts: Array<HTMLElement | null> = [
     unscaled,
     hero ??

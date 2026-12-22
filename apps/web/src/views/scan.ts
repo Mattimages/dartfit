@@ -3,11 +3,13 @@ import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
 import { checkHandFrame, type Landmark, type Pt } from '@dartfit/engine';
 import { h, s } from '../h';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
 import { go } from '../router';
 import { session, update } from '../store';
-import { loadDetector } from '../scan/detector';
-import { CARD_GUIDE, Scanner, measureStill, type Status } from '../scan/scanner';
+import { trackStep } from '../analytics';
+import { qrCode } from '../draw/qr';
+import { loadDetector, prefetchDetector } from '../scan/detector';
+import { cardGuide, Scanner, measureStill, measureStillFree, type Status } from '../scan/scanner';
 
 const BONES: Array<[number, number]> = [
   [0, 1],
@@ -47,7 +49,6 @@ function cover(src: { w: number; h: number }, box: DOMRect) {
   };
 }
 
-/** Top view of the set-up: the phone's frame, the card in its guide, a flat hand with spread fingers. */
 /**
  * How to lay it out: the pasje at the top of the frame, the hand flat below it, both at their real
  * sizes relative to each other (a card is 85.6 mm wide, a hand about 185 mm long). The hand is the
@@ -65,7 +66,16 @@ function setupDiagram(withCard = true): SVGElement {
     return s(
       'svg',
       { class: 'drawing', viewBox: '0 0 340 200', role: 'img', 'aria-label': t('scan.setup.free') },
-      s('rect', { x: 20, y: 8, width: 300, height: 184, rx: 24, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 }),
+      s('rect', {
+        x: 20,
+        y: 8,
+        width: 300,
+        height: 184,
+        rx: 24,
+        fill: 'none',
+        stroke: 'var(--ink)',
+        'stroke-width': 2,
+      }),
       hand,
     );
   }
@@ -120,6 +130,10 @@ function setupDiagram(withCard = true): SVGElement {
   );
 }
 
+/**
+ * Asks an iPhone for its tilt sensor. Only the card scan uses it (the phone must hang level above
+ * the table), so only that one asks: for the scan without a card it was a second pop-up for nothing.
+ */
 async function askOrientation() {
   const D = window.DeviceOrientationEvent as unknown as
     { requestPermission?: () => Promise<string> } | undefined;
@@ -157,17 +171,10 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   // A standing hint in the viewfinder: how to hold the hand (on the table with a card; any flat
   // way without one).
   const vfHint = h('p', { class: 'vf-hint', 'aria-hidden': 'true' });
-  const camera = h(
-    'div',
-    { class: 'camera', hidden: true },
-    video,
-    freeze,
-    overlay,
-    guide,
-    vfHint,
-    tapLayer,
-  );
-  const tapBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true }, t('scan.tap_fallback'));
+  const camera = h('div', { class: 'camera', hidden: true }, video, freeze, overlay, guide, vfHint, tapLayer);
+  const tapBtn = h('button', { class: 'vf-tap', type: 'button', hidden: true }, t('scan.tap_fallback'));
+  // Under a photo in tap mode: no card to point out after all.
+  const noCardBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true }, t('scan.photo.nocard'));
 
   // The flow (owner, 12 Dec: people weren't doing the scan): no card by default. One button opens
   // the camera straight into the no-card scan; a pasje is an optional extra for more precision,
@@ -187,20 +194,47 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     h('div', { class: 'scan-extra-actions' }, cardBtn, photoIntro),
   );
   const giftOnly = giftEntry(t('home.gift.title'), t('home.gift.sub'));
-  const photoInput = h('input', {
-    type: 'file',
-    accept: 'image/*',
-    id: 'photo',
-    class: 'visually-hidden',
-  }) as HTMLInputElement;
-  const photoBtn = h('label', { class: 'btn ghost', for: 'photo' }, t('scan.photo'));
+  /** A photo with the card beside the hand (exact size) or of the hand alone (its proportions). */
+  const photoField = (id: string) =>
+    h('input', { type: 'file', accept: 'image/*', id, class: 'visually-hidden' }) as HTMLInputElement;
+  const photoInput = photoField('photo');
+  const photoFree = photoField('photo-free');
+  const photoLabel = (free: boolean, cls = 'btn ghost') =>
+    h(
+      'label',
+      { class: cls, for: free ? 'photo-free' : 'photo' },
+      t(free ? 'scan.photo.free' : 'scan.photo'),
+    );
+  /** Under a photo that did not work: pick another one. */
+  const again = h('div', { class: 'actions scan-again' });
+  /** On to the questions without a scan: the hand is then estimated from height and hand type. */
+  const skipScan = (cls = 'btn link') => {
+    const b = h('button', { class: cls, type: 'button' }, t('scan.skip'));
+    b.addEventListener('click', () => {
+      trackStep('/scan/skipped');
+      update({ measurements: undefined, landmarksMm: undefined, answers: undefined });
+      go('/questions');
+    });
+    return b;
+  };
+  /** The camera or the hand model isn't available: what to do, right where the player is looking. */
+  const rescue = h('div', { class: 'scan-rescue', role: 'alert', hidden: true });
+
+  // At a computer: carry on on the phone, which has the better camera (shown on big screens only).
+  const onPhone = h(
+    'div',
+    { class: 'scan-qr' },
+    qrCode(getLang()),
+    h('div', null, h('b', null, t('scan.qr.title')), h('p', null, t('scan.qr.sub'))),
+  );
 
   // In the viewfinder of the no-card scan: add a pasje after all, for a more precise measurement.
   const addCard = h('button', { class: 'vf-addcard', type: 'button', hidden: true }, t('scan.vf.addcard'));
-  camera.append(addCard);
-  // Stuck in the viewfinder for a while: tips, and a photo as the way out (not a dead end).
-  const stuckPhoto = h('label', { class: 'btn ghost', for: 'photo' }, t('scan.photo'));
-  const stuck = h('div', { class: 'scan-stuck', hidden: true, role: 'note' }, h('p', null, t('scan.stuck')), stuckPhoto);
+  camera.append(addCard, tapBtn);
+  // Stuck in the viewfinder for a while: tips, and a photo or no scan as the way out (no dead end).
+  const stuckText = h('p', null, t('scan.stuck'));
+  const stuckActions = h('div', { class: 'actions' });
+  const stuck = h('div', { class: 'scan-stuck', hidden: true, role: 'note' }, stuckText, stuckActions);
   // Over the viewfinder, where the player is looking (in place of the standing hint).
   camera.append(stuck);
   // Builds without the hand model (only the embedded preview) measure with a ruler instead; the
@@ -217,30 +251,40 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         'div',
         { class: 'stack scan-intro' },
         h('figure', { class: 'sheet narrow' }, setupDiagram(false)),
+        rescue,
         startRow,
+        onPhone,
         extra,
         giftOnly,
       );
 
-  root.append(
-    h(
-      'section',
-      { class: 'stack scan-page' },
-      h('h1', null, t('scan.title')),
-      intro,
-      camera,
-      meter,
-      status,
-      h('div', { class: 'actions' }, tapBtn),
-      photoInput,
-    ),
+  const page = h(
+    'section',
+    { class: 'stack scan-page' },
+    h('h1', null, t('scan.title')),
+    intro,
+    camera,
+    meter,
+    status,
+    h('div', { class: 'actions scan-tap' }, noCardBtn),
+    again,
+    photoInput,
+    photoFree,
   );
+  root.append(page);
   meter.hidden = true;
+  // The hand model is a few megabytes: fetch it while the player reads, so the scan starts at once.
+  if (!NO_CAMERA) prefetchDetector();
 
   // A new hint blurs in over the old one; the measuring counter just ticks. While we look for the
   // hand or measure, the words shimmer so it reads as working, not stuck.
   let lastKey = '';
-  const WORKING = new Set<string>(['scan.loading', 'scan.status.no_hand', 'scan.status.no_hand.free', 'scan.status.measuring']);
+  const WORKING = new Set<string>([
+    'scan.loading',
+    'scan.status.no_hand',
+    'scan.status.no_hand.free',
+    'scan.status.measuring',
+  ]);
   const say = (key: Key, vars: Record<string, string | number> = {}, ok = false) => {
     const text = t(key, vars);
     if (key === lastKey) setText(status, text);
@@ -295,9 +339,10 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const map = cover(srcDims(), box);
     const vw = video.videoWidth;
     const vh = video.videoHeight;
-    const gw = CARD_GUIDE.w * vw;
-    const a = map.toDisplay({ x: CARD_GUIDE.x * vw, y: CARD_GUIDE.y * vh });
-    const b = map.toDisplay({ x: CARD_GUIDE.x * vw + gw, y: CARD_GUIDE.y * vh + gw / (85.6 / 53.98) });
+    const g = cardGuide(vw, vh);
+    const gw = g.w * vw;
+    const a = map.toDisplay({ x: g.x * vw, y: g.y * vh });
+    const b = map.toDisplay({ x: g.x * vw + gw, y: g.y * vh + gw / (85.6 / 53.98) });
     Object.assign(guide.style, {
       left: `${a.x}px`,
       top: `${a.y}px`,
@@ -321,6 +366,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     guide.hidden = true;
     tapLayer.hidden = false;
     tapBtn.hidden = true;
+    noCardBtn.hidden = !still;
     taps = [];
     drawOverlay();
     say('scan.tap_hint');
@@ -371,6 +417,15 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     }
   });
   tapBtn.addEventListener('click', enterTapMode);
+  /** The photo's hand without a card: its proportions, sized by the player's height later on. */
+  const finishFree = () => {
+    const r = still && measureStillFree(still.lm, still.w, still.h);
+    if (!r) return false;
+    update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+    go('/hand');
+    return true;
+  };
+  noCardBtn.addEventListener('click', finishFree);
 
   // ── Start ───────────────────────────────────────────────────────────
   let noCard = true;
@@ -383,23 +438,26 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     if (starting) return;
     starting = true;
     noCard = !card;
-    await askOrientation();
+    rescue.hidden = true;
+    // Load the model while the permission question is up.
+    const model = loadDetector();
+    model.catch(() => {});
+    if (card) await askOrientation();
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
     } catch {
-      say('scan.no_camera');
       starting = false;
-      intro.hidden = false;
+      if (!disposed) showRescue('blocked');
       return;
     }
-    if (disposed) return stream.getTracks().forEach((tr) => tr.stop());
+    if (disposed) return stopCamera();
+    trackStep('/scan/camera');
     video.srcObject = stream;
     await video.play().catch(() => {});
-    intro.hidden = true;
-    camera.hidden = false;
+    openViewfinder();
     meter.hidden = false;
     say('scan.loading');
     await new Promise((r) =>
@@ -407,17 +465,61 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
         ? r(null)
         : video.addEventListener('loadedmetadata', () => r(null), { once: true }),
     );
+    // A computer's webcam gives a wide picture, a phone held upright a tall one.
+    camera.classList.toggle('wide', video.videoWidth > video.videoHeight);
     setMode();
     try {
-      detector = await loadDetector();
+      detector = await model;
     } catch {
-      say('scan.no_model');
+      starting = false;
+      if (disposed) return;
+      stopCamera();
+      closeViewfinder();
+      showRescue('model');
       return;
     }
     if (disposed) return;
     // Which backend runs is for debugging only, so it lives on the element, not on screen.
     camera.dataset.detector = detector.kind;
     runScanner();
+  };
+
+  const stopCamera = () => stream?.getTracks().forEach((tr) => tr.stop());
+  /** The viewfinder takes the page's place: title away, so the hints under it stay on screen. */
+  const openViewfinder = () => {
+    page.classList.add('scanning');
+    intro.hidden = true;
+    camera.hidden = false;
+    window.scrollTo({ top: 0 });
+  };
+  const closeViewfinder = () => {
+    page.classList.remove('scanning');
+    camera.hidden = true;
+    meter.hidden = true;
+    softSwap(status, '');
+    intro.hidden = false;
+  };
+
+  /** No camera, or no hand model: say so where the player is looking, with every way on. */
+  const showRescue = (why: 'blocked' | 'model') => {
+    trackStep('/scan/blocked');
+    const retry = h('button', { class: 'btn ghost', type: 'button' }, t('scan.rescue.retry'));
+    retry.addEventListener('click', () => void startCamera(!noCard));
+    rescue.replaceChildren(
+      h('b', null, t(why === 'blocked' ? 'scan.blocked' : 'scan.nomodel')),
+      h('p', null, t(why === 'blocked' ? 'scan.blocked.sub' : 'scan.nomodel.sub')),
+      h(
+        'div',
+        { class: 'actions' },
+        // A photo needs the same model, so it is only offered when that loads.
+        why === 'blocked' ? photoLabel(true, 'btn') : null,
+        retry,
+        skipScan(),
+      ),
+    );
+    startRow.hidden = true;
+    rescue.hidden = false;
+    rescue.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
   /** Viewfinder dressing for the current mode: the card guide, or the free-hand hint. */
@@ -434,6 +536,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   // The optional extra, mid-scan: switch to the card scan without leaving the viewfinder.
   addCard.addEventListener('click', () => {
     if (!detector || !noCard) return;
+    void askOrientation();
     scanner?.stop();
     clearTimeout(stuckTimer);
     noCard = false;
@@ -463,7 +566,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
           else if (noCard && (s === 'no_hand' || s === 'fingers_bent' || s === 'hand_tilted'))
             say(`scan.status.${s}.free` as Key);
           else say(`scan.status.${s}` as Key);
+          // The card isn't found by itself: the button to point it out takes the hint's place.
           tapBtn.hidden = s !== 'tap_needed';
+          vfHint.hidden = !tapBtn.hidden || !stuck.hidden;
         },
         landmarks: (lm) => {
           lastLm = lm;
@@ -482,29 +587,39 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     clearTimeout(stuckTimer);
     stuckTimer = setTimeout(() => {
       if (disposed || camera.hidden) return;
-      // A photo needs the card for its scale, so without one only the tips show.
-      stuck.querySelector('p')!.textContent = t(noCard ? 'scan.stuck.free' : 'scan.stuck');
-      stuckPhoto.hidden = noCard;
+      trackStep('/scan/stuck');
+      stuckText.textContent = t(noCard ? 'scan.stuck.free' : 'scan.stuck');
+      stuckActions.replaceChildren(photoLabel(noCard), skipScan());
       stuck.hidden = false;
       vfHint.hidden = true;
     }, 20000);
   };
 
   // ── Photo instead of the live camera ───────────────────────────────
-  photoInput.addEventListener('change', async () => {
-    const file = photoInput.files?.[0];
+  const usePhoto = async (input: HTMLInputElement, free: boolean) => {
+    const file = input.files?.[0];
     if (!file) return;
+    // Picking the same photo again must count as a new choice.
+    input.value = '';
+    trackStep('/scan/photo');
     stuck.hidden = true;
+    addCard.hidden = true;
+    vfHint.hidden = true;
     clearTimeout(stuckTimer);
     scanner?.stop();
-    stream?.getTracks().forEach((tr) => tr.stop());
+    stopCamera();
+    again.replaceChildren();
+    const retry = (key: Key) => {
+      say(key);
+      again.replaceChildren(photoLabel(free), skipScan());
+    };
     const img = new Image();
     const url = URL.createObjectURL(file);
     try {
       img.src = url;
       await img.decode();
     } catch {
-      say('scan.photo.unreadable');
+      retry('scan.photo.unreadable');
       return;
     } finally {
       URL.revokeObjectURL(url);
@@ -513,8 +628,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     freeze.width = Math.round(img.naturalWidth * scale);
     freeze.height = Math.round(img.naturalHeight * scale);
     freeze.getContext('2d')?.drawImage(img, 0, 0, freeze.width, freeze.height);
-    intro.hidden = true;
-    camera.hidden = false;
+    openViewfinder();
+    meter.hidden = true;
+    camera.classList.add('still');
     camera.style.aspectRatio = `${freeze.width} / ${freeze.height}`;
     freeze.hidden = false;
     video.hidden = true;
@@ -524,23 +640,30 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     try {
       detector = await loadDetector();
     } catch {
-      say('scan.no_model');
+      retry('scan.nomodel');
       return;
     }
-    // The detector tracks across calls; run it twice so the second pass refines the first.
-    let lm = await detector.detect(freeze, performance.now()).catch(() => null);
-    lm = (await detector.detect(freeze, performance.now() + 33).catch(() => null)) ?? lm;
-    const gate = checkHandFrame(lm ?? undefined);
+    // The detector looks at the photo another way each time it finds nothing, and tracks across
+    // calls: keep looking a few times, then once more to refine what was found.
+    const look = () => detector.detect(freeze, performance.now()).catch(() => null);
+    let lm: Landmark[] | null = null;
+    for (let i = 0; i < 6 && !lm && !disposed; i++) lm = await look();
+    if (lm) lm = (await look()) ?? lm;
+    if (disposed) return;
+    const gate = checkHandFrame(lm ?? undefined, { free });
     still = lm ? { lm, w: freeze.width, h: freeze.height } : null;
     lastLm = lm;
     drawOverlay();
-    if (gate || !still) {
-      say(`scan.status.${gate ?? 'no_hand'}` as Key);
-      camera.after(photoBtn);
+    if (gate || !still || (free && !finishFree())) {
+      const g = gate ?? 'no_hand';
+      const soft = free && (g === 'no_hand' || g === 'fingers_bent' || g === 'hand_tilted');
+      retry(`scan.status.${g}${soft ? '.free' : ''}` as Key);
       return;
     }
-    enterTapMode();
-  });
+    if (!free) enterTapMode();
+  };
+  photoInput.addEventListener('change', () => void usePhoto(photoInput, false));
+  photoFree.addEventListener('change', () => void usePhoto(photoFree, true));
 
   // "Scan again with a card" (from the result) opens the camera straight into the card scan.
   if (query?.get('card') === '1' && !NO_CAMERA) void startCamera(true);
@@ -557,7 +680,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     disposed = true;
     clearTimeout(stuckTimer);
     scanner?.stop();
-    stream?.getTracks().forEach((tr) => tr.stop());
+    stopCamera();
     window.removeEventListener('resize', onResize);
   };
 }

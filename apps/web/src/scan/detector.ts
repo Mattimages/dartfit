@@ -65,21 +65,32 @@ interface LegacyHands {
   close(): Promise<void>;
 }
 
+const scripts = new Map<string, Promise<void>>();
+/** Adds a script once. A failed one is forgotten, so "try again" really tries again. */
 function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[data-src="${src}"]`)) return resolve();
-    const el = document.createElement('script');
-    el.src = src;
-    el.dataset.src = src;
-    el.crossOrigin = 'anonymous';
-    el.onload = () => resolve();
-    el.onerror = () => reject(new Error(`could not load ${src}`));
-    document.head.append(el);
-  });
+  let p = scripts.get(src);
+  if (!p) {
+    p = new Promise<void>((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve();
+      el.onerror = () => {
+        el.remove();
+        scripts.delete(src);
+        reject(new Error(`could not load ${src}`));
+      };
+      document.head.append(el);
+    });
+    scripts.set(src, p);
+  }
+  return p;
 }
 
+const LEGACY_DIR = `${base}mediapipe/hands/`;
+
 async function legacyBackend(): Promise<HandDetector> {
-  const dir = `${base}mediapipe/hands/`;
+  const dir = LEGACY_DIR;
   await loadScript(`${dir}hands.js`);
   const Ctor = (
     globalThis as unknown as { Hands: new (o: { locateFile: (f: string) => string }) => LegacyHands }
@@ -110,6 +121,70 @@ async function legacyBackend(): Promise<HandDetector> {
 const createBackend = async () => (await tasksBackend().catch(() => null)) ?? legacyBackend();
 
 /**
+ * How the hand model gets to see a frame. It finds a hand on a 192 × 192 picture and shrinks a
+ * full-HD frame to that crudely, so it can miss a hand that is plainly there (6 of 36 test scenes at
+ * 1920 px, none at 640 px, with the same measuring accuracy and in less time). So frames are shrunk
+ * smoothly first. While no hand is found, each next frame is shown another way: smaller, or with a
+ * margin around it, which finds a hand that fills the picture. Once found, the view stays the same.
+ */
+interface Look {
+  /** Longest side in pixels. */
+  side: number;
+  /** Empty edge around the frame, as a share of the whole. */
+  margin: number;
+}
+const LOOKS: Look[] = [
+  { side: 640, margin: 0 },
+  { side: 320, margin: 0.25 },
+  { side: 448, margin: 0 },
+];
+/** Resolution once a hand is found: enough for the 224 × 224 crop the landmarks are read from. */
+const TRACK_SIDE = 640;
+
+function viewer() {
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d', { alpha: false });
+  let turn = 0;
+  let look = LOOKS[0]!;
+  return {
+    /** The frame the way the model should see it now. */
+    frame(source: HTMLVideoElement | HTMLCanvasElement): HTMLVideoElement | HTMLCanvasElement {
+      const video = source instanceof HTMLVideoElement;
+      const w = video ? source.videoWidth : source.width;
+      const hh = video ? source.videoHeight : source.height;
+      if (!g || !w || !hh) return source;
+      const k = Math.min(1, look.side / Math.max(w, hh));
+      const cw = Math.round(w * k);
+      const ch = Math.round(hh * k);
+      if (c.width !== cw || c.height !== ch) {
+        c.width = cw;
+        c.height = ch;
+      }
+      const m = look.margin;
+      if (m) {
+        g.fillStyle = '#777';
+        g.fillRect(0, 0, cw, ch);
+      }
+      g.imageSmoothingQuality = 'medium';
+      g.drawImage(source, (cw * m) / 2, (ch * m) / 2, cw * (1 - m), ch * (1 - m));
+      return c;
+    },
+    /** What the model found, as fractions of the whole frame again; picks the look of the next one. */
+    result(lm: Landmark[] | null): Landmark[] | null {
+      const m = look.margin;
+      if (!lm) {
+        look = LOOKS[++turn % LOOKS.length]!;
+        return null;
+      }
+      look = { side: TRACK_SIDE, margin: m };
+      if (!m) return lm;
+      const back = (v: number) => (v - m / 2) / (1 - m);
+      return lm.map((p) => ({ ...p, x: back(p.x), y: back(p.y), z: p.z / (1 - m) }));
+    },
+  };
+}
+
+/**
  * Wraps a backend so a stuck one heals itself: after repeated errors, or a long run without any
  * hand while frames keep coming, it is closed and created again (what a page reload used to fix).
  */
@@ -119,6 +194,7 @@ function selfHealing(first: HandDetector): HandDetector {
   let lastHit = performance.now();
   let lastReset = performance.now();
   let rebuilding: Promise<void> | null = null;
+  const view = viewer();
   const rebuild = () => {
     rebuilding ??= (async () => {
       try {
@@ -140,7 +216,7 @@ function selfHealing(first: HandDetector): HandDetector {
       if (rebuilding) return null;
       const now = performance.now();
       try {
-        const lm = await inner.detect(source, ts);
+        const lm = view.result(await inner.detect(view.frame(source), ts));
         errors = 0;
         if (lm) lastHit = now;
         else if (now - lastHit > 10_000 && now - lastReset > 20_000) void rebuild();
@@ -152,6 +228,41 @@ function selfHealing(first: HandDetector): HandDetector {
     },
     close: () => inner.close(),
   };
+}
+
+/** WebAssembly SIMD, tested the way hands.js does: it loads the SIMD build when this validates. */
+const SIMD = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11,
+]);
+
+/**
+ * The hand model is about 12 MB, which used to start loading only after the camera was on: several
+ * seconds of "loading" on a phone. This fetches the same files into the browser's cache while the
+ * scan page is being read (at low priority; they are cached for a year). Skipped when the visitor
+ * asked their phone to save data, and for the Tasks model, which has other files.
+ */
+export function prefetchDetector(): void {
+  if (cached || __HAS_TASKS_MODEL__) return;
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (net?.saveData) return;
+  const wasm = typeof WebAssembly === 'object' && WebAssembly.validate(SIMD) ? 'simd_wasm_bin' : 'wasm_bin';
+  const files = [
+    'hands.js',
+    'hands_solution_packed_assets_loader.js',
+    `hands_solution_${wasm}.js`,
+    `hands_solution_${wasm}.wasm`,
+    'hands.binarypb',
+    'hands_solution_packed_assets.data',
+    'hand_landmark_full.tflite',
+  ];
+  const run = async () => {
+    // One after another: the page's own images and the tap on "Start" keep the line.
+    for (const f of files) {
+      const r = await fetch(`${LEGACY_DIR}${f}`, { priority: 'low' } as RequestInit);
+      await r.arrayBuffer();
+    }
+  };
+  setTimeout(() => void run().catch(() => {}), 300);
 }
 
 let cached: Promise<HandDetector> | null = null;

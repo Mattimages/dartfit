@@ -30,6 +30,7 @@ import { pros, variants } from '../api';
 import { num, t } from '../i18n';
 import { priceLabel } from '../money';
 import { photoUrl } from '../media';
+import { variantArt } from '../score';
 import { dartName } from './words';
 import { quizDart } from './quiz-dart';
 import { proPortrait } from '../draw/pro-photo';
@@ -63,7 +64,7 @@ interface Cast {
 }
 /** The answers the film shows. */
 export type Who = Pick<Answers, 'hold' | 'fingers' | 'throwStyle' | 'gripFeel'>;
-type Tier = 'budget' | 'standard' | 'premium';
+export type Tier = 'budget' | 'standard' | 'premium';
 /** The engine's match split for one dart, in %: shape (weight, length, thickness), style, total. */
 type Split = { shape: number; style: number; total: number };
 
@@ -443,15 +444,27 @@ function askPanel(who: Who) {
   };
 }
 
-/** The closing shot: the best match's card, then the other price classes pushing up beneath it. */
-function shopCards(c: Cast) {
+/**
+ * The closing shot: the best match's card, then the other price classes pushing up beneath it.
+ * In the player's own film a card is a button to that dart (`onCard`). On the home page the whole
+ * film is one link to the scan, so there the cards are only pictures.
+ */
+function shopCards(c: Cast, onCard?: (tier: Tier) => void) {
   const cards = c.options.map((o) => {
     const src = photoUrl(o.v.modelId, 400);
     const eur = o.v.priceUsd ? priceLabel(o.v.priceUsd, { approx: false }) : null;
+    // The drawing stands in when the shop photo doesn't load, never a broken-image icon.
+    const img = src ? h('img', { src, alt: '', decoding: 'async' }) : null;
+    img?.addEventListener('error', () => img.replaceWith(variantArt(o.v, 'hs-card-art')), { once: true });
     return h(
-      'a',
-      { class: `hs-card${o.best ? ' best' : ' later'}`, href: '#/scan' },
-      src ? h('img', { src, alt: '', decoding: 'async' }) : null,
+      onCard ? 'button' : 'div',
+      {
+        class: `hs-card${o.best ? ' best' : ' later'}`,
+        // The film is hidden from screen readers (its result is announced, and a button follows it),
+        // so its cards stay out of the tab order too.
+        ...(onCard ? { type: 'button', tabindex: -1, onclick: () => onCard(o.tier) } : {}),
+      },
+      img ?? variantArt(o.v, 'hs-card-art'),
       h(
         'div',
         null,
@@ -509,13 +522,13 @@ export function heroScan(pool: Variant[]): HTMLElement | null {
 
 /**
  * The fitting screen's film: the same story as the hero, told once with the player's own hand,
- * answers and result. Resolves when the price cards have stacked.
+ * answers and result. Resolves when the price cards have stacked. `onCard` hears a tap on a dart.
  */
-export function fitFilm(c: Cast): { el: HTMLElement; done: Promise<void> } {
+export function fitFilm(c: Cast, onCard?: (tier: Tier) => void): { el: HTMLElement; done: Promise<void> } {
   const root = h('div', { class: 'hs hs-fit', 'aria-hidden': 'true' });
   const done = (async () => {
     await new Promise((r) => requestAnimationFrame(r));
-    await play(root, c, 'fit');
+    await play(root, c, 'fit', false, onCard);
   })();
   return { el: root, done };
 }
@@ -640,6 +653,7 @@ async function play(
   mode: 'hero' | 'fit' = 'hero',
   /** Open on "Tik hier om je eigen hand te meten" over the first frame before the round runs. */
   intro = false,
+  onCard?: (tier: Tier) => void,
 ): Promise<boolean> {
   // The fitting screen tells the same story about you: "your hand", "your answers", "your best match".
   const label = (k: 'scan' | 'measure' | 'ask' | 'model' | 'best') =>
@@ -669,7 +683,7 @@ async function play(
       )
     : null;
   const modelBox = h('div', { class: 'hs-modelbox' }, chip, model.svg, nameEl);
-  const cards = shopCards(c);
+  const cards = shopCards(c, onCard);
   const ask = askPanel(c.who);
   root.replaceChildren(h('div', { class: 'hs-stage' }, hand, ask.box, modelBox, step, twinEl, cards.box));
 
