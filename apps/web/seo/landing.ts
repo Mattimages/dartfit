@@ -132,7 +132,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
   de: {
     title: 'Dart-Finder: Darts, die zu deiner Hand passen | DartFit',
     description:
-      'In etwa einer Minute weißt du, welche der {darts} echten Steeldarts dir am besten in der Hand liegen, samt idealem Gewicht, Länge und Barrelform.',
+      'In etwa einer Minute weißt du, welche der {darts} echten Steeldarts dir am besten in der Hand liegen, samt idealem Gewicht, idealer Länge und Barrelform.',
     h1: 'Finde Darts, die zu deiner Hand passen',
     answer:
       'DartFit ist ein Dart-Finder fürs Handy. Du scannst deine Hand mit dem Handy (eine Karte daneben ist optional), beantwortest ein paar Fragen dazu, wie du den Dart hältst und wirfst, und bekommst deinen idealen Dart (Gewicht, Länge, Dicke und Barrelform) plus die passendsten von {darts} echten Steeldarts von {brands} Marken, in drei Preisklassen. Das Foto verlässt dein Handy nie.',
@@ -140,11 +140,11 @@ export const LANDING: Record<Lang, LandingCopy> = {
     steps: [
       'Halte deine Hand flach vor die Handykamera. Dein Handy findet 21 Punkte an deiner Hand und misst, wie Finger und Handfläche gebaut sind; die Größe schätzt DartFit aus deiner Körpergröße. Hast du eine Karte? Leg sie daneben: Mit 85,6 mm Breite liefert sie den exakten Maßstab, in Millimetern.',
       'Beantworte ein paar Fragen: wo du den Dart greifst, mit wie vielen Fingern, wie du wirfst und wie viel Grip du magst.',
-      'Das Modell macht daraus einen Bereich für Gewicht, Länge und Dicke, prüft, ob sich ein echter Barrel so bauen lässt, und bewertet jeden Dart im Katalog. Du siehst den besten pro Preisklasse und den Profi, dessen Dart am nächsten liegt.',
+      'Das Modell macht daraus einen Bereich für Gewicht, Länge und Dicke, prüft, ob sich ein echtes Barrel so bauen lässt, und bewertet jeden Dart im Katalog. Du siehst den besten pro Preisklasse und den Profi, dessen Dart am nächsten liegt.',
     ],
     samplesH2: 'Welcher Dart passt zu welcher Hand?',
     samplesP:
-      'Was DartFit allein aus der Körpergröße vorschlägt, bei drei Fingern am Barrel und einer durchschnittlichen Hand. Ein Scan deiner eigenen Hand macht die Bereiche enger.',
+      'Das schlägt DartFit allein anhand der Körpergröße vor, bei drei Fingern am Barrel und einer durchschnittlichen Hand. Ein Scan deiner eigenen Hand macht die Bereiche enger.',
     cols: ['Spieler', 'Idealer Dart', 'Beste Wahl im Katalog'],
     holds: { front: 'Griff vorne', middle: 'Griff in der Mitte', rear: 'Griff hinten' },
     match: 'Match',
@@ -165,7 +165,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       ],
       [
         'Brauche ich eine Bankkarte?',
-        'Die Karte ist das Lineal: Jede Karte im Standardformat 85,6 × 54 mm geht. Deck Name und Nummer ab. Ohne Karte schätzt DartFit deine Hand aus deiner Körpergröße, das ist weniger genau.',
+        'Nein, aber mit einer Karte wird es genauer. Sie dient als Lineal, deshalb geht jede Karte im Standardformat 85,6 × 54 mm; deck Name und Nummer dabei ab. Ohne Karte schätzt DartFit aus deiner Körpergröße, wie groß deine Hand ist.',
       ],
     ],
     appDescription:
@@ -197,7 +197,7 @@ export const GIFT_CTA: Record<Lang, { sub: string; btn: string; banner: string }
     banner: 'We rekenen uit welke dart het best past bij de hand van degene voor wie je koopt.',
   },
   de: {
-    sub: 'Mit ein paar einfachen Fragen schätzen wir, welcher Dart am besten zu der Person passt.',
+    sub: 'Mit ein paar einfachen Fragen schätzen wir, welcher Dart am besten zu ihm oder ihr passt.',
     btn: 'Passende Darts finden',
     banner: 'Wir rechnen aus, welcher Dart am besten zur Hand der Person passt, für die du kaufst.',
   },
@@ -219,9 +219,9 @@ export const UTILITY_CTA: Record<Lang, { checkout: string; other: string }> = {
   },
   de: {
     checkout:
-      'Du kennst deine Finishes? Dann prüf auch, ob deine Darts passen: DartFit vergleicht {darts} Darts mit deiner Hand in etwa einer Minute, kostenlos.',
+      'Du kennst deine Finishes? Dann prüf auch, ob deine Darts passen: DartFit gleicht deine Hand in etwa einer Minute kostenlos mit {darts} Darts ab.',
     other:
-      'Bereit fürs Oche? Prüf, ob deine Darts zu deiner Hand passen: DartFit vergleicht {darts} Darts mit deiner Hand in etwa einer Minute, kostenlos.',
+      'Bereit fürs Oche? Prüf, ob deine Darts zu deiner Hand passen: DartFit gleicht deine Hand in etwa einer Minute kostenlos mit {darts} Darts ab.',
   },
 };
 

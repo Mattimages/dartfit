@@ -42,9 +42,9 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'technique:2':
       'A good throwing motion has five steps. Aim by lining up your eye, the dart and the target; draw the dart back towards your eye with the elbow still; accelerate in one smooth push; release at the same point every time, just before your arm is straight; then follow through towards the target.',
     'technique:3':
-      'Where your darts miss tells you what moved. Darts drifting left or right usually mean the elbow moves sideways or the wrist turns. High darts come from a late release or pushing upwards, low ones from an early release or a dropping elbow, and darts all over the board from a grip that changes.',
+      'Where your darts miss tells you what moved. Darts drifting left or right usually mean the elbow moves sideways or the wrist turns. High darts come from an early release or pushing upwards, low ones from a late release or a dropping elbow, and darts all over the board from a grip that changes.',
     'steelsoft:0':
-      'Steel-tip darts have steel points, weigh about 18 to 30 g and are thrown at a sisal board from 2.37 m, with the score kept by hand or in an app. Soft-tip darts have plastic points, usually weigh 16 to 20 g and go at an electronic board, often from 2.44 m, that counts the score.',
+      'Steel-tip darts have steel points, usually weigh 18 to 26 g and are thrown at a sisal board from 2.37 m, with the score kept by hand or in an app. Soft-tip darts have plastic points, usually weigh 16 to 20 g and go at an electronic board, often from 2.44 m, that counts the score.',
     'steelsoft:1':
       'Soft-tip darts don’t work well on a sisal board: their plastic points bend and break in the bristle. Some barrels take both kinds of point with a conversion point, so one set can play both games, but changing the point changes the weight and balance, so the dart will feel different.',
     'steelsoft:3':
@@ -90,9 +90,9 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'tungsten:2':
       'Brass darts aren’t bad, just thick and usually light. They are cheap and fine for trying the game, but brass is about half as dense as 90% tungsten, so at a normal steel-tip weight the barrel gets fat. That is why most players move to tungsten quickly.',
     'events:0':
-      'The big tournaments still to come this season are the Grand Slam of Darts in Wolverhampton (14–22 November 2026), the Players Championship Finals in Minehead (27–29 November 2026) and the World Darts Championship at Alexandra Palace in London, from 11 December 2026 to 3 January 2027.',
+      'The World Darts Championship at Alexandra Palace in London is the last big tournament of the season and ends on Sunday 3 January 2027. The first big dates of 2027 are the World Masters in Milton Keynes (27–31 January), the Premier League (4 February to 27 May) and the UK Open in Minehead (5–7 March).',
     'events:2':
-      'Luke Littler won almost everything in 2026: the World Championship (7–1 against Gian van Veen in the final), the World Masters, the UK Open and the Premier League. He also won the World Cup of Darts for England with Luke Humphries, 10–5 against the Netherlands.',
+      'Luke Littler won five big individual titles in 2026: the World Championship, the World Masters, the UK Open, the Premier League and the World Matchplay. The autumn went to others: Luke Humphries (World Grand Prix), Ross Smith (World Series Finals and European Championship), Gerwyn Price (Grand Slam) and Martin Schindler (Players Championship Finals).',
     'rules:0':
       'A dartboard hangs with the centre of the bull 1.73 m above the floor, the official height in steel-tip darts. To check it, measure the diagonal from the bull to the back of the oche at floor level: it should be 2.93 m. The oche itself sits 2.37 m from the face of the board.',
     'rules:1':
@@ -100,7 +100,7 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'rules:2':
       'In 501 each player starts on 501 and throws three darts per turn, and the score is subtracted. You must finish exactly on zero with a double (the outer ring) or the bull, which counts as double 25. A turn that would go below zero, reach zero without a double, or leave 1 is a bust.',
     'rules:3':
-      'A steel-tip dart may weigh at most 50 g and be at most 30.5 cm long. Almost every dart on sale weighs far less: in the DartFit catalogue the median is {medW} g and the heaviest is {maxW} g, so a normal set never comes close to the limits.',
+      'WDF rules allow a steel-tip dart to weigh at most 50 g and be at most 30.5 cm long; at PDC events the limit is 40 g and 20 cm. Almost every dart on sale weighs far less: in the DartFit catalogue the median is {medW} g and the heaviest is {maxW} g.',
     'checkout:0':
       'Seven scores of 170 or less cannot be finished in three darts: 169, 168, 166, 165, 163, 162 and 159. Above 170 nothing can be checked out at all. Players call these bogey numbers and plan their scoring to leave something else, ideally a number with a clean route to a double.',
   },
@@ -138,9 +138,9 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'technique:2':
       'Een goede worp heeft vijf stappen. Richt door je oog, de dart en het doel op één lijn te brengen; breng de dart terug naar je oog terwijl je elleboog stil blijft; versnel in één soepele beweging; laat elke keer op hetzelfde punt los, net voor je arm gestrekt is; en zwaai daarna door richting het doel.',
     'technique:3':
-      'Waar je darts missen, vertelt je wat er bewoog. Gaan ze naar links of rechts, dan beweegt je elleboog opzij of draait je pols. Te hoog komt door laat loslaten of omhoog duwen, te laag door te vroeg loslaten of een zakkende elleboog, en overal op het bord door een grip die steeds verandert.',
+      'Waar je darts missen, vertelt je wat er bewoog. Gaan ze naar links of rechts, dan beweegt je elleboog opzij of draait je pols. Te hoog komt door te vroeg loslaten of omhoog duwen, te laag door te laat loslaten of een zakkende elleboog, en overal op het bord door een grip die steeds verandert.',
     'steelsoft:0':
-      'Steeltip darts hebben een stalen punt, wegen ongeveer 18 tot 30 gram en worden van 2,37 m op een sisal bord gegooid; de score houd je zelf of in een app bij. Softtip darts hebben een plastic punt, wegen meestal 16 tot 20 gram en gaan op een elektronisch bord, vaak van 2,44 m, dat zelf telt.',
+      'Steeltip darts hebben een stalen punt, wegen meestal 18 tot 26 gram en worden van 2,37 m op een sisal bord gegooid; de score houd je zelf of in een app bij. Softtip darts hebben een plastic punt, wegen meestal 16 tot 20 gram en gaan op een elektronisch bord, vaak van 2,44 m, dat zelf telt.',
     'steelsoft:1':
       'Softtip darts werken niet goed op een sisal bord: de plastic punten buigen en breken in de vezels. Sommige barrels kunnen met een conversiepunt allebei de soorten punt hebben, zodat je met één set beide spellen kunt spelen, maar een andere punt verandert het gewicht en de balans, dus de dart voelt anders.',
     'steelsoft:3':
@@ -151,8 +151,6 @@ export const LEADS: Record<Lang, Record<string, string>> = {
       'Tungsten darts zijn slanker omdat tungsten meer dan twee keer zo zwaar is als messing, zodat hetzelfde gewicht in een veel dunnere barrel past. Hoe hoger het tungstenpercentage, hoe slanker de barrel kan zijn: {w95Pct} van de darts in onze catalogus is 95% tungsten en de meeste andere zijn 90%.',
     'size:3':
       'Lengte, dikte en gewicht hangen aan elkaar: in hetzelfde materiaal is een langere of dikkere barrel zwaarder. Je kunt er dus niet één veranderen zonder de andere, en daarom rekent DartFit ze samen uit en controleert het elke dart in de catalogus op wat een barrel van die maat en legering kan wegen.',
-    'care:1':
-      'Je maakt de grip schoon door shafts en punten los te draaien en de barrels met een zachte tandenborstel in warm water met een druppel afwasmiddel te schrobben. Spoel en droog ze daarna meteen af. Huidvet en krijt vullen langzaam de knurling, en daardoor voelt de grip van een dart na een tijdje gladder.',
     'care:2':
       'Shafts draaien los omdat de worp en elke inslag ze laten trillen. Gebruik O-ringen of shaftringen, draai de shafts met de hand vast in plaats van met een tang, en controleer ze aan het begin van elke sessie. Aluminium shafts gaan sneller los dan nylon, dus die moet je vaker nakijken.',
     'care:3':
@@ -188,17 +186,15 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'tungsten:2':
       'Messing darts zijn niet slecht, alleen dik en meestal licht. Ze zijn goedkoop en prima om het spel te proberen, maar messing is ongeveer half zo zwaar als 90% tungsten, dus bij een normaal steeltip gewicht wordt de barrel dik. Daarom stappen de meeste spelers al snel over op tungsten.',
     'events:0':
-      'De grote toernooien die dit seizoen nog komen, zijn de Grand Slam of Darts in Wolverhampton (14–22 november 2026), de Players Championship Finals in Minehead (27–29 november 2026) en het WK darts in Alexandra Palace in Londen, van 11 december 2026 tot 3 januari 2027.',
+      'Het WK darts in Alexandra Palace in Londen is het laatste grote toernooi van het seizoen en eindigt op zondag 3 januari 2027. De eerste grote data van 2027 zijn de World Masters in Milton Keynes (27–31 januari), de Premier League (4 februari – 27 mei) en de UK Open in Minehead (5–7 maart).',
     'events:2':
-      'Luke Littler won in 2026 bijna alles: het WK (7–1 tegen Gian van Veen in de finale), de World Masters, de UK Open en de Premier League. Daarnaast won hij met Luke Humphries voor Engeland de World Cup of Darts, met 10–5 tegen Nederland.',
+      'Luke Littler won in 2026 vijf grote individuele titels: het WK, de World Masters, de UK Open, de Premier League en de World Matchplay. Het najaar was voor anderen: Luke Humphries (World Grand Prix), Ross Smith (World Series Finals en European Championship), Gerwyn Price (Grand Slam) en Martin Schindler (Players Championship Finals).',
     'rules:0':
       'Een dartbord hangt met het midden van de bull op 1,73 m boven de vloer, de officiële hoogte bij steeltip darts. Controleer het met de diagonaal van de bull naar de achterkant van de oche op vloerhoogte: die moet 2,93 m zijn. De oche zelf ligt 2,37 m van de voorkant van het bord.',
     'rules:1':
       'De oche, de werplijn, ligt 2,37 m van het bord. Meet over de vloer van de achterkant van de werplijn tot een schietlood vanaf de voorkant van het bord, dus niet vanaf de muur. Met de bull op 1,73 m is de diagonaal van de bull tot de oche 2,93 m.',
     'rules:2':
       'Bij 501 begint elke speler op 501 en gooit hij drie darts per beurt; de score gaat eraf. Je moet precies op nul eindigen met een dubbel (de buitenste ring) of de bull, die telt als dubbel 25. Een beurt die onder nul zou komen, zonder dubbel op nul uitkomt of 1 overlaat, is bust.',
-    'rules:3':
-      'Een steeltip dart mag maximaal 50 gram wegen en maximaal 30,5 cm lang zijn. Bijna elke dart in de winkel weegt veel minder: in de DartFit-catalogus is de mediaan {medW} gram en weegt de zwaarste {maxW} gram, dus met een normale set kom je nooit in de buurt van die grenzen.',
     'checkout:0':
       'Zeven scores van 170 of lager kun je niet in drie darts uitgooien: 169, 168, 166, 165, 163, 162 en 159. Boven de 170 kan helemaal niets uit. Spelers noemen dit lastige getallen en plannen hun scores zo dat ze iets anders overlaten, het liefst een getal met een simpele route naar een dubbel.',
   },
@@ -206,17 +202,17 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'guide:0':
       'Fünf Dinge entscheiden, ob ein Dart zu dir passt: das Gewicht, die Länge des Barrels, die Dicke, die Barrelform und der Grip. Farbe, Marke und der Profi auf der Packung sind Geschmackssache. Die meisten Steeldarts wiegen 18 bis 26 Gramm; die Mitte unseres Katalogs liegt bei {medW} Gramm, mit Barrels von etwa {medL} mm.',
     'guide:1':
-      'Einen Dart, der zu deiner Hand passt, findest du durch Ausprobieren, bis sich einer richtig anfühlt, oder durch Messen. DartFit scannt deine Hand mit der Handykamera, stellt fünf Fragen dazu, wie du hältst und wirfst, zeichnet deinen idealen Dart und bewertet jeden Dart im Katalog danach.',
+      'Einen Dart, der zu deiner Hand passt, findest du durch Ausprobieren, bis sich einer richtig anfühlt, oder durch Messen. DartFit scannt deine Hand mit der Handykamera, stellt fünf Fragen dazu, wie du den Dart hältst und wirfst, zeichnet deinen idealen Dart und bewertet jeden Dart im Katalog danach.',
     'guide:2':
-      'Wo du den Dart greifst, gibt die Form vor. Ein Griff vorne passt zu einem Torpedo oder einem frontlastigen Barrel, ein Griff in der Mitte zu einem geraden Barrel und ein Griff hinten zu einem konischen. Kurze Finger und ein kompakter Griff tendieren zur Bomb, lange Finger entlang des Barrels zu gerade.',
+      'Wo du den Dart greifst, gibt die Form vor. Ein Griff vorne passt zu einem Torpedo oder einem frontlastigen Barrel, ein Griff in der Mitte zu einem geraden Barrel und ein Griff hinten zu einem konischen. Kurze Finger und ein kompakter Griff sprechen für eine Bomb, lange Finger entlang des Barrels für ein gerades.',
     'guide:3':
-      'Als Anfänger fährst du am besten mit einem Dart aus der Mitte des Marktes: etwa 22 bis 24 Gramm, ein gerader Barrel von rund 50 mm, mittlerer Grip und 90% Wolfram. Der verzeiht einen Griff, der noch wandert. Weißt du erst, wo du greifst und wie der Dart fliegt, zeigt ein Fitting etwas Persönlicheres.',
+      'Als Anfänger fährst du am besten mit einem Dart aus der Mitte des Marktes: etwa 22 bis 24 Gramm, ein gerades Barrel von rund 50 mm, mittlerer Grip und 90% Wolfram. Der verzeiht einen Griff, der noch wandert. Weißt du erst, wo du greifst und wie der Dart fliegt, findet ein Fitting den Dart, der genau zu dir passt.',
     'algorithm:2':
-      'DartFit prüft, ob sich dein idealer Dart auch wirklich bauen lässt. Es rechnet einen Barrel aus der Dichte von Wolframlegierungen, den Bohrungen für Spitze und Gewinde und dem Profil und trifft angegebene Gewichte auf etwa 7%. Reicht 90% Wolfram nicht für dein Gewicht, versucht es 95%; Angebote mit unmöglichem Gewicht bleiben außen vor.',
+      'DartFit prüft, ob sich dein idealer Dart auch wirklich bauen lässt. Es berechnet ein Barrel aus der Dichte von Wolframlegierungen, den Bohrungen für Spitze und Gewinde und dem Profil und trifft angegebene Gewichte auf etwa 7% genau. Reicht 90% Wolfram nicht für dein Gewicht, versucht DartFit es mit 95%; Darts mit unmöglichem Gewicht bleiben außen vor.',
     'why:0':
-      'Mit einem Dart, der nicht passt, gleichst du ständig aus. Zu kurz, und deine Finger berühren Schaft oder Spitze; zu lang, und er wackelt aus der Hand; zu schwer, und dein Arm wird müde; zu leicht, und jede kleine Änderung beim Abwurf zeigt sich auf der Scheibe; falscher Grip rutscht oder klebt.',
+      'Einen Dart, der nicht passt, musst du ständig ausgleichen. Zu kurz, und deine Finger berühren Schaft oder Spitze; zu lang, und er kommt unruhig aus der Hand; zu schwer, und dein Arm wird müde; zu leicht, und jede kleine Änderung beim Abwurf zeigt sich auf der Scheibe; falscher Grip rutscht oder klebt.',
     'why:3':
-      'Deine jetzigen Darts passen, wenn du deinen Griff ohne Hinsehen findest, deine Finger auf dem Barrel liegen statt auf Schaft oder Spitze, der Dart sauber und ohne Kleben die Hand verlässt und dein Arm nach einem langen Abend nicht müde ist. Klappt eins davon nicht, lohnt sich ein Fitting von einer Minute.',
+      'Deine jetzigen Darts passen, wenn du deinen Griff ohne Hinsehen findest, deine Finger auf dem Barrel liegen statt auf Schaft oder Spitze, der Dart sauber und ohne Kleben die Hand verlässt und dein Arm nach einem langen Abend nicht müde ist. Trifft eins davon nicht zu, lohnt sich ein Fitting von einer Minute.',
     'weight:0':
       'Die meisten Steeldarts wiegen zwischen {q25W} und {q75W} Gramm: Das ist die mittlere Hälfte der {darts} Darts in unserem Katalog. Der Median liegt bei {medW} Gramm, der leichteste Dart wiegt {minW} Gramm und der schwerste {maxW} Gramm, ein Dart aus dem mittleren Bereich ist also ein ganz normaler Startpunkt.',
     'weight:1':
@@ -226,17 +222,17 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'beginners:0':
       'Als Anfänger startest du am besten zwischen 22 und 24 Gramm. Leichtere Darts verlangen einen schnelleren, präziseren Arm, schwerere verzeihen einen wackligen Abwurf, machen dich aber über einen langen Abend müde. Die mittlere Hälfte des DartFit-Katalogs wiegt {q25W} bis {q75W} Gramm, damit bist du in guter Gesellschaft.',
     'beginners:1':
-      'Am leichtesten lernst du mit einem geraden Barrel. Er ist von vorne bis hinten gleich dick und verzeiht deshalb einen Griff, der beim Lernen noch wandert. Weißt du erst, wo deine Finger hinwollen, passt vielleicht ein Torpedo für einen Griff vorne oder ein konischer Barrel für einen Griff hinten besser.',
+      'Am leichtesten lernst du mit einem geraden Barrel. Es ist von vorne bis hinten gleich dick und verzeiht deshalb einen Griff, der beim Lernen noch wandert. Weißt du erst, wo deine Finger hinwollen, passt vielleicht ein Torpedo für einen Griff vorne oder ein konisches Barrel für einen Griff hinten besser.',
     'beginners:3':
-      'Deine ersten richtigen Darts dürfen etwa 30 bis 60 € kosten: Dafür bekommst du 80 bis 90% Wolfram, für die meisten Anfänger das beste Preis-Leistungs-Verhältnis. Unter 25 € gibt es Messing oder wenig Wolfram, gut zum Ausprobieren. Über 80 € kaufst du 95% Wolfram und Profimodelle, das lohnt sich, sobald dein Griff sitzt.',
+      'Deine ersten richtigen Darts dürfen etwa 30 bis 60 € kosten: Dafür bekommst du 80 bis 90% Wolfram, für die meisten Anfänger das beste Preis-Leistungs-Verhältnis. Unter 25 € gibt es Messing oder wenig Wolfram, gut zum Ausprobieren. Über 80 € bekommst du 95% Wolfram und Profimodelle, die sich lohnen, sobald dein Griff sitzt.',
     'beginners:4':
       'Neben den Darts braucht ein Anfänger Ersatz-Flights und -Schäfte, denn die gehen kaputt, und ein verbogener Flight verändert den Flug. Dazu kommen eine Sisalscheibe mit dem Bull auf 1,73 m und der Abwurflinie in 2,37 m Abstand sowie eine Checkout-Tabelle, um zu lernen, welches Doppel man stehen lässt.',
     'beginners:5':
-      'Passe Darts an deine Hand an, sobald du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen deine Griffposition, die Zahl deiner Finger am Barrel und die Größe deiner Hand viel über den Barrel, der zu dir passt. DartFit scannt deine Hand mit dem Handy und rechnet es kostenlos aus.',
+      'Darts, die zu deiner Hand passen, lohnen sich, sobald du ein paar Wochen geworfen hast und den Dart immer gleich greifst. Dann sagen deine Griffposition, die Zahl deiner Finger am Barrel und die Größe deiner Hand viel über das Barrel, das zu dir passt. DartFit scannt deine Hand mit dem Handy und rechnet es kostenlos aus.',
     'setup:0':
       'Die meisten Spieler fangen mit einem mittleren Schaft von etwa 45 bis 48 mm an. Ein kurzer Schaft von rund 35 mm macht einen kompakten Dart für einen flachen, schnellen Wurf, ein langer ab 50 mm gibt hinten mehr Führung für einen Bogenwurf oder einen wackelnden Dart. Vergleiche Millimeter, denn Marken benennen Längen unterschiedlich.',
     'setup:2':
-      'Die Form des Flights bestimmt, wie viel Luftwiderstand das Heck des Darts hat. Ein Standard-Flight hat die größte Fläche, die meiste Stabilität und einen höheren Bogen. Kite- und Birnenformen sind etwas schneller, Slim-Flights passen zu einem schnellen, flachen Wurf, und kleine Standard-Flights stoßen in engen Gruppen seltener zusammen.',
+      'Die Form des Flights bestimmt, wie viel Luftwiderstand das Heck des Darts hat. Ein Standard-Flight hat die größte Fläche, die meiste Stabilität und einen höheren Bogen. Kite- und Pear-Flights sind etwas schneller, Slim-Flights passen zu einem schnellen, flachen Wurf, und kleine Standard-Flights stoßen in engen Gruppen seltener zusammen.',
     'setup:4':
       'Ja. Neben deinem idealen Barrel schlägt DartFit eine Schaftlänge und eine Flightform vor, die zu deiner Griffposition und deinem Wurf passen. Es ist derselbe Aufbau, den du auf dem gezeichneten Dart siehst, während du die Fragen beantwortest, sodass du Barrel, Schaft und Flights als ein passendes Set kaufen kannst.',
     'technique:0':
@@ -244,21 +240,21 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'technique:2':
       'Ein guter Wurf hat fünf Schritte. Ziele, indem du Auge, Dart und Ziel auf eine Linie bringst; führe den Dart zum Auge zurück, während der Ellbogen ruhig bleibt; beschleunige in einer fließenden Bewegung; lass jedes Mal am selben Punkt los, kurz bevor der Arm gestreckt ist; und schwing danach zum Ziel durch.',
     'technique:3':
-      'Wohin deine Darts danebengehen, verrät, was sich bewegt hat. Gehen sie nach links oder rechts, bewegt sich meist der Ellbogen seitlich oder das Handgelenk dreht. Zu hoch kommt von spätem Loslassen oder Hochdrücken, zu tief von frühem Loslassen oder einem sinkenden Ellbogen, und überall auf der Scheibe von einem wechselnden Griff.',
+      'Wohin deine Darts danebengehen, verrät, was sich bewegt hat. Gehen sie nach links oder rechts, bewegt sich meist der Ellbogen seitlich oder das Handgelenk dreht sich. Zu hoch kommt von frühem Loslassen oder Hochdrücken, zu tief von spätem Loslassen oder einem sinkenden Ellbogen, und überall auf der Scheibe von einem wechselnden Griff.',
     'steelsoft:0':
-      'Steeldarts haben eine Stahlspitze, wiegen etwa 18 bis 30 Gramm und werden aus 2,37 m auf eine Sisalscheibe geworfen; die Punkte zählst du selbst oder in einer App. Softdarts haben eine Kunststoffspitze, wiegen meist 16 bis 20 Gramm und fliegen auf eine elektronische Scheibe, oft aus 2,44 m, die selbst zählt.',
+      'Steeldarts haben eine Stahlspitze, wiegen meist 18 bis 26 Gramm und werden aus 2,37 m auf eine Sisalscheibe geworfen; die Punkte zählst du selbst oder in einer App. Softdarts haben eine Kunststoffspitze, wiegen meist 16 bis 20 Gramm und fliegen auf eine elektronische Scheibe, oft aus 2,44 m, die selbst zählt.',
     'steelsoft:1':
-      'Softdarts funktionieren auf einer Sisalscheibe schlecht: Die Kunststoffspitzen verbiegen und brechen in den Fasern. Manche Barrels nehmen mit einer Umbauspitze beide Spitzenarten auf, sodass ein Set für beide Spiele reicht, aber eine andere Spitze verändert Gewicht und Balance, der Dart fühlt sich also anders an.',
+      'Softdarts funktionieren auf einer Sisalscheibe schlecht: Die Kunststoffspitzen verbiegen sich und brechen in den Fasern. Manche Barrels nehmen mit einer Umbauspitze beide Spitzenarten auf, sodass ein Set für beide Spiele reicht, aber eine andere Spitze verändert Gewicht und Balance, der Dart fühlt sich also anders an.',
     'steelsoft:3':
-      'Die Profis, die du im Fernsehen siehst, spielen Steeldarts: Die übertragenen Touren nutzen alle Sisalscheiben und Stahlspitzen. Softdarts haben eine eigene Szene und eigene Ligen und sind besonders in Asien und in Kneipen in ganz Europa beliebt, aber die Turniere im Fernsehen sind Steeldarts.',
+      'Die Profis, die du im Fernsehen siehst, spielen Steeldart: Bei den übertragenen Touren wird immer mit Stahlspitzen auf Sisalscheiben geworfen. Softdart hat eine eigene Szene und eigene Ligen und ist besonders in Asien und in Kneipen in ganz Europa beliebt, aber im Fernsehen läuft Steeldart.',
     'size:1':
-      'Wähle nach Hand und Griff; die meisten Barrels sind mittel, etwa 6,5 bis 7,5 mm dick. Ein schlanker Barrel unter etwa 6,5 mm gruppiert enger und prallt seltener ab, verlangt aber einen präzisen Griff. Ein dicker über etwa 7,5 mm gibt mehr in die Hand und passt zu großen Händen und Spielern, die viel Gefühl wollen.',
+      'Wähle nach Hand und Griff; die meisten Barrels sind mittel, etwa 6,5 bis 7,5 mm dick. Mit einem schlanken Barrel unter 6,5 mm stecken die Darts enger beieinander, prallen seltener ab, verlangen aber einen präzisen Griff. Ein dickes über etwa 7,5 mm gibt mehr in die Hand und passt zu großen Händen und Spielern, die viel Gefühl wollen.',
     'size:2':
-      'Wolframdarts sind schlanker, weil Wolfram mehr als doppelt so dicht ist wie Messing, sodass dasselbe Gewicht in einen viel dünneren Barrel passt. Je höher der Wolframanteil, desto schlanker kann der Barrel sein: {w95Pct} der Darts in unserem Katalog haben 95% Wolfram, die meisten anderen 90%.',
+      'Wolframdarts sind schlanker, weil Wolfram mehr als doppelt so dicht ist wie Messing, sodass dasselbe Gewicht in ein viel dünneres Barrel passt. Je höher der Wolframanteil, desto schlanker kann das Barrel sein: {w95Pct} der Darts in unserem Katalog haben 95% Wolfram, die meisten anderen 90%.',
     'size:3':
-      'Länge, Dicke und Gewicht hängen zusammen: Im selben Material ist ein längerer oder dickerer Barrel schwerer. Du kannst also nichts davon ändern, ohne die anderen zu ändern, und deshalb berechnet DartFit alle drei zusammen und prüft jedes Angebot im Katalog darauf, was ein Barrel dieser Größe und Legierung wiegen kann.',
+      'Länge, Dicke und Gewicht hängen zusammen: Im selben Material ist ein längeres oder dickeres Barrel schwerer. Du kannst also nichts davon ändern, ohne die anderen zu ändern, und deshalb berechnet DartFit alle drei zusammen und prüft jedes Angebot im Katalog darauf, was ein Barrel dieser Größe und Legierung wiegen kann.',
     'care:1':
-      'Den Grip reinigst du, indem du Schäfte und Spitzen abschraubst und die Barrels mit einer weichen Zahnbürste in warmem Wasser mit einem Tropfen Spülmittel schrubbst. Spül und trockne sie danach sofort ab. Hautfett und Kreide füllen nach und nach die Rändelung, deshalb fühlt sich der Grip eines Darts mit der Zeit glatter an.',
+      'Den Grip reinigst du, indem du die Schäfte abschraubst und die Barrels mit einer weichen Zahnbürste in warmem Wasser mit einem Tropfen Spülmittel schrubbst. Spül und trockne sie danach sofort ab. Hautfett und Kreide füllen nach und nach die Rändelung, deshalb fühlt sich der Grip eines Darts mit der Zeit glatter an.',
     'care:2':
       'Schäfte lockern sich, weil der Wurf und jeder Einschlag sie erschüttern. Nutze O-Ringe oder Schaftringe, zieh die Schäfte von Hand fest statt mit der Zange und prüf sie zu Beginn jeder Session. Aluminiumschäfte lockern sich leichter als Nylonschäfte, die musst du also öfter kontrollieren.',
     'care:3':
@@ -268,47 +264,47 @@ export const LEADS: Record<Lang, Record<string, string>> = {
     'board:0':
       'Eine Dartscheibe hängt mit der Mitte des Bulls 1,73 m über dem Boden: die offizielle Höhe bei Steeldarts. Miss bis zur Mitte des Bulls, nicht bis zur Oberkante der Scheibe, und prüf es mit der Diagonale: Vom Bull bis zur Hinterkante der Abwurflinie auf dem Boden sind es 2,93 m.',
     'board:1':
-      'Die Abwurflinie liegt 2,37 m von der Vorderseite der Scheibe entfernt, nicht von der Wand, gemessen über den Boden bis zur Hinterkante der Linie. Ein Streifen Klebeband reicht zum Markieren; eine erhöhte Oche-Leiste spürst du beim Werfen leichter mit dem Fuß, sodass du immer an derselben Stelle stehst.',
+      'Die Abwurflinie liegt 2,37 m von der Vorderseite der Scheibe entfernt, nicht von der Wand, gemessen über den Boden bis zur Hinterkante der Linie. Ein Streifen Klebeband reicht zum Markieren; eine erhöhte Abwurfleiste spürst du beim Werfen leichter mit dem Fuß, sodass du immer an derselben Stelle stehst.',
     'board:2':
-      'Du hängst eine Dartscheibe auf, indem du die Halterung in der Höhe aus der Anleitung an die Wand schraubst, sodass der Bull bei 1,73 m landet, und die Scheibe mit der 20 oben einhängst. Prüf, ob sie gerade hängt und nicht wackelt, und miss dann die Diagonale vom Bull zur Hinterkante der Abwurflinie: 2,93 m.',
+      'Du hängst eine Dartscheibe auf, indem du die Halterung in der Höhe aus der Anleitung an die Wand schraubst, sodass das Bull auf 1,73 m hängt, und die Scheibe mit der 20 oben einhängst. Prüf, ob sie gerade hängt und nicht wackelt, und miss dann die Diagonale vom Bull zur Hinterkante der Abwurflinie: 2,93 m.',
     'board:3':
       'Eine Dartscheibe braucht Licht von vorne oder von beiden Seiten, damit die Darts, die schon in der Scheibe stecken, keinen Schatten auf die Felder werfen, auf die du zielst. Ein Ringlicht um die Scheibe macht genau das, und es ist die einfachste Art, eine Scheibe zu Hause gut auszuleuchten.',
     'board:4':
       'Schütze die Wand mit einem Surround, einem Ring aus Schaumstoff oder Gummi um die Scheibe, der die Fehlwürfe auffängt, und den Boden mit einer Matte an der Abwurflinie. Die Matte schont auch deine Spitzen, wenn ein Dart herausfällt oder abprallt und sonst auf Fliesen oder Beton landen würde.',
     'board:5':
-      'Du brauchst etwa 3 m von der Wand bis hinter deinen Standplatz und etwa 1,5 m Breite. Das ergibt die Wurfdistanz von 2,37 m plus Platz hinter der Abwurflinie, Raum für deinen Wurfarm und Platz für einen zweiten Spieler, der daneben stehen kann.',
+      'Du brauchst etwa 3 m von der Wand bis hinter deinen Standplatz und etwa 1,5 m Breite. Das ergibt den Wurfabstand von 2,37 m plus Platz hinter der Abwurflinie, Raum für deinen Wurfarm und Platz für einen zweiten Spieler, der daneben stehen kann.',
     'shapes:1':
-      'Ein Torpedo-Barrel ist vorne am dicksten und läuft nach hinten schmal zu, sodass das Gewicht vorne sitzt. Er passt zu Spielern, die den Dart vorne greifen und spüren wollen, wie er zur Scheibe zieht, weil das Gewicht dann direkt vor ihren Fingern liegt.',
+      'Ein Torpedo-Barrel ist vorne am dicksten und läuft nach hinten schmal zu, sodass das Gewicht vorne sitzt. Es passt zu Spielern, die den Dart vorne greifen und spüren wollen, wie er zur Scheibe zieht, weil das Gewicht dann direkt vor ihren Fingern liegt.',
     'shapes:3':
-      'Ein konischer Barrel ist vorne dick und wird nach hinten gleichmäßig dünner; er ist länger und schlanker als ein Torpedo. Er passt zu Spielern, die den Dart weiter hinten greifen, weil das dünne Heck Platz für die Finger lässt, während das Gewicht vor dem Griff bleibt.',
+      'Ein konisches Barrel ist vorne dick und wird nach hinten gleichmäßig dünner; es ist länger und schlanker als ein Torpedo. Es passt zu Spielern, die den Dart weiter hinten greifen, weil das dünne Heck Platz für die Finger lässt, während das Gewicht vor dem Griff bleibt.',
     'shapes:4':
-      'Ein Scalloped-Barrel ist ein weitgehend gerader Barrel mit einer schmaleren Taille oder einer nach innen gewölbten Zone. Diese Taille gibt deinen Fingern einen festen Platz, den sie ohne Hinsehen finden, und das hilft Spielern, die den Dart bei jedem Wurf genau gleich greifen wollen.',
+      'Ein Scalloped-Barrel ist ein weitgehend gerades Barrel mit einer schmaleren Taille oder einer nach innen gewölbten Zone. Diese Taille gibt deinen Fingern einen festen Platz, den sie ohne Hinsehen finden, und das hilft Spielern, die den Dart bei jedem Wurf genau gleich greifen wollen.',
     'shapes:5':
-      'Deine Griffposition entscheidet das meiste: Ein Griff vorne passt zu einem Torpedo oder einem frontlastigen Barrel, ein Griff in der Mitte zu einem geraden und ein Griff hinten zu einem konischen Barrel. Ein kompakter Griff mit kurzen Fingern tendiert zur Bomb oder zum Torpedo, lange Finger entlang des Barrels zu gerade.',
+      'Deine Griffposition entscheidet das meiste: Ein Griff vorne passt zu einem Torpedo oder einem frontlastigen Barrel, ein Griff in der Mitte zu einem geraden und ein Griff hinten zu einem konischen Barrel. Ein kompakter Griff mit kurzen Fingern spricht für Bomb oder Torpedo, lange Finger entlang des Barrels für ein gerades.',
     'grip:0':
-      'Rändelung ist das Muster, das in einen Barrel geschnitten wird, damit deine Finger Halt finden: Ringe, Rillen, Kreuzmuster oder feiner Micro-Grip. Tiefere und schärfere Schnitte greifen stärker. Weil die Schnitte Metall abtragen, ist ein stark bearbeiteter Barrel außerdem etwas leichter als ein glatter Barrel derselben Größe.',
+      'Rändelung ist das Muster, das in das Barrel geschnitten wird, damit deine Finger Halt finden: Ringe, Rillen, Kreuzmuster oder feiner Micro-Grip. Tiefere und schärfere Schnitte greifen stärker. Weil die Schnitte Metall abtragen, ist ein stark bearbeitetes Barrel außerdem etwas leichter als ein glattes derselben Größe.',
     'grip:1':
       'Du brauchst mehr Grip, wenn der Dart beim Abwurf in deinen Fingern nach vorne rutscht oder du fester drückst, als dir lieb ist, nur um ihn zu halten. Du brauchst weniger Grip, wenn der Dart an deinen Fingerspitzen hängen bleibt oder klebt oder deine Fingerspitzen nach einer Session wehtun.',
     'grip:2':
-      'Nein, der Grip muss nicht über den ganzen Barrel gleich sein. Viele Barrels haben nur dort Rändelung, wo die Finger liegen, und glatte Stücke am Rest. Greifst du den Dart vorne, zählt der Grip vorne am meisten; greifst du weiter hinten, erledigen die hinteren Ringe die Arbeit.',
+      'Nein, der Grip muss nicht über das ganze Barrel gleich sein. Viele Barrels haben nur dort eine Rändelung, wo die Finger liegen, und sind sonst glatt. Greifst du den Dart vorne, zählt der Grip vorne am meisten; greifst du weiter hinten, erledigen die hinteren Ringe die Arbeit.',
     'tungsten:0':
-      'Eine Legierung mit 90% Wolfram hat eine Dichte von etwa 17,05 g/cm³, gegenüber 18,05 bei 95% Wolfram, 15,05 bei 80% und 8,5 bei Messing. Bei gleichem Gewicht und gleicher Länge ist ein Barrel aus 95% deshalb etwa 3% schlanker als einer aus 90%, und ein Messingbarrel etwa 40% dicker.',
+      'Eine Legierung mit 90% Wolfram hat eine Dichte von etwa 17,05 g/cm³, gegenüber 18,05 bei 95% Wolfram, 15,05 bei 80% und 8,5 bei Messing. Bei gleichem Gewicht und gleicher Länge ist ein Barrel aus 95% deshalb etwa 3% schlanker als eines aus 90%, und ein Messingbarrel etwa 40% dicker.',
     'tungsten:1':
       '95% Wolfram lohnt sich bei schweren Darts: Ein 26-Gramm-Dart aus 95% bleibt schlank genug für die meisten Griffe. Bei einem Dart um 22 Gramm ist der Unterschied klein, und 90% ist meist der bessere Kauf, deshalb haben nur {w95Pct} der Darts in unserem Katalog 95% Wolfram.',
     'tungsten:2':
-      'Messingdarts sind nicht schlecht, nur dick und meist leicht. Sie sind günstig und gut zum Ausprobieren, aber Messing ist nur etwa halb so dicht wie 90% Wolfram, sodass der Barrel bei einem normalen Steeldart-Gewicht dick wird. Deshalb steigen die meisten Spieler schnell auf Wolfram um.',
+      'Messingdarts sind nicht schlecht, nur dick und meist leicht. Sie sind günstig und gut zum Ausprobieren, aber Messing ist nur etwa halb so dicht wie 90% Wolfram, sodass das Barrel bei einem normalen Steeldart-Gewicht dick wird. Deshalb steigen die meisten Spieler schnell auf Wolfram um.',
     'events:0':
-      'Die großen Turniere, die in dieser Saison noch kommen, sind der Grand Slam of Darts in Wolverhampton (14.–22. November 2026), die Players Championship Finals in Minehead (27.–29. November 2026) und die Darts-WM im Alexandra Palace in London, vom 11. Dezember 2026 bis 3. Januar 2027.',
+      'Die Darts-WM im Alexandra Palace in London ist das letzte große Turnier der Saison und endet am Sonntag, 3. Januar 2027. Die ersten großen Termine 2027 sind die World Masters in Milton Keynes (27.–31. Januar), die Premier League (4. Februar bis 27. Mai) und die UK Open in Minehead (5.–7. März).',
     'events:2':
-      'Luke Littler hat 2026 fast alles gewonnen: die WM (7:1 gegen Gian van Veen im Finale), die World Masters, die UK Open und die Premier League. Außerdem gewann er mit Luke Humphries für England den World Cup of Darts, mit 10:5 gegen die Niederlande.',
+      'Luke Littler gewann 2026 fünf große Einzeltitel: die WM, die World Masters, die UK Open, die Premier League und das World Matchplay. Der Herbst gehörte anderen: Luke Humphries (World Grand Prix), Ross Smith (World Series Finals und Europameisterschaft), Gerwyn Price (Grand Slam) und Martin Schindler (Players Championship Finals), der damit seinen ersten großen PDC-Titel holte.',
     'rules:0':
       'Eine Dartscheibe hängt mit der Mitte des Bulls 1,73 m über dem Boden, die offizielle Höhe bei Steeldarts. Prüf es mit der Diagonale vom Bull zur Hinterkante der Abwurflinie auf Bodenhöhe: Sie muss 2,93 m betragen. Die Abwurflinie selbst liegt 2,37 m von der Vorderseite der Scheibe entfernt.',
     'rules:1':
       'Die Abwurflinie, das Oche, liegt 2,37 m von der Scheibe entfernt. Gemessen wird über den Boden von der Hinterkante der Linie bis zu einem Lot von der Vorderseite der Scheibe, also nicht von der Wand. Mit dem Bull auf 1,73 m beträgt die Diagonale vom Bull bis zur Abwurflinie 2,93 m.',
     'rules:2':
-      'Bei 501 startet jeder Spieler mit 501 Punkten und wirft drei Darts pro Aufnahme; die Punkte werden abgezogen. Du musst genau auf null mit einem Doppel (dem äußeren Ring) oder dem Bull beenden, der als Doppel 25 zählt. Eine Aufnahme, die unter null ginge, ohne Doppel auf null käme oder 1 übrig ließe, ist Bust.',
+      'Bei 501 startet jeder Spieler mit 501 Punkten und wirft drei Darts pro Aufnahme; die Punkte werden abgezogen. Du musst genau auf null kommen, und zwar mit einem Doppel (dem äußeren Ring) oder dem Bullseye, das als Doppel 25 zählt. Eine Aufnahme, die unter null ginge, ohne Doppel auf null käme oder 1 übrig ließe, ist überworfen (Bust).',
     'rules:3':
-      'Ein Steeldart darf höchstens 50 Gramm wiegen und höchstens 30,5 cm lang sein. Fast jeder Dart im Handel wiegt viel weniger: Im DartFit-Katalog liegt der Median bei {medW} Gramm und der schwerste wiegt {maxW} Gramm, ein normales Set kommt diesen Grenzen also nie nahe.',
+      'Ein Steeldart darf nach den WDF-Regeln höchstens 50 Gramm wiegen und 30,5 cm lang sein; bei Turnieren der PDC sind es 40 Gramm und 20 cm. Fast jeder Dart im Handel wiegt viel weniger: Im DartFit-Katalog liegt der Median bei {medW} Gramm und der schwerste wiegt {maxW} Gramm, ein normales Set kommt diesen Grenzen also nie nahe.',
     'checkout:0':
       'Sieben Reste von 170 oder weniger lassen sich nicht mit drei Darts beenden: 169, 168, 166, 165, 163, 162 und 159. Über 170 geht überhaupt nichts mehr. Spieler nennen sie Bogey-Zahlen und planen ihre Aufnahmen so, dass sie etwas anderes stehen lassen, am liebsten einen Rest mit einem einfachen Weg zum Doppel.',
   },

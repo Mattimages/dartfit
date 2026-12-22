@@ -5,7 +5,7 @@
  */
 import type { Lang, Site } from './types';
 import { PRO_COPY } from './pros';
-import { LANGS, UPDATED, app, chrome, colHead, cta, esc, head, org, pathOf, siteOf, website } from './render';
+import { FIRST_PUBLISHED, LABELS, LANGS, UPDATED, app, chrome, colHead, cta, esc, head, org, pathOf, siteOf, website } from './render';
 import type { PageKey } from './types';
 import type { EngineFacts } from './samples';
 import { PRICE_CLASS } from './landing';
@@ -31,6 +31,8 @@ export interface ProRowLite {
   exactDart: boolean;
   playingWeightG: number | null;
   sourceUrl: string;
+  retired?: boolean;
+  note?: Record<Lang, string>;
 }
 export interface ProPhotoLite {
   file: string;
@@ -109,6 +111,9 @@ function sourceName(url: string): string {
   if (host.includes('skysports')) return 'Sky Sports';
   return host;
 }
+
+/** The weight a pro really throws; without a source for it, that of their dart in the catalogue. */
+export const proWeight = (pro: ProRowLite, v: VariantRowLite) => pro.playingWeightG ?? v.weight;
 
 function vars(lang: Lang, pro: ProRowLite, v: VariantRowLite): Record<string, string> {
   const c = PRO_COPY[lang];
@@ -195,22 +200,22 @@ const EXTRA: Record<
     cta: 'Past de dart van {name} bij jouw hand? Scan je hand met je telefoon en zie het in ongeveer een minuut, gratis.',
   },
   de: {
-    titles: ['{name} Darts: Specs, Grip und Alternativen', '{name} Darts: Specs und Alternativen', '{name} Darts: Specs'],
+    titles: ['{name} Darts: Daten, Grip und Alternativen', '{name} Darts: Daten und Alternativen', '{name} Darts: Daten'],
     descriptions: [
-      'Mit welchen Darts wirft {name}? Der {model}: {w} g, {L} mm, {shape} Barrel, {t}% Wolfram, verglichen mit {n} Darts. Passt er zu deiner Hand?',
-      '{name} wirft den {model}: {w} g, {L} mm, {t}% Wolfram, verglichen mit {n} Darts, plus die nächsten Alternativen.',
-      '{name} wirft den {model}: {w} g, {L} mm, {t}% Wolfram. Daten und ähnliche Darts.',
+      'Mit welchen Darts wirft {name}? Mit dem {model}: {w} g, {L} mm, {shape} Barrel, {t} % Wolfram, verglichen mit {n} Darts. Passt er zu deiner Hand?',
+      '{name} wirft den {model}: {w} g, {L} mm, {t} % Wolfram, verglichen mit {n} Darts, plus die ähnlichsten Alternativen.',
+      '{name} wirft den {model}: {w} g, {L} mm, {t} % Wolfram. Daten und ähnliche Darts.',
     ],
     benchH2: 'Wie schneidet der Dart von {name} im Vergleich ab?',
     benchLead:
       'Mit {w} g ist der {model} schwerer als {bw}% der {n} Steeldarts im DartFit-Katalog (Median {mw} g) und mit {L} mm länger als {bl}% (Median {ml} mm).',
     benchCols: ['', 'Dieser Dart', 'Median im Katalog', 'Darts darunter'],
     ratio: 'Länge ÷ Dicke',
-    ratioNote: 'Je höher Länge ÷ Dicke, desto länger und schlanker der Barrel; je niedriger, desto kürzer und dicker.',
+    ratioNote: 'Je höher Länge ÷ Dicke, desto länger und schlanker das Barrel; je niedriger, desto kürzer und dicker.',
     simCols: ['Dart', 'Gewicht · Länge · Dicke · Wolfram', 'Preisklasse'],
-    simIntro: 'Die nächsten Darts anderer Modelle im DartFit-Katalog, in Klammern der Unterschied zum {model}:',
+    simIntro: 'Die ähnlichsten Darts anderer Modelle im DartFit-Katalog, in Klammern der Unterschied zum {model}:',
     guidePrice: 'Richtpreis',
-    cta: 'Passt der Dart von {name} zu deiner Hand? Scanne sie mit dem Handy und sieh es in etwa einer Minute, kostenlos.',
+    cta: 'Passt der Dart von {name} zu deiner Hand? Scanne sie mit dem Handy, dann weißt du es in etwa einer Minute, und das kostenlos.',
   },
 };
 
@@ -293,9 +298,12 @@ export function renderProPage(
   const path = proPaths.pro(lang, pro);
   const url = base + path;
   const alternates = LANGS.map((l) => ({ lang: l, path: proPaths.pro(l, pro) }));
+  /** The shop version weighs something else than what the player throws. */
+  const otherWeight = proWeight(pro, v) !== v.weight;
   const answer = [
     f(pro.exactDart ? c.answerExact : c.answerSignature),
-    pro.playingWeightG && pro.playingWeightG !== v.weight ? f(c.answerPlaying) : '',
+    otherWeight ? f(pro.retired ? c.answerPlayed : c.answerPlaying) : '',
+    pro.note?.[lang] ?? '',
     f(c.answerFit),
   ]
     .filter(Boolean)
@@ -350,12 +358,15 @@ export function renderProPage(
     .join('');
   const title = firstFit([...X.titles, SHORT_TITLE[lang]].map((t) => tpl(t, V, lang)), 58);
   const description = firstFit(X.descriptions.map((t) => tpl(t, BV, lang)), 152);
-  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(lang, '')}">DartFit</a> › <a href="${proPaths.index(lang)}">${esc(tpl(c.index.h1, {}, lang))}</a> › <span aria-current="page">${esc(pro.name)}</span></nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="${LABELS[lang].crumbs}"><a href="${pathOf(lang, '')}">DartFit</a> › <a href="${proPaths.index(lang)}">${esc(tpl(c.index.h1, {}, lang))}</a> › <span aria-current="page">${esc(pro.name)}</span></nav>`;
   const price = (id: string) => {
     const pr = facts?.prices[id];
     return pr ? `${PRICE_CLASS[lang][pr.tier]} · ≈ €${pr.eur} ${X.guidePrice}` : '–';
   };
-  const faq = c.faq.map(([q, a]) => [f(q), f(a)] as const);
+  const faq = c.faq.map(
+    ([q, a], i) =>
+      [f(q), f(i === 0 && otherWeight ? (pro.retired ? c.faqPlayed : c.faqPlaying) : a)] as const,
+  );
   const photo = cat.photos[pro.id];
   const figure = photo
     ? `<figure class="pro-photo"><img src="${photo.file}" alt="${esc(pro.name)}" width="480" height="600" fetchpriority="high"><figcaption>${photoCreditHtml(photo, lang)}</figcaption></figure>\n`
@@ -404,7 +415,7 @@ ${cta(site, f(X.cta))}
           headline: f(c.h1),
           description,
           inLanguage: lang,
-          datePublished: UPDATED,
+          datePublished: FIRST_PUBLISHED,
           dateModified: UPDATED,
           mainEntityOfPage: url,
           author: { '@id': `${base}/#org` },
@@ -478,7 +489,7 @@ ${cta(site, f(X.cta))}
 }
 
 function indexVars(cat: CatalogueRows, lang: Lang): Record<string, string> {
-  const ws = cat.pros.map((p) => cat.variants.find((v) => v.id === p.variantId)!.weight);
+  const ws = cat.pros.map((p) => proWeight(p, cat.variants.find((v) => v.id === p.variantId)!));
   return { n: String(cat.pros.length), minW: num(lang, Math.min(...ws)), maxW: num(lang, Math.max(...ws)) };
 }
 
@@ -491,7 +502,7 @@ const ALL_DARTS_LINK: Record<Lang, string> = {
 const CREDITS_P = {
   nl: 'De foto’s komen van Wikimedia Commons en staan hier onder hun Creative Commons-licentie, bijgesneden.',
   en: 'The photos come from Wikimedia Commons and are used under their Creative Commons licence, cropped.',
-  de: 'Die Fotos stammen von Wikimedia Commons und stehen unter ihrer Creative-Commons-Lizenz, zugeschnitten.',
+  de: 'Die Fotos stammen von Wikimedia Commons, stehen unter ihrer jeweiligen Creative-Commons-Lizenz und wurden zugeschnitten.',
 };
 
 export function renderProIndex(site: Site, cat: CatalogueRows, base: string): string {
@@ -506,10 +517,10 @@ export function renderProIndex(site: Site, cat: CatalogueRows, base: string): st
     .map((p) => {
       const v = cat.variants.find((x) => x.id === p.variantId)!;
       const ph = cat.photos[p.id];
-      return `<tr><th scope="row"><a class="pro-row" href="${proPaths.pro(lang, p)}">${ph ? `<img src="${ph.file}" alt="" width="96" height="96" loading="lazy">` : ''}${esc(p.name)}</a></th><td>${esc(`${v.brand} ${v.model}`)}</td><td>${num(lang, v.weight)} g</td></tr>`;
+      return `<tr><th scope="row"><a class="pro-row" href="${proPaths.pro(lang, p)}">${ph ? `<img src="${ph.file}" alt="" width="96" height="96" loading="lazy">` : ''}${esc(p.name)}</a></th><td>${esc(`${v.brand} ${v.model}`)}</td><td>${num(lang, proWeight(p, v))} g</td></tr>`;
     })
     .join('');
-  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(c.index.h1))}</span></nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="${LABELS[lang].crumbs}"><a href="${pathOf(lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(c.index.h1))}</span></nav>`;
   const inner = `<h1>${esc(f(c.index.h1))}</h1>
 <p class="answer">${esc(f(c.index.answer))}</p>
 ${cta(site)}

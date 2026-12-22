@@ -33,7 +33,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Brass, nickel-silver or tungsten?',
           p: [
-            'Tungsten is much denser, so a tungsten barrel is slimmer at the same weight and your darts sit closer together in the board. Brass darts are cheap but fat; nickel-silver sits in between. 80 to 90% tungsten is the sweet spot for a first real set: {w90Pct} of our catalogue is 90%.',
+            'Tungsten is much denser, so a tungsten barrel is slimmer at the same weight and your darts sit closer together in the board. Brass and nickel-silver darts are cheap but fat; nickel-silver just wears better. 80 to 90% tungsten is the sweet spot for a first real set: {w90Pct} of our catalogue is 90%.',
           ],
         },
         {
@@ -172,8 +172,8 @@ export const ARTICLES: Record<Lang, Page[]> = {
           h2: 'Why do my darts go left, right, high or low?',
           list: [
             'Left or right: the elbow moves sideways, or the wrist turns.',
-            'High: a late release, or pushing upwards.',
-            'Low: an early release, or the elbow dropping.',
+            'High: an early release, or pushing upwards.',
+            'Low: a late release, or the elbow dropping.',
             'All over the board: the grip changes from dart to dart.',
           ],
         },
@@ -216,7 +216,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
             rows: [
               ['Point', 'Steel', 'Plastic'],
               ['Board', 'Sisal (bristle)', 'Electronic, with holes'],
-              ['Usual weight', '18 to 30 g (at most 50 g)', '16 to 20 g'],
+              ['Usual weight', '18 to 26 g', '16 to 20 g'],
               ['Throwing distance', '2.37 m', 'Often 2.44 m'],
               ['Scoring', 'By hand or in an app', 'The board counts'],
             ],
@@ -333,7 +333,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'How do I clean the grip on my darts?',
           p: [
-            'Unscrew the shafts and points, scrub the barrels with a soft toothbrush in warm water with a drop of washing-up liquid, then rinse and dry them straight away. Skin oil and chalk fill the knurling and make the grip feel smooth.',
+            'Unscrew the shafts (steel points usually stay in), then scrub the barrels with a soft toothbrush in warm water with a drop of washing-up liquid, then rinse and dry them straight away. Skin oil and chalk fill the knurling and make the grip feel smooth.',
           ],
         },
         {
@@ -458,7 +458,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Messing, nikkel-zilver of tungsten?',
           p: [
-            'Tungsten is veel zwaarder per volume, dus een tungsten barrel is dunner bij hetzelfde gewicht en je darts zitten dichter bij elkaar in het bord. Messing darts zijn goedkoop maar dik; nikkel-zilver zit ertussenin. 80 tot 90% tungsten is de beste keus voor een eerste echte set: {w90Pct} van onze catalogus is 90%.',
+            'Tungsten is veel zwaarder per volume, dus een tungsten barrel is dunner bij hetzelfde gewicht en je darts zitten dichter bij elkaar in het bord. Darts van messing of nikkel-zilver zijn goedkoop maar dik; nikkel-zilver slijt alleen minder snel. 80 tot 90% tungsten is de beste keus voor een eerste echte set: {w90Pct} van onze catalogus is 90%.',
           ],
         },
         {
@@ -597,8 +597,8 @@ export const ARTICLES: Record<Lang, Page[]> = {
           h2: 'Waarom gaan mijn darts links, rechts, hoog of laag?',
           list: [
             'Links of rechts: je elleboog beweegt opzij, of je pols draait.',
-            'Hoog: te laat loslaten, of omhoog duwen.',
-            'Laag: te vroeg loslaten, of je elleboog zakt.',
+            'Hoog: te vroeg loslaten, of omhoog duwen.',
+            'Laag: te laat loslaten, of je elleboog zakt.',
             'Overal op het bord: je grip verschilt per dart.',
           ],
         },
@@ -641,7 +641,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
             rows: [
               ['Punt', 'Staal', 'Plastic'],
               ['Bord', 'Sisal', 'Elektronisch, met gaatjes'],
-              ['Gebruikelijk gewicht', '18 tot 30 g (hooguit 50 g)', '16 tot 20 g'],
+              ['Gebruikelijk gewicht', '18 tot 26 g', '16 tot 20 g'],
               ['Werpafstand', '2,37 m', 'Vaak 2,44 m'],
               ['Score', 'Zelf tellen of met een app', 'Het bord telt'],
             ],
@@ -758,7 +758,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Hoe maak je de grip van je darts schoon?',
           p: [
-            'Draai de shafts en punten eraf, borstel de barrels met een zachte tandenborstel in warm water met een druppel afwasmiddel, spoel ze af en droog ze meteen. Huidvet en krijt vullen de grip en maken hem glad.',
+            'Draai de shafts eraf (stalen punten blijven meestal zitten), borstel de barrels met een zachte tandenborstel in warm water met een druppel afwasmiddel, spoel ze af en droog ze meteen. Huidvet en krijt vullen de grip en maken hem glad.',
           ],
         },
         {
@@ -866,7 +866,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         'Welche Darts kaufen Anfänger? Ein gutes Startgewicht, Barrelform, Wolfram und Budget, und wie dein erstes richtiges Set zu deiner eigenen Hand passt.',
       h1: 'Welche Darts sollten Anfänger kaufen?',
       answer:
-        'Fang mit einem Steeldart-Set von etwa 22 bis 24 g an, mit geradem Barrel aus 80 oder 90 % Wolfram, mittleren Schäften und Standard-Flights. Das passt zu den meisten Händen und Griffen, während du deinen Wurf findest; {share2224} der Darts im DartFit-Katalog liegen in diesem Gewicht. Rechne mit etwa 30 bis 60 €: billigere Messing-Darts sind dick, teurere Sets lohnen sich erst, wenn dein Griff steht.',
+        'Fang mit einem Steeldart-Set von etwa 22 bis 24 g an, mit geradem Barrel aus 80 oder 90 % Wolfram, mittleren Schäften und Standard-Flights. Das passt zu den meisten Händen und Griffen, während du deinen Wurf findest; {share2224} der Darts im DartFit-Katalog liegen in diesem Bereich. Rechne mit etwa 30 bis 60 €: billigere Messing-Darts sind dick, teurere Sets lohnen sich erst, wenn dein Griff steht.',
       sections: [
         {
           h2: 'Mit welchem Gewicht fangen Anfänger an?',
@@ -883,7 +883,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Messing, Neusilber oder Wolfram?',
           p: [
-            'Wolfram ist viel dichter, deshalb ist ein Wolfram-Barrel bei gleichem Gewicht schlanker und deine Darts stecken enger beieinander. Messing-Darts sind günstig, aber dick; Neusilber liegt dazwischen. 80 bis 90 % Wolfram ist die beste Wahl für ein erstes richtiges Set: {w90Pct} unseres Katalogs sind 90 %.',
+            'Wolfram ist viel dichter, deshalb ist ein Wolfram-Barrel bei gleichem Gewicht schlanker und deine Darts stecken enger beieinander. Darts aus Messing oder Neusilber sind günstig, aber dick; Neusilber nutzt sich nur langsamer ab. 80 bis 90 % Wolfram ist die beste Wahl für ein erstes richtiges Set: {w90Pct} unseres Katalogs sind 90 %.',
           ],
         },
         {
@@ -898,14 +898,14 @@ export const ARTICLES: Record<Lang, Page[]> = {
           h2: 'Was brauchen Anfänger sonst noch?',
           list: [
             'Ersatz-Flights und -Schäfte: Sie gehen kaputt, und ein verbogener Flight ändert den Flug.',
-            'Eine Sisalscheibe, aufgehängt mit dem Bull auf 1,73 m und der Abwurflinie 2,37 m entfernt.',
+            'Eine Sisalscheibe, bei der das Bull auf 1,73 m hängt und die Abwurflinie 2,37 m entfernt ist.',
             'Eine Checkout-Tabelle, um zu lernen, welches Doppel du dir stellst.',
           ],
         },
         {
-          h2: 'Wann passt man Darts an die Hand an?',
+          h2: 'Wann lohnen sich Darts, die zu deiner Hand passen?',
           p: [
-            'Wenn du ein paar Wochen geworfen hast und dein Griff sich wiederholt. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit scannt deine Hand mit dem Handy und rechnet es in etwa einer Minute aus, kostenlos.',
+            'Wenn du ein paar Wochen wirfst und den Dart immer gleich greifst. Dann sagen Griff, Fingerzahl und Handgröße viel über das passende Barrel. DartFit scannt deine Hand mit dem Handy und rechnet es in etwa einer Minute aus, kostenlos.',
           ],
         },
       ],
@@ -932,7 +932,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         'Kurze, mittlere oder lange Schäfte; Standard-, Slim- oder Kite-Flights: wie das Heck des Darts den Flug ändert und wie du es auf deinen Wurf abstimmst.',
       h1: 'Dart-Schäfte und Flights erklärt',
       answer:
-        'Schaft und Flight steuern das Heck des Darts. Ein längerer Schaft oder ein größerer Flight bringt mehr Luftwiderstand hinter das Barrel, der Dart richtet sich schnell aus und fliegt in einem höheren Bogen; ein kürzerer Schaft oder kleinerer Flight fliegt schneller und flacher, verzeiht aber weniger. Die meisten fangen mit mittleren Schäften und Standard-Flights an und ändern immer nur eine Sache.',
+        'Schaft (im Shop meist „Shaft“) und Flight steuern das Heck des Darts. Ein längerer Schaft oder ein größerer Flight bringt mehr Luftwiderstand hinter das Barrel, der Dart richtet sich schnell aus und fliegt in einem höheren Bogen; mit einem kürzeren Schaft oder kleineren Flight fliegt er schneller und flacher, verzeiht aber weniger. Die meisten fangen mit mittleren Schäften und Standard-Flights an und ändern immer nur eine Sache.',
       sections: [
         {
           h2: 'Welche Schaftlänge passt zu mir?',
@@ -961,7 +961,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wie stimme ich Schaft und Flight auf mein Barrel ab?',
           p: [
-            'Schwere und kopflastige Darts tragen sich selbst und vertragen kleinere Flights; leichte Darts und ein Griff hinten brauchen meist mehr Fläche am Heck, um gerade zu bleiben. Flattert dein Dart in der Luft, gib dem Heck mehr Fläche (längerer Schaft oder größerer Flight); verliert er Tempo und sackt ab, nimm etwas weg.',
+            'Schwere und frontlastige Darts tragen sich selbst und vertragen kleinere Flights; leichte Darts und ein Griff hinten brauchen meist mehr Fläche am Heck, um gerade zu bleiben. Flattert dein Dart in der Luft, gib dem Heck mehr Fläche (längerer Schaft oder größerer Flight); verliert er Tempo und sackt ab, nimm etwas weg.',
           ],
         },
         {
@@ -994,7 +994,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         'So wirfst du besser Darts: fester Stand, ein Griff, den du wiederholen kannst, sauberes Loslassen und Durchschwingen. Einfache Checks für Anfänger.',
       h1: 'Wie wirft man besser Darts?',
       answer:
-        'Gutes Darts heißt, denselben Wurf zu wiederholen. Stell dich seitlich mit dem Fuß der Wurfseite vorne, halte den Dart mit einem Griff, den du jedes Mal nachmachen kannst, halte den Oberarm ruhig und bewege den Unterarm in einer fließenden Linie zum Ziel. Lass bei jedem Wurf am selben Punkt los und schwing mit der Hand durch.',
+        'Gutes Darts heißt, denselben Wurf zu wiederholen. Stell dich seitlich hin, mit dem Fuß der Wurfseite vorne, halte den Dart mit einem Griff, den du jedes Mal nachmachen kannst, halte den Oberarm ruhig und bewege den Unterarm in einer fließenden Linie zum Ziel. Lass bei jedem Wurf am selben Punkt los und schwing mit der Hand durch.',
       sections: [
         {
           h2: 'Wie steht man an der Abwurflinie?',
@@ -1019,25 +1019,25 @@ export const ARTICLES: Record<Lang, Page[]> = {
           ],
         },
         {
-          h2: 'Warum gehen meine Darts links, rechts, hoch oder tief?',
+          h2: 'Warum gehen meine Darts nach links oder rechts, zu hoch oder zu tief?',
           list: [
-            'Links oder rechts: Der Ellbogen wandert zur Seite, oder das Handgelenk dreht.',
-            'Hoch: zu spät losgelassen oder nach oben gedrückt.',
-            'Tief: zu früh losgelassen, oder der Ellbogen sackt ab.',
+            'Links oder rechts: Der Ellbogen wandert zur Seite, oder das Handgelenk dreht sich.',
+            'Hoch: zu früh losgelassen oder nach oben gedrückt.',
+            'Tief: zu spät losgelassen, oder der Ellbogen sackt ab.',
             'Überall auf der Scheibe: Der Griff ändert sich von Dart zu Dart.',
           ],
         },
         {
           h2: 'Macht der Dart selbst einen Unterschied?',
           p: [
-            'Ja, sobald dein Wurf sich wiederholt. Ein zu schwerer Dart lässt dich drücken, ein zu leichter lässt dich reißen, und die falsche Form verschiebt deine Finger. Mit einem Dart, der zu deiner Hand passt, landet derselbe Wurf an derselben Stelle.',
+            'Ja, sobald dein Wurf einigermaßen konstant ist. Einen zu schweren Dart drückst du eher, als dass du ihn wirfst, einen zu leichten verreißt du schnell, und die falsche Form verschiebt deine Finger. Mit einem Dart, der zu deiner Hand passt, landet derselbe Wurf an derselben Stelle.',
           ],
         },
       ],
       faq: [
         [
           'Sollte man beim Darts das Handgelenk einsetzen?',
-          'Etwas Handgelenk am Ende ist normal; ein großer Schnapper ist schwer zu wiederholen. Lass den Unterarm die Arbeit machen.',
+          'Etwas Handgelenk am Ende ist normal; zu viel davon lässt sich schwer wiederholen. Lass den Unterarm die Arbeit machen.',
         ],
         [
           'Darf sich der Ellbogen beim Werfen bewegen?',
@@ -1066,7 +1066,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
             rows: [
               ['Spitze', 'Stahl', 'Kunststoff'],
               ['Scheibe', 'Sisal', 'Elektronisch, mit Löchern'],
-              ['Übliches Gewicht', '18 bis 30 g (höchstens 50 g)', '16 bis 20 g'],
+              ['Übliches Gewicht', '18 bis 26 g', '16 bis 20 g'],
               ['Wurfabstand', '2,37 m', 'Oft 2,44 m'],
               ['Zählen', 'Selbst oder per App', 'Der Automat zählt'],
             ],
@@ -1075,19 +1075,19 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Kann man Softdarts auf eine Sisalscheibe werfen?',
           p: [
-            'Nicht gut: Kunststoffspitzen biegen und brechen im Sisal. Manche Barrels nehmen mit einer Umbauspitze beide Spitzen auf, aber Gewicht und Balance ändern sich.',
+            'Nicht gut: Kunststoffspitzen verbiegen sich und brechen im Sisal. Manche Barrels nehmen mit einer Umbauspitze beide Spitzen auf, aber Gewicht und Balance ändern sich.',
           ],
         },
         {
           h2: 'Was ist besser für Anfänger?',
           p: [
-            'Softdart macht in der Kneipe oder zu Hause am Automaten Spaß, der den Punktestand führt. Willst du im Verein oder in einer Liga spielen, oder so wie die Profis, fang mit Steeldart an: Die Darts fühlen sich anders an, und Gewohnheiten nimmst du mit.',
+            'Softdart macht Spaß, ob in der Kneipe oder zu Hause, denn der Automat zählt für dich mit. Willst du im Verein, in einer Liga oder so wie die Profis spielen, fang mit Steeldart an: Die Darts fühlen sich anders an, und was du dir einmal angewöhnt hast, wirst du schwer wieder los.',
           ],
         },
         {
           h2: 'Was spielen die Profis?',
           p: [
-            'Die Turniere im Fernsehen sind Steeldart. Softdart hat eine eigene Szene und ist besonders in Asien und in Kneipen in ganz Europa beliebt.',
+            'Im Fernsehen wird Steeldart gespielt. Softdart hat eine eigene Szene und ist besonders in Asien und in Kneipen in ganz Europa beliebt.',
           ],
         },
       ],
@@ -1102,19 +1102,19 @@ export const ARTICLES: Record<Lang, Page[]> = {
         ],
         [
           'Kann man Steeldarts zu Softdarts umbauen?',
-          'Manche Barrels nehmen Schraubspitzen für Softdart, aber Gewicht und Balance ändern sich; echte Softdarts sind leichter.',
+          'In manche Barrels passen Schraubspitzen für Softdart, aber Gewicht und Balance ändern sich; echte Softdarts sind leichter.',
         ],
       ],
     },
     {
       key: 'size',
       slug: 'dart-laenge-und-dicke',
-      title: 'Länge und Dicke eines Darts: was passt zu dir?',
+      title: 'Länge und Dicke eines Darts: Was passt zu dir?',
       description:
         'Lang oder kurz, schlank oder dick? Was Länge und Durchmesser des Barrels mit Griff und Gruppierung machen, übliche Maße und was deine Hand bestimmt.',
       h1: 'Länge und Dicke eines Darts',
       answer:
-        'Die Barrellänge bestimmt, wie viel Platz deine Finger haben, die Dicke, wie viel du in der Hand hast. Das mittlere Steeldart-Barrel im DartFit-Katalog ist {medL} mm lang, und die mittlere Hälfte ist {q25D} bis {q75D} mm dick. Lange Finger, die sich über den Dart verteilen, passen zu einem längeren Barrel, ein kompakter Griff zu einem kürzeren; schlanke Barrels gruppieren enger, dicke spürt man besser.',
+        'Die Barrellänge bestimmt, wie viel Platz deine Finger haben, die Dicke, wie viel du in der Hand hast. Das mittlere Steeldart-Barrel im DartFit-Katalog ist {medL} mm lang, und die mittlere Hälfte ist {q25D} bis {q75D} mm dick. Lange Finger, die sich über den Dart verteilen, passen zu einem längeren Barrel, ein kompakter Griff zu einem kürzeren; mit schlanken Barrels stecken die Darts enger beieinander, dicke spürt man besser.',
       sections: [
         {
           h2: 'Wie lang sollte ein Barrel sein?',
@@ -1145,7 +1145,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wie bestimmt deine Hand das?',
           p: [
-            'Die Länge deiner Finger im Verhältnis zur Handfläche zeigt, ob du dich über das Barrel verteilst oder kompakt greifst; die Größe deiner Hand zeigt, wie viel Barrel du hältst. DartFit misst beides mit einem Scan deiner Hand und zeichnet dein ideales Barrel in Millimetern.',
+            'Die Länge deiner Finger im Verhältnis zur Handfläche zeigt, ob sich deine Finger über das Barrel verteilen oder ob du kompakt greifst; die Größe deiner Hand zeigt, wie viel Barrel du hältst. DartFit misst beides mit einem Scan deiner Hand und zeichnet dein ideales Barrel in Millimetern.',
           ],
         },
       ],
@@ -1155,7 +1155,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
           'Etwa {medL} mm, die Mitte der {darts} Steeldarts im DartFit-Katalog.',
         ],
         [
-          'Gruppieren schlanke Darts besser?',
+          'Stecken schlanke Darts enger beieinander?',
           'Sie brauchen weniger Platz in der Scheibe und stören sich weniger; du brauchst aber einen Griff, der nicht rutscht.',
         ],
         [
@@ -1167,29 +1167,29 @@ export const ARTICLES: Record<Lang, Page[]> = {
     {
       key: 'care',
       slug: 'darts-pflegen',
-      title: 'Darts pflegen: Spitzen, Griff, Schäfte, Scheibe',
+      title: 'Darts pflegen: Spitzen, Grip, Schäfte, Scheibe',
       description:
-        'So pflegst du Darts und Dartscheibe: Spitzen schärfen, die Rändelung reinigen, Schäfte fest halten und die Scheibe drehen, damit sie länger hält.',
+        'So pflegst du Darts und Dartscheibe: Spitzen schärfen, die Rändelung reinigen, Schäfte sichern und die Scheibe drehen, damit sie länger hält.',
       h1: 'Wie pflegt man seine Darts?',
       answer:
-        'Halte Stahlspitzen leicht abgerundet statt nadelspitz, reinige den Griff ab und zu mit einer weichen Bürste und etwas Seifenwasser, sichere deine Schäfte mit Ringen, wechsle Flights, sobald sie verbogen sind, und dreh deine Sisalscheibe regelmäßig, damit die 20 nicht zuerst verschleißt.',
+        'Halte Stahlspitzen leicht abgerundet statt nadelspitz, reinige den Grip ab und zu mit einer weichen Bürste und etwas Seifenwasser, sichere deine Schäfte mit Ringen, wechsle Flights, sobald sie verbogen sind, und dreh deine Sisalscheibe regelmäßig, damit die 20 nicht zuerst verschleißt.',
       sections: [
         {
           h2: 'Sollte man Dartspitzen schärfen?',
           p: [
-            'Ein wenig. Eine Spitze mit feiner, leicht abgerundeter Spitze gleitet zwischen die Sisalfasern; eine nadelspitze kann haken und sich verbiegen, eine stumpfe oder gratige prallt ab. Roll die Spitze ein paar Mal in flachem Winkel über einen Dartschärfer, mehr nicht.',
+            'Ja, aber nur ein wenig. Eine feine, leicht abgerundete Spitze gleitet zwischen die Sisalfasern; eine nadelspitze kann haken und sich verbiegen, eine stumpfe oder gratige prallt ab. Roll die Spitze ein paar Mal in flachem Winkel über einen Dartschärfer, mehr nicht.',
           ],
         },
         {
-          h2: 'Wie reinigt man den Griff der Darts?',
+          h2: 'Wie reinigt man den Grip der Darts?',
           p: [
-            'Schraub Schäfte und Spitzen ab, schrubb die Barrels mit einer weichen Zahnbürste in warmem Wasser mit einem Tropfen Spülmittel, spül sie ab und trockne sie sofort. Hautfett und Kreide füllen die Rändelung und machen den Griff glatt.',
+            'Schraub die Schäfte ab, schrubb die Barrels mit einer weichen Zahnbürste in warmem Wasser mit einem Tropfen Spülmittel, spül sie ab und trockne sie sofort. Hautfett und Kreide füllen die Rändelung und machen den Grip glatt.',
           ],
         },
         {
           h2: 'Warum lösen sich meine Schäfte ständig?',
           p: [
-            'Durch den Wurf und jeden Einschlag. Nutze O-Ringe oder Schaftringe, zieh sie von Hand fest (nicht mit der Zange) und prüfe sie jede Session. Aluminiumschäfte lockern sich schneller als Nylon.',
+            'Durch den Wurf und jeden Einschlag. Nutze O-Ringe oder Schaftringe, zieh die Schäfte von Hand fest (nicht mit der Zange) und prüf sie vor jeder Session. Aluminiumschäfte lockern sich schneller als Nylon.',
           ],
         },
         {
@@ -1211,11 +1211,11 @@ export const ARTICLES: Record<Lang, Page[]> = {
       faq: [
         [
           'Wie oft sollte man Darts reinigen?',
-          'Wenn sich der Griff glatt anfühlt: für die meisten Spieler alle paar Wochen.',
+          'Sobald sich der Grip glatt anfühlt, bei den meisten Spielern also alle paar Wochen.',
         ],
         [
           'Sollte man eine Dartscheibe befeuchten?',
-          'Nein. Wasser lässt Sisal quellen und schneller verschleißen, auch wenn man es noch oft hört.',
+          'Nein. Wasser lässt Sisal quellen und schneller verschleißen, auch wenn man den Tipp noch oft hört.',
         ],
         [
           'Warum prallen meine Darts ab?',
@@ -1231,7 +1231,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         'So hängst du eine Dartscheibe auf: 1,73 m bis zum Bull, 2,37 m bis zur Abwurflinie, die Diagonale von 2,93 m, Licht ohne Schatten und Wandschutz.',
       h1: 'Wie hängt man eine Dartscheibe auf?',
       answer:
-        'Häng die Scheibe so auf, dass die Mitte des Bulls 1,73 m über dem Boden liegt, mit der 20 oben, und markier die Abwurflinie 2,37 m vor der Vorderseite der Scheibe. Prüf es mit der Diagonale: vom Bull bis zur Hinterkante der Abwurflinie am Boden sind es 2,93 m. Beleuchte die Scheibe von vorne oder von zwei Seiten, damit die Darts keine Schatten werfen, und schütze die Wand mit einem Surround.',
+        'Häng die Scheibe so auf, dass die Mitte des Bulls 1,73 m über dem Boden liegt, mit der 20 oben, und markier die Abwurflinie 2,37 m vor der Vorderseite der Scheibe. Prüf es mit der Diagonale: Vom Bull bis zur Hinterkante der Abwurflinie am Boden sind es 2,93 m. Beleuchte die Scheibe von vorne oder von zwei Seiten, damit die Darts keine Schatten werfen, und schütze die Wand mit einem Surround.',
       sections: [
         {
           h2: 'Wie hoch hängt eine Dartscheibe?',
@@ -1246,7 +1246,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         {
           h2: 'Wie montiert man eine Dartscheibe?',
           list: [
-            'Schraub die Halterung in der Höhe an die Wand, die die Anleitung der Scheibe angibt, sodass der Bull auf 1,73 m kommt.',
+            'Schraub die Halterung in der Höhe an die Wand, die die Anleitung der Scheibe angibt, sodass das Bull auf 1,73 m kommt.',
             'Häng die Scheibe mit der 20 oben auf.',
             'Prüf, ob sie gerade hängt und nicht wackelt.',
             'Miss die Diagonale vom Bull bis zur Hinterkante der Abwurflinie: 2,93 m.',
@@ -1272,7 +1272,7 @@ export const ARTICLES: Record<Lang, Page[]> = {
         },
       ],
       faq: [
-        ['Wie hoch hängt eine Dartscheibe vom Boden?', '1,73 m bis zur Mitte des Bulls.'],
+        ['Wie hoch hängt eine Dartscheibe über dem Boden?', '1,73 m bis zur Mitte des Bulls.'],
         ['Wie weit steht man von der Dartscheibe entfernt?', '2,37 m von der Vorderseite der Scheibe bis zur Hinterkante der Abwurflinie.'],
         [
           'Wie lang ist die Diagonale bei einer Dartscheibe?',

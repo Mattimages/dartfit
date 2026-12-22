@@ -75,6 +75,7 @@ export async function syncCatalogue(db: Db): Promise<number> {
     `INSERT INTO offers(id, variant_id, retailer, country, url, price, currency)
      SELECT 'azdarts:' || id, id, 'azdarts', '*', source_url, price_usd, 'USD'
      FROM jsonb_to_recordset($1::jsonb) AS x(id text, source_url text, price_usd numeric)
+     WHERE source_url LIKE 'https://a-zdarts.com/%'
      ORDER BY id
      ON CONFLICT (id) DO UPDATE SET url=EXCLUDED.url, price=EXCLUDED.price`,
     [json],

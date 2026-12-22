@@ -70,7 +70,7 @@ export const en: Site = {
         {
           h2: 'Where you hold the dart decides the shape',
           p: [
-            'Players who hold the dart at the front usually like the weight forward: a torpedo or a front-weighted barrel. Holding it in the middle suits a straight barrel. Holding it at the back suits a tapered barrel with the weight further back. Your hand nudges this further: short fingers for your palm and a compact grip lean towards a bomb or torpedo; long fingers spread along the barrel lean towards straight.',
+            'Players who hold the dart at the front usually like the weight forward: a torpedo or a front-weighted barrel. Holding it in the middle suits a straight barrel. Holding it at the back suits a tapered barrel, which is thick at the front and leaves your fingers room at its slim rear. Your hand nudges this further: short fingers for your palm and a compact grip lean towards a bomb or torpedo; long fingers spread along the barrel lean towards straight.',
           ],
           table: {
             caption: 'Barrel shapes in the DartFit catalogue ({darts} steel-tip darts)',
@@ -118,7 +118,7 @@ export const en: Site = {
         ],
         [
           'What happens to the photo of my hand?',
-          'Nothing leaves your phone. The hand is recognised on your device and only the measurements in millimetres are used.',
+          'It never leaves your phone. The hand is recognised on your device and only the measurements in millimetres are used.',
         ],
       ],
     },
@@ -130,12 +130,12 @@ export const en: Site = {
         'Wondering how a scan of your hand helps us pick your darts? Take a peek at how we size your fingers and match {darts} real darts.',
       h1: 'How the DartFit algorithm picks your dart',
       answer:
-        'DartFit measures your hand with your phone camera, using a bank card as the ruler, and combines those measurements with your answers into an estimate of the weight, length and thickness that suit you, each with an uncertainty. A physics model of a real barrel (tungsten density, bores, shape) makes sure the ideal dart can actually be made. Every dart in the catalogue then gets a match score against that ideal.',
+        'DartFit measures your hand with your phone camera; your height sets the size, and a bank card laid alongside makes it exact. It combines that with your answers into an estimate of the weight, length and thickness that suit you, each with an uncertainty. A physics model of a real barrel (tungsten density, bores, shape) makes sure the ideal dart can actually be made. Every dart in the catalogue then gets a match score against that ideal.',
       sections: [
         {
           h2: 'Step 1: measuring your hand',
           p: [
-            'Your phone recognises 21 points on your hand (MediaPipe, running on your device). A bank card is always 85.6 × 53.98 mm (ISO/IEC 7810 ID-1), so it works as a ruler in the photo. DartFit takes the median of many frames and drops outliers. The image never leaves your phone; only the measurements in millimetres are used.',
+            'Your phone recognises 21 points on your hand (with MediaPipe), and your height sets its size. A bank card laid alongside is always 85.6 × 53.98 mm (ISO/IEC 7810 ID-1) and makes the size exact. DartFit takes the median of many frames and drops outliers. The image never leaves your phone; only the measurements in millimetres are used.',
             'No card at hand? You can scan without one; DartFit then keeps only the proportions of your hand and estimates the size from your height, and tells you the result is less precise.',
           ],
         },
@@ -311,7 +311,7 @@ export const en: Site = {
         ],
         [
           'What is the maximum weight of a steel-tip dart?',
-          'Under the rules most tournaments use, a steel-tip dart may weigh up to 50 g, but almost all darts sold are between 18 and 30 g.',
+          'Under WDF rules a steel-tip dart may weigh up to 50 g, and at PDC events up to 40 g, but almost all darts sold are between 18 and 30 g.',
         ],
       ],
     },
@@ -354,7 +354,7 @@ export const en: Site = {
         {
           h2: 'How do you measure hand size for darts?',
           p: [
-            'DartFit measures a hand with your phone’s camera. With a card next to the hand, such as a bank card, ID card or loyalty card, the size is exact, because those cards are all the same size. For a gift we estimate the size from height, because the hand you’re buying for usually isn’t there.',
+            'DartFit measures a hand with your phone’s camera. With a card in bank-card format (85.6 × 54 mm) next to the hand, such as a bank card, a loyalty card or a modern ID card, the size is exact. For a gift we estimate the size from height, because the hand you’re buying for usually isn’t there.',
             'With a ruler, measure the hand length from the crease at the wrist to the tip of the middle finger.',
           ],
         },

@@ -6,6 +6,11 @@
 import type { Lang, Page } from './types';
 
 const SRC_EVENTS: Array<[string, string]> = [
+  ['Sky Sports: the 2027 PDC calendar', 'https://www.skysports.com/share/13591794'],
+  [
+    'Darts News: PDC calendar 2027',
+    'https://dartsnews.com/pdc/pdc-calendar-2027-unveiled-brand-new-major-unveiled-as-european-tour-also-takes-event-to-france-for-first-time',
+  ],
   ['Wikipedia: 2026 in PDC', 'https://en.wikipedia.org/wiki/2026_in_PDC'],
   [
     'Sky Sports: World Darts Championship 2026/27 dates',
@@ -13,7 +18,11 @@ const SRC_EVENTS: Array<[string, string]> = [
   ],
 ];
 const SRC_RULES: Array<[string, string]> = [
-  ['WDF playing rules', 'https://www.cyberdarts.com/zwdf/wdfrules.html'],
+  [
+    'WDF playing and tournament rules',
+    'https://site.dartswdf.com/wp-content/uploads/2020/05/2018-02-28_WDF_Playing_and_Tournament_Rules_rev20.pdf',
+  ],
+  ['PDPA: DRA rule 6.1.1 on darts (PDC events)', 'https://pdpa.co.uk/event-entry/dart-points-information/'],
 ];
 
 export const EVENTS: Record<Lang, Page[]> = {
@@ -21,32 +30,42 @@ export const EVENTS: Record<Lang, Page[]> = {
     {
       key: 'events',
       slug: 'darts-calendar',
-      title: 'The big darts calendar 2026/27: every major TV tournament',
+      title: 'The big darts calendar 2027: every major TV tournament',
       description:
-        'Never miss a night of the Premier League, the World Matchplay or the World Championship, with the dates and venues of this season’s biggest tournaments.',
-      h1: 'Darts calendar 2026/27',
+        'Never miss a night of the Premier League, the World Matchplay or the World Championship, with the dates and venues of the biggest tournaments of 2027.',
+      h1: 'Darts calendar 2027',
       answer:
-        'The 2027 PDC World Darts Championship runs from Friday 11 December 2026 to Sunday 3 January 2027 at Alexandra Palace in London, for the first time in the Great Hall, with 128 players and a Christmas break from 24 to 27 December. Before that come the Grand Slam of Darts (14–22 November, Wolverhampton) and the Players Championship Finals (27–29 November, Minehead).',
+        'The 2027 PDC World Darts Championship runs from Friday 11 December 2026 to Sunday 3 January 2027 at Alexandra Palace in London, for the first time in the Great Hall, with no play from 24 to 26 December. The 2027 season then opens with the World Masters (27–31 January, Milton Keynes) and the Premier League (4 February to 27 May).',
       sections: [
         {
-          h2: 'Which big darts tournaments are still to come?',
+          h2: 'Which big darts tournaments are coming up?',
           table: {
             head: ['Tournament', 'Dates', 'Venue'],
             rows: [
-              ['Grand Slam of Darts', '14–22 Nov 2026', 'WV Active Aldersley, Wolverhampton'],
-              ['Players Championship Finals', '27–29 Nov 2026', 'Butlin’s, Minehead'],
               [
                 'World Darts Championship',
                 '11 Dec 2026 – 3 Jan 2027',
                 'Alexandra Palace (Great Hall), London',
               ],
+              ['World Masters', '27–31 Jan 2027', 'Milton Keynes'],
+              ['Premier League', '4 Feb – 27 May 2027', 'Starts in Glasgow, finals at The O2 in London'],
+              ['UK Open', '5–7 Mar 2027', 'Butlin’s, Minehead'],
+              ['World Cup of Darts', '10–13 Jun 2027', 'Frankfurt'],
+              ['European Open (new)', '18–20 Jun 2027', 'Salzburg'],
+              ['World Matchplay', '17–25 Jul 2027', 'Winter Gardens, Blackpool'],
+              ['World Series of Darts Finals', 'September 2027', 'Amsterdam'],
+              ['World Grand Prix', '27 Sep – 3 Oct 2027', 'Leicester'],
+              ['European Championship', '26–31 Oct 2027', 'Dortmund'],
+              ['Grand Slam of Darts', '6–14 Nov 2027', 'Wolverhampton'],
+              ['Players Championship Finals', '26–28 Nov 2027', 'Butlin’s, Minehead'],
+              ['World Darts Championship 2027/28', 'December 2027', 'Alexandra Palace, London'],
             ],
           },
         },
         {
           h2: 'When is the 2027 World Darts Championship?',
           p: [
-            'From 11 December 2026 to 3 January 2027, with the final on Sunday 3 January. 128 players start in the first round; play stops from 24 to 27 December. It is the first World Championship in the Great Hall of Alexandra Palace, which seats over 5,200 people instead of 3,200.',
+            'From 11 December 2026 to 3 January 2027, with the final on Sunday 3 January. 128 players start in the first round; there is no play from 24 to 26 December or on 31 December. It is the first World Championship in the Great Hall of Alexandra Palace, which seats over 5,200 people instead of 3,200.',
           ],
         },
         {
@@ -57,6 +76,12 @@ export const EVENTS: Record<Lang, Page[]> = {
             'UK Open: Luke Littler, 11–7 against James Wade.',
             'Premier League: Luke Littler, 11–10 against Luke Humphries.',
             'World Cup of Darts: England (Littler and Humphries), 10–5 against the Netherlands.',
+            'World Matchplay: Luke Littler, 18–9 against Gerwyn Price.',
+            'World Series Finals: Ross Smith, 11–5 against Gerwyn Price.',
+            'World Grand Prix: Luke Humphries, 6–4 against Gerwyn Price.',
+            'European Championship: Ross Smith, 11–8 against Martin Schindler.',
+            'Grand Slam of Darts: Gerwyn Price, 16–11 against Gian van Veen.',
+            'Players Championship Finals: Martin Schindler, 11–8 against Kevin Doets.',
           ],
           after: [
             'Want to know what they throw? See which darts the pros use, or check which pro throws the same type of dart as you.',
@@ -65,8 +90,8 @@ export const EVENTS: Record<Lang, Page[]> = {
         {
           h2: 'Which tournaments make up the darts year?',
           p: [
-            'The PDC year runs from the World Championship around New Year through the World Masters and the Premier League (February to May), the UK Open, the World Cup of Darts, the World Matchplay in Blackpool in July, the World Grand Prix, the European Championship, the Grand Slam and the Players Championship Finals.',
-            'Around them sit the European Tour and dozens of Players Championship floor events.',
+            'The PDC year runs from the World Championship around New Year through the World Masters and the Premier League (February to May), the UK Open, the World Cup of Darts, the new European Open in Salzburg in June, the World Matchplay in Blackpool in July, the World Grand Prix, the European Championship, the Grand Slam and the Players Championship Finals.',
+            'Around them sit the World Series, the European Tour and dozens of Players Championship floor events.',
           ],
         },
       ],
@@ -90,7 +115,7 @@ export const EVENTS: Record<Lang, Page[]> = {
         'Hang your board at the official height, learn how 501 double-out works, and settle those friendly arguments about what counts as a bust.',
       h1: 'Darts rules explained',
       answer:
-        'A dartboard hangs with the centre of the bull 1.73 m above the floor, and the oche (throw line) is 2.37 m from the face of the board; the diagonal from the bull to the oche at floor level is 2.93 m. In 501 you count down from 501 and must finish exactly on a double or the bull. A dart may be at most 30.5 cm long and 50 g heavy.',
+        'A dartboard hangs with the centre of the bull 1.73 m above the floor, and the oche (throw line) is 2.37 m from the face of the board; the diagonal from the bull to the oche at floor level is 2.93 m. In 501 you count down from 501 and must finish exactly on a double or the bull. A dart may be at most 30.5 cm long and 50 g heavy under WDF rules, and 20 cm and 40 g at PDC events.',
       sections: [
         {
           h2: 'How high should a dartboard hang?',
@@ -115,7 +140,7 @@ export const EVENTS: Record<Lang, Page[]> = {
         {
           h2: 'How heavy may a dart be?',
           p: [
-            'At most 50 g and 30.5 cm long. Almost all darts sold weigh far less: in the DartFit catalogue the median is {medW} g.',
+            'Under WDF rules at most 50 g and 30.5 cm long; at PDC events the limit is 40 g and 20 cm. Almost all darts sold weigh far less: in the DartFit catalogue the median is {medW} g.',
           ],
         },
       ],
@@ -133,7 +158,7 @@ export const EVENTS: Record<Lang, Page[]> = {
       slug: 'darts-checkout-chart',
       title: 'The complete darts checkout chart, from 170 to double 1',
       description:
-        'Keep this list handy and you’ll always know the smartest finish, from the 170 big fish down to double 1, plus which bogey numbers to avoid leaving.',
+        'Keep this list handy and you’ll always know a good way out, from the 170 big fish down to double 1, plus which bogey numbers to avoid leaving.',
       h1: 'Darts checkout chart',
       answer:
         'The highest checkout in darts is 170: treble 20, treble 20, bull. Every score from 2 to 170 can be finished in three darts except 169, 168, 166, 165, 163, 162 and 159. The chart below gives one route for each score, in the fewest darts and ending on a double.',
@@ -155,28 +180,38 @@ export const EVENTS: Record<Lang, Page[]> = {
     {
       key: 'events',
       slug: 'darts-kalender',
-      title: 'De grote dartskalender 2026/27: alle tv-toernooien',
+      title: 'De grote dartskalender 2027: alle tv-toernooien',
       description:
-        'Mis geen avond Premier League, World Matchplay of WK darts, met de data en locaties van de grootste toernooien van dit seizoen op een rij.',
-      h1: 'Darts kalender 2026/27',
+        'Mis geen avond Premier League, World Matchplay of WK darts, met de data en locaties van de grootste toernooien van 2027 op een rij.',
+      h1: 'Darts kalender 2027',
       answer:
-        'Het WK darts 2027 van de PDC is van vrijdag 11 december 2026 tot en met zondag 3 januari 2027 in Alexandra Palace in Londen, voor het eerst in de Great Hall, met 128 spelers en een kerstpauze van 24 tot en met 27 december. Daarvoor zijn de Grand Slam of Darts (14–22 november, Wolverhampton) en de Players Championship Finals (27–29 november, Minehead).',
+        'Het WK darts 2027 is van 11 december 2026 tot en met zondag 3 januari 2027 in Alexandra Palace in Londen, voor het eerst in de Great Hall, met rustdagen van 24 tot en met 26 december. Daarna opent het seizoen 2027 met de World Masters (27–31 januari, Milton Keynes) en de Premier League (4 februari – 27 mei).',
       sections: [
         {
-          h2: 'Welke grote darttoernooien komen er nog?',
+          h2: 'Welke grote darttoernooien komen eraan?',
           table: {
             head: ['Toernooi', 'Data', 'Locatie'],
             rows: [
-              ['Grand Slam of Darts', '14–22 nov 2026', 'WV Active Aldersley, Wolverhampton'],
-              ['Players Championship Finals', '27–29 nov 2026', 'Butlin’s, Minehead'],
               ['WK darts', '11 dec 2026 – 3 jan 2027', 'Alexandra Palace (Great Hall), Londen'],
+              ['World Masters', '27–31 jan 2027', 'Milton Keynes'],
+              ['Premier League', '4 feb – 27 mei 2027', 'Start in Glasgow, finale in The O2 in Londen'],
+              ['UK Open', '5–7 mrt 2027', 'Butlin’s, Minehead'],
+              ['World Cup of Darts', '10–13 jun 2027', 'Frankfurt'],
+              ['European Open (nieuw)', '18–20 jun 2027', 'Salzburg'],
+              ['World Matchplay', '17–25 jul 2027', 'Winter Gardens, Blackpool'],
+              ['World Series of Darts Finals', 'september 2027', 'Amsterdam'],
+              ['World Grand Prix', '27 sep – 3 okt 2027', 'Leicester'],
+              ['European Championship', '26–31 okt 2027', 'Dortmund'],
+              ['Grand Slam of Darts', '6–14 nov 2027', 'Wolverhampton'],
+              ['Players Championship Finals', '26–28 nov 2027', 'Butlin’s, Minehead'],
+              ['WK darts 2027/28', 'december 2027', 'Alexandra Palace, Londen'],
             ],
           },
         },
         {
           h2: 'Wanneer is het WK darts 2027?',
           p: [
-            'Van 11 december 2026 tot en met 3 januari 2027, met de finale op zondag 3 januari. In de eerste ronde starten 128 spelers; van 24 tot en met 27 december wordt er niet gespeeld. Het is het eerste WK in de Great Hall van Alexandra Palace, met plaats voor ruim 5.200 mensen in plaats van 3.200.',
+            'Van 11 december 2026 tot en met 3 januari 2027, met de finale op zondag 3 januari. In de eerste ronde starten 128 spelers; van 24 tot en met 26 december en op 31 december wordt er niet gespeeld. Het is het eerste WK in de Great Hall van Alexandra Palace, met ruim 5.200 plaatsen in plaats van 3.200.',
           ],
         },
         {
@@ -187,6 +222,12 @@ export const EVENTS: Record<Lang, Page[]> = {
             'UK Open: Luke Littler, 11–7 tegen James Wade.',
             'Premier League: Luke Littler, 11–10 tegen Luke Humphries.',
             'World Cup of Darts: Engeland (Littler en Humphries), 10–5 tegen Nederland.',
+            'World Matchplay: Luke Littler, 18–9 tegen Gerwyn Price.',
+            'World Series Finals: Ross Smith, 11–5 tegen Gerwyn Price.',
+            'World Grand Prix: Luke Humphries, 6–4 tegen Gerwyn Price.',
+            'European Championship: Ross Smith, 11–8 tegen Martin Schindler.',
+            'Grand Slam of Darts: Gerwyn Price, 16–11 tegen Gian van Veen.',
+            'Players Championship Finals: Martin Schindler, 11–8 tegen Kevin Doets.',
           ],
           after: [
             'Benieuwd waarmee ze gooien? Bekijk welke darts de profs gebruiken, of check welke prof hetzelfde type dart gooit als jij.',
@@ -195,7 +236,8 @@ export const EVENTS: Record<Lang, Page[]> = {
         {
           h2: 'Welke toernooien horen bij het dartjaar?',
           p: [
-            'Het PDC-jaar loopt van het WK rond oud en nieuw via de World Masters en de Premier League (februari tot mei), de UK Open, de World Cup of Darts, de World Matchplay in Blackpool in juli, de World Grand Prix, het European Championship, de Grand Slam en de Players Championship Finals. Daaromheen zijn de European Tour en tientallen Players Championships.',
+            'Het PDC-jaar loopt van het WK rond oud en nieuw via de World Masters en de Premier League (februari tot mei), de UK Open, de World Cup of Darts, de nieuwe European Open in Salzburg in juni, de World Matchplay in Blackpool in juli, de World Grand Prix, het European Championship, de Grand Slam en de Players Championship Finals.',
+            'Daaromheen zijn de World Series, de European Tour en tientallen Players Championships.',
           ],
         },
       ],
@@ -219,7 +261,7 @@ export const EVENTS: Record<Lang, Page[]> = {
         'Hang je bord op de officiële hoogte, leer hoe 501 met dubbel uit werkt, en beslecht die gezellige discussies over wat er telt als bust.',
       h1: 'Darts regels uitgelegd',
       answer:
-        'Een dartbord hangt met het midden van de bull 1,73 m boven de vloer, en de oche (werplijn) ligt 2,37 m van de voorkant van het bord; de schuine afstand van de bull naar de oche op de vloer is 2,93 m. Bij 501 tel je af van 501 en moet je precies uitgooien op een dubbel of de bull. Een dart mag maximaal 30,5 cm lang en 50 gram zwaar zijn.',
+        'Een dartbord hangt met het midden van de bull 1,73 m boven de vloer, en de oche (werplijn) ligt 2,37 m van de voorkant van het bord; de schuine afstand van de bull naar de oche op de vloer is 2,93 m. Bij 501 tel je af van 501 en moet je precies uitgooien op een dubbel of de bull. Een dart mag volgens de WDF hooguit 30,5 cm lang en 50 gram zwaar zijn, en bij de PDC 20 cm en 40 gram.',
       sections: [
         {
           h2: 'Hoe hoog moet een dartbord hangen?',
@@ -244,7 +286,7 @@ export const EVENTS: Record<Lang, Page[]> = {
         {
           h2: 'Hoe zwaar mag een dart zijn?',
           p: [
-            'Maximaal 50 gram en 30,5 cm lang. Bijna alle darts in de winkel zijn veel lichter: in de DartFit-catalogus is de mediaan {medW} gram.',
+            'Volgens de WDF-regels hooguit 50 gram en 30,5 cm lang; bij toernooien van de PDC is de grens 40 gram en 20 cm. Bijna alle darts in de winkel zijn veel lichter: in de DartFit-catalogus is de mediaan {medW} gram.',
           ],
         },
       ],
@@ -262,7 +304,7 @@ export const EVENTS: Record<Lang, Page[]> = {
       slug: 'uitgooitabel',
       title: 'De complete uitgooitabel, van 170 tot dubbel 1',
       description:
-        'Houd deze lijst bij de hand, dan weet je altijd de slimste finish, van de big fish 170 tot dubbel 1, en welke lastige getallen je beter niet overlaat.',
+        'Houd deze lijst bij de hand, dan weet je altijd een goede uitgooi, van de big fish 170 tot dubbel 1, en welke lastige getallen je beter niet overlaat.',
       h1: 'Uitgooitabel darts',
       answer:
         'De hoogste uitgooi bij darts is 170: triple 20, triple 20, bull. Elke score van 2 tot 170 is in drie darts uit te gooien, behalve 169, 168, 166, 165, 163, 162 en 159. De tabel hieronder geeft per score een route, in zo min mogelijk darts en eindigend op een dubbel (T = triple, D = dubbel).',
@@ -287,28 +329,38 @@ export const EVENTS: Record<Lang, Page[]> = {
     {
       key: 'events',
       slug: 'darts-kalender',
-      title: 'Darts Kalender 2026/27: große Turniere und Termine',
+      title: 'Darts-Kalender 2027: alle großen Turniere und Termine',
       description:
-        'Wann sind die großen Darts-Turniere? Termine und Orte von Grand Slam, Players Championship Finals und der Darts-WM 2027 im Ally Pally.',
-      h1: 'Darts Kalender 2026/27',
+        'Verpass keinen Abend der Premier League, des World Matchplay oder der Darts-WM: Hier findest du die Termine und Orte der größten Turniere 2027.',
+      h1: 'Darts-Kalender 2027',
       answer:
-        'Die PDC Darts-WM 2027 läuft von Freitag, 11. Dezember 2026, bis Sonntag, 3. Januar 2027, im Alexandra Palace in London, zum ersten Mal in der Great Hall, mit 128 Spielern und einer Weihnachtspause vom 24. bis 27. Dezember. Davor kommen der Grand Slam of Darts (14.–22. November, Wolverhampton) und die Players Championship Finals (27.–29. November, Minehead).',
+        'Die PDC-Darts-WM 2027 läuft von Freitag, 11. Dezember 2026, bis Sonntag, 3. Januar 2027, im Alexandra Palace in London, zum ersten Mal in der Great Hall; vom 24. bis 26. Dezember wird nicht gespielt. Danach beginnt die Saison 2027 mit den World Masters (27.–31. Januar, Milton Keynes) und der Premier League (4. Februar bis 27. Mai).',
       sections: [
         {
-          h2: 'Welche großen Darts-Turniere stehen noch an?',
+          h2: 'Welche großen Darts-Turniere stehen an?',
           table: {
             head: ['Turnier', 'Termine', 'Ort'],
             rows: [
-              ['Grand Slam of Darts', '14.–22. Nov. 2026', 'WV Active Aldersley, Wolverhampton'],
-              ['Players Championship Finals', '27.–29. Nov. 2026', 'Butlin’s, Minehead'],
               ['Darts-WM', '11. Dez. 2026 – 3. Jan. 2027', 'Alexandra Palace (Great Hall), London'],
+              ['World Masters', '27.–31. Jan. 2027', 'Milton Keynes'],
+              ['Premier League', '4. Feb. – 27. Mai 2027', 'Start in Glasgow, Finale in der O2 Arena in London'],
+              ['UK Open', '5.–7. März 2027', 'Butlin’s, Minehead'],
+              ['World Cup of Darts', '10.–13. Juni 2027', 'Frankfurt'],
+              ['European Open (neu)', '18.–20. Juni 2027', 'Salzburg'],
+              ['World Matchplay', '17.–25. Juli 2027', 'Winter Gardens, Blackpool'],
+              ['World Series of Darts Finals', 'September 2027', 'Amsterdam'],
+              ['World Grand Prix', '27. Sept. – 3. Okt. 2027', 'Leicester'],
+              ['Europameisterschaft', '26.–31. Okt. 2027', 'Dortmund'],
+              ['Grand Slam of Darts', '6.–14. Nov. 2027', 'Wolverhampton'],
+              ['Players Championship Finals', '26.–28. Nov. 2027', 'Butlin’s, Minehead'],
+              ['Darts-WM 2027/28', 'Dezember 2027', 'Alexandra Palace, London'],
             ],
           },
         },
         {
           h2: 'Wann ist die Darts-WM 2027?',
           p: [
-            'Vom 11. Dezember 2026 bis 3. Januar 2027, mit dem Finale am Sonntag, 3. Januar. In der ersten Runde starten 128 Spieler; vom 24. bis 27. Dezember wird nicht gespielt. Es ist die erste WM in der Great Hall des Alexandra Palace, mit Platz für über 5.200 statt 3.200 Zuschauer.',
+            'Vom 11. Dezember 2026 bis 3. Januar 2027, mit dem Finale am Sonntag, 3. Januar. In der ersten Runde starten 128 Spieler; vom 24. bis 26. Dezember und am 31. Dezember wird nicht gespielt. Es ist die erste WM in der Great Hall des Alexandra Palace, mit Platz für über 5.200 statt 3.200 Zuschauer.',
           ],
         },
         {
@@ -319,6 +371,12 @@ export const EVENTS: Record<Lang, Page[]> = {
             'UK Open: Luke Littler, 11:7 gegen James Wade.',
             'Premier League: Luke Littler, 11:10 gegen Luke Humphries.',
             'World Cup of Darts: England (Littler und Humphries), 10:5 gegen die Niederlande.',
+            'World Matchplay: Luke Littler, 18:9 gegen Gerwyn Price.',
+            'World Series Finals: Ross Smith, 11:5 gegen Gerwyn Price.',
+            'World Grand Prix: Luke Humphries, 6:4 gegen Gerwyn Price.',
+            'Europameisterschaft: Ross Smith, 11:8 gegen Martin Schindler.',
+            'Grand Slam of Darts: Gerwyn Price, 16:11 gegen Gian van Veen.',
+            'Players Championship Finals: Martin Schindler, 11:8 gegen Kevin Doets.',
           ],
           after: [
             'Neugierig, womit sie werfen? Sieh dir an, welche Darts die Profis benutzen, oder prüf, welcher Profi denselben Typ Dart wirft wie du.',
@@ -327,14 +385,15 @@ export const EVENTS: Record<Lang, Page[]> = {
         {
           h2: 'Welche Turniere gehören zum Darts-Jahr?',
           p: [
-            'Das PDC-Jahr läuft von der WM um Neujahr über die World Masters und die Premier League (Februar bis Mai), die UK Open, den World Cup of Darts, das World Matchplay in Blackpool im Juli, den World Grand Prix, die Europameisterschaft, den Grand Slam und die Players Championship Finals. Dazu kommen die European Tour und Dutzende Players Championships.',
+            'Das PDC-Jahr läuft von der WM um Neujahr über die World Masters und die Premier League (Februar bis Mai), die UK Open, den World Cup of Darts, die neuen European Open in Salzburg im Juni, das World Matchplay in Blackpool im Juli, den World Grand Prix, die Europameisterschaft, den Grand Slam und die Players Championship Finals.',
+            'Dazu kommen die World Series, die European Tour und Dutzende Players Championships.',
           ],
         },
       ],
       faq: [
         [
           'Wann beginnt die Darts-WM?',
-          'Die PDC Darts-WM 2027 beginnt am Freitag, 11. Dezember 2026, im Alexandra Palace in London.',
+          'Die PDC-Darts-WM 2027 beginnt am Freitag, 11. Dezember 2026, im Alexandra Palace in London.',
         ],
         ['Wann ist das Finale der Darts-WM?', 'Am Sonntag, 3. Januar 2027.'],
         [
@@ -346,37 +405,37 @@ export const EVENTS: Record<Lang, Page[]> = {
     {
       key: 'rules',
       slug: 'darts-regeln',
-      title: 'Darts Regeln: Höhe der Scheibe, Abstand und 501',
+      title: 'Darts-Regeln: Höhe der Scheibe, Abstand und 501',
       description:
-        'Wie hoch hängt eine Dartscheibe und wie weit ist das Oche? Die offiziellen Maße (1,73 m, 2,37 m), wie 501 Double Out funktioniert und was ein Bust ist.',
-      h1: 'Darts Regeln erklärt',
+        'Wie hoch hängt eine Dartscheibe, wie weit weg ist die Abwurflinie? Die offiziellen Maße (1,73 m, 2,37 m), wie 501 Double Out geht und was ein Bust ist.',
+      h1: 'Darts-Regeln erklärt',
       answer:
-        'Eine Dartscheibe hängt so, dass die Mitte des Bulls 1,73 m über dem Boden liegt, und das Oche (die Abwurflinie) ist 2,37 m von der Vorderseite der Scheibe entfernt; diagonal vom Bull bis zum Oche am Boden sind es 2,93 m. Bei 501 zählst du von 501 herunter und musst genau auf einem Doppel oder dem Bull beenden. Ein Dart darf höchstens 30,5 cm lang und 50 Gramm schwer sein.',
+        'Eine Dartscheibe hängt so, dass die Mitte des Bulls 1,73 m über dem Boden liegt, und die Abwurflinie (das Oche) ist 2,37 m von der Vorderseite der Scheibe entfernt; diagonal vom Bull bis zur Abwurflinie am Boden sind es 2,93 m. Bei 501 zählst du von 501 herunter und musst genau mit einem Doppel oder dem Bullseye auf null kommen. Ein Dart darf höchstens 30,5 cm lang und 50 Gramm schwer sein.',
       sections: [
         {
           h2: 'Wie hoch muss eine Dartscheibe hängen?',
           p: [
-            'Die Mitte des Bulls liegt 1,73 m über dem Boden. Zur Kontrolle die Diagonale: vom Bull bis zur Rückseite des Oche am Boden sind es 2,93 m.',
+            'Die Mitte des Bulls liegt 1,73 m über dem Boden. Zur Kontrolle misst du die Diagonale: Vom Bull bis zur Hinterkante der Abwurflinie am Boden sind es 2,93 m.',
           ],
         },
         {
-          h2: 'Wie weit ist das Oche von der Scheibe entfernt?',
+          h2: 'Wie weit ist die Abwurflinie von der Scheibe entfernt?',
           p: [
-            '2,37 m, am Boden gemessen von der Rückseite der Abwurflinie bis zu einem Lot an der Vorderseite der Scheibe.',
+            '2,37 m, am Boden gemessen von der Hinterkante der Abwurflinie bis zu einem Lot an der Vorderseite der Scheibe.',
           ],
         },
         {
           h2: 'Wie funktioniert 501?',
           list: [
             'Jeder Spieler beginnt bei 501 und wirft drei Darts pro Aufnahme; die Punkte der drei werden abgezogen.',
-            'Du musst genau auf null kommen, mit einem Doppel (äußerer Ring) oder dem Bull, der als Doppel 25 zählt.',
-            'Bust: Würde dich eine Aufnahme unter null, genau auf null ohne Doppel oder auf 1 bringen, zählt sie nicht, und dein Rest bleibt wie vorher.',
+            'Du musst genau auf null kommen, mit einem Doppel (äußerer Ring) oder dem Bullseye, das als Doppel 25 zählt.',
+            'Überworfen (Bust): Würde dich eine Aufnahme unter null, genau auf null ohne Doppel oder auf 1 bringen, zählt sie nicht, und dein Rest bleibt wie vorher.',
           ],
         },
         {
           h2: 'Wie schwer darf ein Dart sein?',
           p: [
-            'Höchstens 50 Gramm und 30,5 cm lang. Fast alle Darts im Handel sind viel leichter: im DartFit-Katalog liegt der Median bei {medW} Gramm.',
+            'Nach den WDF-Regeln höchstens 50 Gramm und 30,5 cm lang; bei Turnieren der PDC sind es 40 Gramm und 20 cm. Fast alle Darts im Handel sind viel leichter: Im DartFit-Katalog liegt der Median bei {medW} Gramm.',
           ],
         },
       ],
@@ -384,21 +443,21 @@ export const EVENTS: Record<Lang, Page[]> = {
         ['Wie hoch hängt eine Dartscheibe?', '1,73 m vom Boden bis zur Mitte des Bulls.'],
         [
           'Wie weit wirft man beim Darts?',
-          '2,37 m von der Vorderseite der Scheibe bis zur Rückseite des Oche.',
+          '2,37 m von der Vorderseite der Scheibe bis zur Hinterkante der Abwurflinie.',
         ],
         [
           'Was ist ein Bust beim Darts?',
-          'Eine Aufnahme, die dich unter null, auf 1 oder ohne Doppel auf null bringen würde. Sie zählt nicht.',
+          'Eine Aufnahme, die dich unter null, auf 1 oder ohne Doppel auf null bringen würde. Sie ist „überworfen“ und zählt nicht.',
         ],
       ],
     },
     {
       key: 'checkout',
       slug: 'checkout-tabelle',
-      title: 'Darts Checkout-Tabelle: alle Finishes von 170 bis 2',
+      title: 'Darts-Checkout-Tabelle: alle Finishes von 170 bis 2',
       description:
         'Alle Darts-Checkouts von 170 bis 2, mit möglichst wenigen Darts und auf ein Doppel, dazu die Reste, die sich nicht mit drei Darts beenden lassen.',
-      h1: 'Darts Checkout-Tabelle',
+      h1: 'Darts-Checkout-Tabelle',
       answer:
         'Das höchste Checkout im Darts ist 170: Triple 20, Triple 20, Bull. Jeder Rest von 2 bis 170 lässt sich mit drei Darts beenden, außer 169, 168, 166, 165, 163, 162 und 159. Die Tabelle unten zeigt für jeden Rest einen Weg, mit möglichst wenigen Darts und auf ein Doppel (T = Triple, D = Doppel).',
       sections: [
@@ -412,8 +471,8 @@ export const EVENTS: Record<Lang, Page[]> = {
       faq: [
         ['Was ist das höchste Checkout im Darts?', '170: T20, T20, Bull.'],
         [
-          'Darf man auf ein Single beenden?',
-          'Nicht bei normalem 501: Der letzte Dart muss ein Doppel oder das Bull treffen.',
+          'Darf man mit einem Single-Feld auschecken?',
+          'Nicht bei normalem 501: Der letzte Dart muss ein Doppel oder das Bullseye treffen.',
         ],
       ],
     },

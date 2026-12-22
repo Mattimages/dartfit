@@ -5,7 +5,7 @@
  * shape pages (audit 22 Nov), which would only repeat the guides.
  */
 import type { Lang, Site } from './types';
-import { LANGS, UPDATED, chrome, cta, esc, fill, head, org, pathOf, website, type Stats } from './render';
+import { LABELS, LANGS, UPDATED, chrome, cta, esc, fill, head, org, pathOf, website, type Stats } from './render';
 import { proPaths, type CatalogueRows, type VariantRowLite } from './pro-pages';
 import { PRICE_CLASS, type EngineFacts } from './landing';
 
@@ -89,12 +89,12 @@ export const CATALOGUE: Record<Lang, CatalogueCopy> = {
       'Alle Steeldarts im DartFit-Katalog: Gewicht, Barrellänge, Dicke, Form, Wolfram, Grip und Preisklasse von {darts} Darts von {brands} Marken.',
     h1: 'Alle {darts} Steeldarts im DartFit-Katalog',
     answer:
-      'Der DartFit-Katalog umfasst {darts} Steeldarts ({models} Modelle) von {brands} Marken, von {minW} bis {maxW} Gramm, im Median {medW} Gramm. {straightPct} haben einen geraden Barrel und {w90Pct} sind aus 90% Wolfram. Zu jedem Dart unten stehen Gewicht, Länge, Dicke, Form, Wolfram, Grip und Preisklasse, und DartFit vergleicht jeden einzelnen mit deiner Hand.',
+      'Der DartFit-Katalog umfasst {darts} Steeldarts ({models} Modelle) von {brands} Marken, von {minW} bis {maxW} Gramm, im Median {medW} Gramm. {straightPct} haben ein gerades Barrel und {w90Pct} sind aus 90% Wolfram. Zu jedem Dart unten stehen Gewicht, Länge, Dicke, Form, Wolfram, Grip und Preisklasse, und DartFit vergleicht jeden einzelnen mit deiner Hand.',
     brandH2: 'Welche Darts von {brand} stehen im Katalog?',
     cols: ['Dart', 'Gewicht, Länge, Dicke', 'Form, Wolfram, Grip', 'Preisklasse'],
     pro: 'Der Dart von {name}',
     grip: 'Grip',
-    flagged: 'Das angegebene Gewicht passt nicht zur Größe dieses Barrels, daher lässt DartFit ihn bis zur Prüfung aus den Fits.',
+    flagged: 'Das angegebene Gewicht passt nicht zur Größe dieses Barrels, daher lässt DartFit diesen Dart bei den Fits außen vor, bis das geprüft ist.',
     priceNote:
       'Preisklassen: Budget bis 50 €, Standard bis 80 €, Premium darüber. Es sind Richtpreise; der Shop zeigt den echten Preis.',
     shapes: { straight: 'gerade', torpedo: 'Torpedo', tapered: 'konisch', bomb: 'Bomb', scalloped: 'Scalloped' },
@@ -161,7 +161,7 @@ export function renderCatalogue(site: Site, st: Stats, base: string, cat: Catalo
     .map((b) => `<li><a href="#${anchor(b)}">${esc(b)} <span>(${cat.variants.filter((v) => v.brand === b).length})</span></a></li>`)
     .join('')}</ul></nav>`;
   const faq = C.faq.map(([q, a]) => [f(q), f(a)] as const);
-  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(C.h1))}</span></nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="${LABELS[lang].crumbs}"><a href="${pathOf(lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(C.h1))}</span></nav>`;
   const inner = `<article>
 <h1>${esc(f(C.h1))}</h1>
 <p class="answer">${esc(f(C.answer))}</p>

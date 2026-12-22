@@ -66,6 +66,11 @@ export interface ProCopy {
   answerExact: string;
   answerSignature: string;
   answerPlaying: string;
+  /** The same for a player who has retired. */
+  answerPlayed: string;
+  /** “How heavy is …?” when the player throws another weight than the shop version. */
+  faqPlaying: string;
+  faqPlayed: string;
   answerFit: string;
   specsH2: string;
   specs: {

@@ -23,7 +23,7 @@ export function createMailer(db: Db, env: Env): Mailer {
   return {
     async send(m) {
       const footer = `\n\n—\n${env.COMPANY_LINE}`;
-      const unsub = m.unsubscribeUrl ? `\nAfmelden / unsubscribe: ${m.unsubscribeUrl}` : '';
+      const unsub = m.unsubscribeUrl ? `\nAbmelden / Afmelden / Unsubscribe: ${m.unsubscribeUrl}` : '';
       const text = m.text + unsub + footer;
       const [row] = await db.query<{ id: number }>(
         'INSERT INTO outbox(to_email, subject, kind, body_text) VALUES ($1,$2,$3,$4) RETURNING id',

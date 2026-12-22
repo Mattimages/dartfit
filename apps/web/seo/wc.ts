@@ -109,7 +109,7 @@ const T = {
     seedsHead: ['Nr.', 'Spieler und Dart', 'Stand'],
     schedH2: 'Spielplan und Ergebnisse, Tag für Tag',
     schedP:
-      'Zeiten in deutscher Zeit (MEZ), britische Zeit (GMT) in Klammern. Der Sieger jedes Spiels steht fett, gesetzte Spieler mit ihrem Setzplatz in Klammern.',
+      'Alle Anfangszeiten sind in deutscher Zeit (MEZ) angegeben, die britische Zeit (GMT) steht in Klammern. Der Sieger jedes Spiels ist fett gedruckt, und bei gesetzten Spielern steht der Setzplatz in Klammern.',
     next: 'Als Nächstes',
     out: (r: string, s: string, o: string) => `Raus (${r}, ${s} gegen ${o})`,
     through: (r: string) => `Weiter (${r})`,
@@ -232,7 +232,7 @@ export function wcBlocks(lang: Lang, cat?: CatalogueRows): string {
     }
   }
   const nextLink = next
-    ? ` <a href="#next">${esc(t.next)}: ${esc(day(lang, next.date))}, ${esc(t.slot[next.slot].toLowerCase())}</a>.`
+    ? ` <a href="#next">${esc(t.next)}: ${esc(day(lang, next.date))}, ${esc(lang === 'de' ? t.slot[next.slot] : t.slot[next.slot].toLowerCase())}</a>.`
     : '';
   const schedule = `<section id="schedule"><h2>${esc(t.schedH2)}</h2><p>${esc(t.schedP)}${nextLink}</p>\n${parts.join('\n')}</section>`;
   return `${seeds}\n${schedule}`;
@@ -259,7 +259,7 @@ function roundsTable(lang: Lang): { head: string[]; rows: string[][] } {
 export const WC_CTA: Record<Lang, string> = {
   en: 'Watching Ally Pally and fancy a throw yourself? Scan your hand with your phone and DartFit finds the dart that fits it among {darts} darts, free, in about a minute.',
   nl: 'Kijk je naar Ally Pally en krijg je zin om zelf te gooien? Scan je hand met je telefoon en DartFit vindt uit {darts} darts de dart die erbij past, gratis, in ongeveer een minuut.',
-  de: 'Du schaust Ally Pally und willst selbst werfen? Scanne deine Hand mit dem Handy, und DartFit findet unter {darts} Darts den, der zu ihr passt, kostenlos, in etwa einer Minute.',
+  de: 'Du schaust die Darts-WM und bekommst Lust, selbst zu werfen? Scanne deine Hand mit dem Handy, und DartFit findet unter {darts} Darts den, der zu ihr passt, kostenlos und in etwa einer Minute.',
 };
 
 export const WC_PAGES: Record<Lang, Page[]> = {
@@ -374,7 +374,7 @@ export const WC_PAGES: Record<Lang, Page[]> = {
         'Alle Spiele der Darts-WM 2026/27 im Ally Pally: der Spielplan mit deutschen Uhrzeiten, Ergebnisse mit Averages, der Modus und das Preisgeld.',
       h1: 'Darts-WM 2026/27: Spielplan und Ergebnisse',
       answer:
-        'Die PDC-Darts-WM 2027 läuft von Freitag, 11. Dezember 2026, bis Sonntag, 3. Januar 2027, im Alexandra Palace in London. Alle 128 Spieler starten in der ersten Runde, das Finale geht über Best of 13 Sätze, und der Weltmeister gewinnt 1 Million Pfund. Unten: alle Ergebnisse bisher, die Gesetzten und der komplette Spielplan.',
+        'Die PDC-Darts-WM 2027 läuft von Freitag, 11. Dezember 2026, bis Sonntag, 3. Januar 2027, im Alexandra Palace in London. Alle 128 Spieler starten in der ersten Runde, das Finale geht über Best of 13 Sätze, und der Weltmeister gewinnt 1 Million Pfund. Unten findest du alle bisherigen Ergebnisse, die Gesetzten und den kompletten Spielplan.',
       sections: [
         {
           h2: 'Wann und wo findet die Darts-WM 2026/27 statt?',

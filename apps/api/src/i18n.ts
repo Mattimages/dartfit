@@ -49,15 +49,15 @@ const strings: Record<Lang, Record<string, string>> = {
     'login.subject': 'Dein Anmeldelink für DartFit',
     'login.body':
       'Nutze diesen Link innerhalb von 20 Minuten, um dich anzumelden und deinen Fit zu speichern:\n{url}\n\nDu hast das nicht angefordert? Dann kannst du diese E-Mail einfach ignorieren.',
-    'save.subject': 'Bestätige deine E-Mail und behalte deinen Fit',
+    'save.subject': 'Bestätige deine E-Mail-Adresse und behalte deinen Fit',
     'save.body':
       'Dein Fit ist gespeichert. Tippe auf diesen Link, um deine E-Mail-Adresse zu bestätigen, dann liegt dein Fit in deinem Konto und du musst deine Hand nie wieder messen:\n{url}\n\nDer Link funktioniert 24 Stunden. Du hast das nicht angefordert? Dann ignoriere diese E-Mail einfach; wir schicken dir sonst nichts.',
-    'confirm.subject': 'Bestätige deine E-Mail und behalte dein DartFit-Konto',
+    'confirm.subject': 'Bestätige deine E-Mail-Adresse und behalte dein DartFit-Konto',
     'confirm.body':
       'Deine Dart-Benachrichtigungen sind an. Tippe auf diesen Link, um deine E-Mail-Adresse zu bestätigen und dein Konto zu behalten, dann musst du deine Hand nicht noch einmal messen:\n{url}\n\nDer Link funktioniert 24 Stunden. Du hast das nicht angefordert? Ignoriere diese E-Mail, oder melde dich über den Link in jeder Benachrichtigung ab.',
     'alert.subject': 'Ein Dart, der noch besser zu dir passt: {name}',
     'alert.body':
-      'Neu in unserer Datenbank: {name}. Er passt besser zu deiner Hand als dein bisher bester Treffer (Passform: {quality}).\n\nSieh ihn dir neben deinen anderen Optionen an:\n{url}',
+      'Neu in unserer Datenbank: {name}. Er passt besser zu deiner Hand als dein bisher bester Treffer (Passform: {quality}).\n\nVergleich ihn hier mit deinen anderen Treffern:\n{url}',
     'feedback.subject': 'Welchen Dart hast du genommen?',
     'feedback.body':
       'Vor zwei Wochen hast du dir bei DartFit Darts angesehen. Hast du einen gekauft, und wie fühlt sich das Gewicht an? Zwei Klicks, und die Fits werden für alle besser:\n{url}',

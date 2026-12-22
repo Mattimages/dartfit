@@ -70,7 +70,7 @@ export const nl: Site = {
         {
           h2: 'Waar je de dart vasthoudt, bepaalt de vorm',
           p: [
-            'Wie de dart voorin vasthoudt, wil het gewicht meestal naar voren: een torpedo of een barrel die voorzwaar is. In het midden vasthouden past bij een rechte barrel. Achterin vasthouden past bij een tapse barrel met het gewicht verder naar achteren. Je hand stuurt dit verder bij: korte vingers voor je handpalm en een compacte grip neigen naar een bomb of torpedo, lange vingers die zich over de barrel spreiden naar recht.',
+            'Wie de dart voorin vasthoudt, wil het gewicht meestal naar voren: een torpedo of een barrel die voorzwaar is. In het midden vasthouden past bij een rechte barrel. Achterin vasthouden past bij een tapse barrel, die voorin dik is en achterin ruimte laat voor je vingers. Je hand stuurt dit verder bij: korte vingers voor je handpalm en een compacte grip neigen naar een bomb of torpedo, lange vingers die zich over de barrel spreiden naar recht.',
           ],
           table: {
             caption: 'Barrelvormen in de DartFit-catalogus ({darts} steeltip darts)',
@@ -122,7 +122,7 @@ export const nl: Site = {
         ],
         [
           'Wat gebeurt er met de foto van mijn hand?',
-          'Niets verlaat je telefoon. Je hand wordt op je toestel herkend en alleen de maten in millimeters worden gebruikt.',
+          'Die verlaat je telefoon nooit. Je hand wordt op je toestel herkend en alleen de maten in millimeters worden gebruikt.',
         ],
       ],
     },
@@ -134,12 +134,12 @@ export const nl: Site = {
         'Benieuwd hoe een scan van je hand ons helpt je darts te kiezen? Kijk even hoe we je vingers meten en {darts} echte darts vergelijken.',
       h1: 'Hoe het DartFit-algoritme je dart kiest',
       answer:
-        'DartFit meet je hand met de camera van je telefoon, met een pasje als liniaal, en combineert die maten met je antwoorden tot een schatting van het gewicht, de lengte en de dikte die bij je passen, elk met een onzekerheid. Een natuurkundig model van een echte barrel (dichtheid van tungsten, boringen, vorm) zorgt dat je ideale dart ook echt gemaakt kan worden. Daarna krijgt elke dart in de catalogus een matchscore ten opzichte van dat ideaal.',
+        'DartFit meet je hand met de camera van je telefoon; je lengte bepaalt de maat, en met een pasje ernaast wordt die exact. Samen met je antwoorden wordt dat een schatting van het gewicht, de lengte en de dikte die bij je passen, elk met een onzekerheid. Een natuurkundig model van een echte barrel (dichtheid van tungsten, boringen, vorm) zorgt dat je ideale dart ook echt gemaakt kan worden. Daarna krijgt elke dart in de catalogus een matchscore ten opzichte van dat ideaal.',
       sections: [
         {
           h2: 'Stap 1: je hand meten',
           p: [
-            'Je telefoon herkent 21 punten op je hand (MediaPipe, op je toestel). Een pasje is altijd 85,6 × 53,98 mm (ISO/IEC 7810 ID-1), dus het werkt als liniaal in de foto. DartFit neemt de mediaan van veel beelden en gooit uitschieters weg. Het beeld verlaat je telefoon nooit; alleen de maten in millimeters worden gebruikt.',
+            'Je telefoon herkent 21 punten op je hand (met MediaPipe), en je lengte bepaalt hoe groot die is. Een pasje ernaast is altijd 85,6 × 53,98 mm (ISO/IEC 7810 ID-1) en maakt de maat exact. DartFit neemt de mediaan van veel beelden en gooit uitschieters weg. Het beeld verlaat je telefoon nooit; we gebruiken alleen de maten in millimeters.',
             'Geen pasje bij de hand? Je kunt ook zonder scannen; DartFit houdt dan alleen de verhoudingen van je hand over, schat de grootte uit je lengte en zegt erbij dat het minder precies is.',
           ],
         },
@@ -315,7 +315,7 @@ export const nl: Site = {
         ],
         [
           'Wat is het maximale gewicht van een steeltip dart?',
-          'Volgens de regels die de meeste toernooien gebruiken mag een steeltip dart tot 50 gram wegen, maar bijna alle darts in de winkel wegen 18 tot 30 gram.',
+          'Volgens de WDF-regels mag een steeltip dart tot 50 gram wegen, en bij toernooien van de PDC tot 40 gram, maar bijna alle darts in de winkel wegen 18 tot 30 gram.',
         ],
       ],
     },
@@ -358,7 +358,7 @@ export const nl: Site = {
         {
           h2: 'Hoe meet je handgrootte voor darts?',
           p: [
-            'DartFit meet een hand met de camera van je telefoon. Ligt er een pasje naast, zoals een bankpas, ID-kaart of klantenkaart, dan wordt de maat exact, want die pasjes zijn allemaal even groot. Voor een cadeau schatten we de maat uit de lichaamslengte, omdat de hand van diegene er meestal niet bij is.',
+            'DartFit meet een hand met de camera van je telefoon. Ligt er een pasje op bankpasformaat naast (85,6 × 54 mm), zoals een bankpas, klantenkaart of ID-kaart, dan wordt de maat exact. Voor een cadeau schatten we de maat uit de lichaamslengte, omdat de hand van diegene er meestal niet bij is.',
             'Met een liniaal meet je de handlengte van de plooi bij de pols tot de top van de middelvinger.',
           ],
         },

@@ -15,7 +15,7 @@ import { WC_CTA, WC_PAGES, wcBlocks } from './wc';
 import { WC_SOURCES, WC_UPDATED } from './wc2027';
 import { ARTICLES } from './articles';
 import { checkout, hitLabel } from '../src/draw/checkout';
-import { proHubItem, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
+import { proHubItem, proWeight, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
 import { GIFT_CTA, LANDING, UTILITY_CTA, type EngineFacts } from './landing';
 import { proExamples } from './pro-links';
 import { LEADS } from './leads';
@@ -27,7 +27,19 @@ export const SITES: Site[] = [nl, en, de].map((s) => ({
 }));
 export const LANGS: Lang[] = ['nl', 'en', 'de'];
 /** Shown on every page and used as dateModified; bump when the guides change. */
-export const UPDATED = '2026-12-16';
+export const UPDATED = '2026-12-22';
+/** When a page first went online (structured data); the guides and pro pages started together. */
+export const FIRST_PUBLISHED = '2026-11-13';
+const PUBLISHED: Partial<Record<Page['key'], string>> = {
+  beginners: '2026-11-18',
+  setup: '2026-11-18',
+  technique: '2026-11-18',
+  steelsoft: '2026-11-18',
+  size: '2026-11-18',
+  care: '2026-11-18',
+  board: '2026-11-18',
+  wc: '2026-12-16',
+};
 /** A page's own content date: the WC page changes after every session. */
 const updatedOf = (key: Page['key']) => (key === 'wc' ? WC_UPDATED : UPDATED);
 
@@ -182,7 +194,7 @@ export function chrome(site: Site, inner: string, langLinks: string, crumbs: str
 <a class="skip" href="#main">${esc(u.skip)}</a>
 <header class="top"><div class="wrap top-row">
 <a class="brand" href="${pathOf(site.lang, '')}">${LOGO}<span>DartFit</span></a>
-<nav class="langs" aria-label="Language">${langLinks}</nav>
+<nav class="langs" aria-label="${LABELS[site.lang].langs}">${langLinks}</nav>
 </div></header>
 <aside class="welcome" aria-label="${esc(u.welcome.title)}"><div class="wrap">
 <p class="welcome-kicker">${esc(u.welcome.kicker)}</p>
@@ -196,7 +208,7 @@ ${inner}
 </main>
 <footer class="wrap foot">
 <p>${esc(u.disclosure)}</p>
-<p><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> · <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> · <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> · <a href="${appLink(site.lang, 'method')}">${esc(METHOD_LABEL[site.lang])}</a> · <a href="${appLink(site.lang, 'privacy')}">Privacy</a></p>
+<p><a href="${pathOf(site.lang, '')}">${esc(u.home)}</a> · <a href="${proPaths.index(site.lang)}">${esc(PROS_LABEL[site.lang])}</a> · <a href="${cataloguePath(site.lang)}">${esc(ALL_DARTS[site.lang])}</a> · <a href="${appLink(site.lang, 'method')}">${esc(METHOD_LABEL[site.lang])}</a> · <a href="${appLink(site.lang, 'privacy')}">${site.lang === 'de' ? 'Datenschutz' : 'Privacy'}</a></p>
 </footer>
 </body>
 </html>
@@ -229,6 +241,13 @@ export function cta(site: Site, sub?: string): string {
 <a class="btn alt" href="${appLink(site.lang, 'gift')}">${esc(u.ctaGift)}</a>
 </div>`;
 }
+
+/** What a screen reader calls the two small menus. */
+export const LABELS: Record<Lang, { langs: string; crumbs: string }> = {
+  en: { langs: 'Language', crumbs: 'Breadcrumb' },
+  nl: { langs: 'Taal', crumbs: 'Kruimelpad' },
+  de: { langs: 'Sprache', crumbs: 'Brotkrumen' },
+};
 
 /** Marks the gift page's CTA: only the gift questions, no scan. */
 const GIFT = '\u0000gift';
@@ -320,7 +339,7 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
     )
     .join('');
   const u = site.ui;
-  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${pathOf(site.lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(page.h1))}</span></nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="${LABELS[site.lang].crumbs}"><a href="${pathOf(site.lang, '')}">DartFit</a> › <span aria-current="page">${esc(f(page.h1))}</span></nav>`;
   const util = UTILITY_CTA[site.lang];
   const ctaSub =
     page.key === 'gift'
@@ -370,7 +389,7 @@ ${cta(site, ctaSub)}
           headline: f(page.h1),
           description: f(page.description),
           inLanguage: site.lang,
-          datePublished: UPDATED,
+          datePublished: PUBLISHED[page.key] ?? FIRST_PUBLISHED,
           dateModified: updated,
           mainEntityOfPage: url,
           author: { '@id': `${base}/#org` },
@@ -584,6 +603,12 @@ export function buildGuides(
     for (const pro of cat.pros)
       out[`${proPaths.pro(site.lang, pro).slice(1)}index.html`] = renderProPage(site, pro, cat, base, facts);
   }
+  // German typography: “90 %”, “85 €”, “45–90 €”, “15.000 £”, with a no-break space before the sign.
+  for (const k of Object.keys(out))
+    if (k.startsWith('de/'))
+      out[k] = out[k]!
+        .replace(/(\d) ?%(?![0-9A-Fa-f]{2})/g, '$1\u00a0%')
+        .replace(/([€£])(\d+(?:\.\d{3})*(?:,\d+)?(?:–\d+)?)/g, '$2\u00a0$1');
   const maps = sitemaps(base, cat);
   for (const [name, xml] of Object.entries(maps)) out[name] = xml;
   out['robots.txt'] = robots(base);
@@ -724,7 +749,7 @@ ${cat.pros
   .map((p) => {
     const v = cat.variants.find((x) => x.id === p.variantId);
     return v
-      ? `- [${p.name}](${base}${proPaths.pro('en', p)}): ${v.brand} ${v.model}, ${v.weight} g, ${v.length} mm, ${v.shape || 'unknown'} barrel`
+      ? `- [${p.name}](${base}${proPaths.pro('en', p)}): ${v.brand} ${v.model}, ${proWeight(p, v)} g, ${v.length} mm, ${v.shape || 'unknown'} barrel`
       : '';
   })
   .filter(Boolean)
@@ -733,7 +758,7 @@ ${cat.pros
 ## Facts
 
 - Catalogue: ${f('{darts}', 'en')} steel-tip darts, ${f('{models}', 'en')} models, ${f('{brands}', 'en')} brands; median weight ${f('{medW}', 'en')} g; ${f('{share2224}', 'en')} weigh 22–24 g.
-- Method: hand landmarks on the phone, bank card (85.6 × 53.98 mm) as the scale, estimates with uncertainty, a barrel physics model (tungsten density, ASTM B777) and a match score per dart.
+- Method: hand landmarks on the phone; height sets the size of the hand, and a bank card (85.6 × 53.98 mm) laid alongside makes it exact; estimates with uncertainty, a barrel physics model (tungsten density, ASTM B777) and a match score per dart.
 - Privacy: no image leaves the device; only measurements in millimetres are used.
 - Shop links may earn a commission; it never changes the ranking.
 `;
@@ -756,7 +781,7 @@ function llmsFull(st: Stats, base: string, cat: CatalogueRows): string {
     .map((p) => {
       const v = cat.variants.find((x) => x.id === p.variantId);
       return v
-        ? `| ${p.name} | ${v.brand} ${v.model} | ${v.weight} g | ${v.length} mm | ${v.diameter} mm | ${v.shape || '–'} | ${v.tungsten}% | ${base}${proPaths.pro('en', p)} |`
+        ? `| ${p.name} | ${v.brand} ${v.model} | ${proWeight(p, v)} g | ${v.length} mm | ${v.diameter} mm | ${v.shape || '–'} | ${v.tungsten}% | ${base}${proPaths.pro('en', p)} |`
         : '';
     })
     .filter(Boolean)

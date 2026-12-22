@@ -5,7 +5,7 @@
  */
 import type { Lang, PageKey } from './types';
 import { esc } from './render';
-import { proPaths, type CatalogueRows, type ProRowLite, type VariantRowLite } from './pro-pages';
+import { proPaths, proWeight, type CatalogueRows, type ProRowLite, type VariantRowLite } from './pro-pages';
 
 type Key = Extract<PageKey, 'weight' | 'shapes' | 'size' | 'tungsten' | 'grip'>;
 const KEYS: Key[] = ['weight', 'shapes', 'size', 'tungsten', 'grip'];
@@ -21,12 +21,13 @@ const COPY: Record<
     grippy: string;
     shapeNames: Record<string, string>;
     note: string;
+    noteWeight: string;
   }
 > = {
   en: {
     weight: {
       h2: 'How heavy are the pros’ darts?',
-      lead: 'Among the {n} pros in our catalogue, the lightest dart weighs {min} g and the heaviest {max} g.',
+      lead: 'Among the {n} pros in our catalogue, the lightest dart is {min} g and the heaviest {max} g.',
     },
     shapes: { h2: 'Which pros throw which barrel shape?', lead: 'The {n} pros’ darts in our catalogue, by barrel shape.' },
     size: {
@@ -49,6 +50,7 @@ const COPY: Record<
     grippy: 'Grippiest',
     shapeNames: { straight: 'Straight', torpedo: 'Torpedo', tapered: 'Tapered', bomb: 'Bomb', scalloped: 'Scalloped' },
     note: 'Their own (signature) dart as listed in the DartFit catalogue.',
+    noteWeight: 'The weight they throw themselves where a source gives it, otherwise that of their signature dart.',
   },
   nl: {
     weight: {
@@ -76,6 +78,7 @@ const COPY: Record<
     grippy: 'Meeste grip',
     shapeNames: { straight: 'Recht', torpedo: 'Torpedo', tapered: 'Taps', bomb: 'Bomb', scalloped: 'Scalloped' },
     note: 'Hun eigen (signature)dart zoals die in de DartFit-catalogus staat.',
+    noteWeight: 'Het gewicht waar ze zelf mee gooien als een bron dat noemt, en anders dat van hun signature-dart.',
   },
   de: {
     weight: {
@@ -103,6 +106,7 @@ const COPY: Record<
     grippy: 'Am griffigsten',
     shapeNames: { straight: 'Gerade', torpedo: 'Torpedo', tapered: 'Konisch', bomb: 'Bomb', scalloped: 'Scalloped' },
     note: 'Ihr eigener (Signature-)Dart, wie er im DartFit-Katalog steht.',
+    noteWeight: 'Das Gewicht, das sie selbst werfen, wenn eine Quelle es nennt, sonst das ihres Signature-Darts.',
   },
 };
 
@@ -132,9 +136,11 @@ export function proExamples(key: PageKey, lang: Lang, cat: CatalogueRows): strin
   let body = '';
   const k = key as Key;
   if (k === 'weight') {
-    const ws = rows.map((r) => r.v.weight);
+    const ws = rows.map((r) => proWeight(r.p, r.v));
     lead = sub(c.weight.lead, { n: N, min: n(lang, Math.min(...ws)), max: n(lang, Math.max(...ws)) });
-    body = pair(c.light, c.heavy, (v) => v.weight, (v) => `${n(lang, v.weight)} g`);
+    const s = [...rows].sort((a, b) => proWeight(a.p, a.v) - proWeight(b.p, b.v) || a.p.name.localeCompare(b.p.name));
+    const fmt = (r: (typeof rows)[number]) => link(r.p, `${n(lang, proWeight(r.p, r.v))} g`);
+    body = `<ul class="pro-ex"><li><b>${esc(c.light)}:</b> ${s.slice(0, 3).map(fmt).join(', ')}</li><li><b>${esc(c.heavy)}:</b> ${s.slice(-3).reverse().map(fmt).join(', ')}</li></ul>`;
   } else if (k === 'size') {
     const ls = rows.map((r) => r.v.length);
     lead = sub(c.size.lead, { n: N, min: n(lang, Math.min(...ls)), max: n(lang, Math.max(...ls)) });
@@ -167,5 +173,5 @@ export function proExamples(key: PageKey, lang: Lang, cat: CatalogueRows): strin
       )
       .join('')}</ul>`;
   }
-  return `<section class="pro-examples"><h2 id="pros">${esc(c[k].h2)}</h2><p>${esc(lead)}</p>${body}<p class="note">${esc(c.note)}</p></section>`;
+  return `<section class="pro-examples"><h2 id="pros">${esc(c[k].h2)}</h2><p>${esc(lead)}</p>${body}<p class="note">${esc(k === 'weight' ? c.noteWeight : c.note)}</p></section>`;
 }

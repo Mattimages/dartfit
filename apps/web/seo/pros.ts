@@ -10,7 +10,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
         'The darts of {n} professional players: weight, length, barrel shape and tungsten of each signature dart, and whether that dart would fit your hand.',
       h1: 'Which darts do the pros throw?',
       answer:
-        'The signature darts of the {n} professionals below weigh between {minW} and {maxW} g; most are straight barrels of 90% tungsten. A pro’s dart is built around the player’s own grip, so it fits you only if your hand and hold are similar. DartFit tells you which pro throws the same type of dart as you.',
+        'The {n} professionals below throw darts of {minW} to {maxW} g; most have a straight barrel of 90% tungsten. A pro’s dart is built around the player’s own grip, so it fits you only if your hand and hold are similar. DartFit tells you which pro throws the same type of dart as you.',
       col: ['Player', 'Dart', 'Weight'],
     },
     title: '{name} darts: weight, barrel and specs',
@@ -22,6 +22,9 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     answerSignature:
       '{name}’s signature dart is the {model}: {w} g, {L} mm long and {D} mm thick, a {shape} barrel in {t}% tungsten.',
     answerPlaying: 'According to {src}, {name} plays with {pw} g.',
+    answerPlayed: 'According to {src}, {name} played with {pw} g.',
+    faqPlaying: '{name} plays with {pw} g, according to {src}. The {model} in our catalogue weighs {w} g.',
+    faqPlayed: '{name} played with {pw} g, according to {src}. The {model} in our catalogue weighs {w} g.',
     answerFit:
       'Whether it suits you depends on your hand and grip; DartFit compares it with your hand for free.',
     specsH2: 'Specs of the {model}',
@@ -86,7 +89,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
         'De darts van {n} profs: gewicht, lengte, barrelvorm en tungsten van elke signature-dart, en of die dart bij jouw hand zou passen.',
       h1: 'Welke darts gooien de profs?',
       answer:
-        'De signature-darts van de {n} profs hieronder wegen tussen {minW} en {maxW} gram; de meeste zijn rechte barrels van 90% tungsten. De dart van een prof is gebouwd rond diens eigen grip, dus hij past alleen bij jou als je hand en grip erop lijken. DartFit vertelt je welke prof hetzelfde type dart gooit als jij.',
+        'De {n} profs hieronder gooien met darts van {minW} tot {maxW} gram; de meeste hebben een rechte barrel van 90% tungsten. De dart van een prof is gebouwd rond diens eigen grip, dus hij past alleen bij jou als je hand en grip erop lijken. DartFit vertelt je welke prof hetzelfde type dart gooit als jij.',
       col: ['Speler', 'Dart', 'Gewicht'],
     },
     title: 'Darts van {name}: gewicht, barrel en specificaties',
@@ -98,6 +101,9 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     answerSignature:
       'De signature-dart van {name} is de {model}: {w} gram, {L} mm lang en {D} mm dik, een {shape} barrel van {t}% tungsten.',
     answerPlaying: 'Volgens {src} gooit {name} zelf met {pw} gram.',
+    answerPlayed: 'Volgens {src} gooide {name} zelf met {pw} gram.',
+    faqPlaying: '{name} gooit met {pw} gram, volgens {src}. De {model} in onze catalogus weegt {w} gram.',
+    faqPlayed: '{name} gooide met {pw} gram, volgens {src}. De {model} in onze catalogus weegt {w} gram.',
     answerFit:
       'Of hij bij jou past, hangt af van je hand en grip; DartFit vergelijkt hem gratis met jouw hand.',
     specsH2: 'Specificaties van de {model}',
@@ -163,7 +169,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
         'Die Darts von {n} Profis: Gewicht, Länge, Barrelform und Wolframanteil jedes Signature-Darts, und ob dieser Dart zu deiner Hand passen würde.',
       h1: 'Welche Darts werfen die Profis?',
       answer:
-        'Die Signature-Darts der {n} Profis unten wiegen zwischen {minW} und {maxW} Gramm; die meisten sind gerade Barrels aus 90% Wolfram. Der Dart eines Profis ist um den eigenen Griff gebaut, deshalb passt er zu dir nur, wenn deine Hand und dein Griff ähnlich sind. DartFit sagt dir, welcher Profi denselben Typ Dart wirft wie du.',
+        'Die {n} Profis unten werfen Darts von {minW} bis {maxW} Gramm; die meisten haben ein gerades Barrel aus 90% Wolfram. Der Dart eines Profis ist auf dessen Griff zugeschnitten, deshalb passt er nur zu dir, wenn deine Hand und dein Griff ähnlich sind. DartFit sagt dir, welcher Profi denselben Typ Dart wirft wie du.',
       col: ['Spieler', 'Dart', 'Gewicht'],
     },
     title: 'Darts von {name}: Gewicht, Barrel und Daten',
@@ -175,6 +181,9 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     answerSignature:
       'Der Signature-Dart von {name} ist der {model}: {w} Gramm, {L} mm lang und {D} mm dick, ein {shape} Barrel aus {t}% Wolfram.',
     answerPlaying: 'Laut {src} spielt {name} selbst mit {pw} Gramm.',
+    answerPlayed: 'Laut {src} spielte {name} selbst mit {pw} Gramm.',
+    faqPlaying: 'Laut {src} spielt {name} mit {pw} Gramm. Der {model} in unserem Katalog wiegt {w} Gramm.',
+    faqPlayed: 'Laut {src} spielte {name} mit {pw} Gramm. Der {model} in unserem Katalog wiegt {w} Gramm.',
     answerFit:
       'Ob er zu dir passt, hängt von deiner Hand und deinem Griff ab; DartFit vergleicht ihn kostenlos mit deiner Hand.',
     specsH2: 'Daten des {model}',
@@ -190,9 +199,9 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     suitsH2: 'Für wen eignet sich der Dart von {name}?',
     suits: {
       hold: {
-        straight: 'Ein gerader Barrel passt zu einem Griff in der Mitte und langen Fingern.',
+        straight: 'Ein gerades Barrel passt zu einem Griff in der Mitte und langen Fingern.',
         torpedo: 'Ein Torpedo legt das Gewicht nach vorne und passt zu einem Griff vorne.',
-        tapered: 'Ein konischer Barrel lässt hinten Platz und passt zu einem Griff hinten.',
+        tapered: 'Ein konisches Barrel lässt hinten Platz und passt zu einem Griff hinten.',
         bomb: 'Eine Bomb passt zu einem kompakten Griff mit kurzen Fingern.',
         scalloped: 'Die Taille eines Scalloped-Barrels gibt deinen Fingern eine feste Stelle.',
       },
@@ -210,7 +219,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     similarH2: 'Darts wie der {model}',
     similarIntro: 'Die Darts im DartFit-Katalog, die nach Gewicht, Länge, Dicke und Form am nächsten kommen:',
     fitH2: 'Passt der Dart von {name} zu mir?',
-    fitP: 'Profis wählen ihren Dart um den eigenen Griff, deshalb ist der richtige Dart für dich der, der zu deiner Hand passt. DartFit scannt deine Hand mit dem Handy, stellt fünf Fragen und zeigt, welche Darts am besten zu dir passen, und welcher Profi denselben Typ Dart wirft wie du.',
+    fitP: 'Profis wählen ihren Dart passend zum eigenen Griff, deshalb ist der richtige Dart für dich der, der zu deiner Hand passt. DartFit scannt deine Hand mit dem Handy, stellt fünf Fragen und zeigt, welche Darts am besten zu dir passen, und welcher Profi denselben Typ Dart wirft wie du.',
     faq: [
       ['Wie schwer ist der Dart von {name}?', 'Der {model} wiegt {w} Gramm.'],
       [
@@ -223,9 +232,9 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
       ],
     ],
     shapes: {
-      straight: 'gerader',
+      straight: 'gerades',
       torpedo: 'Torpedo-',
-      tapered: 'konischer',
+      tapered: 'konisches',
       bomb: 'Bomb-',
       scalloped: 'Scalloped-',
     },

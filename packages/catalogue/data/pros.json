@@ -12,19 +12,29 @@
     "id": "humphries",
     "name": "Luke Humphries",
     "country": "ENG",
-    "variantId": "rd-humphries-tx4-22",
+    "variantId": "winmau-humphries-ts-22",
     "exactDart": false,
     "playingWeightG": 22,
-    "sourceUrl": "https://en.wikipedia.org/wiki/Luke_Humphries"
+    "sourceUrl": "https://dartsworld.com/2026/12/humphries-makes-winmau-move/",
+    "note": {
+      "en": "Humphries moved to Winmau in December 2026, after almost ten years with Red Dragon.",
+      "nl": "Humphries stapte in december 2026 over naar Winmau, na bijna tien jaar bij Red Dragon.",
+      "de": "Humphries ist im Dezember 2026 nach fast zehn Jahren bei Red Dragon zu Winmau gewechselt."
+    }
   },
   {
     "id": "vanveen",
     "name": "Gian van Veen",
     "country": "NED",
-    "variantId": "rd-vanveen-tour-switch-21",
+    "variantId": "winmau-vanveen-ts-pro-21",
     "exactDart": false,
     "playingWeightG": 21,
-    "sourceUrl": "https://en.wikipedia.org/wiki/Gian_van_Veen"
+    "sourceUrl": "https://a-zdarts.com/products/winmau-gian-van-veen-ts-pro-switch-point-steel-tip-darts-21gm",
+    "note": {
+      "en": "Van Veen moved to Winmau in October 2026, after eleven years with Red Dragon.",
+      "nl": "Van Veen stapte in oktober 2026 over naar Winmau, na elf jaar bij Red Dragon.",
+      "de": "Van Veen ist im Oktober 2026 nach elf Jahren bei Red Dragon zu Winmau gewechselt."
+    }
   },
   {
     "id": "price",
@@ -41,8 +51,8 @@
     "country": "NED",
     "variantId": "winmau-mvg-ts-pro-23",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/winmau-mvg-ts-pro-switch-point-steel-tip-darts-23gm"
+    "playingWeightG": 21.5,
+    "sourceUrl": "https://winmau.com/players/michael-van-gerwen"
   },
   {
     "id": "noppert",
@@ -59,8 +69,8 @@
     "country": "NED",
     "variantId": "target-rvb-gen6-21",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/target-raymond-van-barneveld-gen-6-swiss-point-steel-tip-darts-21gm"
+    "playingWeightG": 25,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Raymond_van_Barneveld"
   },
   {
     "id": "vanduijvenbode",
@@ -113,8 +123,8 @@
     "country": "NIR",
     "variantId": "target-rock-g1-22",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/target-josh-rock-g1-swiss-point-steel-tip-darts-22gm"
+    "playingWeightG": 24,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Josh_Rock"
   },
   {
     "id": "wright",
@@ -122,8 +132,8 @@
     "country": "SCO",
     "variantId": "rd-wright-dwc-se-20",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/red-dragon-peter-wright-snakebite-double-world-champion-special-edition-steel-tip-darts-20gm"
+    "playingWeightG": 21,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Peter_Wright_(darts_player)"
   },
   {
     "id": "zonneveld",
@@ -167,8 +177,13 @@
     "country": "ENG",
     "variantId": "harrows-ryan-searle-24",
     "exactDart": false,
-    "playingWeightG": 24,
-    "sourceUrl": "https://a-zdarts.com/products/harrows-ryan-searle-quick-point-steel-tip-darts-24gm"
+    "playingWeightG": 32,
+    "sourceUrl": "https://www.harrowsdarts.com/pages/ryan-searle",
+    "note": {
+      "en": "Few professionals throw anything as heavy.",
+      "nl": "Bijna geen prof gooit met zulke zware darts.",
+      "de": "Kaum ein Profi wirft so schwere Darts."
+    }
   },
   {
     "id": "woodhouse",
@@ -176,8 +191,8 @@
     "country": "ENG",
     "variantId": "harrows-luke-woodhouse-series-2-23",
     "exactDart": false,
-    "playingWeightG": 23,
-    "sourceUrl": "https://a-zdarts.com/products/harrows-luke-woodhouse-series-2-quick-point-steel-tip-darts-23gm"
+    "playingWeightG": 21,
+    "sourceUrl": "https://www.harrowsdarts.com/pages/luke-woodhouse"
   },
   {
     "id": "cullen",
@@ -185,8 +200,8 @@
     "country": "ENG",
     "variantId": "winmau-joe-cullen-24",
     "exactDart": false,
-    "playingWeightG": 24,
-    "sourceUrl": "https://a-zdarts.com/products/winmau-joe-cullen-steel-tip-darts-24gm"
+    "playingWeightG": 21,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Joe_Cullen_(darts_player)"
   },
   {
     "id": "cross",
@@ -194,8 +209,8 @@
     "country": "ENG",
     "variantId": "target-rob-cross-95k-23",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://en.wikipedia.org/wiki/Rob_Cross_(darts_player)"
+    "playingWeightG": 21.5,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rob_Cross"
   },
   {
     "id": "heta",
@@ -249,7 +264,8 @@
     "variantId": "target-phil-taylor-power-chrono-24",
     "exactDart": false,
     "playingWeightG": 26,
-    "sourceUrl": "https://en.wikipedia.org/wiki/Phil_Taylor_(darts_player)"
+    "sourceUrl": "https://en.wikipedia.org/wiki/Phil_Taylor_(darts_player)",
+    "retired": true
   },
   {
     "id": "clemens",

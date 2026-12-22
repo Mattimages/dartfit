@@ -35,8 +35,13 @@ export const ProRow = z.object({
   country: z.string().length(3),
   variantId: z.string(),
   exactDart: z.boolean(),
+  /** The weight they throw themselves, when a source says so; the shop version may differ. */
   playingWeightG: z.number().nullable(),
   sourceUrl: z.string().url().startsWith('https://'),
+  /** No longer plays: the pages use the past tense. */
+  retired: z.boolean().optional(),
+  /** One sentence worth knowing about their dart (a change of brand, say), per language. */
+  note: z.object({ en: z.string(), nl: z.string(), de: z.string() }).optional(),
 });
 
 export const Retailer = z.object({

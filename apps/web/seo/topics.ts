@@ -131,7 +131,8 @@ export const TOPICS: Record<Lang, Page[]> = {
         {
           h2: 'How dense is a tungsten dart?',
           table: {
-            caption: 'Densities DartFit uses for its barrel model (g/cm³, ASTM B777 tungsten alloys)',
+            caption:
+              'Densities DartFit uses for its barrel model (g/cm³; 90 and 95% from the ASTM B777 classes, 80% extrapolated)',
             head: ['Material', 'Density'],
             rows: [
               ['80% tungsten', '15.05'],
@@ -296,7 +297,7 @@ export const TOPICS: Record<Lang, Page[]> = {
           h2: 'Hoe zwaar is tungsten?',
           table: {
             caption:
-              'Dichtheden in het barrelmodel van DartFit (g/cm³, tungstenlegeringen volgens ASTM B777)',
+              'Dichtheden in het barrelmodel van DartFit (g/cm³; 90 en 95% volgens de klassen van ASTM B777, 80% daaruit doorgerekend)',
             head: ['Materiaal', 'Dichtheid'],
             rows: [
               ['80% tungsten', '15,05'],
@@ -343,49 +344,49 @@ export const TOPICS: Record<Lang, Page[]> = {
         'Gerade, Torpedo, Bomb, konisch oder scalloped: was jede Barrelform bewirkt, wo das Gewicht sitzt und zu welchem Griff sie passt. Mit Katalogdaten.',
       h1: 'Barrelformen bei Darts erklärt',
       answer:
-        'Die Form eines Barrels bestimmt, wo das Gewicht unter deinen Fingern sitzt. Ein gerader Barrel verteilt es gleichmäßig und passt zu einem Griff in der Mitte; ein Torpedo legt es nach vorne für einen Griff vorne; ein konischer Barrel wird nach hinten dünner für einen Griff hinten; eine Bomb hat einen dicken Punkt für einen kompakten Griff mit kurzen Fingern; ein Scalloped-Barrel hat eine Taille, die deinen Fingern eine feste Stelle gibt. {straightPct} der Darts im DartFit-Katalog sind gerade.',
+        'Die Form eines Barrels bestimmt, wo das Gewicht unter deinen Fingern sitzt. Ein gerades Barrel verteilt es gleichmäßig und passt zu einem Griff in der Mitte; ein Torpedo legt es nach vorne für einen Griff vorne; ein konisches Barrel wird nach hinten dünner für einen Griff hinten; eine Bomb ist in der Mitte am dicksten und passt zu einem kompakten Griff mit kurzen Fingern; ein Scalloped-Barrel hat eine Taille, die deinen Fingern eine feste Stelle gibt. {straightPct} der Darts im DartFit-Katalog sind gerade.',
       sections: [
         {
-          h2: 'Was ist ein gerader Barrel?',
+          h2: 'Was ist ein gerades Barrel?',
           p: [
-            'Von vorne bis hinten gleich dick, also ist das Gewicht gleichmäßig verteilt und der Schwerpunkt liegt in der Mitte. Es ist die häufigste Form und die einfachste für den Anfang: Sie verzeiht einen Griff, der etwas wandert. Lange Finger, die sich über den Barrel verteilen, fühlen sich darauf wohl.',
+            'Es ist von vorne bis hinten gleich dick, also ist das Gewicht gleichmäßig verteilt und der Schwerpunkt liegt in der Mitte. Es ist die häufigste Form und die einfachste für den Anfang: Sie verzeiht einen Griff, der etwas wandert. Lange Finger, die sich über das Barrel verteilen, fühlen sich darauf wohl.',
           ],
         },
         {
           h2: 'Was ist ein Torpedo-Barrel?',
           p: [
-            'Vorne am dicksten und nach hinten schmaler. Das Gewicht sitzt vorne, was zu Spielern passt, die den Dart vorne halten und mögen, dass er zum Board zieht.',
+            'Es ist vorne am dicksten und wird nach hinten schmaler. Das Gewicht sitzt vorne, was zu Spielern passt, die den Dart vorne halten und mögen, dass er zum Board zieht.',
           ],
         },
         {
           h2: 'Was ist ein Bomb-Barrel?',
           p: [
-            'Ein dicker Punkt in der Mitte, zu beiden Enden dünner. Er gibt einem kompakten Griff eine klare Stelle, was zu kurzen Fingern im Verhältnis zur Handfläche passt. Bombs sind selten: nur eine Handvoll Darts in unserem Katalog hat diese Form.',
+            'Es ist in der Mitte am dicksten und wird zu beiden Enden hin dünner. Das gibt einem kompakten Griff eine klare Stelle und passt zu Fingern, die im Verhältnis zur Handfläche kurz sind. Bombs sind selten: Nur eine Handvoll Darts in unserem Katalog hat diese Form.',
           ],
         },
         {
-          h2: 'Was ist ein konischer Barrel?',
+          h2: 'Was ist ein konisches Barrel?',
           p: [
-            'Vorne dick und nach hinten gleichmäßig dünner, länger und schlanker als ein Torpedo. Er passt zu Spielern, die den Dart weiter hinten halten, denn das dünne Ende lässt Platz für die Finger.',
+            'Es ist vorne dick, wird nach hinten gleichmäßig dünner und ist länger und schlanker als ein Torpedo. Es passt zu Spielern, die den Dart weiter hinten halten, denn das dünne Ende lässt Platz für die Finger.',
           ],
         },
         {
           h2: 'Was ist ein Scalloped-Barrel?',
           p: [
-            'Ein überwiegend gerader Barrel mit einer schmaleren Taille oder einer Mulde. Die Taille ist eine feste Stelle, die deine Finger ohne Hinsehen finden.',
+            'Ein überwiegend gerades Barrel mit einer schmaleren Taille oder einer Mulde. Die Taille ist eine feste Stelle, die deine Finger ohne Hinsehen finden.',
           ],
         },
         {
           h2: 'Welche Barrelform passt zu mir?',
           list: [
-            'Griff vorne: Torpedo oder ein frontlastiger Barrel.',
+            'Griff vorne: Torpedo oder ein frontlastiges Barrel.',
             'Griff in der Mitte: gerade.',
             'Griff hinten: konisch.',
             'Kompakter Griff, kurze Finger: Bomb oder Torpedo.',
-            'Lange Finger über den Barrel verteilt: gerade.',
+            'Lange Finger über das Barrel verteilt: gerade.',
           ],
           after: [
-            'DartFit verbindet deinen Griff mit deiner gemessenen Hand und zeichnet deinen idealen Barrel, beschriftet mit der nächstliegenden dieser Formen.',
+            'DartFit verbindet deinen Griff mit deiner gemessenen Hand und zeichnet dein ideales Barrel, samt der Form, die ihm am nächsten kommt.',
           ],
         },
       ],
@@ -395,7 +396,7 @@ export const TOPICS: Record<Lang, Page[]> = {
           'Keine ist für alle die beste. Die beste Form legt das Gewicht dorthin, wo deine Finger sind: Torpedo bei einem Griff vorne, gerade in der Mitte, konisch hinten.',
         ],
         [
-          'Torpedo oder gerader Barrel?',
+          'Torpedo oder gerades Barrel?',
           'Torpedo, wenn du den Dart vorne hältst und das Gewicht vorne willst; gerade, wenn du ihn in der Mitte hältst oder deinen Griff noch suchst.',
         ],
         [
@@ -407,17 +408,17 @@ export const TOPICS: Record<Lang, Page[]> = {
     {
       key: 'grip',
       slug: 'dart-grip-raendelung',
-      title: 'Grip und Rändelung bei Darts: wie viel Grip brauchst du?',
+      title: 'Grip und Rändelung bei Darts: Wie viel Grip brauchst du?',
       description:
         'Glatt, mit Ringen oder gerändelt: wie viel Grip deine Darts brauchen, hängt von Haut und Abwurf ab. So wählst du, und was zu viel Grip bewirkt.',
       h1: 'Wie viel Grip sollten meine Darts haben?',
       answer:
-        'Genug, dass der Dart nicht rutscht, und nicht mehr: zu wenig Grip und der Dart gleitet beim Abwurf weg, zu viel und er bleibt an den Fingern hängen oder reibt die Haut auf. Trockene Hände brauchen meist mehr Grip, ebenso Spieler, die hart werfen. DartFit bewertet Grip von 1 (glatt) bis 5 (sehr griffig) und gleicht ihn mit deiner Vorliebe ab.',
+        'So viel, dass der Dart nicht rutscht, und nicht mehr: Bei zu wenig Grip gleitet er beim Abwurf weg, bei zu viel bleibt er an den Fingern hängen oder reibt die Haut auf. Trockene Hände brauchen meist mehr Grip, ebenso Spieler, die hart werfen. DartFit bewertet Grip von 1 (glatt) bis 5 (sehr griffig) und gleicht ihn mit deiner Vorliebe ab.',
       sections: [
         {
           h2: 'Was ist die Rändelung eines Darts?',
           p: [
-            'Die Rändelung ist das Muster im Barrel: Ringe, Rillen, Kreuzschliff oder feiner Micro-Grip. Tiefere und schärfere Schnitte greifen stärker. Sie tragen auch Metall ab, deshalb ist ein stark bearbeiteter Barrel etwas leichter als ein glatter derselben Größe.',
+            'Die Rändelung ist das Muster im Barrel: Ringe, Rillen, Kreuzmuster oder feiner Micro-Grip. Tiefere und schärfere Schnitte greifen stärker. Sie tragen auch Metall ab, deshalb ist ein stark bearbeitetes Barrel etwas leichter als ein glattes derselben Größe.',
           ],
         },
         {
@@ -430,7 +431,7 @@ export const TOPICS: Record<Lang, Page[]> = {
           ],
         },
         {
-          h2: 'Muss der Grip über den ganzen Barrel gleich sein?',
+          h2: 'Muss der Grip über das ganze Barrel gleich sein?',
           p: [
             'Nein. Viele Barrels haben nur dort Grip, wo die Finger liegen, und sind sonst glatt. Hältst du den Dart vorne, zählt der Grip vorne am meisten.',
           ],
@@ -443,24 +444,25 @@ export const TOPICS: Record<Lang, Page[]> = {
         ],
         [
           'Brauchen schwitzige Hände mehr Grip?',
-          'Oft ja; Grip-Wachs oder ein etwas rauerer Barrel hilft. Ein zu scharfer Barrel kann trotzdem hängen bleiben, also geh Schritt für Schritt vor.',
+          'Oft ja; Grip-Wachs oder ein etwas raueres Barrel hilft. Ein zu scharfes Barrel kann trotzdem hängen bleiben, also geh Schritt für Schritt vor.',
         ],
       ],
     },
     {
       key: 'tungsten',
       slug: 'wolfram-anteil-darts',
-      title: '80, 90 oder 95% Wolfram: was ist der Unterschied?',
+      title: '80, 90 oder 95% Wolfram: Was ist der Unterschied?',
       description:
-        'Was der Wolframanteil eines Darts verändert: ein schlankerer Barrel bei gleichem Gewicht. 90% gegen 95% gegen Messing, mit Dichten und Katalogdaten.',
-      h1: '80, 90 oder 95% Wolfram: was ist der Unterschied?',
+        'Was der Wolframanteil eines Darts verändert: Mehr Wolfram macht das Barrel bei gleichem Gewicht schlanker. 90%, 95% und Messing im Vergleich.',
+      h1: '80, 90 oder 95% Wolfram: Was ist der Unterschied?',
       answer:
-        'Der Wolframanteil bestimmt, wie dicht der Barrel ist, und damit, wie schlank er bei gleichem Gewicht sein kann. Bei gleichem Gewicht und gleicher Länge ist ein Barrel aus 95% etwa 3% dünner als einer aus 90%, und ein Messingbarrel etwa 40% dicker. 90% ist der Standard ({w90Pct} des DartFit-Katalogs); 95% lohnt sich bei schweren Darts, die schlank bleiben sollen.',
+        'Der Wolframanteil (im Shop steht meist „Tungsten“) bestimmt, wie dicht das Barrel ist, und damit, wie schlank es bei gleichem Gewicht sein kann. Bei gleichem Gewicht und gleicher Länge ist ein Barrel aus 95% etwa 3% dünner als eines aus 90%, und ein Messingbarrel etwa 40% dicker. 90% ist der Standard ({w90Pct} des DartFit-Katalogs); 95% lohnt sich bei schweren Darts, die schlank bleiben sollen.',
       sections: [
         {
           h2: 'Wie dicht ist ein Wolfram-Dart?',
           table: {
-            caption: 'Dichten im Barrel-Modell von DartFit (g/cm³, Wolframlegierungen nach ASTM B777)',
+            caption:
+              'Dichten im Barrel-Modell von DartFit (g/cm³; 90 und 95% nach den Klassen von ASTM B777, 80% daraus hochgerechnet)',
             head: ['Material', 'Dichte'],
             rows: [
               ['80% Wolfram', '15,05'],
@@ -470,19 +472,19 @@ export const TOPICS: Record<Lang, Page[]> = {
             ],
           },
           after: [
-            'Gewicht ist Volumen mal Dichte. Bei gleichem Gewicht und gleicher Länge skaliert die Dicke des Barrels mit eins durch die Wurzel der Dichte; daher kommen die 3% und 40%.',
+            'Gewicht ist Volumen mal Dichte. Bei gleichem Gewicht und gleicher Länge ist die Dicke des Barrels umgekehrt proportional zur Wurzel der Dichte; daher kommen die 3% und 40%.',
           ],
         },
         {
           h2: 'Lohnt sich 95% Wolfram?',
           p: [
-            'Bei schweren Darts ja: ein 26-Gramm-Dart aus 95% bleibt für die meisten Griffe schlank genug. Bei einem 22-Gramm-Dart ist der Unterschied klein, und 90% ist meist der bessere Kauf. {w95Pct} unseres Katalogs sind 95% Wolfram.',
+            'Bei schweren Darts ja: Ein 26-Gramm-Dart aus 95% bleibt für die meisten Griffe schlank genug. Bei einem 22-Gramm-Dart ist der Unterschied klein, und 90% ist meist der bessere Kauf. {w95Pct} unseres Katalogs sind 95% Wolfram.',
           ],
         },
         {
           h2: 'Sind Messingdarts schlecht?',
           p: [
-            'Nicht schlecht, aber dick und meist leicht. Sie sind günstig und gut zum Ausprobieren, aber bei einem normalen Steeldart-Gewicht wird der Barrel dick. Die meisten Spieler wechseln schnell zu Wolfram.',
+            'Nicht schlecht, aber dick und meist leicht. Sie sind günstig und gut zum Ausprobieren, aber bei einem normalen Steeldart-Gewicht wird das Barrel dick. Die meisten Spieler wechseln schnell zu Wolfram.',
           ],
         },
       ],
