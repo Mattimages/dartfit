@@ -1,60 +1,8 @@
 /**
  * Show the apple or the word apple, never both (owner, 16 Dec): a door is its picture; the label
- * is for screen readers only.
- *
- * Picture buttons for the side doors into the fit ("Geen pasje?", "Koop je voor iemand anders?"):
- * a drawing on top, the label under it. The hand is the same skin-toned drawing as the landing
- * film; the gift box matches the gift ads. Drawn locally, nothing is fetched.
+ * is for screen readers only. The gift box matches the gift ads and is drawn locally.
  */
 import { h, s } from '../h';
-import { handArt } from './art';
-
-function handBeside(): SVGElement {
-  const hand = handArt({ lengthMm: 185 });
-  hand.setAttribute('x', '6');
-  hand.setAttribute('y', '4');
-  hand.setAttribute('width', '70');
-  hand.setAttribute('height', '92');
-  hand.setAttribute('preserveAspectRatio', 'xMidYMax meet');
-  return hand;
-}
-
-const card = () =>
-  s('rect', {
-    x: 82,
-    y: 34,
-    width: 50,
-    height: 31.5,
-    rx: 4,
-    fill: 'var(--green-soft)',
-    stroke: 'var(--green)',
-    'stroke-width': 1.6,
-    'stroke-dasharray': '4 3',
-  });
-
-/** The hand with a pasje beside it. */
-export function cardPicture(): SVGElement {
-  return s('svg', { class: 'door-art', viewBox: '0 0 140 100', 'aria-hidden': 'true' }, handBeside(), card());
-}
-
-/** The hand alone, with a crossed-out pasje beside it. */
-export function noCardPicture(): SVGElement {
-  return s(
-    'svg',
-    { class: 'door-art', viewBox: '0 0 140 100', 'aria-hidden': 'true' },
-    handBeside(),
-    card(),
-    s('line', {
-      x1: 80,
-      y1: 70,
-      x2: 134,
-      y2: 29,
-      stroke: 'var(--red)',
-      'stroke-width': 3.4,
-      'stroke-linecap': 'round',
-    }),
-  );
-}
 
 /** A wrapped present: red box, gold ribbon, a bow on the lid. */
 export function giftPicture(): SVGElement {

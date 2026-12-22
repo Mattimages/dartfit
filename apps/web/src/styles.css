@@ -510,41 +510,6 @@ input:focus-visible {
   border-radius: var(--r-ctl);
 }
 
-/* Segmented control (scan, account) */
-.seg {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
-  gap: var(--s2);
-}
-.seg label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 3.25rem;
-  padding: var(--s2);
-  cursor: pointer;
-  border-radius: var(--r-ctl);
-  background: var(--stage);
-  border: 0;
-  line-height: 1.15;
-}
-.seg input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  cursor: pointer;
-}
-.seg label:has(input:checked) {
-  background: var(--ground);
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-.seg label:has(input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
 /* ── Studio stage: where every dart is shown ──────────────────────── */
 .stage-box {
   position: relative;
@@ -1052,9 +1017,7 @@ input:focus-visible {
   padding-top: var(--s2);
 }
 .console > *,
-.panel > *,
-.ticker > *,
-.readings > * {
+.panel > * {
   min-width: 0;
 }
 .panel {
@@ -1073,132 +1036,16 @@ input:focus-visible {
   opacity: 0.4;
   box-shadow: none;
 }
-.panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.875rem;
-  font-weight: 550;
-  letter-spacing: -0.01em;
-}
-.panel-head .state {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding-inline: 0.35rem;
-  border-radius: 999px;
-  background: var(--green-soft);
-  font-size: 0.81rem;
-  font-weight: 600;
-}
-.panel-head .state:empty {
-  display: none;
-}
-.panel-head .state {
-  color: var(--green);
-}
 .panel .row {
   display: grid;
   grid-template-columns: 5rem 1fr;
   gap: var(--s3);
   align-items: center;
 }
-.panel .row .reading b {
-  font-size: 1.3rem;
-}
 .panel .row .hand-art {
   height: 5.5rem;
   width: auto;
   justify-self: center;
-}
-.readings {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s2);
-}
-.reading b {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  font-size: 1.6rem;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.reading b small {
-  font-size: 0.825rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  letter-spacing: 0;
-}
-.reading > span {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.825rem;
-  color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ticker {
-  display: grid;
-  gap: var(--s2);
-}
-.ticker .now {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s3);
-  font-weight: 550;
-  font-size: 0.95rem;
-  min-height: 1.5em;
-}
-.ticker .now span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-.ticker .count {
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  font-size: 1.6rem;
-  line-height: 1;
-}
-.ticker .bar {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--stage);
-  overflow: hidden;
-}
-.ticker .bar span {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--green);
-}
-.leaders {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 4px;
-  font-size: 0.9rem;
-}
-.leaders li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s3);
-}
-.leaders li span {
-  min-width: 0;
-}
-.leaders li b {
-  color: var(--green);
-  font-variant-numeric: tabular-nums;
 }
 .found .stage-box {
   width: 100%;
@@ -1349,10 +1196,6 @@ input:focus-visible {
   color: #c5cfdd;
   font-size: 0.89rem;
 }
-.overlay-fig {
-  display: grid;
-  gap: var(--s3);
-}
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -1491,29 +1334,6 @@ details.more > div {
   display: grid;
   gap: var(--s4);
 }
-.bandrow .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s3);
-}
-.bandrow .top b {
-  font-size: 1.3rem;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.bandrow svg {
-  width: 100%;
-  height: 34px;
-  margin-top: var(--s1);
-  overflow: visible;
-}
-.bandrow .why {
-  font-size: 0.875rem;
-  color: var(--ink-2);
-}
 .track {
   stroke: var(--line);
   stroke-width: 2;
@@ -1521,18 +1341,6 @@ details.more > div {
 .tick {
   stroke: var(--line);
   stroke-width: 1;
-}
-.ticklabel {
-  fill: var(--ink-2);
-  font-size: 11px;
-  font-family: var(--font);
-}
-.bandrect {
-  fill: var(--red);
-  opacity: 0.85;
-}
-.dot-match {
-  fill: var(--green);
 }
 .setup {
   display: grid;
@@ -1555,12 +1363,6 @@ details.more > div {
   margin: 0;
   display: grid;
   gap: var(--s2);
-}
-.explain {
-  font-size: 1rem;
-}
-.explain[aria-busy='true'] {
-  color: var(--ink-2);
 }
 .pill {
   display: inline-block;
@@ -2059,69 +1861,6 @@ code {
 .region summary::-webkit-details-marker {
   display: none;
 }
-.region-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 20;
-  width: min(18rem, calc(100vw - 2rem));
-  display: grid;
-  gap: var(--s2);
-  padding: var(--s4);
-  border-radius: var(--r-card);
-  background: var(--ground);
-  border: 1px solid var(--line);
-  box-shadow:
-    0 1px 2px rgb(13 22 38 / 0.04),
-    0 16px 40px -12px rgb(13 22 38 / 0.18);
-}
-.region-panel label {
-  font-weight: 550;
-  font-size: 0.9rem;
-}
-.region-panel select {
-  font: inherit;
-  min-height: 44px;
-  border-radius: var(--r-ctl);
-  border: 1px solid var(--line);
-  background: var(--ground);
-  color: var(--ink);
-  padding: 0 var(--s3);
-}
-.mm-input.small-input input {
-  font-size: 1.5rem;
-  min-height: 3.6rem;
-}
-.arc-box .arc {
-  width: 100%;
-  height: auto;
-}
-.arc-path {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.arc-board {
-  stroke: var(--ink);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.arc-bull {
-  fill: var(--green);
-}
-.arc-eye {
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .arc.draw-in .arc-path {
-    stroke-dasharray: var(--len);
-    stroke-dashoffset: var(--len);
-    animation: draw 0.9s ease-out forwards;
-  }
-}
 
 /* ── Model or photo ───────────────────────────────────────────────── */
 /* Both pictures share one grid cell; the box keeps the model's height until the photo is chosen. */
@@ -2379,29 +2118,6 @@ code {
   top: calc(var(--s4) + 2.6rem);
   left: var(--s4);
   color: var(--ink);
-}
-.proof {
-  list-style: none;
-  margin: 0;
-  padding: var(--s4) 0 0;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s3);
-}
-.proof li {
-  display: grid;
-  font-size: 0.85rem;
-  color: var(--ink-2);
-  line-height: 1.25;
-}
-.proof b {
-  font-size: 1.6rem;
-  font-weight: 550;
-  letter-spacing: -0.045em;
-  color: var(--ink);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
 }
 .land-block {
   display: grid;
@@ -2672,12 +2388,6 @@ a.card {
   stroke: var(--green);
   stroke-width: 1.6;
 }
-.hs-cand-label {
-  fill: var(--ink);
-  font-family: var(--font);
-  font-size: 9px;
-  font-weight: 550;
-}
 .hs-chip {
   position: absolute;
   top: 12px;
@@ -2780,38 +2490,10 @@ a.card {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
-.hs-card-chip {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--green);
-}
 .hs-card-meta {
   font-size: 0.82rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
-}
-.hs-replay {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 550;
-  min-height: 32px;
-  padding: 0 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--ground);
-  color: var(--ink);
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease 0.6s;
-}
-.hs-end .hs-replay {
-  opacity: 1;
-  pointer-events: auto;
 }
 .hs-end .hs-step {
   opacity: 0;
@@ -2903,9 +2585,6 @@ a.card {
   stroke: #2ee59d;
   stroke-width: 1.8;
 }
-.hs-cand-label {
-  fill: #e8eef7;
-}
 .hs-chip {
   background: rgb(10 18 31 / 0.6);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
@@ -2930,11 +2609,6 @@ a.card {
   background: #ff3b4f;
   box-shadow: 0 0 8px #ff3b4f;
 }
-.hs-replay {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.2);
-  color: #ffffff;
-}
 .hs-card {
   box-shadow: 0 22px 44px -16px rgb(0 0 0 / 0.6);
 }
@@ -2949,9 +2623,6 @@ a.card {
   color: #fff;
   font-weight: 600;
   box-shadow: 0 6px 14px -6px rgb(180 83 9 / 0.55);
-}
-.proof b {
-  color: var(--red);
 }
 /* Each price class has its colour. */
 .tier-top b {
@@ -3264,54 +2935,6 @@ a.card {
   opacity: 0;
 }
 
-/* ── Match split: shape | style | total ─────────────────────────────── */
-.match-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr 0.9fr;
-  border: 1px solid var(--line);
-  border-radius: var(--r-tile);
-  overflow: hidden;
-  background: var(--ground);
-}
-.ms-col {
-  display: grid;
-  align-content: start;
-  gap: 0.15rem;
-  min-width: 0;
-  padding: var(--s3);
-}
-.ms-col + .ms-col {
-  border-left: 1px solid var(--line);
-}
-.ms-title {
-  font-size: 0.825rem;
-  font-weight: 550;
-  color: var(--ink-2);
-}
-.ms-pct {
-  font-size: 1.5rem;
-  font-weight: 650;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.ms-col.total {
-  background: var(--stage);
-}
-.ms-col.total .ms-pct {
-  font-size: 1.75rem;
-}
-.ms-quality {
-  font-size: 0.825rem;
-  font-weight: 550;
-}
-.ms-col.total.q-excellent .ms-pct,
-.ms-col.total.q-excellent .ms-quality,
-.ms-col.total.q-good .ms-pct,
-.ms-col.total.q-good .ms-quality {
-  color: var(--green);
-}
-
 /* ── Film: the two questions, then shape | style | total ─────────────── */
 .hs-askbox {
   position: absolute;
@@ -3390,9 +3013,6 @@ a.card {
     0 6px 16px -6px rgb(227 18 44 / 0.8);
   transform: scale(1.06);
 }
-.hs-dot {
-  font-variant-numeric: tabular-nums;
-}
 .hs-q-ends {
   display: flex;
   justify-content: space-between;
@@ -3457,11 +3077,6 @@ a.card {
 }
 
 /* Result page split: a short line under shape and style saying what they cover. */
-.ms-sub {
-  font-size: 0.81rem;
-  line-height: 1.3;
-  color: var(--ink-2);
-}
 .hs .hs-modelbox .hs-chip.hs-split {
   width: max-content;
   gap: 1rem;
@@ -4360,39 +3975,7 @@ a.card {
   font-size: 1.125rem;
 }
 
-/* Icon buttons: "No bank card?" and "Buying a gift?" */
-.alt-starts {
-  display: grid;
-  gap: var(--s2);
-}
-.ico-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding-inline: 1rem;
-}
-.btn-ico {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.btn-ico-slash {
-  stroke: var(--red);
-  stroke-width: 2;
-}
-
 /* The sign-up as the first frame of the fitting film. */
-.fit-alert {
-  min-height: min(78svh, 40rem);
-  align-content: center;
-}
 .alert-signup .alert-later {
   justify-self: center;
   color: rgb(255 255 255 / 0.85);
@@ -4539,43 +4122,12 @@ a.card {
 .bc .bw-hit {
   width: min(70vw, 16rem);
 }
-.bc-chips {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
-}
-.bc-chip {
-  display: grid;
-  justify-items: center;
-  min-width: 3.6rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
-  color: #fff;
-  animation: bw-word 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.bc-chip b {
-  font-size: 1.35rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-.bc-chip small {
-  font-size: 0.8rem;
-  color: #b9c6d8;
-  font-variant-numeric: tabular-nums;
-}
 @media (prefers-reduced-motion: reduce) {
   .bc-dart {
     animation: none;
     opacity: 1;
     transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.62);
   }
-}
-.alt-starts {
-  width: 100%;
-  justify-self: stretch;
-  align-self: stretch;
 }
 /* Anchored from the top so the big name and the pro line grow downwards, not into the score. */
 .hs-modelbox {
@@ -4588,16 +4140,6 @@ a.card {
 }
 
 /* Critique pass 24 Oct. */
-/* The two side doors under the main button: lighter than it, still clearly buttons. */
-.alt-starts .ico-btn {
-  background: var(--stage);
-  border-color: transparent;
-  box-shadow: none;
-}
-.alt-starts .ico-btn:hover {
-  background: var(--stage-2);
-  border-color: transparent;
-}
 /* Checkout: nothing from the film shows through behind the board. */
 .bw.bc {
   background: radial-gradient(60% 50% at 50% 45%, rgb(10 18 31 / 0.9), rgb(10 18 31 / 0.98));
@@ -5155,17 +4697,6 @@ button.hs-card {
 
 /* The scan's two pop-ups (with a pasje: keep your details out of view; without: the pasje is our
    ruler) and the with/without choice. */
-.scan-choice {
-  display: grid;
-  gap: var(--s3);
-}
-.scan-choice h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
 .pop-dialog {
   width: min(26rem, calc(100vw - 2rem));
   margin: auto;
@@ -5351,12 +4882,6 @@ button.hs-card {
   display: grid;
   gap: 0.35rem;
   line-height: 1.45;
-}
-.land-lead {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.55;
-  max-width: 34rem;
 }
 .shelf-line {
   margin: 0.25rem 0 0;
