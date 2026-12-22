@@ -198,7 +198,9 @@ async function live() {
   const clips = {
     'hand sideways': ['shootHand', { dir: 90, spread: 2, curl: 2 }],
     'fingers up, relaxed': ['shootHand', { dir: 8, tiltX: -8, curl: 6, spread: 1 }],
-    'palm, at a slant': ['shootHand', { dir: -60, palm: true, curl: 3, spread: 2 }],
+    'back, at a slant': ['shootHand', { dir: -60, curl: 3, spread: 2 }],
+    // Asked to turn over, and measured as it is after nine seconds.
+    'palm, never turned': ['shootHand', { dir: -60, palm: true, curl: 3, spread: 2 }],
     'card on oak': ['shootTable', { table: 'oak', card: 'blue' }],
     'white card on a light table': ['shootTable', { table: 'light', card: 'white', rot: 4 }],
     'black card on a dark table': ['shootTable', { table: 'dark', card: 'black', rot: -5, tx: 6, ty: 5 }],

@@ -8,7 +8,7 @@ import { go } from '../router';
 import { session, update } from '../store';
 import { trackStep, type Blocked } from '../analytics';
 import { qrCode } from '../draw/qr';
-import { loadDetector, prefetchDetector } from '../scan/detector';
+import { loadDetector, prefetchDetector, type SeenHand } from '../scan/detector';
 import { cardGuide, Scanner, measureStill, measureStillFree, type Status } from '../scan/scanner';
 
 const BONES: Array<[number, number]> = [
@@ -619,7 +619,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
             say('scan.status.measuring', { n: Math.round(progress * 18), total: 18 }, true);
           else if (s === 'done') say('scan.status.done', {}, true);
           // Without a card the hand needn't lie on a table, so those hints don't say "lay".
-          else if (noCard && (s === 'no_hand' || s === 'fingers_bent' || s === 'hand_tilted'))
+          else if (noCard && (s === 'no_hand' || s === 'palm' || s === 'fingers_bent' || s === 'hand_tilted'))
             say(`scan.status.${s}.free` as Key);
           else say(`scan.status.${s}` as Key);
           // The card isn't found by itself: the button to point it out takes the hint's place.
@@ -657,6 +657,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   };
 
   // ── Photo instead of the live camera ───────────────────────────────
+  let palmPhoto = false;
   const usePhoto = async (input: HTMLInputElement, free: boolean) => {
     const file = input.files?.[0];
     if (!file) return;
@@ -708,18 +709,27 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     // The detector looks at the photo another way each time it finds nothing, and tracks across
     // calls: keep looking a few times, then once more to refine what was found.
     const look = () => detector.detect(freeze, performance.now()).catch(() => null);
-    let lm: Landmark[] | null = null;
-    for (let i = 0; i < 6 && !lm && !disposed; i++) lm = await look();
-    if (lm) lm = (await look()) ?? lm;
+    let seen: SeenHand | null = null;
+    for (let i = 0; i < 6 && !seen && !disposed; i++) seen = await look();
+    if (seen) seen = (await look()) ?? seen;
+    const lm = seen?.lm ?? null;
     if (disposed) return;
     // A photo gets one chance, so it gets the most room.
-    const gate = checkHandFrame(lm ?? undefined, { aspect: freeze.width / freeze.height, ease: 1 });
+    let gate: Status | null = checkHandFrame(lm ?? undefined, {
+      aspect: freeze.width / freeze.height,
+      ease: 1,
+    });
+    // The back of the hand, like the live scan; a second photo of a palm is measured as it is.
+    if (seen?.side === 'palm' && gate !== 'out_of_frame' && !palmPhoto) {
+      palmPhoto = true;
+      gate = 'palm';
+    }
     still = lm ? { lm, w: freeze.width, h: freeze.height } : null;
     lastLm = lm;
     drawOverlay();
     if (gate || !still || (free && !finishFree())) {
       const g = gate ?? 'no_hand';
-      const soft = free && (g === 'no_hand' || g === 'fingers_bent' || g === 'hand_tilted');
+      const soft = free && (g === 'no_hand' || g === 'palm' || g === 'fingers_bent' || g === 'hand_tilted');
       retry(`scan.status.${g}${soft ? '.free' : ''}` as Key);
       return;
     }

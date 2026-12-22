@@ -6,7 +6,7 @@ export const nl: Omit<Site, 'pages'> = {
   locale: 'nl_NL',
   ui: {
     cta: 'Vind mijn dart',
-    ctaSub: 'Je weet in ongeveer een minuut welke darts het best in je hand liggen.',
+    ctaSub: 'Daarna weet je welke darts het best in je hand liggen.',
     ctaGift: 'Koop je voor iemand anders?',
     related: 'Lees ook',
     allGuides: 'Alle gidsen',

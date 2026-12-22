@@ -217,7 +217,7 @@ export function wcSlots(lang: Lang, cat?: CatalogueRows): Record<'news' | 'next'
 /** The line above the page's first button. */
 export const WC_CTA: Record<Lang, string> = {
   en: 'Has Ally Pally got you itching to throw? In about a minute you’ll know which darts suit your hand.',
-  nl: 'Krijg je van Ally Pally zin om zelf te gooien? In ongeveer een minuut weet je welke darts bij je hand passen.',
+  nl: 'Krijg je van Ally Pally zin om zelf te gooien? Ontdek welke darts bij je hand passen.',
   de: 'Bekommst du beim Zuschauen Lust, selbst zu werfen? In etwa einer Minute weißt du, welche Darts zu deiner Hand passen.',
 };
 

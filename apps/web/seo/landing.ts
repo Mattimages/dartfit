@@ -25,7 +25,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
   nl: {
     title: 'Dartfinder: darts die bij je hand passen | DartFit',
     description:
-      'Laat je telefoon even naar je hand kijken en je weet binnen een minuut welke darts er goed in liggen. Gratis, en je foto blijft gewoon van jou.',
+      'Laat je telefoon even naar je hand kijken en je weet welke darts er goed in liggen. Je foto blijft gewoon van jou.',
     h1: 'Vind darts die bij je hand passen',
     intro:
       'Iedereen houdt een dart anders vast, en toch kopen de meeste mensen gewoon wat er in het schap ligt. Laat je telefoon even naar je hand kijken, dan zie je welke darts daar wél goed in liggen.',
@@ -40,7 +40,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
     faq: [
       [
         'Kost het iets?',
-        'Nee, het is gratis en je hebt geen account nodig. Koop je je darts via een link op onze site, dan krijgen wij soms een kleine commissie van de winkel. Welke darts je te zien krijgt, verandert daar niet door.',
+        'Nee, en je hebt ook geen account nodig. Koop je je darts via een link op onze site, dan krijgen wij soms een kleine commissie van de winkel. Welke darts je te zien krijgt, verandert daar niet door.',
       ],
       [
         'Zien jullie de foto van mijn hand?',
@@ -52,7 +52,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       ],
     ],
     appDescription:
-      'Gratis dartfitting op je telefoon: scant je hand met de telefooncamera, vraagt hoe je de dart vasthoudt en gooit, en zet {darts} steeltip darts op volgorde in drie prijsklassen.',
+      'Dartfitting op je telefoon: scant je hand met de telefooncamera, vraagt hoe je de dart vasthoudt en gooit, en zet {darts} steeltip darts op volgorde in drie prijsklassen.',
     features: [
       'Je hand meten met de telefooncamera, op je eigen telefoon (een pasje maakt het preciezer)',
       'Vragen over vasthouden, vingers, worp en grip',
@@ -174,7 +174,7 @@ export const UTILITY_CTA: Record<Lang, { checkout: string; other: string }> = {
   },
   nl: {
     checkout: 'Zit je uitgooi goed? Kijk dan ook eens of je darts wel bij je hand passen.',
-    other: 'Zin gekregen om zelf te gooien? In ongeveer een minuut weet je welke darts bij je hand passen.',
+    other: 'Zin gekregen om zelf te gooien? Ontdek welke darts bij je hand passen.',
   },
   de: {
     checkout: 'Sitzt dein Finish? Dann schau doch auch, ob deine Darts zu deiner Hand passen.',

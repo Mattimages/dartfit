@@ -92,6 +92,29 @@ export function checkHandFrame(
   return null;
 }
 
+export type HandSide = 'back' | 'palm';
+
+/**
+ * Which side of the hand the camera sees. The hand model names the hand as if the picture were a mirror
+ * image; together with the way round the knuckles go that gives the side. Null when the model isn't sure.
+ *
+ * It matters (22 Dec 2026, `scripts/scan-bench`, one hand in 45 poses from both sides, left and right):
+ * from the palm the fingers read 3% longer for their width than from the back (median), and in one pose
+ * out of ten 15% or more. All 180 pictures were told apart, with a score of 0.86 or more in 95%.
+ */
+export function handSide(
+  lm: Landmark[],
+  which: { label: string; score: number } | undefined,
+  aspect = 1,
+): HandSide | null {
+  if (!which || which.score < 0.8 || lm.length < 21) return null;
+  const [wrist, index, little] = [lm[0]!, lm[5]!, lm[17]!];
+  const turn =
+    (index.x - wrist.x) * aspect * (little.y - wrist.y) - (index.y - wrist.y) * (little.x - wrist.x) * aspect;
+  if (which.label !== 'Left' && which.label !== 'Right') return null;
+  return turn > 0 === (which.label === 'Left') ? 'back' : 'palm';
+}
+
 export interface LinearCal {
   a: number;
   b: number;

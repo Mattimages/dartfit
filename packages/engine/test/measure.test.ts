@@ -7,6 +7,7 @@ import {
   fit,
   fitLine,
   handDimensionsPx,
+  handSide,
   handToDraw,
   median,
   robustSigma,
@@ -18,6 +19,7 @@ import {
 } from '../src/index.js';
 import { baseAnswers } from './helpers.js';
 import handFixtures from './fixtures/hands.json' with { type: 'json' };
+import sideFixtures from './fixtures/sides.json' with { type: 'json' };
 
 interface Hand {
   name: string;
@@ -378,4 +380,16 @@ describe('v3.5: from the hand model’s joints to ruler sizes', () => {
     };
     expect(trustedProportions({ ...big, unscaled: true }).middleLengthMm).toBeCloseTo(170 * 1.1, 0);
   });
+});
+
+describe('which side of the hand', () => {
+  // Answers of the site's hand model to rendered hands (scripts/scan-bench, `sides`).
+  for (const f of sideFixtures) {
+    it(`sees the ${f.side} of a ${f.hand} hand, fingers at ${f.dir}°`, () => {
+      const lm = f.lm.map(([x, y, z]) => ({ x: x!, y: y!, z: z! }));
+      expect(handSide(lm, f.which, f.aspect)).toBe(f.side);
+      expect(handSide(lm, { ...f.which, score: 0.5 }, f.aspect)).toBeNull();
+      expect(handSide(lm, undefined, f.aspect)).toBeNull();
+    });
+  }
 });

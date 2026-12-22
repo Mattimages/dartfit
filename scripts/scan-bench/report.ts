@@ -62,7 +62,9 @@ interface SideRow {
 /** One hand in one pose, seen from the back and from the palm: what that does to the measurements. */
 function sides() {
   const rows = read<SideRow>('sides.json');
-  const seen = rows.filter((r) => r.lm && r.which) as Array<SideRow & { lm: Landmark[]; which: { label: string; score: number } }>;
+  const seen = rows.filter((r) => r.lm && r.which) as Array<
+    SideRow & { lm: Landmark[]; which: { label: string; score: number } }
+  >;
   console.log(`\nA hand was seen in ${seen.length} of ${rows.length} pictures.`);
   const cross = (r: (typeof seen)[number]) => {
     const P = (i: number) => ({ x: r.lm[i]!.x * r.c.w, y: r.lm[i]!.y * r.c.h });
@@ -77,7 +79,13 @@ function sides() {
         const k = `${r.which.label}${cross(r) > 0 ? '+' : '-'}`;
         count[k] = (count[k] ?? 0) + 1;
       }
-      console.log(palm ? 'palm' : 'back', mirror ? 'right' : 'left', JSON.stringify(count), 'score', median(g.map((r) => r.which.score)).toFixed(2));
+      console.log(
+        palm ? 'palm' : 'back',
+        mirror ? 'right' : 'left',
+        JSON.stringify(count),
+        'score',
+        median(g.map((r) => r.which.score)).toFixed(2),
+      );
     }
   const dims = (r: (typeof seen)[number]) => handDimensionsPx(r.lm, r.c.w, r.c.h);
   const get = {
@@ -92,7 +100,9 @@ function sides() {
       const back = seen.find((x) => !x.c.palm && x.c.pose === r.c.pose && x.c.mirror === r.c.mirror);
       if (back) d.push(f(r) / f(back) - 1);
     }
-    console.log(`${name}: palm against back ${pct(median(d), 1)} (from ${pct(at(d, 0.1), 1)} to ${pct(at(d, 0.9), 1)}), ${d.length} pairs`);
+    console.log(
+      `${name}: palm against back ${pct(median(d), 1)} (from ${pct(at(d, 0.1), 1)} to ${pct(at(d, 0.9), 1)}), ${d.length} pairs`,
+    );
   }
 }
 

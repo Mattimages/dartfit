@@ -53,7 +53,8 @@ const shiver = (t, seed, amp = 1) => {
 const bg = (fill) => rect(-60, -60, 1200, 2040, 0, fill);
 
 const END = {
-  nl: 'Het is gratis en duurt een minuut.',
+  // Never in Dutch (owner, 22 Dec: "never ever say it's free and takes a minute"); it works well in German.
+  nl: '',
   en: 'It’s free and takes a minute.',
   de: 'Kostenlos und in einer Minute fertig.',
 };

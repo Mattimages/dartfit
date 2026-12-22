@@ -83,7 +83,7 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
       chunky: 'Hij is lekker dik, en dat is prettig als je grote handen hebt.',
     },
     fitEnd: 'Maar een prof kiest een dart voor de eigen hand, en die van jou is weer anders gebouwd.',
-    cta: 'In ongeveer een minuut weet je of de dart van {name} ook in jouw hand past.',
+    cta: 'Ontdek of de dart van {name} ook in jouw hand past.',
     similarH2: 'Deze darts lijken erop',
     about: '{w} gram, ongeveer {p}',
     sizes: 'Alle maten van de {model}',

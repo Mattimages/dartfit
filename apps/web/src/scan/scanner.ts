@@ -27,6 +27,7 @@ import {
   robustSigma,
   type Dims,
   type Gate,
+  type HandSide,
   type Homography,
   type Landmark,
   type Measurements,
@@ -37,7 +38,8 @@ import {
 } from '@dartfit/engine';
 import type { HandDetector } from './detector';
 
-export type Status = Gate | 'no_card' | 'card_skew' | 'overlap' | 'measuring' | 'done' | 'tap_needed';
+export type Status =
+  Gate | 'palm' | 'no_card' | 'card_skew' | 'overlap' | 'measuring' | 'done' | 'tap_needed';
 
 export interface ScanResult {
   measurements: Measurements;
@@ -110,6 +112,13 @@ const TAP_AFTER_MS = 8000;
 /** A hand refused for this long: from here on the gates ease, fully after the next span. */
 const EASE_AFTER_MS = 4000;
 const EASE_OVER_MS = 5000;
+/**
+ * The scan measures the back of the hand: from the palm the same fingers read longer (`handSide`), and one
+ * hand should give one dart. So a palm is asked to turn over, from the third frame in a row that shows one.
+ * Whoever keeps showing it this long can't turn it, or the model has it wrong: then it is measured as it is.
+ */
+const PALM_FRAMES = 3;
+const PALM_FOR_MS = 9000;
 /** This long without a card in sight: a hint about the phone instead of the card. */
 const AIM_AFTER_MS = 4000;
 
@@ -152,6 +161,10 @@ export class Scanner {
   /** Where the card was in the last frame, and in how many frames in a row it was seen. */
   private card: { quad: Quad; seen: number } | null = null;
   private frameNo = 0;
+  /** Frames in a row that showed the palm, how long that has been in all, and the side measured so far. */
+  private palmFrames = 0;
+  private palmMs = 0;
+  private side: HandSide | null = null;
   /** How long a hand in view has been refused, in ms. */
   private refusedMs = 0;
   /** When the card was last seen, and last looked for. */
@@ -214,6 +227,23 @@ export class Scanner {
     return found.quad;
   }
 
+  /** What to do with a hand seen from this side: measure it, wait for the next frame, or ask to turn it. */
+  private lookAtSide(side: HandSide | null, since: number): 'fine' | 'wait' | 'turn' {
+    this.palmFrames = side === 'palm' ? this.palmFrames + 1 : 0;
+    if (side === 'palm') {
+      this.palmMs += Math.min(since, 500);
+      if (this.palmMs < PALM_FOR_MS) return this.palmFrames < PALM_FRAMES ? 'wait' : 'turn';
+    }
+    // Never half a palm and half a back in one measurement.
+    if (side && this.side && side !== this.side) {
+      this.frames = [];
+      this.framesMm = [];
+      this.recent = [];
+    }
+    this.side = side ?? this.side;
+    return 'fine';
+  }
+
   private async loop() {
     let lastRun = 0;
     this.cardAt = performance.now();
@@ -224,7 +254,8 @@ export class Scanner {
       const since = lastRun ? now - lastRun : 0;
       lastRun = now;
       this.frameNo++;
-      const lm = await this.detector.detect(this.video, now).catch(() => null);
+      const seen = await this.detector.detect(this.video, now).catch(() => null);
+      const lm = seen?.lm ?? null;
       if (!this.running) break;
       // Also without a hand in view, so the player sees at once that the card is found.
       const quad = this.noCard ? null : this.lookForCard(now, since);
@@ -235,6 +266,15 @@ export class Scanner {
         // Rather a slightly less precise hand than someone who keeps holding one up in vain.
         ease: (this.refusedMs - EASE_AFTER_MS) / EASE_OVER_MS,
       });
+      // First the right side up, then flat: a palm on a table curls by itself.
+      if (seen && gate !== 'out_of_frame') {
+        const look = this.lookAtSide(seen.side, since);
+        if (look === 'turn') {
+          this.handOkSince = 0;
+          this.view.status('palm', this.frames.length / NEEDED);
+        }
+        if (look !== 'fine') continue;
+      }
       if (gate) {
         if (lm) this.refusedMs += Math.min(since, 500);
         this.handOkSince = 0;

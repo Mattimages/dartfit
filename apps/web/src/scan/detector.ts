@@ -5,11 +5,17 @@
  *  - the MediaPipe Hands solution bundled from npm, self-hosted, as the always-available fallback.
  * No image ever leaves the browser.
  */
-import type { Landmark } from '@dartfit/engine';
+import { handSide, type HandSide, type Landmark } from '@dartfit/engine';
+
+/** A hand in the picture: its 21 landmarks, and which side of it we see (null when that isn't clear). */
+export interface SeenHand {
+  lm: Landmark[];
+  side: HandSide | null;
+}
 
 export interface HandDetector {
   kind: 'tasks' | 'legacy';
-  detect(source: HTMLVideoElement | HTMLCanvasElement, timestampMs: number): Promise<Landmark[] | null>;
+  detect(source: HTMLVideoElement | HTMLCanvasElement, timestampMs: number): Promise<SeenHand | null>;
   close(): void;
 }
 
@@ -48,7 +54,9 @@ async function tasksBackend(): Promise<HandDetector | null> {
     async detect(source, ts) {
       last = Math.max(ts, last + 1); // timestamps must increase
       const r = lm.detectForVideo(source, last);
-      return (r.landmarks[0] as Landmark[] | undefined) ?? null;
+      const found = r.landmarks[0] as Landmark[] | undefined;
+      // Which side it sees was only checked with the other backend (scripts/scan-bench), so it isn't said.
+      return found ? { lm: found, side: null } : null;
     },
     close: () => lm.close(),
   };
@@ -56,6 +64,7 @@ async function tasksBackend(): Promise<HandDetector | null> {
 
 interface LegacyResults {
   multiHandLandmarks?: Landmark[][];
+  multiHandedness?: Array<{ label: string; score: number }>;
 }
 interface LegacyHands {
   setOptions(o: Record<string, unknown>): void;
@@ -102,15 +111,19 @@ async function legacyBackend(): Promise<HandDetector> {
     minDetectionConfidence: 0.6,
     minTrackingConfidence: 0.5,
   });
-  let latest: Landmark[] | null = null;
+  let latest: SeenHand | null = null;
+  let aspect = 1;
   hands.onResults((r) => {
-    latest = r.multiHandLandmarks?.[0] ?? null;
+    const lm = r.multiHandLandmarks?.[0];
+    latest = lm ? { lm, side: handSide(lm, r.multiHandedness?.[0], aspect) } : null;
   });
   await hands.initialize();
   return {
     kind: 'legacy',
     async detect(source) {
       latest = null;
+      const video = source instanceof HTMLVideoElement;
+      aspect = (video ? source.videoWidth / source.videoHeight : source.width / source.height) || 1;
       await hands.send({ image: source });
       return latest;
     },
@@ -220,11 +233,12 @@ function selfHealing(first: HandDetector): HandDetector {
       if (rebuilding) await rebuilding.catch(() => {});
       const now = performance.now();
       try {
-        const lm = view.result(await inner.detect(view.frame(source), ts));
+        const seen = await inner.detect(view.frame(source), ts);
+        const lm = view.result(seen?.lm ?? null);
         errors = 0;
         if (lm) lastHit = now;
         else if (!photo && now - lastHit > 10_000 && now - lastReset > 20_000) void rebuild();
-        return lm;
+        return lm && { lm, side: seen?.side ?? null };
       } catch {
         if (++errors >= 10) void rebuild();
         return null;

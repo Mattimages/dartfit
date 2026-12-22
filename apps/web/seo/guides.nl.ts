@@ -28,9 +28,9 @@ Houd je hand voor de camera van je telefoon en vertel hoe je gooit. Dan zoeken w
     h1: 'Zo vinden we jouw darts',
     title: 'Zo meet DartFit je hand (zonder raketwetenschap)',
     description:
-      'Benieuwd wat er gebeurt in de minuut tussen je hand en je dart? We leggen het uit zonder moeilijke woorden, en zeggen ook eerlijk wat we niet weten.',
+      'Benieuwd wat er gebeurt tussen je hand en je dart? We leggen het uit zonder moeilijke woorden, en zeggen ook eerlijk wat we niet weten.',
     text: `
-Je hoeft hier niets van te weten om je darts te vinden. Maar misschien ben je gewoon nieuwsgierig naar wat er gebeurt in de minuut tussen je hand en je dart.
+Je hoeft hier niets van te weten om je darts te vinden. Maar misschien ben je gewoon nieuwsgierig naar wat er gebeurt tussen je hand en je dart.
 
 ## Eerst kijken we hoe je hand gebouwd is
 Je telefoon herkent je vingers en je handpalm en ziet hoe die zich tot elkaar verhouden. Hoe groot je hand is, schatten we uit je lengte. Leg je er een pasje naast, dan hoeven we niet te schatten, want elk pasje is precies even groot. De foto blijft op je telefoon en wij krijgen alleen de maten.
@@ -89,7 +89,7 @@ Wil je het niet zelf uitproberen? Dan [kijken wij naar je hand](scan) en zeggen 
     h1: 'Darts kopen voor een ander',
     title: 'Darts als cadeau: kies darts die echt in de hand liggen',
     description:
-      'Je weet binnen een minuut welke darts in de hand van je vader, vriendin of collega liggen, gekozen uit echte sets. Diegene hoeft er niet bij te zijn.',
+      'Ontdek welke darts in de hand van je vader, vriendin of collega liggen, gekozen uit echte sets. Diegene hoeft er niet bij te zijn.',
     text: `
 Een set darts is een leuk cadeau, tot je voor het schap staat en er honderd doosjes hangen die allemaal op elkaar lijken. Gelukkig hoef je er zelf geen verstand van te hebben.
 
