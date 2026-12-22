@@ -55,7 +55,7 @@ function hands() {
 }
 
 interface CardRow {
-  c: { w: number; h: number; nocard: boolean; table: string; card: string; rot: number };
+  c: { w: number; h: number; nocard: boolean; table: string; mm: number; card: string; rot: number };
   corners: Quad;
   lm: Landmark[] | null;
 }
@@ -91,6 +91,9 @@ function cards() {
   const hand: number[] = [];
   const tapped: number[] = [];
   const by = new Map<string, [found: number, all: number]>();
+  const seen = new Map<string, [seen: number, all: number]>();
+  const PATTERN = new Set(['cloth', 'checks', 'tiles', 'mat']);
+  const plain = { found: 0, all: 0 };
   let wrong = 0;
   let ghosts = 0;
   let ms = 0;
@@ -107,12 +110,18 @@ function cards() {
     const found = findCard(v);
     ms += performance.now() - started;
     if (r.c.nocard) {
+      const [a, b] = seen.get(r.c.table) ?? [0, 0];
+      seen.set(r.c.table, [a + Number(!!found), b + 1]);
       if (found) ghosts++;
       return;
     }
     const right = !!found && off(found.quad, r.corners) < 0.03;
     if (found && !right) wrong++;
     if (right) corner.push(off(found.quad, r.corners));
+    if (!PATTERN.has(r.c.table)) {
+      plain.all++;
+      plain.found += Number(right);
+    }
     for (const k of [`table ${r.c.table}`, `card ${r.c.card}`]) {
       const [a, b] = by.get(k) ?? [0, 0];
       by.set(k, [a + Number(right), b + 1]);
@@ -136,11 +145,18 @@ function cards() {
   const line = (v: number[]) =>
     `${pct(at(v, 0.5), 1)} (median), ${pct(at(v, 0.9), 1)} (one in ten), ${pct(at(v, 1), 0)} (worst)`;
   console.log(`Length of the hand off by ${line(hand)}; with corners tapped 2% off: ${line(tapped)}.`);
+  console.log(`On tables without a pattern ${pct(plain.found / plain.all)} found.`);
   console.log(
     [...by]
       .sort()
       .map(([k, [a, b]]) => `${k} ${pct(a / b)}`)
       .join(', '),
+  );
+  console.log(
+    `Seen without a card: ${[...seen]
+      .sort()
+      .map(([k, [a, b]]) => `${k} ${a}/${b}`)
+      .join(', ')}`,
   );
 }
 

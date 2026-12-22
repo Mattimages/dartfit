@@ -278,7 +278,7 @@ const nl = {
   'scan.photo.unreadable': 'Die foto kunnen we niet openen. Probeer een JPG of PNG.',
   'scan.photo.badcorners':
     'Die hoeken geven een onmogelijke handmaat. Tik de vier hoeken van het pasje opnieuw aan.',
-  'scan.tap_failed': 'Dat lukte niet: houd je hand een paar tellen stil in beeld en probeer opnieuw.',
+  'scan.tap_back': 'Terug naar de camera',
   'r.setup.title': 'Shaft & flight',
   'r.setup.shaft': 'Shaft',
   'r.setup.flight': 'Flight',
@@ -743,7 +743,7 @@ const en: Record<Key, string> = {
   'scan.photo.unreadable': 'We can’t open that photo. Try a JPG or PNG.',
   'scan.photo.badcorners':
     'Those corners give an impossible hand size. Tap the four corners of the card again.',
-  'scan.tap_failed': 'That didn’t work: keep your hand still in view for a few seconds and try again.',
+  'scan.tap_back': 'Back to the camera',
   'r.setup.title': 'Shaft & flight',
   'r.setup.shaft': 'Shaft',
   'r.setup.flight': 'Flight',

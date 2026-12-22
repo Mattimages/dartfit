@@ -15,6 +15,7 @@ import {
   cardHomography,
   checkHandFrame,
   config,
+  dist,
   findCard,
   followCard,
   handDimensionsFromMm,
@@ -106,10 +107,10 @@ function steadyProportions(frames: Dims[]): Dims[] {
 }
 
 const TAP_AFTER_MS = 8000;
-/** A hand in view this long without a finished scan: from here on the gates ease, fully after the next span. */
+/** A hand refused for this long: from here on the gates ease, fully after the next span. */
 const EASE_AFTER_MS = 4000;
 const EASE_OVER_MS = 5000;
-/** After this long without a card in sight, a hint about the phone instead of the card. */
+/** This long without a card in sight: a hint about the phone instead of the card. */
 const AIM_AFTER_MS = 4000;
 
 /** Pixels of part of a picture for the card finder; what lies outside the picture is cut off. */
@@ -132,6 +133,10 @@ function viewOf(
   return { data: ctx.getImageData(0, 0, area.w, area.h).data, area, frame: { w, h } };
 }
 
+/** A size a hand can have; anything else means the card was read wrong. */
+const handSized = (m: { handLengthMm: number; palmWidthMm: number }) =>
+  m.handLengthMm > 120 && m.handLengthMm < 260 && m.palmWidthMm > 40 && m.palmWidthMm < 140;
+
 /** The table in millimetres, from four corners tapped on a still picture; null when they can't be a card's. */
 function tableFrom(picture: HTMLCanvasElement, taps: Quad): Homography | null {
   const { width: w, height: h } = picture;
@@ -147,8 +152,11 @@ export class Scanner {
   /** Where the card was in the last frame, and in how many frames in a row it was seen. */
   private card: { quad: Quad; seen: number } | null = null;
   private frameNo = 0;
-  /** How long a hand has been in view, in ms. */
-  private seenMs = 0;
+  /** How long a hand in view has been refused, in ms. */
+  private refusedMs = 0;
+  /** When the card was last seen, and last looked for. */
+  private cardAt = 0;
+  private soughtAt = 0;
   private handOkSince = 0;
   private cutout: HTMLCanvasElement = document.createElement('canvas');
 
@@ -170,12 +178,13 @@ export class Scanner {
   }
 
   /**
-   * The card in this frame: followed from where it just was, or looked for around the guide (heavier, so
-   * only every third frame). It counts from the second frame in a row it is seen in the same place.
+   * The card in this frame: followed from where it just was, else looked for around the guide (heavier, so
+   * a few times a second at most, unless it was only just lost). It counts from the second time in a row it
+   * is seen in the same place. `since`: ms since the frame before; on a slow phone it moves further.
    */
-  private lookForCard(): Quad | null {
+  private lookForCard(now: number, since: number): Quad | null {
     const last = this.card;
-    if (!last && this.frameNo % 3) return null;
+    if (!last && now - this.soughtAt < 200) return null;
     const w = this.video.videoWidth;
     const h = this.video.videoHeight;
     const g = cardGuide(w, h);
@@ -189,14 +198,25 @@ export class Scanner {
       h: long / (85.6 / 53.98) + 2 * pad,
     };
     const view = viewOf(this.video, w, h, area, this.cutout);
-    const found = view && (last ? followCard(view, last.quad) : findCard(view));
-    this.card = found ? { quad: found.quad, seen: (last?.seen ?? 0) + 1 } : null;
-    return this.card && this.card.seen > 1 ? this.card.quad : null;
+    let found = view && last && followCard(view, last.quad, Math.min(0.1, Math.max(0.05, since / 4000)));
+    if (view && !found) {
+      this.soughtAt = now;
+      found = findCard(view);
+    }
+    if (!found) {
+      this.card = null;
+      return null;
+    }
+    const near = last?.quad.every((p, i) => dist(p, found.quad[i]!) < 0.25 * long);
+    this.card = { quad: found.quad, seen: near ? last!.seen + 1 : 1 };
+    if (this.card.seen < 2) return null;
+    this.cardAt = now;
+    return found.quad;
   }
 
   private async loop() {
     let lastRun = 0;
-    const started = performance.now();
+    this.cardAt = performance.now();
     while (this.running) {
       await new Promise((r) => requestAnimationFrame(r));
       const now = performance.now();
@@ -206,17 +226,17 @@ export class Scanner {
       this.frameNo++;
       const lm = await this.detector.detect(this.video, now).catch(() => null);
       if (!this.running) break;
-      if (lm) this.seenMs += Math.min(since, 500);
       // Also without a hand in view, so the player sees at once that the card is found.
-      const quad = this.noCard ? null : this.lookForCard();
+      const quad = this.noCard ? null : this.lookForCard(now, since);
       if (!this.noCard) this.view.card(quad);
       this.view.landmarks(lm);
       const gate = checkHandFrame(lm ?? undefined, {
         aspect: this.video.videoWidth / this.video.videoHeight,
         // Rather a slightly less precise hand than someone who keeps holding one up in vain.
-        ease: (this.seenMs - EASE_AFTER_MS) / EASE_OVER_MS,
+        ease: (this.refusedMs - EASE_AFTER_MS) / EASE_OVER_MS,
       });
       if (gate) {
+        if (lm) this.refusedMs += Math.min(since, 500);
         this.handOkSince = 0;
         this.view.status(gate, this.frames.length / NEEDED);
         continue;
@@ -248,7 +268,7 @@ export class Scanner {
         continue;
       }
       if (!quad) {
-        const waited = now - started;
+        const waited = now - this.cardAt;
         const tap = waited > TAP_AFTER_MS && now - this.handOkSince > 2000;
         const hint = tap ? 'tap_needed' : waited > AIM_AFTER_MS ? 'card_skew' : 'no_card';
         this.view.status(hint, this.frames.length / NEEDED);
@@ -264,7 +284,7 @@ export class Scanner {
       this.view.status('measuring', this.frames.length / NEEDED);
       if (this.frames.length >= NEEDED) {
         const m = aggregate(this.frames, calibration.calibrated);
-        if (m) {
+        if (m && handSized(m)) {
           this.finish({ measurements: m, landmarksMm: handToDraw(this.framesMm) });
           return;
         }
@@ -286,7 +306,7 @@ export class Scanner {
     const mm = frames.map((f) => landmarksToMm(f, picture.width, picture.height, H));
     const dims = mm.map((x) => calibrate(handDimensionsFromMm(x), calibration));
     const m = aggregate(dims, calibration.calibrated);
-    if (!m) return false;
+    if (!m || !handSized(m)) return false;
     this.finish({ measurements: m, landmarksMm: handToDraw(mm) });
     return true;
   }
@@ -328,7 +348,7 @@ export function measureStill(lm: Landmark[], picture: HTMLCanvasElement, taps: Q
   if (!H) return null;
   const mm = landmarksToMm(lm, picture.width, picture.height, H);
   const d = calibrate(handDimensionsFromMm(mm), calibration);
-  if (d.handLength < 120 || d.handLength > 260 || d.palmWidth < 40 || d.palmWidth > 140) return null;
+  if (!handSized({ handLengthMm: d.handLength, palmWidthMm: d.palmWidth })) return null;
   const r1 = (x: number) => Number(x.toFixed(1));
   return {
     measurements: {

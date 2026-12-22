@@ -129,13 +129,18 @@ async function cards(n) {
   const dir = join(out, 'cards');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir);
-  // The last sixth has no card on the table: nothing may be found there.
+  // The last third has no card on the table: nothing may be found there.
   const cases = Array.from({ length: n }, (_, i) => ({
     w: 720,
     h: 1280,
-    nocard: i >= (n * 5) / 6,
-    look: i < n / 3,
-    table: pick(['light', 'dark', 'wood', 'oak', 'cloth', 'stone']),
+    nocard: i >= (n * 2) / 3,
+    look: i < n / 4,
+    // Patterns with straight lines and right angles are the hard ones, so they get half.
+    table:
+      rnd() < 0.5
+        ? pick(['light', 'dark', 'wood', 'oak', 'stone'])
+        : pick(['cloth', 'checks', 'checks', 'tiles', 'mat']),
+    mm: between(5, 30),
     card: pick(['white', 'blue', 'orange', 'black', 'green', 'photo']),
     rot: about(4, 11),
     cx: about(0.02, 0.05),

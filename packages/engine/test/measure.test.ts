@@ -158,6 +158,15 @@ describe('robust aggregation', () => {
     expect(aggregate([frame(185), frame(186)], false)).toBeNull();
   });
 
+  it('measures again when the frames disagree about the size', () => {
+    // The card was read in two places: half of the frames say 160 mm, half 195 mm.
+    const two = Array.from({ length: 24 }, (_, i) => frame(i % 2 ? 160 + (i % 3) : 195 + (i % 3)));
+    expect(aggregate(two, false)).toBeNull();
+    // A normal unsteady hand is fine.
+    const one = Array.from({ length: 24 }, (_, i) => frame(185 + ((i * 7) % 9) - 4));
+    expect(aggregate(one, false)!.handLengthMm).toBeCloseTo(185, 0);
+  });
+
   it('applies calibration linearly', () => {
     const cal = {
       calibrated: true,

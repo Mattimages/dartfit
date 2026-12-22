@@ -83,8 +83,7 @@ export const de: Partial<Record<Key, string>> = {
   'scan.tap_hint': 'Tippe die vier Ecken deiner Karte an',
   'scan.tap_fallback': 'Ecken selbst antippen',
   'scan.tap_count': '{n} von 4 Ecken',
-  'scan.tap_failed':
-    'Das hat nicht geklappt: Halte deine Hand ein paar Sekunden still im Bild und versuche es erneut.',
+  'scan.tap_back': 'Zurück zur Kamera',
   'scan.photo': 'Foto wählen',
   'scan.photo.unreadable': 'Dieses Foto können wir nicht öffnen. Versuch es mit einem JPG oder PNG.',
   'scan.photo.badcorners':

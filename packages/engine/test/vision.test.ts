@@ -249,5 +249,10 @@ describe('mappingFromTaps', () => {
     const at = (x: number, y: number) => ({ x, y });
     expect(mappingFromTaps([at(100, 100), at(300, 100), at(300, 300), at(100, 300)], null)).toBeNull();
     expect(mappingFromTaps([at(100, 100), at(400, 120), at(390, 160), at(120, 300)], null)).toBeNull();
+    // Four taps on one spot, and four in a row.
+    for (const view of [null, look().view]) {
+      expect(mappingFromTaps([at(100, 100), at(100, 100), at(100, 100), at(100, 100)], view)).toBeNull();
+      expect(mappingFromTaps([at(100, 100), at(150, 100), at(200, 100), at(250, 100)], view)).toBeNull();
+    }
   });
 });

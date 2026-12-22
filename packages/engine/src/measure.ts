@@ -136,6 +136,8 @@ export function aggregate(frames: Dims[], calibrated: boolean): Measurements | n
   if (frames.length < 3) return null;
   const hl = frames.map((f) => f.handLength);
   const m = median(hl);
+  // The card or the hand was somewhere else in a good part of the frames: no median can tell which is right.
+  if (hl.filter((x) => Math.abs(x - m) <= 0.06 * m).length < (2 / 3) * hl.length) return null;
   const s = Math.max(robustSigma(hl), 0.25);
   const kept = frames.filter((f) => Math.abs(f.handLength - m) <= 3 * s);
   if (kept.length < 3) return null;

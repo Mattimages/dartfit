@@ -192,7 +192,8 @@
     t.anisotropy = 8;
     return t;
   }
-  function tableTexture(kind) {
+  /** `mm`: the size of a check, tile or grid square. The texture covers a metre of table. */
+  function tableTexture(kind, mm = 10) {
     const c = document.createElement('canvas');
     c.width = c.height = 1024;
     const g = c.getContext('2d');
@@ -203,6 +204,9 @@
       oak: '#cdb089',
       cloth: '#d9dde4',
       stone: '#8d9094',
+      checks: '#f1eee6',
+      tiles: '#dfe3e2',
+      mat: '#1f5a45',
     }[kind];
     g.fillRect(0, 0, 1024, 1024);
     let r = 7;
@@ -227,6 +231,22 @@
         g.fillRect(0, i, 1024, 22);
       }
     }
+    const px = (mm * 1024) / 1000;
+    if (kind === 'checks') {
+      g.fillStyle = 'rgba(190,35,45,.5)';
+      for (let i = 0; i < 1024; i += 2 * px) {
+        g.fillRect(i, 0, px, 1024);
+        g.fillRect(0, i, 1024, px);
+      }
+    }
+    if (kind === 'tiles' || kind === 'mat') {
+      g.fillStyle = kind === 'mat' ? 'rgba(235,240,160,.75)' : 'rgba(110,112,108,.9)';
+      const line = kind === 'mat' ? 0.6 : Math.max(1.5, px / 14);
+      for (let i = 0; i < 1024; i += px) {
+        g.fillRect(i, 0, line, 1024);
+        g.fillRect(0, i, 1024, line);
+      }
+    }
     if (kind === 'stone')
       for (let i = 0; i < 9000; i++) {
         const v = 90 + ((R() * 90) | 0);
@@ -237,6 +257,7 @@
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(1.6, 1.6);
+    t.anisotropy = 8;
     return t;
   }
 
@@ -247,7 +268,7 @@
     lights(scene, c);
     const table = new THREE.Mesh(
       new THREE.PlaneGeometry(1.6, 1.6),
-      new THREE.MeshStandardMaterial({ map: tableTexture(c.table ?? 'oak'), roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ map: tableTexture(c.table ?? 'oak', c.mm), roughness: 0.7 }),
     );
     table.receiveShadow = true;
     scene.add(table);

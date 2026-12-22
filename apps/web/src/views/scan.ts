@@ -149,7 +149,10 @@ async function openCamera(): Promise<MediaStream> {
   } catch (e) {
     if (whyBlocked(e) !== 'busy') throw e;
     await new Promise((r) => setTimeout(r, 500));
-    return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    // Still the back camera first: any camera at all is the one facing you on most phones.
+    return navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }));
   }
 }
 function whyBlocked(e: unknown): Blocked {
@@ -395,6 +398,11 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     tapLayer.hidden = false;
     tapBtn.hidden = true;
     noCardBtn.hidden = !still;
+    // The picture stands still now, so there must be a way back to the live one.
+    if (!still) again.replaceChildren(backToCamera, skipScan());
+    clearTimeout(stuckTimer);
+    stuck.hidden = true;
+    vfHint.hidden = true;
     taps = [];
     drawOverlay();
     say('scan.tap_hint');
@@ -439,12 +447,26 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       return;
     }
     if (!scanner?.measureWithCorners(freeze, corners)) {
-      say('scan.tap_failed');
+      say('scan.photo.badcorners');
       taps = [];
       setTimeout(drawTaps, 600);
     }
   });
   tapBtn.addEventListener('click', enterTapMode);
+  // The same button inside the tips, which lie over the first one.
+  const tapHere = h('button', { class: 'btn', type: 'button', hidden: true }, t('scan.tap_fallback'));
+  tapHere.addEventListener('click', enterTapMode);
+  const backToCamera = h('button', { class: 'btn ghost', type: 'button' }, t('scan.tap_back'));
+  backToCamera.addEventListener('click', () => {
+    freeze.hidden = true;
+    video.hidden = false;
+    tapLayer.hidden = true;
+    taps = [];
+    again.replaceChildren();
+    void video.play().catch(() => {});
+    setMode();
+    runScanner();
+  });
   /** The photo's hand without a card: its proportions, sized by the player's height later on. */
   const finishFree = () => {
     const r = still && measureStillFree(still.lm, still.w, still.h);
@@ -601,8 +623,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
             say(`scan.status.${s}.free` as Key);
           else say(`scan.status.${s}` as Key);
           // The card isn't found by itself: the button to point it out takes the hint's place.
-          tapBtn.hidden = s !== 'tap_needed';
-          vfHint.hidden = !tapBtn.hidden || !stuck.hidden;
+          tapHere.hidden = s !== 'tap_needed';
+          tapBtn.hidden = tapHere.hidden || !stuck.hidden;
+          vfHint.hidden = !tapHere.hidden || !stuck.hidden;
         },
         landmarks: (lm) => {
           lastLm = lm;
@@ -626,8 +649,9 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
       if (disposed || camera.hidden) return;
       trackStep(`/scan/stuck/${hinted}`);
       stuckText.textContent = t(noCard ? 'scan.stuck.free' : 'scan.stuck');
-      stuckActions.replaceChildren(photoButton(noCard), skipScan());
+      stuckActions.replaceChildren(tapHere, photoButton(noCard), skipScan());
       stuck.hidden = false;
+      tapBtn.hidden = true;
       vfHint.hidden = true;
     }, 20000);
   };
@@ -639,6 +663,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     // Picking the same photo again must count as a new choice.
     input.value = '';
     trackStep('/scan/photo');
+    lastCard = null;
     stuck.hidden = true;
     addCard.hidden = true;
     vfHint.hidden = true;

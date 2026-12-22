@@ -9,7 +9,7 @@ Run `npm run build` first (the hand model is served from `apps/web/dist`), then:
 | Command                                     | What it does                                                                                              |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `node scripts/scan-bench/run.mjs hands [n]` | n random hand poses: how many flat hands pass the gates, and how far off the finger-to-palm proportion is |
-| `node scripts/scan-bench/run.mjs cards [n]` | n random tables with a card and a hand: cards found, corner error, hand length error, sloppy taps         |
+| `node scripts/scan-bench/run.mjs cards [n]` | n random tables (half patterned, a third without a card): cards found, false cards, errors, sloppy taps   |
 | `node scripts/scan-bench/run.mjs live`      | films hands and tables, and scans them on the real scan page: seconds until measured                      |
 
 The hand comes from `@webxr-input-profiles/assets` (MIT) and is drawn with `three` (MIT). Both are fetched

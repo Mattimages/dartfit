@@ -8,11 +8,13 @@
  *  2. the best of those pulled onto the straightest edges nearby. A side that fell on something else is
  *     put where the card's proportions say it must be, and tried again;
  *  3. the winners once more in the sharp picture, to a fraction of a pixel.
- * An outline only counts when a phone's camera could see a flat card like that.
+ * An outline only counts when a phone's camera could see a flat card like that, and when what lies along its
+ * sides stops at its corners: on a checked cloth the lines run on, on a card they don't.
  *
- * Measured on rendered tables (scripts/scan-bench, 22 Dec 2026: six surfaces, six cards, noise, blur and
- * a tilted phone): 95–98% of cards found, corners within 0.3% of the card's length, the hand beside it
- * within 1% (median). The finder before it managed 27%, and corners tapped by hand left the hand 8% off.
+ * Measured on rendered tables (scripts/scan-bench, 22 Dec 2026: plain, checked, tiled and ruled surfaces, six
+ * cards, noise, blur and a tilted phone): 97% of cards found on plain tables and 89% on patterned ones, none of
+ * 299 in the wrong place, one card "seen" on 160 tables without one. Corners within 0.3% of the card's length
+ * and the hand beside it within 0.3% (medians). Corners tapped by hand leave the hand 8% off when not snapped.
  */
 import {
   CARD_ASPECT,
@@ -283,34 +285,128 @@ function support(v: Float64Array): number {
   return v.length > 6 ? (sum - a - b - c) / (v.length - 3) : (sum - a - b) / (v.length - 2);
 }
 
-/** The best straight edge within `reach` pixels of the line A–B. */
-function edgeNear(planes: Planes, A: Pt, B: Pt, reach: number, n: number): { A: Pt; B: Pt; s: number } {
+interface Edge {
+  A: Pt;
+  B: Pt;
+  /** Evidence, 0–1; less what `carriesOn` says against it. */
+  s: number;
+}
+
+/** Edges tried per side, and how good they must be next to the best one there. */
+const WANT = 4;
+const KEEP_SHARE = 0.7;
+/** How far from a side to compare, as shares of the long side: clear of the edge itself, before any print. */
+const ACROSS = [0.025, 0.04, 0.055];
+
+/**
+ * Whether the surroundings carry on across a line, 0–1. A card covers what it lies on: the lines of a
+ * checked cloth, of tiles or of wood grain stop at its sides. They cross the sides of an outline that is
+ * itself made of them. So: how alike are the changes along the line, just outside and just inside? On 480
+ * rendered tables that is 0.02 for a real card (never above 0.14) and mostly 0.6–0.9 for a pattern.
+ */
+function carriesOn(planes: Planes, A: Pt, B: Pt, long: number): number {
   const len = dist(A, B);
   const tx = (B.x - A.x) / len;
   const ty = (B.y - A.y) / len;
-  const per = Math.max(6, Math.round(((1 - 2 * INSET) * len) / n / 1.5));
+  const n = Math.round(len * 0.9);
+  let both = 0;
+  let inner = 0;
+  let outer = 0;
+  for (const p of planes)
+    for (const share of ACROSS)
+      for (let k = 0; k < n; k += 2) {
+        const x = A.x + tx * (0.05 * len + k);
+        const y = A.y + ty * (0.05 * len + k);
+        // Corners run clockwise with y down, so inside is to the right of the line.
+        const change = (d: number) =>
+          at(p, x - ty * d + 1.5 * tx, y + tx * d + 1.5 * ty) -
+          at(p, x - ty * d - 1.5 * tx, y + tx * d - 1.5 * ty);
+        const inside = change(share * long);
+        const outside = change(-share * long);
+        both += inside * outside;
+        inner += inside * inside;
+        outer += outside * outside;
+      }
+  // A calm table has only noise, which is alike nowhere.
+  const calm = n * planes.length * ACROSS.length;
+  return Math.max(0, both) / Math.sqrt((inner + calm) * (outer + calm));
+}
+
+/**
+ * The mean step across the line A–B, between two shares of its length, at every distance up to `reach`
+ * from it: one row per plane, with its sign (from outside to inside).
+ */
+function stepAcross(planes: Planes, A: Pt, B: Pt, from: number, to: number, reach: number): Float64Array[] {
+  const len = dist(A, B);
+  const tx = (B.x - A.x) / len;
+  const ty = (B.y - A.y) / len;
+  const per = Math.max(6, Math.round(((to - from) * len) / 1.5));
+  const size = 2 * reach + 1;
+  const profile = new Float64Array(size + 4);
+  return planes.map((p) => {
+    const step = new Float64Array(size);
+    for (let j = 0; j < per; j++) {
+      const t = (from + ((to - from) * (j + 0.5)) / per) * len;
+      const x = A.x + tx * t;
+      const y = A.y + ty * t;
+      for (let o = 0; o < size + 4; o++)
+        profile[o] = at(p, x - ty * (o - reach - 2), y + tx * (o - reach - 2));
+      for (let o = 0; o < size; o++)
+        step[o] = step[o]! + (profile[o + 3]! + profile[o + 4]! - profile[o + 1]! - profile[o]!) / 3 / per;
+    }
+    return step;
+  });
+}
+
+/**
+ * Whether an outline stops halfway across something bigger: two opposite sides run on past the same
+ * corners as the very same edge, with the same step in brightness and colour. A line of the tablecloth
+ * that happens to lie there steps otherwise.
+ */
+function cutShort(planes: Planes, q: Quad): boolean {
+  const runsOn = (from: Pt, to: Pt) => {
+    const [side, past] = [
+      stepAcross(planes, from, to, 0.65, 0.93, 1),
+      stepAcross(planes, from, to, 1.07, 1.3, 1),
+    ];
+    const strongest = (s: Float64Array[]) =>
+      [0, 1, 2]
+        .map((o) => [s[0]![o]!, s[1]![o]!] as const)
+        .reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) ? b : a));
+    const [a, b] = [strongest(side), strongest(past)];
+    return Math.hypot(...a) > HALF && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.35 * Math.hypot(...a);
+  };
+  return [0, 1, 2, 3].some((i) => {
+    const [a, b, c, d] = [0, 1, 2, 3].map((k) => q[(i + k) % 4]!) as Quad;
+    return runsOn(d, a) && runsOn(c, b);
+  });
+}
+
+/**
+ * The best straight edges within `reach` pixels of the line A–B, best first: at most `want`, each
+ * clearly another line. On a checked cloth or a printed card the strongest one is often not the card's.
+ */
+function edgesNear(
+  planes: Planes,
+  A: Pt,
+  B: Pt,
+  long: number,
+  reach: number,
+  n: number,
+  want: number,
+): Edge[] {
+  const len = dist(A, B);
+  const tx = (B.x - A.x) / len;
+  const ty = (B.y - A.y) / len;
   const size = 2 * reach + 1;
   // Per stretch: the mean step across the line, at every distance from it.
   const step: Float64Array[] = [];
   const where: number[] = [];
-  const profile = new Float64Array(size + 4);
+  const share = (1 - 2 * INSET) / n;
   for (let i = 0; i < n; i++) {
-    const total = new Float64Array(size);
-    where.push(INSET + ((1 - 2 * INSET) * (i + 0.5)) / n);
-    for (const p of planes) {
-      const acc = new Float64Array(size);
-      for (let j = 0; j < per; j++) {
-        const t = (INSET + ((1 - 2 * INSET) * (i + (j + 0.5) / per)) / n) * len;
-        const x = A.x + tx * t;
-        const y = A.y + ty * t;
-        for (let o = 0; o < size + 4; o++)
-          profile[o] = at(p, x - ty * (o - reach - 2), y + tx * (o - reach - 2));
-        for (let o = 0; o < size; o++)
-          acc[o] = acc[o]! + (profile[o + 3]! + profile[o + 4]! - profile[o + 1]! - profile[o]!) / 3;
-      }
-      for (let o = 0; o < size; o++) total[o] = total[o]! + Math.abs(acc[o]!) / per;
-    }
-    step.push(total);
+    where.push(INSET + share * (i + 0.5));
+    const [light, warm] = stepAcross(planes, A, B, INSET + share * i, INSET + share * (i + 1), reach);
+    step.push(light!.map((x, o) => Math.abs(x) + Math.abs(warm![o]!)));
   }
   const value = (i: number, o: number) => {
     const x = o + reach;
@@ -321,49 +417,63 @@ function edgeNear(planes: Planes, A: Pt, B: Pt, reach: number, n: number): { A: 
   // Every line that starts and ends within reach, but doesn't turn too far.
   const turn = Math.max(3, reach * 0.8);
   const v = new Float64Array(n);
-  let best = -1;
-  let a0 = 0;
-  let b0 = 0;
+  const table = new Float64Array(size * size).fill(-1);
   for (let a = -reach; a <= reach; a++)
     for (let b = Math.ceil(Math.max(-reach, a - turn)); b <= Math.min(reach, a + turn); b++) {
       for (let i = 0; i < n; i++) v[i] = value(i, a + (b - a) * where[i]!);
-      const s = support(v);
-      if (s > best) [best, a0, b0] = [s, a, b];
+      table[(a + reach) * size + b + reach] = support(v);
     }
-  // To a fraction of a pixel: the top of each stretch's peak, and a weighted line through those.
-  let sw = 0;
-  let st = 0;
-  let so = 0;
-  let stt = 0;
-  let sto = 0;
-  for (let i = 0; i < n; i++) {
-    const t = where[i]!;
-    const near = Math.round(a0 + (b0 - a0) * t);
-    let top = near;
-    for (const o of [near - 1, near + 1]) if (value(i, o) > value(i, top)) top = o;
-    const [l, m, r] = [value(i, top - 1), value(i, top), value(i, top + 1)];
-    const bend = l - 2 * m + r;
-    const o = top + (bend < 0 ? Math.max(-0.5, Math.min(0.5, (0.5 * (l - r)) / bend)) : 0);
-    const w = m + 1e-6;
-    sw += w;
-    st += w * t;
-    so += w * o;
-    stt += w * t * t;
-    sto += w * t * o;
+  const found: Edge[] = [];
+  let first = 0;
+  while (found.length < want) {
+    let k = 0;
+    for (let i = 1; i < table.length; i++) if (table[i]! > table[k]!) k = i;
+    const s = table[k]!;
+    first = Math.max(first, s);
+    if (s < 0.3 * first) break;
+    const a0 = Math.floor(k / size) - reach;
+    const b0 = (k % size) - reach;
+    // Lines next to it are the same edge.
+    for (let a = Math.max(-reach, a0 - 3); a <= Math.min(reach, a0 + 3); a++)
+      for (let b = Math.max(-reach, b0 - 3); b <= Math.min(reach, b0 + 3); b++)
+        if (Math.abs(a - a0) + Math.abs(b - b0) < 5) table[(a + reach) * size + b + reach] = -1;
+    const [a, b] = exact(a0, b0);
+    const line = { A: { x: A.x - ty * a, y: A.y + tx * a }, B: { x: B.x - ty * b, y: B.y + tx * b } };
+    found.push({ ...line, s: s - carriesOn(planes, line.A, line.B, long) });
   }
-  const det = sw * stt - st * st;
-  const slope = det > 1e-9 ? (sw * sto - st * so) / det : 0;
-  const base = (so - slope * st) / sw;
-  const a = Math.abs(base - a0) < 2 ? base : a0;
-  const b = Math.abs(base + slope - b0) < 2 ? base + slope : b0;
-  return {
-    A: { x: A.x - ty * a, y: A.y + tx * a },
-    B: { x: B.x - ty * b, y: B.y + tx * b },
-    s: best,
-  };
+  found.sort((p, q) => q.s - p.s);
+  return found.filter((e) => e.s >= KEEP_SHARE * found[0]!.s);
+
+  /** To a fraction of a pixel: the top of each stretch's peak, and a weighted line through those. */
+  function exact(a0: number, b0: number): [number, number] {
+    let sw = 0;
+    let st = 0;
+    let so = 0;
+    let stt = 0;
+    let sto = 0;
+    for (let i = 0; i < n; i++) {
+      const t = where[i]!;
+      const near = Math.round(a0 + (b0 - a0) * t);
+      let top = near;
+      for (const o of [near - 1, near + 1]) if (value(i, o) > value(i, top)) top = o;
+      const [l, m, r] = [value(i, top - 1), value(i, top), value(i, top + 1)];
+      const bend = l - 2 * m + r;
+      const o = top + (bend < 0 ? Math.max(-0.5, Math.min(0.5, (0.5 * (l - r)) / bend)) : 0);
+      const w = m + 1e-6;
+      sw += w;
+      st += w * t;
+      so += w * o;
+      stt += w * t * t;
+      sto += w * t * o;
+    }
+    const det = sw * stt - st * st;
+    const slope = det > 1e-9 ? (sw * sto - st * so) / det : 0;
+    const base = (so - slope * st) / sw;
+    return [Math.abs(base - a0) < 2 ? base : a0, Math.abs(base + slope - b0) < 2 ? base + slope : b0];
+  }
 }
 
-function crossing(p: { A: Pt; B: Pt }, q: { A: Pt; B: Pt }): Pt {
+function crossing(p: Edge, q: Edge): Pt {
   const d = (p.A.x - p.B.x) * (q.A.y - q.B.y) - (p.A.y - p.B.y) * (q.A.x - q.B.x);
   const m = p.A.x * p.B.y - p.A.y * p.B.x;
   const n = q.A.x * q.B.y - q.A.y * q.B.x;
@@ -375,18 +485,32 @@ function crossing(p: { A: Pt; B: Pt }, q: { A: Pt; B: Pt }): Pt {
 
 const longSide = (q: Quad) => (dist(q[0], q[1]) + dist(q[3], q[2])) / 2;
 
-/** Pulls the four sides of an outline onto the best edges within `reach` (a share of its length). */
-function pull(planes: Planes, q: Quad, reach: number): Outline | null {
-  const r = Math.max(2, Math.round(reach * longSide(q)));
-  const e = [
-    edgeNear(planes, q[0], q[1], r, 8),
-    edgeNear(planes, q[1], q[2], r, 6),
-    edgeNear(planes, q[2], q[3], r, 8),
-    edgeNear(planes, q[3], q[0], r, 6),
-  ] as const;
-  const quad: Quad = [crossing(e[3], e[0]), crossing(e[0], e[1]), crossing(e[1], e[2]), crossing(e[2], e[3])];
-  if (!quad.every((p) => Number.isFinite(p.x + p.y))) return null;
-  return { quad, sides: e.map((x) => x.s), score: e.reduce((s, x) => s + x.s, 0) };
+/**
+ * Pulls the four sides of an outline onto edges within `reach` (a share of its length). Not each side onto
+ * its own best one, but together: the most evidence among all combinations that `could` be a card.
+ */
+function pull(
+  planes: Planes,
+  q: Quad,
+  reach: number,
+  could: (q: Quad) => boolean,
+  want = WANT,
+): Outline | null {
+  const long = longSide(q);
+  const r = Math.max(2, Math.round(reach * long));
+  const side = (i: number) => edgesNear(planes, q[i]!, q[(i + 1) % 4]!, long, r, i % 2 ? 6 : 8, want);
+  const [top, right, bottom, left] = [side(0), side(1), side(2), side(3)];
+  let best: Outline | null = null;
+  for (const a of top)
+    for (const b of right)
+      for (const c of bottom)
+        for (const d of left) {
+          const score = a.s + b.s + c.s + d.s;
+          if (best && score <= best.score) continue;
+          const quad: Quad = [crossing(d, a), crossing(a, b), crossing(b, c), crossing(c, d)];
+          if (could(quad)) best = { quad, sides: [a.s, b.s, c.s, d.s], score };
+        }
+  return best;
 }
 
 /** Three sides found and one not: the outline with that side where the card's proportions put it. */
@@ -412,7 +536,7 @@ const FOCAL = 0.77;
 /** How far off a rectangle, a card's proportions and straight above (degrees) an outline may be. */
 const FOUND = { square: 0.045, stretch: 0.04, tilt: 24 };
 /** The same when someone pointed the card out: it is one, so only a real mistake is refused. */
-const POINTED_OUT = { square: 0.12, stretch: 0.12, tilt: 55 };
+const POINTED_OUT = { square: 0.08, stretch: 0.08, tilt: 40 };
 
 /** The outline as a card (1.586 × 1) seen through the lens: where its two directions point. */
 function throughLens(
@@ -448,6 +572,7 @@ function throughLens(
 }
 /** Could a phone's camera see a flat card like this, from not too far aside? */
 function couldBeCard(q: Quad, frame: { w: number; h: number }, limit = FOUND): boolean {
+  if (!q.every((p) => Number.isFinite(p.x + p.y))) return false;
   const { square, stretch, tilt } = throughLens(q, frame);
   return square < limit.square && stretch < limit.stretch && tilt < limit.tilt;
 }
@@ -484,21 +609,23 @@ export function findCard(v: View): CardFind | null {
       [a, b],
       [-a, b],
     ].map(([x, y]) => ({ x: c.cx + x! * cos - y! * sin, y: c.cy + x! * sin + y! * cos })) as Quad;
-    let o = pull(mid, scaled(start, f0 / f1), 0.05);
-    for (let i = 0; o && i < 2; i++) {
-      const again = repaired(o);
-      const better = again && pull(mid, again, 0.05);
-      if (!better || better.score <= o.score) break;
-      o = better;
+    const from = scaled(start, f0 / f1);
+    const could = (q: Quad) => couldBeCard(inFrame(v, q, f1), v.frame);
+    let o = pull(mid, from, 0.06, could);
+    if (!o) {
+      // One side was out of reach: where the other three say it must be.
+      const three = pull(mid, from, 0.06, () => true, 1);
+      const again = three && repaired(three);
+      o = again && pull(mid, again, 0.06, could);
     }
-    if (o && couldBeCard(inFrame(v, o.quad, f1), v.frame)) round.push(o);
+    if (o) round.push(o);
   }
   round.sort((x, y) => y.score - size(y.quad, mid[0]) - x.score + size(x.quad, mid[0]));
   const sharp = f2 === f1 ? mid : shrink(v, f2);
   let best: Outline | null = null;
   for (const r of round.slice(0, 3)) {
-    const o = pull(sharp, scaled(r.quad, f1 / f2), 0.02);
-    if (!o || !couldBeCard(inFrame(v, o.quad, f2), v.frame)) continue;
+    const o = pull(sharp, scaled(r.quad, f1 / f2), 0.02, (q) => couldBeCard(inFrame(v, q, f2), v.frame), 1);
+    if (!o || cutShort(sharp, o.quad)) continue;
     if (!best || o.score - size(o.quad, sharp[0]) > best.score - size(best.quad, sharp[0])) best = o;
   }
   return best && enough(best) ? { quad: inFrame(v, best.quad, f2), score: best.score } : null;
@@ -509,15 +636,15 @@ function settle(v: View, corners: Quad, reach: number, limit: typeof FOUND): Car
   const local = corners.map((p) => ({ x: p.x - v.area.x, y: p.y - v.area.y })) as Quad;
   // As sharp as a full search would look at a card of this size.
   const [, f1, f2] = levels(longSide(local) / GUIDE_SHARE);
-  const first = pull(shrink(v, f1), scaled(local, 1 / f1), reach);
-  const o = first && pull(shrink(v, f2), scaled(first.quad, f1 / f2), 0.02);
-  if (!o || !enough(o)) return null;
-  const quad = inFrame(v, o.quad, f2);
-  return couldBeCard(quad, v.frame, limit) ? { quad, score: o.score } : null;
+  const could = (f: number) => (q: Quad) => couldBeCard(inFrame(v, q, f), v.frame, limit);
+  const first = pull(shrink(v, f1), scaled(local, 1 / f1), reach, could(f1));
+  const o = first && pull(shrink(v, f2), scaled(first.quad, f1 / f2), 0.02, could(f2), 1);
+  return o && enough(o) ? { quad: inFrame(v, o.quad, f2), score: o.score } : null;
 }
 
-/** The card again, near where it was a moment ago. */
-export const followCard = (v: View, last: Quad): CardFind | null => settle(v, last, 0.05, FOUND);
+/** The card again, near where it was a moment ago; `reach` is how far it may have moved (share of its length). */
+export const followCard = (v: View, last: Quad, reach = 0.05): CardFind | null =>
+  settle(v, last, reach, FOUND);
 
 /** Corners as someone tapped them, in any order: from the top left, clockwise, with a long side first. */
 function asCard(taps: Quad): Quad {
@@ -543,12 +670,6 @@ export function around(taps: Quad): Rect {
  */
 export function mappingFromTaps(taps: Quad, v: View | null): Homography | null {
   const q = asCard(taps);
-  // A finger's width further or nearer catches other lines; an outline straight from above wins.
-  const reaches = [0.09, 0.05, 0.13];
-  for (const limit of [FOUND, POINTED_OUT]) {
-    const fits = reaches.map((r) => v && settle(v, q, r, limit)).filter((x) => x !== null);
-    if (fits.length) return cardHomography(fits.reduce((a, b) => (b.score > a.score ? b : a)).quad);
-  }
   const [top, right, bottom, left] = q.map((p, i) => dist(p, q[(i + 1) % 4]!)) as [
     number,
     number,
@@ -556,8 +677,15 @@ export function mappingFromTaps(taps: Quad, v: View | null): Homography | null {
     number,
   ];
   const shape = (top + bottom) / (left + right) / CARD_ASPECT;
-  if (shape < 0.68 || shape > 1.45) return null;
-  if (Math.max(top / bottom, bottom / top, left / right, right / left) > 1.6) return null;
+  const uneven = Math.max(top / bottom, bottom / top, left / right, right / left);
+  // Said this way round, so corners tapped on one spot (0 ÷ 0) are refused too.
+  if (!(shape > 0.68 && shape < 1.45 && uneven < 1.6)) return null;
+  // A finger's width further or nearer catches other lines; an outline straight from above wins.
+  const reaches = [0.09, 0.05, 0.13];
+  for (const limit of [FOUND, POINTED_OUT]) {
+    const fits = reaches.map((r) => v && settle(v, q, r, limit)).filter((x) => x !== null);
+    if (fits.length) return cardHomography(fits.reduce((a, b) => (b.score > a.score ? b : a)).quad);
+  }
   const k = CARD_MM.long / (top + bottom) + CARD_MM.short / (left + right);
   return [k, 0, 0, 0, k, 0, 0, 0, 1];
 }
