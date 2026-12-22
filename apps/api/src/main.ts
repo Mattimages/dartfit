@@ -10,7 +10,8 @@ const env = loadEnv();
 const db = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR ?? '.data/pglite' });
 const applied = await migrate(db);
 if (applied.length) console.log(`migrations applied: ${applied.join(', ')}`);
-console.log(`catalogue synced: ${await syncCatalogue(db)} variants`);
+const synced = await syncCatalogue(db);
+console.log(synced ? `catalogue synced: ${synced} variants` : 'catalogue up to date');
 
 const mailer = createMailer(db, env);
 const explainClient = env.ANTHROPIC_API_KEY

@@ -1,9 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../src/app.js';
-import { syncCatalogue } from '../src/catalogue.js';
-import { migrate, openDb, type Db } from '../src/db.js';
+import { loadCatalogue } from '@dartfit/catalogue';
+import { activeVariants, syncCatalogue } from '../src/catalogue.js';
+import { lazyDb, migrate, openDb, verifiedSsl, type Db } from '../src/db.js';
 import { loadEnv, type Env } from '../src/env.js';
 import type { ExplainClient } from '../src/explain.js';
 import { runDueJobs, scheduleDaily, type Pusher } from '../src/jobs.js';
@@ -83,7 +84,7 @@ beforeAll(async () => {
 afterAll(async () => db.close());
 
 describe('fit', () => {
-  it('returns bands, picks with offers, a pro twin and what-ifs, and stores only numbers', async () => {
+  it('returns bands, picks with offers and a pro twin, and stores only numbers', async () => {
     const r = await request(app).post('/api/fit').send({ measurements, answers, lang: 'nl' }).expect(200);
     expect(r.body.fit.weight.band).toEqual([21, 23]);
     expect(r.body.recommendation.picks[0].role).toBe('best');
@@ -152,8 +153,35 @@ describe('fit', () => {
     expect(r.body.recommendation.filteredOut.specCheck).toBeGreaterThan(0);
   });
 
-  it('blocks cross-site POSTs', async () => {
+  it('blocks cross-site POSTs, but not the page this API is served with', async () => {
     await request(app).post('/api/fit').set('Origin', 'https://evil.example').send({ answers }).expect(403);
+    // A preview deployment has its own address: page and API share it.
+    await request(app)
+      .post('/api/fit')
+      .set('Host', 'dartfit-preview.example')
+      .set('Origin', 'https://dartfit-preview.example')
+      .send({ answers })
+      .expect(200);
+  });
+
+  it('gives an opened fit the shops of the country picked since', async () => {
+    const fit = await request(app).post('/api/fit').send({ answers, country: 'NL' }).expect(200);
+    const shop = async (q: string) => {
+      const r = await request(app).get(`/api/fit/${fit.body.id}${q}`).expect(200);
+      return [r.body.country, r.body.tiers.standard.offers[0].retailer];
+    };
+    expect(await shop('')).toEqual(['NL', 'amazon_nl']);
+    expect(await shop('?country=de')).toEqual(['DE', 'amazon_de']);
+    expect(await shop('?country=nonsense')).toEqual(['NL', 'amazon_nl']);
+  });
+
+  it('answers a broken request as one, and is not upset by a stray cookie', async () => {
+    await request(app)
+      .post('/api/fit')
+      .set('Content-Type', 'application/json')
+      .send('{"answers":')
+      .expect(400);
+    await request(app).get('/api/catalogue').set('Cookie', 'other=100%; df_session=nope%').expect(200);
   });
 
   it('sets a strict CSP that still allows WebAssembly', async () => {
@@ -260,6 +288,35 @@ describe('click-outs', () => {
     );
     expect(fr.has('amazon_fr')).toBe(false);
     expect((await shopsFor('BE')).has('amazon_be')).toBe(false);
+  });
+
+  it('sends a buyer on to the shop when the database is down', async () => {
+    const down: Db = {
+      kind: 'pg',
+      query: () => Promise.reject(new Error('database asleep')),
+      exec: () => Promise.reject(new Error('database asleep')),
+      close: async () => {},
+    };
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const shop = createApp({ db: down, env, mailer: createMailer(down, env), explainClient: null });
+    const r = await request(shop).get('/go/search:amazon_de:target-littler-g1-23').expect(302);
+    expect(r.headers.location).toContain('amazon.de');
+    // Also for someone who is signed in (their session can't be looked up now).
+    await request(shop)
+      .get('/go/search:amazon_de:target-littler-g1-23')
+      .set('Cookie', 'df_session=whatever')
+      .expect(302);
+    await request(shop).get('/api/geo').set('x-vercel-ip-country', 'de').expect(200, { country: 'DE' });
+    quiet.mockRestore();
+  });
+
+  it('does not count link checkers as clicks', async () => {
+    const n = async () => (await db.query('SELECT 1 FROM clicks')).length;
+    const before = await n();
+    await request(app).head('/go/search:amazon_nl:target-littler-g1-23').expect(302);
+    expect(await n()).toBe(before);
+    await request(app).get('/go/search:amazon_nl:target-littler-g1-23').expect(302);
+    expect(await n()).toBe(before + 1);
   });
 
   it('404s an unknown offer', async () => {
@@ -516,13 +573,143 @@ describe('accounts, saving and alerts (Phase 4 end-to-end)', () => {
     const ex = await user.get('/api/me/export').expect(200);
     expect(ex.body.fits).toHaveLength(1);
     expect(ex.body.consents.length).toBeGreaterThan(0);
+    expect(ex.body.emails.length).toBeGreaterThan(0);
     await user.delete('/api/me').expect(200);
     expect(await db.query('SELECT 1 FROM users WHERE email=$1', [email])).toHaveLength(0);
+    // Our copies of the mails (with the address in them) go too.
+    expect(await outbox(email)).toHaveLength(0);
+    expect(await db.query('SELECT 1 FROM login_tokens WHERE email=$1', [email])).toHaveLength(0);
     expect(await db.query('SELECT 1 FROM fits WHERE id=$1', [fitId])).toHaveLength(0);
   });
 });
 
+describe('mail honesty', () => {
+  // Their own server, so these requests don't use up the other tests' rate limit.
+  const own = () => createApp({ db, env, mailer: createMailer(db, env), explainClient: null });
+
+  it('says whether a mail is really on its way', async () => {
+    const ask = { email: 'mail-honest@example.com', confirmsAge16: true, purpose: 'save' };
+    const none = await request(own()).post('/api/auth/request').send(ask).expect(200);
+    expect(none.body).toEqual({ ok: true, mail: false });
+    expect((await request(own()).get('/api/me').expect(200)).body).toEqual({ user: null, mail: false });
+    const withMail = { ...env, SMTP_URL: 'smtp://mail.example' } as Env;
+    const sent: string[] = [];
+    const works = createApp({
+      db,
+      env: withMail,
+      mailer: { send: async (m) => void sent.push(m.to) },
+      explainClient: null,
+    });
+    const ok = await request(works)
+      .post('/api/auth/request')
+      .send({ ...ask, email: 'b@example.com' });
+    expect(ok.body).toEqual({ ok: true, mail: true });
+    expect(sent).toEqual(['b@example.com']);
+    // The mail server refuses: the fit is saved all the same, and nobody is sent to an empty inbox.
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const broken = createApp({
+      db,
+      env: withMail,
+      mailer: { send: () => Promise.reject(new Error('refused')) },
+      explainClient: null,
+    });
+    const no = await request(broken)
+      .post('/api/auth/request')
+      .send({ ...ask, email: 'c@example.com' });
+    expect(no.status).toBe(200);
+    expect(no.body).toEqual({ ok: true, mail: false });
+    quiet.mockRestore();
+  });
+
+  it('saving several fits in a day does not block signing in', async () => {
+    const who = 'saves-a-lot@example.com';
+    const site = own();
+    for (let i = 0; i < 3; i++)
+      await request(site)
+        .post('/api/auth/request')
+        .send({ email: who, confirmsAge16: true, purpose: 'save' });
+    // Those three were earlier today; the new sign-in link must still be made.
+    await db.query(`UPDATE login_tokens SET created_at = now() - interval '3 hours' WHERE email=$1`, [who]);
+    const before = (await outbox(who)).length;
+    await request(site).post('/api/auth/request').send({ email: who, confirmsAge16: true }).expect(200);
+    expect((await outbox(who)).length).toBe(before + 1);
+  });
+});
+
+describe('starting up', () => {
+  const counted = (inner: Db) => {
+    const seen: string[] = [];
+    const spy: Db = {
+      ...inner,
+      query: (sql, params) => {
+        seen.push(sql);
+        return inner.query(sql, params);
+      },
+    };
+    return { spy, seen };
+  };
+
+  it('copies the catalogue in only when it changed', async () => {
+    const fresh = await openDb({});
+    await migrate(fresh);
+    const { spy, seen } = counted(fresh);
+    expect(await syncCatalogue(spy)).toBeGreaterThan(100);
+    expect(seen.length).toBeLessThan(10);
+    seen.length = 0;
+    expect(await syncCatalogue(spy)).toBe(0);
+    expect(seen).toHaveLength(1);
+    const all = await activeVariants(fresh);
+    expect(all.length).toBe(loadCatalogue().variants.length);
+    expect(all.find((v) => v.id === 'rd-furnace-24')?.specCheck).toEqual({ listedG: 24, modelG: 32 });
+    expect(all.find((v) => v.id === 'target-littler-g1-23')?.specCheck).toBeUndefined();
+    // A dart that left the catalogue is switched off at the next change; an admin's own dart stays.
+    await fresh.query(
+      `INSERT INTO dart_variants(id, model_id, weight_g, length_mm, diameter_mm, tungsten_pct, source_url, verified_at, origin)
+       VALUES ('gone-20','target-littler-g1',20,50,6.5,90,'https://x.example',current_date,'catalogue'),
+              ('mine-20','target-littler-g1',20,50,6.5,90,'https://x.example',current_date,'admin')`,
+    );
+    await fresh.query(`UPDATE meta SET value='old' WHERE key='catalogue_hash'`);
+    await syncCatalogue(fresh);
+    const ids = (await activeVariants(fresh)).map((v) => v.id);
+    expect(ids).toContain('mine-20');
+    expect(ids).not.toContain('gone-20');
+    await fresh.close();
+  });
+
+  it('opens the database at the first query, and tries again after a failure', async () => {
+    let tries = 0;
+    const lazy = lazyDb('pglite', async () => {
+      if (++tries === 1) throw new Error('asleep');
+      return db;
+    });
+    expect(tries).toBe(0);
+    await expect(lazy.query('SELECT 1')).rejects.toThrow('asleep');
+    expect(await lazy.query('SELECT 1 AS n')).toEqual([{ n: 1 }]);
+    await lazy.query('SELECT 1');
+    expect(tries).toBe(2);
+  });
+
+  it('spells out full certificate checks for the database connection', () => {
+    expect(verifiedSsl('postgres://u:p@h/db?sslmode=require')).toBe(
+      'postgres://u:p@h/db?sslmode=verify-full',
+    );
+    expect(verifiedSsl('postgres://u:p@h/db?a=1&sslmode=verify-full')).toBe(
+      'postgres://u:p@h/db?a=1&sslmode=verify-full',
+    );
+    expect(verifiedSsl('postgres://localhost/db')).toBe('postgres://localhost/db');
+  });
+});
+
 describe('housekeeping jobs', () => {
+  it('puts a job back that a stopped server left halfway', async () => {
+    await db.query(
+      `INSERT INTO jobs(kind, status, attempts, run_at, dedupe_key) VALUES ('retention','running',1, now() - interval '5 hours','stuck-1')`,
+    );
+    await runDueJobs(jobDeps());
+    const [row] = await db.query<{ status: string }>(`SELECT status FROM jobs WHERE dedupe_key='stuck-1'`);
+    expect(row!.status).toBe('done');
+  });
+
   it('the nightly link check hides dead offers', async () => {
     await scheduleDaily(db, new Date(Date.now() - 864e5 * 2));
     await db.query(`UPDATE jobs SET run_at = now() - interval '1 minute' WHERE kind='link_check'`);
@@ -638,7 +825,13 @@ describe('abuse protection (security check, 12 Dec)', () => {
     const fit = await agent.post('/api/fit').send({ measurements, answers }).expect(200);
     await agent
       .post('/api/auth/request')
-      .send({ email: 'named@example.com', fitId: fit.body.id, purpose: 'save', fitName: 'Claim at www.x.io', confirmsAge16: true })
+      .send({
+        email: 'named@example.com',
+        fitId: fit.body.id,
+        purpose: 'save',
+        fitName: 'Claim at www.x.io',
+        confirmsAge16: true,
+      })
       .expect(200);
     const [f] = await db.query<{ label: string | null }>('SELECT label FROM fits WHERE id=$1', [fit.body.id]);
     expect(f!.label).toBeNull();
@@ -657,7 +850,11 @@ describe('abuse protection (security check, 12 Dec)', () => {
 
   it('a site-wide hourly cap stops link mails, with the same answer', async () => {
     const n = Number(
-      (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM login_tokens WHERE created_at > now() - interval '1 hour'`))[0]!.n,
+      (
+        await db.query<{ n: number }>(
+          `SELECT count(*)::int AS n FROM login_tokens WHERE created_at > now() - interval '1 hour'`,
+        )
+      )[0]!.n,
     );
     const capped = createApp({
       db,

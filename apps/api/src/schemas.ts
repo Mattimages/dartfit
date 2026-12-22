@@ -65,7 +65,10 @@ export const ExplainRequest = z.object({
 export function cleanFitName(v: string | undefined): string | undefined {
   if (!v) return undefined;
   if (/https?:|www\.|@|\.[a-z]{2,}(\/|$|\s)|\d{6,}/i.test(v)) return undefined;
-  const out = v.replace(/[^\p{L}\p{N} .,'’&()!?+-]/gu, '').replace(/\s+/g, ' ').trim();
+  const out = v
+    .replace(/[^\p{L}\p{N} .,'’&()!?+-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return out || undefined;
 }
 

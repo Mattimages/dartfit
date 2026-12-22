@@ -67,9 +67,10 @@ interface JobRow {
   attempts: number;
 }
 
+/** Takes the next due job; `run_at` then says when it started. */
 async function claim(db: Db, now: Date): Promise<JobRow | null> {
   const rows = await db.query<JobRow>(
-    `UPDATE jobs SET status='running', attempts=attempts+1
+    `UPDATE jobs SET status='running', attempts=attempts+1, run_at=$1
      WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_at <= $1 ORDER BY run_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)
      RETURNING id, kind, payload, attempts`,
     [now.toISOString()],
@@ -88,6 +89,13 @@ const handlers: Record<string, (d: JobDeps, p: Record<string, unknown>) => Promi
 export async function runDueJobs(d: JobDeps, max = 100): Promise<number> {
   let n = 0;
   const now = d.now?.() ?? new Date();
+  // A server that was stopped halfway leaves its job "running" for ever: after an hour it goes back in
+  // the queue.
+  await d.db.query(
+    `UPDATE jobs SET status = CASE WHEN attempts < 3 THEN 'queued' ELSE 'failed' END, last_error='stopped halfway'
+     WHERE status='running' AND run_at < $1::timestamptz - interval '1 hour'`,
+    [now.toISOString()],
+  );
   for (; n < max; n++) {
     const job = await claim(d.db, now);
     if (!job) break;
@@ -179,18 +187,30 @@ async function alertForVariant(d: JobDeps, p: Record<string, unknown>) {
   }
 }
 
-/** Nightly: check every product offer still resolves; hide dead ones, restore recovered ones. */
+/** The link check stops after this long; on Vercel the whole job run has to fit in one request. */
+const LINK_CHECK_MS = 120_000;
+
+/**
+ * Nightly: check every product offer still resolves; hide dead ones, restore recovered ones. A few
+ * at a time, the longest unchecked first, so a night that runs out of time is made up the next.
+ */
 async function linkCheck(d: JobDeps) {
-  const offers = await d.db.query<{ id: string; url: string }>('SELECT id, url FROM offers');
-  for (const o of offers) {
-    const status = await d.fetchStatus(o.url).catch(() => 0);
-    const live = status >= 200 && status < 400;
-    await d.db.query('UPDATE offers SET live=$2, last_status=$3, last_checked=now() WHERE id=$1', [
-      o.id,
-      live,
-      status,
-    ]);
-  }
+  const offers = await d.db.query<{ id: string; url: string }>(
+    'SELECT id, url FROM offers ORDER BY last_checked NULLS FIRST, id',
+  );
+  const until = Date.now() + LINK_CHECK_MS;
+  const check = async () => {
+    for (let o = offers.shift(); o && Date.now() < until; o = offers.shift()) {
+      const status = await d.fetchStatus(o.url).catch(() => 0);
+      const live = status >= 200 && status < 400;
+      await d.db.query('UPDATE offers SET live=$2, last_status=$3, last_checked=now() WHERE id=$1', [
+        o.id,
+        live,
+        status,
+      ]);
+    }
+  };
+  await Promise.all([check(), check(), check(), check()]);
 }
 
 /** Two weeks after a click-out: ask opted-in users what they bought and how it feels. */
@@ -214,8 +234,12 @@ async function feedbackEmail(d: JobDeps, p: Record<string, unknown>) {
   });
 }
 
-/** Privacy retention: anonymous fits after 90 days; accounts inactive for 24 months; spent tokens. */
+/**
+ * Privacy retention: anonymous fits and our copies of sent mails after 90 days; accounts inactive for
+ * 24 months; spent tokens.
+ */
 async function retention(d: JobDeps) {
+  await d.db.query(`DELETE FROM outbox WHERE created_at < now() - interval '90 days'`);
   await d.db.query(`DELETE FROM fits WHERE user_id IS NULL AND created_at < now() - interval '90 days'`);
   await d.db.query(`DELETE FROM users WHERE last_seen_at < now() - interval '24 months'`);
   await d.db.query(`DELETE FROM login_tokens WHERE expires_at < now() - interval '1 day'`);

@@ -6,5 +6,6 @@ const env = loadEnv();
 const db = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR ?? '.data/pglite' });
 const applied = await migrate(db);
 console.log(applied.length ? `applied: ${applied.join(', ')}` : 'schema up to date');
-console.log(`catalogue synced: ${await syncCatalogue(db)} variants`);
+const synced = await syncCatalogue(db);
+console.log(synced ? `catalogue synced: ${synced} variants` : 'catalogue up to date');
 await db.close();

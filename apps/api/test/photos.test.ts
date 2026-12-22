@@ -39,6 +39,9 @@ describe('photo proxy', () => {
     const r = await request(app).get('/img/a?w=400').expect(200);
     expect(r.headers['content-type']).toMatch(/^image\/jpeg/);
     expect(r.headers['cache-control']).toContain('max-age=604800');
+    // Kept at the hosting's edge, so the next visitor doesn't wait for a server.
+    expect(r.headers['vercel-cdn-cache-control']).toContain('max-age=');
+    expect(r.headers['set-cookie']).toBeUndefined();
     await request(app).get('/img/a?w=400').expect(200);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain('width=400');

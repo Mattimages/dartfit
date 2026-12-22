@@ -13,7 +13,15 @@ export interface Db {
 export async function openDb(opts: { url?: string; pgliteDir?: string }): Promise<Db> {
   if (opts.url) {
     const pg = await import('pg');
-    const pool = new pg.default.Pool({ connectionString: opts.url, max: 10 });
+    const pool = new pg.default.Pool({
+      connectionString: verifiedSsl(opts.url),
+      max: 5,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 20_000,
+    });
+    // The hosted database goes to sleep when it is quiet and drops idle connections. Without a
+    // listener that is an uncaught error, which takes the whole server down.
+    pool.on('error', (e) => console.warn('idle database connection dropped:', e.message));
     // numeric → number (all our numerics are small specs and prices)
     pg.default.types.setTypeParser(1700, (v: string) => Number(v));
     pg.default.types.setTypeParser(20, (v: string) => Number(v));
@@ -43,6 +51,35 @@ export async function openDb(opts: { url?: string; pgliteDir?: string }): Promis
       await db.exec(sql);
     },
     close: () => db.close(),
+  };
+}
+
+/**
+ * `sslmode=require` already means full certificate checks in today's driver; saying so keeps it that
+ * way when the next major version changes the meaning (and stops a warning in the log per start).
+ */
+export const verifiedSsl = (url: string) =>
+  url.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, '$1verify-full');
+
+/**
+ * A database that opens on the first query instead of at start-up, so everything that doesn't need
+ * it (photos, the visitor's country, shop links) answers at once. A failed start is tried again by
+ * the next query.
+ */
+export function lazyDb(kind: Db['kind'], open: () => Promise<Db>): Db {
+  let opening: Promise<Db> | null = null;
+  const db = () => {
+    opening ??= open().catch((e: unknown) => {
+      opening = null;
+      throw e;
+    });
+    return opening;
+  };
+  return {
+    kind,
+    query: async (sql, params) => (await db()).query(sql, params),
+    exec: async (sql) => (await db()).exec(sql),
+    close: async () => void (opening && (await opening).close()),
   };
 }
 

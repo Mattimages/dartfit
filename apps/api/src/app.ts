@@ -13,7 +13,6 @@ import {
   priceTiers,
   proTwin,
   recommend,
-  sensitivity,
   tierBoundsUsd,
   type Answers,
   type Fit,
@@ -25,7 +24,7 @@ import type { Db } from './db.js';
 import { adminEmails, type Env } from './env.js';
 import { explain, type ExplainClient } from './explain.js';
 import { enqueue } from './jobs.js';
-import type { Mailer } from './mail.js';
+import type { Mail, Mailer } from './mail.js';
 import { t, type Lang } from './i18n.js';
 import { photoRouter, servablePhotos, type Fetcher } from './photos.js';
 import { handSamplesCsv, saveHandSample } from './samples.js';
@@ -80,9 +79,28 @@ function cookies(req: Request): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of (req.headers.cookie ?? '').split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i <= 0) continue;
+    const value = part.slice(i + 1).trim();
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(value);
+    } catch {
+      // Someone else's cookie with a stray "%" must not break every request.
+      out[part.slice(0, i).trim()] = value;
+    }
   }
   return out;
+}
+
+/**
+ * The page and this API share a host: a browser sets both headers itself, so another site can't fake
+ * it. Lets a preview deployment, which has its own address, use its own API.
+ */
+function sameHost(origin: string, req: Request): boolean {
+  try {
+    return new URL(origin).host === req.headers.host;
+  } catch {
+    return false;
+  }
 }
 
 const wrap =
@@ -128,13 +146,27 @@ export function createApp(deps: AppDeps) {
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
     next();
   });
+
+  // ── What needs no session and no database: answered at once, also by a server that just started ─
+  app.get('/api/health', (_req, res) => res.json({ ok: true, engine: ENGINE_VERSION, db: db.kind }));
+  // The visitor's country from the hosting's IP lookup, for a first guess (nothing is stored).
+  app.get('/api/geo', (req, res) => {
+    const c =
+      (req.headers['x-vercel-ip-country'] as string | undefined) ??
+      (req.headers['cf-ipcountry'] as string | undefined);
+    res.set('cache-control', 'private, no-store').json({ country: c ? c.toUpperCase() : null });
+  });
+  app.use(photoRouter(env, deps.photoFetch));
+
   app.use(express.json({ limit: '32kb' }));
 
   // CSRF: browsers always send Origin on cross-site POSTs; reject any that is not ours.
   app.use((req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD') return next();
     const origin = req.headers.origin;
-    if (origin && origin !== publicOrigin) return res.status(403).json({ error: 'bad_origin' });
+    if (origin && origin !== publicOrigin && !sameHost(origin, req)) {
+      return res.status(403).json({ error: 'bad_origin' });
+    }
     next();
   });
 
@@ -151,7 +183,8 @@ export function createApp(deps: AppDeps) {
         if (rows[0]) (req as Req).user = rows[0];
         next();
       })
-      .catch(next);
+      // On the way to a shop it only matters for the click count, so nobody is stopped for it.
+      .catch((e: unknown) => (req.path.startsWith('/go/') ? next() : next(e)));
   });
 
   /**
@@ -178,6 +211,19 @@ export function createApp(deps: AppDeps) {
     return (await db.query<{ id: string }>('SELECT id FROM users WHERE email=$1', [email]))[0]!;
   };
 
+  /** Whether link mails really go out. Without a mail server they only land in the outbox table. */
+  const mail = Boolean(env.SMTP_URL);
+  /** Sends a mail that is a bonus (the fit is saved either way): false when it could not go out. */
+  const trySend = async (m: Mail): Promise<boolean> => {
+    try {
+      await mailer.send(m);
+      return mail;
+    } catch (e) {
+      console.error('mail not sent', e);
+      return false;
+    }
+  };
+
   const limiter = (windowMin: number, max: number) =>
     rateLimit({ windowMs: windowMin * 60_000, limit: max, standardHeaders: 'draft-8', legacyHeaders: false });
 
@@ -189,17 +235,7 @@ export function createApp(deps: AppDeps) {
       env.DEFAULT_COUNTRY
     ).toUpperCase();
 
-  // ── Health & catalogue ───────────────────────────────────────────────
-  app.get('/api/health', (_req, res) => res.json({ ok: true, engine: ENGINE_VERSION, db: db.kind }));
-  // The visitor's country from the hosting's IP lookup, for a first guess (nothing is stored).
-  app.get('/api/geo', (req, res) => {
-    const c =
-      (req.headers['x-vercel-ip-country'] as string | undefined) ??
-      (req.headers['cf-ipcountry'] as string | undefined);
-    res.set('cache-control', 'private, no-store').json({ country: c ? c.toUpperCase() : null });
-  });
-  app.use(photoRouter(env, deps.photoFetch));
-
+  // ── Jobs & catalogue ─────────────────────────────────────────────────
   // Vercel Cron calls this with "Authorization: Bearer $CRON_SECRET". Without a secret it does not exist.
   app.get(
     '/api/cron/jobs',
@@ -217,6 +253,8 @@ export function createApp(deps: AppDeps) {
     '/api/catalogue',
     wrap(async (_req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=300');
+      // The same for everyone, so the hosting's edge can hand it out (an added dart shows within the hour).
+      res.setHeader('Vercel-CDN-Cache-Control', 'max-age=3600, stale-while-revalidate=604800');
       res.json({
         engineVersion: ENGINE_VERSION,
         variants: await activeVariants(db),
@@ -227,14 +265,9 @@ export function createApp(deps: AppDeps) {
   );
 
   // ── Fit ──────────────────────────────────────────────────────────────
-  async function buildResult(f: Fit, answers: Answers, m: Measurements | undefined, cty: string) {
+  async function buildResult(f: Fit, answers: Answers, cty: string) {
     const variants = await activeVariants(db);
     const rec = recommend(f, variants, { budgetUsd: answers.budgetUsd });
-    const withOffers = await Promise.all(
-      rec.picks.map(async (p) => ({ ...p, offers: await offersFor(db, env, p.variant, cty) })),
-    );
-    // A dart without an affiliate link is not shown.
-    const picks = withOffers.filter((p) => p.offers.length > 0);
     // Each price class shows a dart with a real photo when one fits; the drawing is the fallback.
     const photoSet = new Set(photoModels);
     const pref = priceTiers(
@@ -248,18 +281,17 @@ export function createApp(deps: AppDeps) {
       standard: pref.standard ?? any.standard,
       premium: pref.premium ?? any.premium,
     };
-    const tiers = Object.fromEntries(
-      await Promise.all(
-        Object.entries(raw).map(async ([k, s]) => {
-          if (!s) return [k, null];
-          const offers = await offersFor(db, env, s.variant, cty);
-          return [k, offers.length ? { ...s, offers } : null];
-        }),
-      ),
-    );
+    const shown = [...rec.picks, ...Object.values(raw)].flatMap((s) => (s ? [s.variant] : []));
+    const offers = await offersFor(db, env, shown, cty);
+    // A dart without an affiliate link is not shown.
+    const withOffers = <T extends { variant: { id: string } }>(s: T | null) => {
+      const list = s ? (offers.get(s.variant.id) ?? []) : [];
+      return s && list.length ? { ...s, offers: list } : null;
+    };
+    const picks = rec.picks.flatMap((p) => withOffers(p) ?? []);
+    const tiers = Object.fromEntries(Object.entries(raw).map(([k, s]) => [k, withOffers(s)]));
     const twin = proTwin(f, pros(), variants);
-    const whatIf = sensitivity(m, answers, variants, { budgetUsd: answers.budgetUsd }).slice(0, 4);
-    return { fit: f, recommendation: { ...rec, picks }, tiers, proTwin: twin, whatIf, country: cty };
+    return { fit: f, recommendation: { ...rec, picks }, tiers, proTwin: twin, country: cty };
   }
 
   app.post(
@@ -285,7 +317,7 @@ export function createApp(deps: AppDeps) {
       }
       const f = runFit(body.measurements, body.answers);
       const cty = country(req, body.country);
-      const result = await buildResult(f, body.answers, body.measurements, cty);
+      const result = await buildResult(f, body.answers, cty);
       const id = randomUUID();
       await db.query(
         `INSERT INTO fits(id, user_id, engine_version, measurements, answers, result, best_variant_id, country, lang)
@@ -330,13 +362,16 @@ export function createApp(deps: AppDeps) {
       )[0];
       if (!row || hidden(row, req)) return res.status(404).json({ error: 'not_found' });
       const f = runFit(row.measurements ?? undefined, row.answers);
+      // Shop links for the country the visitor picked since; else the one the fit was made for.
+      const asked = typeof req.query.country === 'string' ? req.query.country.toUpperCase() : '';
+      const cty = /^[A-Z]{2}$/.test(asked) ? asked : row.country;
       res.json({
         id,
         saved: !!row.user_id && row.user_id === req.user?.id,
         lang: row.lang,
         measurements: row.measurements,
         answers: row.answers,
-        ...(await buildResult(f, row.answers, row.measurements ?? undefined, row.country)),
+        ...(await buildResult(f, row.answers, cty)),
       });
     }),
   );
@@ -409,33 +444,42 @@ export function createApp(deps: AppDeps) {
       const offerId = String(req.params.offerId);
       const target = await resolveOffer(db, env, offerId);
       if (!target) return res.status(404).send('Offer not found');
-      const fitId =
-        typeof req.query.fit === 'string' && /^[0-9a-f-]{36}$/.test(req.query.fit) ? req.query.fit : null;
-      const fitExists = fitId
-        ? (await db.query('SELECT 1 FROM fits WHERE id=$1', [fitId])).length > 0
-        : false;
-      await db.query(
-        'INSERT INTO clicks(fit_id, user_id, offer_id, variant_id, retailer, country) VALUES ($1,$2,$3,$4,$5,$6)',
-        [
-          fitExists ? fitId : null,
-          req.user?.id ?? null,
-          offerId,
-          target.variantId,
-          target.retailer,
-          country(req),
-        ],
-      );
-      if (req.user?.feedback_email) {
-        await enqueue(
-          db,
-          'feedback_email',
-          { userId: req.user.id, fitId: fitExists ? fitId : '' },
-          {
-            runAt: new Date(Date.now() + 14 * 864e5),
-            dedupeKey: `feedback:${req.user.id}:${new Date().toISOString().slice(0, 7)}`,
-          },
+      const log = async () => {
+        const fitId =
+          typeof req.query.fit === 'string' && /^[0-9a-f-]{36}$/.test(req.query.fit) ? req.query.fit : null;
+        const fitExists = fitId
+          ? (await db.query('SELECT 1 FROM fits WHERE id=$1', [fitId])).length > 0
+          : false;
+        await db.query(
+          'INSERT INTO clicks(fit_id, user_id, offer_id, variant_id, retailer, country) VALUES ($1,$2,$3,$4,$5,$6)',
+          [
+            fitExists ? fitId : null,
+            req.user?.id ?? null,
+            offerId,
+            target.variantId,
+            target.retailer,
+            country(req),
+          ],
         );
-      }
+        if (req.user?.feedback_email) {
+          await enqueue(
+            db,
+            'feedback_email',
+            { userId: req.user.id, fitId: fitExists ? fitId : '' },
+            {
+              runAt: new Date(Date.now() + 14 * 864e5),
+              dedupeKey: `feedback:${req.user.id}:${new Date().toISOString().slice(0, 7)}`,
+            },
+          );
+        }
+      };
+      // Someone wants to buy: counting the click may never cost them the shop. A database that is
+      // down or still waking up gets a second, then they go on. A HEAD request is a link checker.
+      if (req.method !== 'HEAD')
+        await Promise.race([
+          log().catch((e: unknown) => console.error('click not logged', e)),
+          new Promise((r) => setTimeout(r, 1000)),
+        ]);
       res.setHeader('Referrer-Policy', 'no-referrer');
       res.redirect(302, target.url);
     }),
@@ -489,7 +533,7 @@ export function createApp(deps: AppDeps) {
               }),
             ],
           );
-          await mailer.send({
+          const out = await trySend({
             to: body.email,
             kind: 'login',
             // "Save your fit" turns no alerts on, so its mail says so (play test, 19 Nov).
@@ -498,11 +542,15 @@ export function createApp(deps: AppDeps) {
               url: `${env.PUBLIC_URL}/api/auth/verify?token=${token}`,
             }),
           });
+          return res.json({ ok: true, mail: out });
         }
-        return res.json({ ok: true });
+        return res.json({ ok: true, mail });
       }
+      // The sign-in links of the last hour only. (This used to count the 24-hour confirm links too,
+      // so saving three fits in a day silently blocked signing in.)
       const recent = await db.query(
-        `SELECT 1 FROM login_tokens WHERE email=$1 AND expires_at > now() - interval '40 minutes'`,
+        `SELECT 1 FROM login_tokens
+         WHERE email=$1 AND created_at > now() - interval '1 hour' AND expires_at < created_at + interval '1 hour'`,
         [body.email],
       );
       // Same answer either way, so the endpoint does not reveal who has an account.
@@ -530,7 +578,7 @@ export function createApp(deps: AppDeps) {
           text: t(body.lang, 'login.body', { url: `${env.PUBLIC_URL}/api/auth/verify?token=${token}` }),
         });
       }
-      res.json({ ok: true });
+      res.json({ ok: true, mail });
     }),
   );
 
@@ -649,14 +697,14 @@ export function createApp(deps: AppDeps) {
   app.get(
     '/api/me',
     wrap(async (req, res) => {
-      if (!req.user) return res.json({ user: null });
+      if (!req.user) return res.json({ user: null, mail });
       const fits = await db.query(
         `SELECT f.id, f.created_at, f.label, f.best_variant_id, m.brand, m.name, v.weight_g
          FROM fits f LEFT JOIN dart_variants v ON v.id=f.best_variant_id LEFT JOIN dart_models m ON m.id=v.model_id
          WHERE f.user_id=$1 ORDER BY f.created_at DESC LIMIT 20`,
         [req.user.id],
       );
-      res.json({ user: { ...req.user, admin: admins.has(req.user.email) }, fits });
+      res.json({ user: { ...req.user, admin: admins.has(req.user.email) }, fits, mail });
     }),
   );
 
@@ -677,9 +725,11 @@ export function createApp(deps: AppDeps) {
     wrap(async (req, res) => {
       const u = requireUser(req, res);
       if (!u) return;
+      const id = String(req.params.id);
+      if (!/^[0-9a-f-]{36}$/.test(id)) return res.status(404).json({ error: 'not_found' });
       const r = await db.query(
         'UPDATE fits SET user_id=$1 WHERE id=$2 AND (user_id IS NULL OR user_id=$1) RETURNING id',
-        [u.id, String(req.params.id)],
+        [u.id, id],
       );
       if (!r.length) return res.status(404).json({ error: 'not_found' });
       res.json({ ok: true });
@@ -697,18 +747,24 @@ export function createApp(deps: AppDeps) {
       res.json({
         user: (
           await q(
-            'SELECT id, email, lang, alerts_email, alerts_push, feedback_email, created_at FROM users WHERE id=$1',
+            'SELECT id, email, lang, alerts_email, alerts_push, feedback_email, created_at, verified_at, last_seen_at FROM users WHERE id=$1',
           )
         )[0],
         consents: await q(
           'SELECT kind, granted, wording_version, created_at FROM consents WHERE user_id=$1 ORDER BY id',
         ),
         fits: await q(
-          'SELECT id, created_at, engine_version, measurements, answers, best_variant_id FROM fits WHERE user_id=$1',
+          'SELECT id, label, created_at, engine_version, measurements, answers, best_variant_id, country, lang FROM fits WHERE user_id=$1',
         ),
         clicks: await q('SELECT offer_id, variant_id, retailer, created_at FROM clicks WHERE user_id=$1'),
         feedback: await q(
           'SELECT variant_id, bought, weight_g, feel, created_at FROM feedback WHERE user_id=$1',
+        ),
+        alerts: await q('SELECT variant_id, channel, sent_at FROM alert_sends WHERE user_id=$1'),
+        push: await q('SELECT endpoint, created_at FROM push_subscriptions WHERE user_id=$1'),
+        emails: await db.query(
+          'SELECT subject, kind, sent, created_at FROM outbox WHERE to_email=$1 ORDER BY id',
+          [u.email],
         ),
       });
     }),
@@ -720,6 +776,9 @@ export function createApp(deps: AppDeps) {
       const u = requireUser(req, res);
       if (!u) return;
       await db.query('DELETE FROM users WHERE id=$1', [u.id]); // cascades to fits, sessions, consents, subscriptions
+      // Kept by address, not by account: the copies of the mails we sent and unused sign-in links.
+      await db.query('DELETE FROM outbox WHERE to_email=$1', [u.email]);
+      await db.query('DELETE FROM login_tokens WHERE email=$1', [u.email]);
       res.clearCookie(COOKIE, { path: '/' });
       res.json({ ok: true });
     }),
@@ -886,7 +945,11 @@ export function createApp(deps: AppDeps) {
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: Error & { status?: number }, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(err);
+    // Broken JSON or a body over the limit: the request is at fault, not the server.
+    if (err.status && err.status >= 400 && err.status < 500)
+      return res.status(err.status).json({ error: 'bad_request' });
     if (env.NODE_ENV !== 'test') console.error(err);
     res.status(500).json({ error: 'server_error' });
   });

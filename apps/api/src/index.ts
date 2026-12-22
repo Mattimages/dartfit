@@ -6,17 +6,26 @@
  */
 import { createApp } from './app.js';
 import { syncCatalogue } from './catalogue.js';
-import { migrate, openDb } from './db.js';
+import { lazyDb, migrate, openDb } from './db.js';
 import { loadEnv } from './env.js';
 import { anthropicClient } from './explain.js';
 import { runDueJobs, scheduleDaily, webPusher } from './jobs.js';
 import { createMailer } from './mail.js';
 
 const env = loadEnv();
-// Production requires DATABASE_URL (loadEnv enforces it); /tmp is the only writable place otherwise.
-const db = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR ?? '/tmp/pglite' });
-await migrate(db);
-await syncCatalogue(db);
+// Opened by the first query, so a server that has just started answers photos, the visitor's country
+// and shop links at once. Production requires DATABASE_URL (loadEnv enforces it); /tmp is the only
+// writable place otherwise.
+const db = lazyDb(env.DATABASE_URL ? 'pg' : 'pglite', async () => {
+  const opened = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR ?? '/tmp/pglite' });
+  // Preview deployments share the live database: they may read it, but never change its tables or
+  // put an unreleased catalogue in it.
+  if (process.env.VERCEL_ENV !== 'preview') {
+    await migrate(opened);
+    await syncCatalogue(opened);
+  }
+  return opened;
+});
 
 const mailer = createMailer(db, env);
 const explainClient = env.ANTHROPIC_API_KEY

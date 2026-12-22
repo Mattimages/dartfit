@@ -1,43 +1,90 @@
 import { loadCatalogue, type Retailer } from '@dartfit/catalogue';
 import { physicsOutliers, type Pro, type Variant } from '@dartfit/engine';
+import { sha256 } from './crypto.js';
 import type { Db } from './db.js';
 import type { Env } from './env.js';
 
-/** Upsert the bundled, source-verified catalogue into the database. Admin-added variants are kept. */
+const HASH_KEY = 'catalogue_hash';
+/** Bump when `syncCatalogue` writes something new, so every database gets it once. */
+const SYNC_VERSION = 1;
+
+/**
+ * Copy the bundled, source-verified catalogue into the database, when it changed since the last
+ * time. Darts that left the catalogue are switched off (saved fits still refer to them); darts an
+ * admin added are kept.
+ */
 export async function syncCatalogue(db: Db): Promise<number> {
   const { variants } = loadCatalogue();
-  for (const v of variants) {
-    await db.query(
-      `INSERT INTO dart_models(id, brand, name, tip, shape, balance) VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (id) DO UPDATE SET brand=$2, name=$3, tip=$4, shape=$5, balance=$6`,
-      [v.modelId, v.brand, v.model, v.tip, v.shape, v.balance],
-    );
-    await db.query(
-      `INSERT INTO dart_variants(id, model_id, weight_g, length_mm, diameter_mm, grip, tungsten_pct, price_usd, source_url, verified_at, origin, spec_check)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'catalogue',$11)
-       ON CONFLICT (id) DO UPDATE SET weight_g=$3, length_mm=$4, diameter_mm=$5, grip=$6, tungsten_pct=$7, price_usd=$8, source_url=$9, verified_at=$10, spec_check=$11`,
-      [
-        v.id,
-        v.modelId,
-        v.weightG,
-        v.lengthMm,
-        v.diameterMm,
-        v.gripIntensity,
-        v.tungstenPct,
-        v.priceUsd,
-        v.sourceUrl,
-        v.verifiedAt ?? '2026-10-19',
-        v.specCheck ? JSON.stringify(v.specCheck) : null,
-      ],
-    );
-    // The source page is also a real product offer (A-Z Darts ships internationally from the US).
-    await db.query(
-      `INSERT INTO offers(id, variant_id, retailer, country, url, price, currency) VALUES ($1,$2,'azdarts','*',$3,$4,'USD')
-       ON CONFLICT (id) DO UPDATE SET url=$3, price=$4`,
-      [`azdarts:${v.id}`, v.id, v.sourceUrl, v.priceUsd],
-    );
-  }
-  return variants.length;
+  const rows = variants
+    .map((v) => ({
+      id: v.id,
+      model_id: v.modelId,
+      brand: v.brand,
+      name: v.model,
+      tip: v.tip,
+      shape: v.shape,
+      balance: v.balance,
+      weight_g: v.weightG,
+      length_mm: v.lengthMm,
+      diameter_mm: v.diameterMm,
+      grip: v.gripIntensity,
+      tungsten_pct: v.tungstenPct,
+      price_usd: v.priceUsd,
+      source_url: v.sourceUrl,
+      verified_at: v.verifiedAt ?? '2026-10-19',
+      spec_check: v.specCheck ?? null,
+    }))
+    // A fixed order, so two servers that start at the same time never wait on each other.
+    .sort((x, y) => (x.id < y.id ? -1 : 1));
+  const json = JSON.stringify(rows);
+  const hash = sha256(`${SYNC_VERSION}:${json}`);
+  const known = (await db.query<{ value: string }>('SELECT value FROM meta WHERE key=$1', [HASH_KEY]))[0];
+  if (known?.value === hash) return 0;
+
+  await db.query(
+    `INSERT INTO dart_models(id, brand, name, tip, shape, balance)
+     SELECT DISTINCT ON (model_id) model_id, brand, name, tip, shape, balance
+     FROM jsonb_to_recordset($1::jsonb)
+       AS x(model_id text, brand text, name text, tip text, shape text, balance text)
+     ORDER BY model_id
+     ON CONFLICT (id) DO UPDATE SET brand=EXCLUDED.brand, name=EXCLUDED.name, tip=EXCLUDED.tip,
+       shape=EXCLUDED.shape, balance=EXCLUDED.balance`,
+    [json],
+  );
+  await db.query(
+    `INSERT INTO dart_variants(id, model_id, weight_g, length_mm, diameter_mm, grip, tungsten_pct, price_usd,
+       source_url, verified_at, origin, active, spec_check)
+     SELECT id, model_id, weight_g, length_mm, diameter_mm, grip, tungsten_pct, price_usd, source_url,
+       verified_at, 'catalogue', true, NULLIF(spec_check, 'null'::jsonb)
+     FROM jsonb_to_recordset($1::jsonb)
+       AS x(id text, model_id text, weight_g numeric, length_mm numeric, diameter_mm numeric, grip numeric,
+            tungsten_pct numeric, price_usd numeric, source_url text, verified_at date, spec_check jsonb)
+     ORDER BY id
+     ON CONFLICT (id) DO UPDATE SET weight_g=EXCLUDED.weight_g, length_mm=EXCLUDED.length_mm,
+       diameter_mm=EXCLUDED.diameter_mm, grip=EXCLUDED.grip, tungsten_pct=EXCLUDED.tungsten_pct,
+       price_usd=EXCLUDED.price_usd, source_url=EXCLUDED.source_url, verified_at=EXCLUDED.verified_at,
+       active=true, spec_check=EXCLUDED.spec_check`,
+    [json],
+  );
+  await db.query(
+    `UPDATE dart_variants SET active=false WHERE origin='catalogue' AND active AND NOT (id = ANY($1::text[]))`,
+    [rows.map((r) => r.id)],
+  );
+  // The source page is also a real product offer (A-Z Darts ships internationally from the US).
+  await db.query(
+    `INSERT INTO offers(id, variant_id, retailer, country, url, price, currency)
+     SELECT 'azdarts:' || id, id, 'azdarts', '*', source_url, price_usd, 'USD'
+     FROM jsonb_to_recordset($1::jsonb) AS x(id text, source_url text, price_usd numeric)
+     ORDER BY id
+     ON CONFLICT (id) DO UPDATE SET url=EXCLUDED.url, price=EXCLUDED.price`,
+    [json],
+  );
+  await db.query(
+    `INSERT INTO meta(key, value) VALUES ($1,$2)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`,
+    [HASH_KEY, hash],
+  );
+  return rows.length;
 }
 
 interface VariantRow {
@@ -131,45 +178,55 @@ export function affiliateReady(env: Env, r: Retailer): boolean {
 }
 
 /**
- * Offers for a variant in a country: local shops first (searches when no verified product page
- * exists), then verified product pages. Affiliate shops only.
+ * Offers per dart in a country: local shops first (searches when no verified product page exists),
+ * then verified product pages. Affiliate shops only.
  */
-export async function offersFor(db: Db, env: Env, variant: Variant, country: string): Promise<Offer[]> {
+export async function offersFor(
+  db: Db,
+  env: Env,
+  variants: Variant[],
+  country: string,
+): Promise<Map<string, Offer[]>> {
   const { retailers, buyButtons } = loadCatalogue();
-  const ready = new Set(
-    retailers
-      .filter((r) => affiliateReady(env, r))
-      .filter((r) => !buyButtons || buyButtons.includes(r.affiliateType ?? ''))
-      .map((r) => r.id),
+  const shops = retailers
+    .filter((r) => affiliateReady(env, r))
+    .filter((r) => !buyButtons || buyButtons.includes(r.affiliateType ?? ''));
+  const ids = [...new Set(variants.map((v) => v.id))];
+  const out = new Map<string, Offer[]>(
+    ids.map((id) => [
+      id,
+      shops
+        .filter((r) => r.kind === 'search' && r.countries.includes(country))
+        .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9))
+        .slice(0, MAX_SHOPS)
+        .map((r) => ({
+          id: `search:${r.id}:${id}`,
+          retailer: r.id,
+          retailerName: r.name,
+          kind: 'search' as const,
+          country,
+          price: null,
+          currency: null,
+          goUrl: `/go/${encodeURIComponent(`search:${r.id}:${id}`)}`,
+        })),
+    ]),
   );
-  const local: Offer[] = retailers
-    .filter((r) => r.kind === 'search' && r.countries.includes(country) && ready.has(r.id))
-    .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9))
-    .slice(0, MAX_SHOPS)
-    .map((r) => ({
-      id: `search:${r.id}:${variant.id}`,
-      retailer: r.id,
-      retailerName: r.name,
-      kind: 'search' as const,
-      country,
-      price: null,
-      currency: null,
-      goUrl: `/go/${encodeURIComponent(`search:${r.id}:${variant.id}`)}`,
-    }));
+  if (!ids.length || !shops.length) return out;
   const rows = await db.query<{
     id: string;
+    variant_id: string;
     retailer: string;
     country: string;
     price: number | null;
     currency: string | null;
   }>(
-    `SELECT id, retailer, country, price, currency FROM offers WHERE variant_id=$1 AND live AND (country=$2 OR country='*')
-     ORDER BY (country=$2) DESC, price NULLS LAST`,
-    [variant.id, country],
+    `SELECT id, variant_id, retailer, country, price, currency FROM offers
+     WHERE variant_id = ANY($1::text[]) AND retailer = ANY($2::text[]) AND live AND (country=$3 OR country='*')
+     ORDER BY (country=$3) DESC, price NULLS LAST`,
+    [ids, shops.map((r) => r.id), country],
   );
-  const product: Offer[] = rows
-    .filter((o) => ready.has(o.retailer))
-    .map((o) => ({
+  for (const o of rows)
+    out.get(o.variant_id)!.push({
       id: o.id,
       retailer: o.retailer,
       retailerName: retailerName(o.retailer, retailers),
@@ -178,8 +235,8 @@ export async function offersFor(db: Db, env: Env, variant: Variant, country: str
       price: o.price === null ? null : Number(o.price),
       currency: o.currency,
       goUrl: `/go/${encodeURIComponent(o.id)}`,
-    }));
-  return [...local, ...product];
+    });
+  return out;
 }
 
 /** Banner links by id; AFFBanId tells Darting.com which banner the click came from. */
@@ -205,12 +262,17 @@ export async function resolveOffer(
     const [, retailerId, variantId] = offerId.split(':');
     const r = retailers.find((x) => x.id === retailerId && x.kind === 'search');
     if (!r?.searchTemplate || !variantId || !affiliateReady(env, r)) return null;
-    const v = (
-      await db.query<{ brand: string; name: string; weight_g: number }>(
-        'SELECT m.brand, m.name, v.weight_g FROM dart_variants v JOIN dart_models m ON m.id=v.model_id WHERE v.id=$1',
-        [variantId],
-      )
-    )[0];
+    // From the bundled catalogue, so a tap on a shop button never waits for (or fails on) the
+    // database; darts an admin added later are looked up there.
+    const own = loadCatalogue().variants.find((x) => x.id === variantId);
+    const v = own
+      ? { brand: own.brand, name: own.model, weight_g: own.weightG }
+      : (
+          await db.query<{ brand: string; name: string; weight_g: number }>(
+            'SELECT m.brand, m.name, v.weight_g FROM dart_variants v JOIN dart_models m ON m.id=v.model_id WHERE v.id=$1',
+            [variantId],
+          )
+        )[0];
     if (!v) return null;
     const q = encodeURIComponent(`${v.brand} ${v.name} ${v.weight_g}g`);
     return { url: affiliate(env, r.id, r.searchTemplate.replace('{q}', q)), variantId, retailer: r.id };

@@ -77,6 +77,9 @@ export function photoRouter(env: Env, fetcher: Fetcher = fetch, photos: Photo[] 
       }
     }
     res.setHeader('Cache-Control', 'public, max-age=604800');
+    // And at the hosting's edge, close to the visitor: the first one to see a dart used to wait for a
+    // server to start for every single photo.
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=2592000, stale-while-revalidate=2592000');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.type(hit.type).send(hit.body);
   });
