@@ -59,18 +59,56 @@ const GATES = {
 } as const;
 
 /**
+ * A hand held up without a card has no table to keep it flat, so it also has to face the camera: `roll` is
+ * how much deeper one side of the palm lies than the other, for its width. A hand turned sideways looks
+ * narrow, and so its fingers long (owner, 22 Dec 2026: 5% one scan, 24% the next).
+ *
+ * On 226 rendered hands turned up to 50° (`scripts/scan-bench`, `turned`) the finger-to-palm proportion was
+ * off by 24% in one accepted hand out of ten, always too long. With this limit and the depth counted in
+ * (`freeDimensions`) that is 9%, and 3% in the middle. A stricter limit gains little and refuses hands held
+ * the way people hold them.
+ */
+const ROLL = { strict: 0.4, eased: 0.5 } as const;
+
+/** The share of the model's depth that is counted: all of it overshoots on hands turned sideways. */
+const DEPTH_SHARE = 0.8;
+
+/**
+ * Hand dimensions without a card, in pixels, with the depth counted in: a finger or palm that points partly
+ * at the camera looks shorter than it is. Only the proportions between them mean anything.
+ */
+export function freeDimensions(lm: Landmark[], w: number, h: number): Dims {
+  // The model gives depth in units of the picture's width.
+  const at = lm.map((p) => ({ x: p.x * w, y: p.y * h, z: p.z * w * DEPTH_SHARE }));
+  const d = (...path: number[]) =>
+    path.slice(1).reduce((sum, j, i) => {
+      const [a, b] = [at[path[i]!]!, at[j]!];
+      return sum + Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    }, 0);
+  return {
+    handLength: d(0, 12),
+    palmWidth: d(5, 17),
+    indexLength: d(5, 6, 7, 8),
+    middleLength: d(9, 10, 11, 12),
+    thumbIndexSpan: d(4, 8),
+  };
+}
+
+/**
  * Quality gates for one frame. Returns the first failing gate, or null when the frame is usable.
  * `aspect` is the picture's width ÷ height: landmarks are fractions of both, so without it every angle
- * on an upright phone is off by a factor 1.8. `ease` runs from 0 (strict) to 1 (eased).
+ * on an upright phone is off by a factor 1.8. `ease` runs from 0 (strict) to 1 (eased). `free`: a hand
+ * without a card, which also has to face the camera.
  */
 export function checkHandFrame(
   lm: Landmark[] | undefined,
-  { aspect = 1, ease = 0 }: { aspect?: number; ease?: number } = {},
+  { aspect = 1, ease = 0, free = false }: { aspect?: number; ease?: number; free?: boolean } = {},
 ): Gate | null {
   if (!lm || lm.length < 21) return 'no_hand';
   if (lm.some((p) => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98)) return 'out_of_frame';
-  const limit = (k: keyof typeof GATES.strict) =>
-    GATES.strict[k] + (GATES.eased[k] - GATES.strict[k]) * Math.max(0, Math.min(1, ease));
+  const between = (strict: number, eased: number) =>
+    strict + (eased - strict) * Math.max(0, Math.min(1, ease));
+  const limit = (k: keyof typeof GATES.strict) => between(GATES.strict[k], GATES.eased[k]);
   // In units of the picture's height, both ways; the model gives depth in units of the width.
   const at = lm.map((p) => ({ x: p.x * aspect, y: p.y, z: p.z * aspect }));
   const P = (i: number) => at[i] as Landmark;
@@ -89,6 +127,8 @@ export function checkHandFrame(
   const span = dist(P(0), P(12));
   const depth = Math.abs(median([8, 12, 16, 20].map((i) => P(i).z)) - P(0).z);
   if (span > 0 && depth / span > limit('depth')) return 'hand_tilted';
+  const roll = Math.abs(P(5).z - P(17).z) / dist(P(5), P(17));
+  if (free && roll > between(ROLL.strict, ROLL.eased)) return 'hand_tilted';
   return null;
 }
 

@@ -18,6 +18,7 @@ import {
   dist,
   findCard,
   followCard,
+  freeDimensions,
   handDimensionsFromMm,
   handOnCard,
   handToDraw,
@@ -99,6 +100,14 @@ function toUnitHand(px: Pt[]): Pt[] {
   return px.map((p) => ({ x: p.x * k, y: p.y * k }));
 }
 
+/** The hand's proportions, depth counted in, on a hand of the reference length. */
+function unitDimensions(lm: Landmark[], w: number, h: number): Dims {
+  const d = freeDimensions(lm, w, h);
+  const k = d.handLength > 0 ? config.reference.handLength.mu / d.handLength : 1;
+  for (const key of Object.keys(d) as Array<keyof Dims>) d[key] *= k;
+  return d;
+}
+
 /** Drops frames whose palm-to-hand proportion is far off the rest (a wobble, a half-turned hand). */
 function steadyProportions(frames: Dims[]): Dims[] {
   const r = frames.map((f) => f.palmWidth / f.handLength);
@@ -112,6 +121,8 @@ const TAP_AFTER_MS = 8000;
 /** A hand refused for this long: from here on the gates ease, fully after the next span. */
 const EASE_AFTER_MS = 4000;
 const EASE_OVER_MS = 5000;
+/** Without a card: a hand turned sideways this long is measured as it is. */
+const TURNED_FOR_MS = 13_000;
 /**
  * The scan measures the back of the hand: from the palm the same fingers read longer (`handSide`), and one
  * hand should give one dart. So a palm is asked to turn over, from the third frame in a row that shows one.
@@ -263,6 +274,8 @@ export class Scanner {
       this.view.landmarks(lm);
       const gate = checkHandFrame(lm ?? undefined, {
         aspect: this.video.videoWidth / this.video.videoHeight,
+        // Someone who can't hold it straight is measured in the end; the depth makes up for most of it.
+        free: this.noCard && this.refusedMs < TURNED_FOR_MS,
         // Rather a slightly less precise hand than someone who keeps holding one up in vain.
         ease: (this.refusedMs - EASE_AFTER_MS) / EASE_OVER_MS,
       });
@@ -293,7 +306,7 @@ export class Scanner {
         // phone may point any way. Each frame is set to one hand length, so moving the hand closer
         // or further away doesn't matter; only the proportions are kept.
         const px = toUnitHand(landmarksToMm(hand, w, h, PIXELS));
-        this.frames.push(calibrate(handDimensionsFromMm(px), calibration));
+        this.frames.push(calibrate(unitDimensions(hand, w, h), calibration));
         this.framesMm.push(px);
         this.view.status('measuring', this.frames.length / NEEDED);
         if (this.frames.length >= NEEDED) {
@@ -367,7 +380,7 @@ const STILL = { spreadMm: 2, samples: 3 } as const;
  */
 export function measureStillFree(lm: Landmark[], w: number, h: number): ScanResult {
   const px = toUnitHand(landmarksToMm(lm, w, h, PIXELS));
-  const d = calibrate(handDimensionsFromMm(px), calibration);
+  const d = calibrate(unitDimensions(lm, w, h), calibration);
   return unscaledResult(
     {
       handLengthMm: d.handLength,

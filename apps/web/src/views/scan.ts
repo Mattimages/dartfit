@@ -726,6 +726,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     let gate: Status | null = checkHandFrame(lm ?? undefined, {
       aspect: freeze.width / freeze.height,
       ease: 1,
+      free,
     });
     // The back of the hand, like the live scan; a second photo of a palm is measured as it is.
     if (seen?.side === 'palm' && gate !== 'out_of_frame' && !palmPhoto) {

@@ -6,6 +6,7 @@ import {
   config,
   fit,
   fitLine,
+  freeDimensions,
   handDimensionsPx,
   handSide,
   handToDraw,
@@ -19,6 +20,7 @@ import {
 } from '../src/index.js';
 import { baseAnswers } from './helpers.js';
 import handFixtures from './fixtures/hands.json' with { type: 'json' };
+import turnedFixtures from './fixtures/turned.json' with { type: 'json' };
 import sideFixtures from './fixtures/sides.json' with { type: 'json' };
 
 interface Hand {
@@ -392,4 +394,32 @@ describe('which side of the hand', () => {
       expect(handSide(lm, undefined, f.aspect)).toBeNull();
     });
   }
+});
+
+describe('a hand turned sideways, without a card', () => {
+  // One rendered hand, facing the camera and turned (scripts/scan-bench, `turned`).
+  const seen = turnedFixtures.map((f) => ({
+    ...f,
+    lm: f.lm.map(([x, y, z]) => ({ x: x!, y: y!, z: z! })),
+    aspect: f.w / f.h,
+  }));
+  const facing = seen.filter((f) => f.turn === 0);
+  const turned = seen.filter((f) => f.turn !== 0);
+  const ratio = (d: Dims) => d.middleLength / d.palmWidth;
+  const truth = median(facing.map((f) => ratio(handDimensionsPx(f.lm, f.w, f.h))));
+
+  it('is asked to face the camera, and a straight one is not', () => {
+    for (const f of facing) expect(checkHandFrame(f.lm, { aspect: f.aspect, free: true })).toBeNull();
+    for (const f of turned)
+      expect(checkHandFrame(f.lm, { aspect: f.aspect, free: true })).toBe('hand_tilted');
+  });
+
+  it('is measured closer to the truth with the depth counted in', () => {
+    const off = (r: number) => Math.abs(Math.log(r / truth));
+    for (const f of facing) expect(off(ratio(freeDimensions(f.lm, f.w, f.h)))).toBeLessThan(0.05);
+    for (const f of turned)
+      expect(off(ratio(freeDimensions(f.lm, f.w, f.h)))).toBeLessThan(
+        off(ratio(handDimensionsPx(f.lm, f.w, f.h))),
+      );
+  });
 });
