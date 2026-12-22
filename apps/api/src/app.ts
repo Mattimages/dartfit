@@ -957,6 +957,12 @@ export function createApp(deps: AppDeps) {
   }
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
+  // Any other page that doesn't exist: the site's own page with a way back, as on Vercel.
+  const missing = join(WEB_DIST, '404.html');
+  if (existsSync(missing))
+    app.use((req, res, next) =>
+      req.headers.accept?.includes('text/html') ? res.status(404).sendFile(missing) : next(),
+    );
 
   app.use((err: Error & { status?: number }, _req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) return next(err);

@@ -133,7 +133,7 @@ export const pathOf = (lang: Lang, slug: string) => (slug ? `/${lang}/${slug}/` 
 export const siteOf = (lang: Lang) => SITES.find((s) => s.lang === lang)!;
 const pageOf = (lang: Lang, key: Page['key']) => siteOf(lang).pages.find((p) => p.key === key)!;
 
-const LOGO =
+export const LOGO =
   '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 L16 2 L24 10 Z" class="logo-r"/><path d="M16 16 L30 16 L22 24 Z" class="logo-k"/><path d="M16 16 L16 30 L8 22 Z" class="logo-r"/><path d="M16 16 L2 16 L10 8 Z" class="logo-k"/></svg>';
 
 export function head(o: {
@@ -865,6 +865,7 @@ th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--line);ve
 .nw{white-space:nowrap}.lead-answer{font-size:1.05rem}.steps{padding-left:1.4rem}.steps li{margin:.5rem 0}
 .pro-examples .pro-ex{padding-left:1.1rem}.pro-examples span{color:var(--ink-2)}.pro-examples .note,.bench-note{color:var(--ink-2);font-size:.9rem}
 .crumbs span{color:var(--ink)}
+.not-found main>div{display:none}html:lang(en) .not-found main>[lang=en],html:lang(nl) .not-found main>[lang=nl],html:lang(de) .not-found main>[lang=de]{display:block}
 .brands ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:1rem 0}.brands span{color:var(--ink-2)}
 .catalogue th small{display:block;color:var(--ink-2);font-weight:450;font-size:.82rem;margin-top:.2rem}.catalogue th a{font-weight:500;font-size:.9rem}.note{color:var(--ink-2);font-size:.9rem}
 .foot{border-top:1px solid var(--line);margin-top:3rem;padding-block:1.5rem 3rem;color:var(--ink-2);font-size:.9rem}.foot a{color:var(--ink-2)}

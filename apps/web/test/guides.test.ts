@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildGuides, fill, LANGS, SITES, statsFromCsv } from '../seo/render';
+import { buildGuides, fill, GUIDES_CSS, LANGS, SITES, statsFromCsv } from '../seo/render';
 import { LEADS } from '../seo/leads';
 import { catalogueRows } from '../seo/pro-pages';
 import { engineFacts } from '../seo/samples';
 import { GUIDE_LINKS } from '../src/guide-links';
+import { NOT_FOUND, renderNotFound } from '../seo/not-found';
 
 const data = join(__dirname, '..', '..', '..', 'packages', 'catalogue', 'data');
 const csv = readFileSync(join(data, 'variants.csv'), 'utf8');
@@ -79,8 +80,12 @@ describe('guide pages (SEO)', () => {
     expect(lower('nl/barrelvormen-uitgelegd/index.html')).toContain('torpedo of rechte barrel');
     expect(lower('nl/darts-voor-beginners/index.html')).toContain('welk gewicht darts voor een beginner');
     expect(lower('nl/dartbord-ophangen/index.html')).toContain('hoe hoog hangt een dartbord');
-    expect(lower('en/how-to-hang-a-dartboard/index.html')).toContain('how high should a dartboard be from the floor');
-    expect(lower('en/best-darts-for-beginners/index.html')).toContain('what weight darts should a beginner use');
+    expect(lower('en/how-to-hang-a-dartboard/index.html')).toContain(
+      'how high should a dartboard be from the floor',
+    );
+    expect(lower('en/best-darts-for-beginners/index.html')).toContain(
+      'what weight darts should a beginner use',
+    );
     expect(lower('de/dartscheibe-aufhaengen/index.html')).toContain('wie hoch hängt eine dartscheibe');
     expect(lower('de/steeldart-oder-softdart/index.html')).toContain('steeldart oder softdart');
   });
@@ -173,7 +178,9 @@ describe('guide pages (SEO)', () => {
         const page = SITES.find((x) => x.lang === l)!.pages.find((p) => p.key === k);
         expect(page?.sections[Number(i)], `${l} ${key} points at a section`).toBeDefined();
       }
-    expect(files['en/what-weight-darts/index.html']).toContain('<p class="lead-answer">Most steel-tip darts weigh between');
+    expect(files['en/what-weight-darts/index.html']).toContain(
+      '<p class="lead-answer">Most steel-tip darts weigh between',
+    );
   });
 
   it('catalogue page: every steel-tip dart, by brand, with pros linked and flagged listings noted', () => {
@@ -190,5 +197,53 @@ describe('guide pages (SEO)', () => {
     expect(en).toContain('leaves it out of fits until it is checked');
     expect(files['en/index.html']).toContain('href="/en/darts/"');
     expect(files['nl/profs/index.html']).toContain('href="/nl/darts/"');
+  });
+});
+
+describe('the page for an address that does not exist (404.html)', () => {
+  const page = renderNotFound();
+  const script = readFileSync(join(__dirname, '..', 'public', '404.js'), 'utf8');
+  /** Run public/404.js the way the browser does, and give back the language and title it sets. */
+  const run = (pathname: string, saved: string | null, language: string) => {
+    const titles = { en: NOT_FOUND.en.title, nl: NOT_FOUND.nl.title, de: NOT_FOUND.de.title };
+    const doc = {
+      documentElement: { lang: 'en' },
+      title: titles.en,
+      querySelector: () => ({
+        getAttribute: (a: string) => (a === 'data-nl' ? titles.nl : a === 'data-de' ? titles.de : null),
+      }),
+    };
+    new Function('document', 'location', 'localStorage', 'navigator', script)(
+      doc,
+      { pathname },
+      { getItem: () => saved },
+      { language },
+    );
+    return [doc.documentElement.lang, doc.title];
+  };
+
+  it('stays out of search engines, and only links to pages that exist', () => {
+    expect(page).toContain('<meta name="robots" content="noindex">');
+    expect(Object.values(files).some((f) => f.includes('404.html'))).toBe(false);
+    for (const [, path] of page.matchAll(/href="(\/(?:nl|en|de)\/[^"#]*)"/g))
+      expect(files[`${path!.slice(1)}index.html`], path).toBeDefined();
+    expect(page).not.toMatch(/\sstyle="|<script>/);
+  });
+
+  it('has one title and one way on per language', () => {
+    for (const l of LANGS) {
+      const block = page.split(`<div lang="${l}">`)[1]!.split('<div lang=')[0]!;
+      expect(block.match(/<h1>/g)).toHaveLength(1);
+      expect(block).toContain(`/#/scan?lang=${l}`);
+      expect(GUIDES_CSS).toContain(`html:lang(${l}) .not-found main>[lang=${l}]`);
+    }
+  });
+
+  it('speaks the language of the folder, then of the visitor', () => {
+    expect(run('/nl/bestaat-niet/', 'de', 'en-GB')).toEqual(['nl', NOT_FOUND.nl.title]);
+    expect(run('/de', null, 'nl-NL')).toEqual(['de', NOT_FOUND.de.title]);
+    expect(run('/gone', 'nl', 'de-DE')).toEqual(['nl', NOT_FOUND.nl.title]);
+    expect(run('/gone', null, 'de-AT')).toEqual(['de', NOT_FOUND.de.title]);
+    expect(run('/gone', null, 'fr-FR')).toEqual(['en', NOT_FOUND.en.title]);
   });
 });

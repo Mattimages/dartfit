@@ -26,7 +26,7 @@ function htmlFiles(dir, out = []) {
     if (statSync(p).isDirectory()) {
       if (dir === dist && SKIP_DIRS.has(name)) continue;
       htmlFiles(p, out);
-    } else if (name.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(name)) out.push(p);
+    } else if (name.endsWith('.html') && !/^(google[0-9a-f]+|404)\.html$/.test(name)) out.push(p);
   }
   return out;
 }

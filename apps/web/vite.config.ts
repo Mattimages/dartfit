@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { renderNotFound } from './seo/not-found';
 import { buildGuides, GUIDES_CSS, statsFromCsv } from './seo/render';
 import { catalogueRows } from './seo/pro-pages';
 import type { EngineFacts } from './seo/samples';
@@ -181,6 +182,7 @@ function guides(): Plugin {
         if (fileName.endsWith('index.html'))
           pages[`${base}/${fileName.replace(/index\.html$/, '')}`] = createHash('sha1').update(source).digest('hex').slice(0, 12);
       }
+      this.emitFile({ type: 'asset', fileName: '404.html', source: renderNotFound() });
       this.emitFile({ type: 'asset', fileName: 'indexnow.json', source: JSON.stringify(pages) });
       this.emitFile({ type: 'asset', fileName: `${INDEXNOW_KEY}.txt`, source: INDEXNOW_KEY });
       this.emitFile({ type: 'asset', fileName: 'guides/guides.css', source: GUIDES_CSS });
