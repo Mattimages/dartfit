@@ -85,6 +85,7 @@ export const PHOTO_HOSTS = [
   'premierdarts.co.uk',
   'aviddarts.com.au',
   'missiondarts.com',
+  'www.doubletopdartshop.com',
 ];
 
 export const PhotoRow = z.object({
