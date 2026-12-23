@@ -201,6 +201,12 @@ export interface Variant {
   sourceUrl: string;
   /** Date the specs were checked against the source page (YYYY-MM-DD). */
   verifiedAt?: string;
+  /**
+   * What its product photo shows, 40 letters from front to back (scripts/photo-shapes): `o` how thick it is,
+   * `g` where it is smooth (A) and where it is cut (/). Null: there is no photo to look at. Left out: not looked
+   * at yet (a dart that was just added), so its listed sizes count until it is.
+   */
+  photo?: { o: string; g: string } | null;
   /** The barrel's balance point as a share of its length from the front, measured from its product photo. */
   cogFrac?: number;
   /**

@@ -1,6 +1,6 @@
 import { config as defaultConfig, type EngineConfig } from './config.js';
 import { fit as runFit } from './fit.js';
-import { dartBody, holdDartBody, holdVariant } from './hold.js';
+import { dartBody, feltGrip, fingersOn, fingersOnVariant, holdDartBody, holdVariant } from './hold.js';
 import type {
   Answers,
   Dim,
@@ -46,26 +46,36 @@ export function scoreVariant(f: Fit, v: Variant, cfg: EngineConfig = defaultConf
   const M = cfg.match;
   const checks: DimCheck[] = [];
   let cost = 0;
+  // Only a photo shows what lies under the fingers; without one the dart's own numbers have to do.
+  const fingers = f.hold && v.photo && fingersOnVariant(f.hold, v, cfg);
+  const ideal = f.hold && fingersOn(f.hold, f.barrel, null, cfg);
 
   for (const dim of ['weight', 'length', 'diameter', 'grip'] as NumDim[]) {
     const est = f[dim];
     const val = numericValue(v, dim);
-    if (val === null) {
-      // Missing data must never beat a known value: score it as the catalogue-typical value,
-      // then add a surcharge for not knowing.
-      const assumed = dim === 'grip' ? M.unknownGripAssumed : est.mu;
-      const s = Math.hypot(est.sigma, M.tolerance[dim]);
-      const z = (assumed - est.mu) / s;
-      const term = M.weights[dim] * z * z + M.unknownSurcharge;
-      cost += term;
-      checks.push({ dim, status: 'unknown', value: null, term: Number(term.toFixed(3)) });
-      continue;
-    }
+    // Missing data must never beat a known value: score it as the catalogue-typical value, then add a
+    // surcharge for not knowing.
+    const has = val ?? (dim === 'grip' ? M.unknownGripAssumed : est.mu);
     const s = Math.hypot(est.sigma, M.tolerance[dim]);
-    const z = (val - est.mu) / s;
-    const term = M.weights[dim] * z * z;
+    // Thickness and grip are what the fingers feel, each at its own place. The ideal barrel gives the form,
+    // the hand the thickness: between two shapes that suit someone equally, the ideal's thickness can jump.
+    const off =
+      fingers && ideal && dim === 'diameter' && val !== null
+        ? fingers.map((x, i) => x.thickMm - ideal[i]!.thickMm * (est.mu / f.barrel.diameterMm))
+        : fingers && dim === 'grip'
+          ? fingers.map((x) => feltGrip(has, x.cut, cfg) - est.mu)
+          : [has - est.mu];
+    const term =
+      (M.weights[dim] * off.reduce((a, d) => a + (d / s) ** 2, 0)) / off.length +
+      (val === null ? M.unknownSurcharge : 0) +
+      (dim === 'diameter' && f.hold && v.photo === null ? M.unseenSurcharge : 0);
     cost += term;
-    checks.push({ dim, status: status(val, est, M.nearFactor), value: val, term: Number(term.toFixed(3)) });
+    checks.push({
+      dim,
+      status: val === null ? 'unknown' : status(val, est, M.nearFactor),
+      value: val,
+      term: Number(term.toFixed(3)),
+    });
   }
 
   // Categorical dims: penalty relative to the most-preferred option, so the best option costs 0.
@@ -74,10 +84,10 @@ export function scoreVariant(f: Fit, v: Variant, cfg: EngineConfig = defaultConf
   let holdTerm = 0;
   if (f.hold) {
     const mine = holdVariant(f.hold, v, cfg);
-    const ideal = holdDartBody(f.hold, dartBody(f.barrel, f.hold.shaftMm, cfg), f.barrel.lengthMm, cfg);
+    const best = holdDartBody(f.hold, dartBody(f.barrel, f.hold.shaftMm, cfg), f.barrel.lengthMm, cfg);
     holdTerm =
       M.weights.hold *
-      ((Math.max(0, mine.wobble - ideal.wobble) / M.tolerance.wobble) ** 2 +
+      ((Math.max(0, mine.wobble - best.wobble) / M.tolerance.wobble) ** 2 +
         (mine.overMm / M.tolerance.over) ** 2);
   }
   const pMaxBal = Math.max(...Object.values(f.balance));

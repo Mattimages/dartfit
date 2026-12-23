@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   config,
   dartBody,
+  feltGrip,
+  fingersOnVariant,
   fit,
   holdDartBody,
   holdMiddle,
@@ -9,7 +11,7 @@ import {
   scoreVariant,
   type Variant,
 } from '../src/index.js';
-import { baseAnswers, hand } from './helpers.js';
+import { baseAnswers, hand, photoOf } from './helpers.js';
 
 const barrel = (lengthMm: number, cogFrac = 0.49, massG = 23) => ({ massG, lengthMm, cogFrac });
 const held = (fingers: 2 | 3 | 4, place: 'front' | 'middle' | 'rear', b = barrel(48), size = 185) =>
@@ -88,6 +90,55 @@ describe('the match', () => {
     const f = fit(hand(185), { ...baseAnswers, fingers: 2, hold: 'front' });
     const [near, far] = [0.45, 0.55].map((cogFrac) => scoreVariant(f, v({ cogFrac })).cost);
     expect(near!).toBeLessThan(far!);
+  });
+  // The player's own ideal barrel, with a photo: what is different under the fingers is all that counts.
+  const made = (f: ReturnType<typeof fit>, o: Partial<Variant> = {}) =>
+    v({
+      weightG: f.barrel.massG,
+      lengthMm: f.barrel.lengthMm,
+      diameterMm: f.barrel.diameterMm,
+      gripIntensity: Math.round(f.grip.mu),
+      shape: f.barrel.shape,
+      photo: photoOf(f.barrel.profile),
+      ...o,
+    });
+  const smoothNose = (t: number) => (t < 0.35 ? 0 : 1);
+  it('minds a smooth nose when the fingers are there, and not when they are at the back', () => {
+    const cost = (hold: 'front' | 'rear') => {
+      const f = fit(hand(185), { ...baseAnswers, hold, gripFeel: 4 });
+      const [cut, smooth] = [undefined, smoothNose].map(
+        (g) => scoreVariant(f, made(f, { photo: photoOf(f.barrel.profile, g) })).cost,
+      );
+      return smooth! - cut!;
+    };
+    expect(cost('front')).toBeGreaterThan(1);
+    expect(cost('rear')).toBeLessThan(0.05);
+  });
+  it('feels the thickness where the fingers are, not at the thickest place', () => {
+    const f = fit(hand(185), baseAnswers);
+    const dip = made(f);
+    // As thick as the ideal at both ends, 15% thinner in the middle: the shop lists the same size.
+    const waist = { ...dip, photo: { ...dip.photo!, o: '/'.repeat(12) + 'w'.repeat(16) + '/'.repeat(12) } };
+    const term = (x: Variant) => scoreVariant(f, x).checks.find((c) => c.dim === 'diameter')!.term;
+    expect(term(waist)).toBeGreaterThan(term(dip) + 0.5);
+  });
+  it('lets the size of the hand decide which part of the barrel is felt', () => {
+    const cutBack = v({ photo: { o: '/'.repeat(40), g: 'A'.repeat(9) + '/'.repeat(31) } });
+    const cut = (size: number) =>
+      fingersOnVariant(playerHold(hand(size), 4, 'middle', 38), cutBack).map((x) => x.cut!);
+    // The ring finger of a big hand reaches the smooth nose; that of a small hand is only half on it.
+    expect(Math.min(...cut(210))).toBeLessThan(Math.min(...cut(160)) - 0.1);
+  });
+  it('calls smooth metal smooth, however sharp the shop says the dart is', () => {
+    expect(feltGrip(5, 0)).toBe(1);
+    expect(feltGrip(5, 1)).toBe(5);
+    expect(feltGrip(1, 0.3)).toBe(1);
+  });
+  it('doesn’t reward a dart for having no photo', () => {
+    const f = fit(hand(185), baseAnswers);
+    expect(scoreVariant(f, made(f, { photo: null })).cost).toBeGreaterThan(
+      scoreVariant(f, made(f)).cost + 0.5,
+    );
   });
   it('still scores against a fit from before it knew the grip', () => {
     const { hold: _hold, ...old } = fit(hand(185), baseAnswers);

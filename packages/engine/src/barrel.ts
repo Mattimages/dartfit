@@ -91,6 +91,9 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+
 export const outlineRadii = (letters: string): number[] =>
   [...letters].map((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63);
 
+/** A groove map as radii are: 0 = smooth, 1 = cut. */
+export const grooveMap = (letters: string): number[] => [...letters].map((c) => LETTERS.indexOf(c) / 63);
+
 const STEPS = 240;
 
 /** A barrel's side silhouette: length, maximum diameter and profile. */

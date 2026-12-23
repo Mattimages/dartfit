@@ -13,8 +13,8 @@
  * more so the further it is from the balance point, and less the more the dart's weight is spread out.
  */
 import { config as defaultConfig, type EngineConfig } from './config.js';
-import { variantBarrel } from './barrel.js';
-import type { HoldPosition, Measurements, Variant } from './types.js';
+import { grooveMap, outlineRadii, radiusAt, variantBarrel } from './barrel.js';
+import type { HoldPosition, Measurements, Profile, Variant } from './types.js';
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
@@ -154,3 +154,73 @@ export function holdVariant(hold: PlayerHold, v: Variant, cfg: EngineConfig = de
   const body = dartBody({ massG: v.weightG, lengthMm: v.lengthMm, cogFrac }, hold.shaftMm, cfg);
   return holdDartBody(hold, body, v.lengthMm, cfg);
 }
+
+/** What one fingertip finds under it. */
+export interface Underfoot {
+  /** How thick the barrel is there, mm. */
+  thickMm: number;
+  /** How much of that place is cut, 0 smooth … 1 all grooves; null when no photo shows it. */
+  cut: number | null;
+}
+
+/** The mean of a row of numbers along the barrel under a fingertip in the middle of `x` (0 … 1). */
+function under(row: (t: number) => number, x: number, half: number): number {
+  let sum = 0;
+  let all = 0;
+  for (let i = -4; i <= 4; i++) {
+    const t = x + (half * i) / 4;
+    // Past the end there is no barrel to feel.
+    if (t < 0 || t > 1) continue;
+    // A round fingertip presses hardest in its middle.
+    const w = 1 - (i / 5) ** 2;
+    sum += w * row(t);
+    all += w;
+  }
+  return all ? sum / all : row(clamp(x, 0, 1));
+}
+const along = (row: number[]) => (t: number) => {
+  const at = clamp(t * row.length - 0.5, 0, row.length - 1);
+  const [a, b] = [row[Math.floor(at)]!, row[Math.ceil(at)]!];
+  return a + (b - a) * (at % 1);
+};
+
+/**
+ * This player's fingers on a barrel: what each one feels, the thumb first. The hand decides where they are,
+ * the barrel what is there.
+ */
+export function fingersOn(
+  hold: PlayerHold,
+  b: { lengthMm: number; diameterMm: number; profile: Profile },
+  grooves: number[] | null,
+  cfg: EngineConfig = defaultConfig,
+): Underfoot[] {
+  const L = b.lengthMm;
+  const mid = holdMiddle(hold.place, hold.halfMm, L, cfg);
+  const half = cfg.hold.padHalfMm / L;
+  const places = hold.at.length === 1 ? [0, hold.at[0]!] : [0, ...hold.at];
+  return places.map((off) => {
+    const x = (mid + off) / L;
+    return {
+      thickMm: b.diameterMm * under((t) => radiusAt(b.profile, t), x, half),
+      cut: grooves && under(along(grooves), x, half),
+    };
+  });
+}
+
+/** This player's fingers on a real dart, as its photo shows it. */
+export function fingersOnVariant(
+  hold: PlayerHold,
+  v: Variant,
+  cfg: EngineConfig = defaultConfig,
+): Underfoot[] {
+  const { lengthMm, diameterMm, profile } = variantBarrel(v, cfg);
+  const seen = v.photo ? { ...profile, outline: outlineRadii(v.photo.o) } : profile;
+  return fingersOn(hold, { lengthMm, diameterMm, profile: seen }, v.photo ? grooveMap(v.photo.g) : null, cfg);
+}
+
+/**
+ * How grippy a dart feels to one finger, on the shops' scale of 1 to 5. Their number is about the grooves; on a
+ * smooth stretch even the sharpest dart is a 1.
+ */
+export const feltGrip = (listed: number, cut: number | null, cfg: EngineConfig = defaultConfig): number =>
+  1 + (listed - 1) * Math.min(1, (cut ?? cfg.hold.usualCut) / cfg.hold.usualCut);

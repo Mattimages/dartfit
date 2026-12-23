@@ -170,7 +170,7 @@ describe('fit', () => {
     const fit = await request(app).post('/api/fit').send({ answers, country: 'NL' }).expect(200);
     const shop = async (q: string) => {
       const r = await request(app).get(`/api/fit/${fit.body.id}${q}`).expect(200);
-      return [r.body.country, r.body.tiers.standard.offers[0].retailer];
+      return [r.body.country, r.body.tiers.premium.offers[0].retailer];
     };
     expect(await shop('')).toEqual(['NL', 'amazon_nl']);
     expect(await shop('?country=de')).toEqual(['DE', 'amazon_de']);

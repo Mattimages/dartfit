@@ -13,7 +13,7 @@ import {
   type Variant,
 } from '../src/index.js';
 import { config } from '../src/config.js';
-import { baseAnswers, hand } from './helpers.js';
+import { baseAnswers, hand, photoOf } from './helpers.js';
 import { personas } from './personas.js';
 
 const { variants, pros } = loadCatalogue();
@@ -30,6 +30,7 @@ describe('scoreVariant', () => {
       gripIntensity: f.grip.mu,
       balance: 'centre',
       shape: 'straight',
+      photo: photoOf(f.barrel.profile),
     };
     expect(scoreVariant(f, ideal).cost).toBeLessThan(0.01);
   });

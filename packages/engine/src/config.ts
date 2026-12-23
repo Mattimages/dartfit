@@ -5,7 +5,7 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.6.0';
+export const ENGINE_VERSION = '3.7.0';
 
 export const config = {
   reference: {
@@ -156,6 +156,10 @@ export const config = {
     modelHandMm: 190,
     fingerHalfMm: { thumb: 8.6, index: 7.2, middle: 7.4, ring: 7 },
     palmRange: [0.82, 1.22],
+    // The part of a fingertip that lies on the metal, half its length along the barrel.
+    padHalfMm: 4,
+    // How much of a usual barrel is cut: there it feels as grippy as the shops say.
+    usualCut: 0.9,
     // What is on a dart besides the barrel.
     parts: {
       pointOutMm: 32,
@@ -213,6 +217,8 @@ export const config = {
     unknownGripAssumed: 3,
     unknownSurcharge: 0.25,
     unknownBalanceP: 0.33,
+    // No photo: nobody has seen what lies under the fingers.
+    unseenSurcharge: 0.66,
     minP: 0.02,
     quality: { excellent: 2, good: 5, fair: 10 },
     nearFactor: 1.5,
@@ -461,6 +467,14 @@ export const provenance: Record<string, Prov> = {
     note: 'Measured on the skin of the same 3D hand; the grip solver of the result page (apps/web/src/hand/pose.ts) puts its fingertips side by side at these widths.',
   },
   'hold.palmRange': { p: 'heuristic', note: 'A palm further off than this is a bad scan, not a hand.' },
+  'hold.padHalfMm': {
+    p: 'sourced',
+    note: 'Measured on the 3D hand: a thumb lies on 8 to 9 mm of barrel, a finger on 6 (apps/web/src/hand/mesh.ts, 0.9 mm pressed in).',
+  },
+  'hold.usualCut': {
+    p: 'tuned',
+    note: 'Median share of grooves under three fingers in the middle, over the 160 barrels in our photos (23 Dec 2026).',
+  },
   'hold.parts': {
     p: 'heuristic',
     note: 'A steel point of 2.3 mm, 32 mm of it outside the barrel and 11 mm in it (7.85 g/cm³); a flight of 26 cm² in two layers of 0.1 mm PET.',
@@ -502,6 +516,10 @@ export const provenance: Record<string, Prov> = {
   'match.tolerance.over': { p: 'heuristic', note: 'A finger 3 mm off the barrel counts as one step worse.' },
   'match.unknownGripAssumed': { p: 'heuristic', note: 'Most listed barrels are grip 3 (catalogue median).' },
   'match.unknownSurcharge': { p: 'heuristic', note: 'Penalty for a value the listing does not give.' },
+  'match.unseenSurcharge': {
+    p: 'tuned',
+    note: 'What looking at the photo costs a dart that seemed right without it: median over the 8 best darts of 600 made-up players (23 Dec 2026).',
+  },
   'match.unknownBalanceP': { p: 'heuristic', note: 'Unknown balance treated as a 1-in-3 guess.' },
   'match.minP': { p: 'heuristic', note: 'Floor so one mismatch never dominates.' },
   'match.quality': { p: 'heuristic', note: 'Cost thresholds for the quality label.' },

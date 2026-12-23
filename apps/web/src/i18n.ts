@@ -451,6 +451,19 @@ const nl = {
   'r.note.shape.same.gift': 'En de vorm is die we zelf ook voor deze grip zouden kiezen.',
   'r.note.shape.diff.gift':
     'De vorm is net iets anders dan we hadden getekend, maar dat hoeft geen probleem te zijn.',
+  'r.note.feel.thicker':
+    'Onder jouw vingers is hij iets dikker dan we voor je tekenden, dus je hebt lekker veel vast.',
+  'r.note.feel.thicker.gift':
+    'Onder de vingers van de speler is hij iets dikker dan we tekenden, dus die heeft lekker veel vast.',
+  'r.note.feel.thinner':
+    'Onder jouw vingers is hij iets dunner dan we voor je tekenden, dus hij ligt slank in je hand.',
+  'r.note.feel.thinner.gift':
+    'Onder de vingers van de speler is hij iets dunner dan we tekenden, dus hij ligt slank in de hand.',
+  'r.note.feel.both': 'Precies waar jouw vingers liggen is hij zo dik en zo stroef als jij het wilt.',
+  'r.note.feel.both.gift':
+    'Precies waar de vingers van de speler liggen is hij zo dik en zo stroef als het moet.',
+  'r.note.feel.thick': 'Precies waar jouw vingers liggen is hij zo dik als hij voor jou moet zijn.',
+  'r.note.feel.thick.gift': 'Precies waar de vingers van de speler liggen is hij zo dik als hij moet zijn.',
   'r.note.hold.between': 'Het zwaartepunt ligt mooi tussen je vingers, dus hij gaat rustig je hand uit.',
   'r.note.hold.between.gift': 'Het zwaartepunt ligt mooi tussen de vingers, dus hij gaat rustig de hand uit.',
   'r.note.match': '{n}% match',
@@ -906,6 +919,19 @@ const en: Record<Key, string> = {
   'r.note.shape.same.gift': 'And it’s the very shape we’d choose for the way they hold it.',
   'r.note.shape.diff.gift':
     'The shape is slightly different from what we drew, but that needn’t be a problem.',
+  'r.note.feel.thicker':
+    'Under your fingers it’s a bit thicker than what we drew for you, so there’s plenty to hold on to.',
+  'r.note.feel.thicker.gift':
+    'Under the player’s fingers it’s a bit thicker than what we drew, so there’s plenty to hold on to.',
+  'r.note.feel.thinner':
+    'Under your fingers it’s a bit thinner than what we drew for you, so it feels slim in your hand.',
+  'r.note.feel.thinner.gift':
+    'Under the player’s fingers it’s a bit thinner than what we drew, so it feels slim in the hand.',
+  'r.note.feel.both': 'Right where your fingers go, it’s as thick and as grippy as you want it.',
+  'r.note.feel.both.gift':
+    'Right where the player’s fingers go, it’s as thick and as grippy as it should be.',
+  'r.note.feel.thick': 'Right where your fingers go, it’s just as thick as it should be for you.',
+  'r.note.feel.thick.gift': 'Right where the player’s fingers go, it’s just as thick as it should be.',
   'r.note.hold.between': 'It balances right between your fingers, so it leaves your hand nice and steady.',
   'r.note.hold.between.gift': 'It balances right between the fingers, so it leaves the hand nice and steady.',
   'r.note.match': '{n}% match',

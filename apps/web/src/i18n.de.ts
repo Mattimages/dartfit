@@ -433,6 +433,19 @@ export const de: Partial<Record<Key, string>> = {
   'r.note.shape.same.gift': 'Und die Form ist genau die, die wir auch für diesen Griff wählen würden.',
   'r.note.shape.diff.gift':
     'Die Form ist etwas anders, als wir sie gezeichnet hätten, aber das muss kein Problem sein.',
+  'r.note.feel.thicker':
+    'Unter deinen Fingern ist er etwas dicker, als wir ihn für dich gezeichnet hätten, du hast also schön viel in der Hand.',
+  'r.note.feel.thicker.gift':
+    'Unter den Fingern des Spielers ist er etwas dicker, als wir ihn gezeichnet hätten, es gibt also schön viel zum Festhalten.',
+  'r.note.feel.thinner':
+    'Unter deinen Fingern ist er etwas dünner, als wir ihn für dich gezeichnet hätten, er liegt also schön schlank in deiner Hand.',
+  'r.note.feel.thinner.gift':
+    'Unter den Fingern des Spielers ist er etwas dünner, als wir ihn gezeichnet hätten, er liegt also schön schlank in der Hand.',
+  'r.note.feel.both': 'Genau da, wo deine Finger liegen, ist er so dick und so griffig, wie du es magst.',
+  'r.note.feel.both.gift':
+    'Genau da, wo die Finger des Spielers liegen, ist er so dick und so griffig, wie er sein soll.',
+  'r.note.feel.thick': 'Genau da, wo deine Finger liegen, ist er so dick, wie er für dich sein soll.',
+  'r.note.feel.thick.gift': 'Genau da, wo die Finger des Spielers liegen, ist er so dick, wie er sein soll.',
   'r.note.hold.between':
     'Der Schwerpunkt liegt schön zwischen deinen Fingern, er verlässt deine Hand also ganz ruhig.',
   'r.note.hold.between.gift':

@@ -41,7 +41,7 @@ If you hold your dart near the front, that’s where you want the weight, and wi
 ## And then we look for the real dart that comes closest
 We put {darts} existing darts next to that drawing. You get to see the ones that come closest, one for each budget, with a percentage that tells you how good the match is. If two of them fit almost equally well, we pick the one our shop really sells. If you buy it there we get a small share, and you don’t pay any more for it.
 
-For every dart we also work out where it balances and whether that spot is between your fingers, because then it leaves your hand nice and steady.
+We really do put your fingers on every dart. The photo shows us where it’s smooth and where it’s grooved, and we look at how thick it is in the very spot where you hold it. If it balances right between your fingers, it leaves your hand nice and steady.
 
 ## What we don’t know
 Nobody has ever proved which dart belongs to which hand, and neither have we. Think of our advice as a very good place to start, and throw them for a few evenings before you decide.

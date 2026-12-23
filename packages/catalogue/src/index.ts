@@ -318,17 +318,17 @@ export function loadCatalogue() {
   const eur = new Map(eu.rows.map((r) => [r.model_id, r.eur]));
   const outlines = JSON.parse(readFileSync(join(DATA, 'outlines.json'), 'utf8')) as Record<
     string,
-    { o: string } | undefined
+    { o: string; g: string } | undefined
   >;
   const checked = variants.map((v) => {
-    const outline = outlines[v.modelId]?.o;
+    const seen = outlines[v.modelId];
     const o = flagged.get(v.id);
     const e = eur.get(v.modelId);
     return {
       ...v,
       ...(e === undefined ? {} : { priceUsd: Math.round(e * USD_PER_EUR * 100) / 100 }),
-      // Its balance point, from the outline in its photo.
-      ...(outline ? { cogFrac: photoCog(v, outline) } : {}),
+      // Its outline and grooves as the photo shows them, and the balance point that follows from it.
+      ...(seen ? { photo: { o: seen.o, g: seen.g }, cogFrac: photoCog(v, seen.o) } : { photo: null }),
       ...(o ? { specCheck: { listedG: o.listedG, modelG: o.modelG } } : {}),
     };
   });

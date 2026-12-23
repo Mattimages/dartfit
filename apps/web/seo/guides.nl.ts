@@ -41,7 +41,7 @@ Houd je je dart voorin vast, dan wil je het gewicht daar ook hebben, en met vier
 ## En dan zoeken we de echte dart die erop lijkt
 We leggen {darts} bestaande darts naast die tekening. De darts die er het dichtst bij komen krijg jij te zien, eentje voor elk budget. Het percentage erbij zegt hoe goed hij past. Passen twee darts bijna even goed, dan kiezen we de dart die onze winkel ook echt verkoopt. Koop je hem daar, dan krijgen wij er een klein beetje van en betaal jij niets extra.
 
-Van elke dart rekenen we ook uit waar hij in balans is en of dat punt tussen jouw vingers ligt, want dan gaat hij rustig je hand uit.
+We leggen jouw vingers ook echt op elke dart. Op de foto zien we waar hij glad is en waar de ribbels zitten, en we kijken hoe dik hij is op de plek waar jij hem vasthoudt. Ligt het punt waar hij in balans is tussen je vingers, dan gaat hij rustig je hand uit.
 
 ## Wat we niet weten
 Niemand heeft ooit bewezen welke dart precies bij welke hand hoort, en wij dus ook niet. Zie ons advies als een heel goed begin en gooi er een paar avonden mee voordat je beslist.

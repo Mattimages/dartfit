@@ -41,7 +41,7 @@ Hältst du deinen Dart vorne, willst du dort auch das Gewicht haben, und mit vie
 ## Und dann suchen wir den echten Dart, der ihm am nächsten kommt
 Wir legen {darts} echte Darts neben diese Zeichnung. Die ähnlichsten bekommst du zu sehen, einen für jedes Budget, und die Prozentzahl daneben sagt dir, wie gut er passt. Passen zwei fast gleich gut, nehmen wir den, den unser Shop auch wirklich verkauft. Kaufst du ihn dort, bekommen wir einen kleinen Anteil, und du zahlst nichts extra.
 
-Bei jedem Dart rechnen wir auch aus, wo sein Schwerpunkt liegt und ob das zwischen deinen Fingern ist, denn dann verlässt er deine Hand ganz ruhig.
+Wir legen deine Finger auch wirklich auf jeden Dart. Auf dem Foto sehen wir, wo er glatt ist und wo die Rillen sitzen, und wir schauen, wie dick er genau da ist, wo du ihn hältst. Liegt sein Schwerpunkt zwischen deinen Fingern, verlässt er deine Hand ganz ruhig.
 
 ## Was wir nicht wissen
 Niemand hat je bewiesen, welcher Dart genau zu welcher Hand gehört, und wir auch nicht. Nimm unseren Rat als richtig guten Anfang und wirf ein paar Abende damit, bevor du dich entscheidest.

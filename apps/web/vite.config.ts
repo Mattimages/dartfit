@@ -86,6 +86,9 @@ function catalogueModule(): Plugin {
           maxBuffer: 16 * 1024 * 1024,
         },
       );
+      // What each dart's photo shows, once per model in the bundle, for the match in the browser.
+      const seen =
+        'for (const v of catalogue.variants) { const s = catalogue.outlines[v.modelId]; v.photo = s ? { o: s.o, g: s.g } : null; }';
       // Pro photos (public/pros, credits in pro-photos.json). The single-file preview inlines them.
       const proPhotos = JSON.parse(
         readFileSync(join(root, 'packages', 'catalogue', 'data', 'pro-photos.json'), 'utf8'),
@@ -105,9 +108,9 @@ function catalogueModule(): Plugin {
           const f = join(dir, `${m}.jpg`);
           if (existsSync(f)) p.url = `data:image/jpeg;base64,${readFileSync(f).toString('base64')}`;
         }
-        return pp + `export const catalogue = ${JSON.stringify(cat)};`;
+        return pp + `export const catalogue = ${JSON.stringify(cat)};` + seen;
       }
-      return pp + `export const catalogue = ${json};`;
+      return pp + `export const catalogue = ${json};` + seen;
     },
   };
 }

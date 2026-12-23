@@ -6,9 +6,12 @@ What the product photos say about the darts (owner, 23 Dec: "analyse all the pic
 Downloads every photo in photos.csv, finds the dart, turns it level and measures the barrel: its outline from
 front to back, its colour every quarter of a millimetre, and the colours of the shaft and the flight. The
 known length and thickness tell where the barrel ends; where that was off, ends.json has the place seen by eye.
+Where a barrel is cut and where it is smooth is learnt from seen.json, barrels somebody looked at (in % from the
+front; 'part': a ring here and there); a place in seen.json counts as it stands there. Left out one by one, 92%
+of the cut places and 84% of the smooth ones come out right by themselves.
 Writes
   packages/catalogue/data/outlines.json   model: 40 letters (radius, A = 0.36 ... / = 1 of the thickest place),
-                                          shaft and flight colour
+                                          shaft and flight colour, and 'g': 40 letters (A = smooth ... / = cut)
   apps/web/public/darts/paint.png         two rows per model, in the order of that file: the colours, and the
                                           fine outline with its grooves (grey, 240 = the thickest place)
 and prints models whose photo has other proportions than the sizes we list. Needs numpy, scipy and pillow, and
@@ -56,6 +59,34 @@ def widths(m):
     r=np.nonzero(m[:,i])[0]
     if len(r): top[i],bot[i]=r[0],r[-1]+1
   return top,bot
+def texture(r,f,L,W,mm,N=96):
+  """per place along the barrel: stripes across it, roughness all around it, and ripple of its outline"""
+  lum=r['im'][...,:3]@np.array([.3,.59,.11]); p=L/mm; a0,a1=max(0,int(f-1.5*p)),min(len(W),int(f+L+1.5*p))
+  X=np.arange(a0,a1); t=np.nan_to_num(r['t'][a0:a1],nan=0); b=np.nan_to_num(r['b'][a0:a1],nan=1)
+  I=nd.map_coordinates(lum,[t[None]+np.linspace(.08,.92,40)[:,None]*(b-t)[None],np.repeat(X[None],40,0)],order=1,mode='nearest')
+  lo=nd.gaussian_filter1d(I,.9*p,axis=1); rel=(nd.gaussian_filter1d(I,.08*p,axis=1)-lo)/(lo+30)
+  half=nd.gaussian_filter1d(b-t,.05*p); level=lambda v: np.sqrt(nd.gaussian_filter1d(v,.55*p))
+  # The middle of all heights: a logo is only in one place around the barrel, grooves are everywhere.
+  rough=np.sqrt(np.median(nd.gaussian_filter1d(rel**2,.55*p,axis=1),axis=0))
+  all3=(level(nd.uniform_filter1d(rel,9,axis=0).mean(0)**2),rough,level(((half-nd.gaussian_filter1d(half,.8*p))/r['D'])**2))
+  l=np.log(np.array([np.interp(f+L*(np.arange(N)+.5)/N,X,v) for v in all3])+1e-3)
+  return np.vstack([l,l-np.quantile(l,.8,axis=1,keepdims=True),np.ones(N)]).T
+SEEN=json.loads((Path(__file__).parent/'seen.json').read_text())
+def seen(m,N=96):
+  y=np.full(N,np.nan); x=(np.arange(N)+.5)/N*100
+  for name,v in (('smooth',0.),('part',.5),('cut',1.)):
+    for a,b in SEEN.get(m,{}).get(name,[]): y[(x>a)&(x<b)]=v
+  return y
+def grooves(tex):
+  """0 smooth ... 1 cut, for every model: logistic regression on the barrels somebody looked at, and those as seen"""
+  K=[m for m in tex if m in SEEN]; y=np.concatenate([seen(m) for m in K]); A=np.vstack([tex[m] for m in K]); ok=(y==0)|(y==1); A,y=A[ok],y[ok]
+  mu,sd=A.mean(0),A.std(0)+1e-9; mu[-1],sd[-1]=0,1; B=(A-mu)/sd; w=np.where(y==1,.5/y.mean(),.5/(1-y.mean())); b=np.zeros(B.shape[1])
+  for _ in range(50):
+    p=1/(1+np.exp(-B@b)); H=(B*(w*p*(1-p))[:,None]).T@B+.1*np.eye(len(b)); b+=np.linalg.solve(H,B.T@(w*(y-p))-.1*b)
+  out={}
+  for m,T in tex.items():
+    p=1/(1+np.exp(-((T-mu)/sd)@b)); p[:4]=p[4]; s=seen(m); out[m]=np.where(np.isnan(s),p,s)
+  return out
 SHORT={'target-aspinall-brass','target-dvdb-brass','winmau-humphries-ts'}
 def barrel(img,m,ratio,least=1.0):
   """front and rear of the barrel, with the point to the left; None when this isn't a whole barrel"""
@@ -137,7 +168,7 @@ def measure(mid):
   y0=int(np.nanmin(r['t'][f:int(f+L)]))-3; y1=int(np.nanmax(r['b'][f:int(f+L)]))+3
   cut=r['im'][max(0,y0):y1,max(0,f-int(.3*r['D'])):int(f+L+1.2*r['D'])]
   flight=flightOf(strips(im))
-  return dict(fine=fine,shaft=shaft,flight=flight,dL=r['dL'],ratio=L/r['D'],edge=np.clip(edge,0,1),paint=np.array(paint),D=r['D'],L=L,cut=cut,f0=min(f,int(.3*r['D'])))
+  return dict(texture=texture(r,f,L,W,float(v['length_mm'])),fine=fine,shaft=shaft,flight=flight,dL=r['dL'],ratio=L/r['D'],edge=np.clip(edge,0,1),paint=np.array(paint),D=r['D'],L=L,cut=cut,f0=min(f,int(.3*r['D'])))
 
 LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 def fetch(row):
@@ -149,7 +180,7 @@ def main():
   TMP.mkdir(parents=True,exist_ok=True)
   rows=sorted(csv.DictReader(open(C+'photos.csv')),key=lambda r:r['model_id'])
   with ThreadPoolExecutor(8) as pool: list(pool.map(fetch,rows))
-  out,strip={},[]
+  out,strip,tex={},[],{}
   hexed=lambda c: None if c is None else '#'+''.join(f'{int(round(v)):02x}' for v in c)
   for m in [r['model_id'] for r in rows]:
     r=measure(m)
@@ -157,9 +188,13 @@ def main():
     e=np.interp((np.arange(40)+.5)/40,(np.arange(64)+.5)/64,np.convolve(np.pad(r['edge'],1,mode='edge'),[.25,.5,.25],'valid'))
     e/=e.max()
     out[m]={'o':''.join(LETTERS[int(round(np.clip((v-.36)/.64,0,1)*63))] for v in e),'s':hexed(r['shaft']),'f':hexed(r['flight'])}
+    tex[m]=r['texture']
     strip+=[np.clip(r['paint'],0,255),np.repeat(np.clip(r['fine']*240,0,255)[:,None],3,1)]
     listed=[float(v['length_mm'])/float(v['diameter_mm']) for v in V[m]]
     if not min(listed)*.91<r['ratio']<max(listed)*1.09: print(f"{m}: {r['ratio']:.2f} times as long as thick in the photo, listed {[round(x,2) for x in listed]}")
+  for m,g in grooves(tex).items():
+    g=np.interp((np.arange(40)+.5)/40,(np.arange(96)+.5)/96,np.convolve(np.pad(g,1,mode='edge'),[.25,.5,.25],'valid'))
+    out[m]['g']=''.join(LETTERS[int(round(np.clip(v,0,1)*63))] for v in g)
   (ROOT/'packages/catalogue/data/outlines.json').write_text('{\n'+',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k,v in out.items())+'\n}\n')
   target=ROOT/'apps/web/public/darts'; target.mkdir(exist_ok=True)
   Image.fromarray(np.array(strip).astype('uint8')).save(target/'paint.png',optimize=True)
