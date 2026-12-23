@@ -217,7 +217,6 @@ export const de: Partial<Record<Key, string>> = {
   'hand.title': 'So liegt er in deiner Hand',
   'hand.sub': 'Wir haben deine Hand mit den Maßen aus deinem Scan nachgebaut. Dreh sie ruhig herum.',
   'hand.alt': 'Deine eigene Hand mit dem {name}',
-  'hand.skin': 'Hautfarbe',
   'hand.fail': 'Dein Handy kann dieses Bild leider nicht zeichnen.',
   'r.basket':
     'Du überlegst noch? Leg sie in den Warenkorb, dann musst du sie später nicht noch einmal suchen.',

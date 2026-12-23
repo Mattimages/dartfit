@@ -68,6 +68,11 @@ export function machiningShare(tungstenPct: number, cfg: EngineConfig = defaultC
 
 /** Radius fraction (0..1) at position t ∈ [0,1] along the barrel. */
 export function radiusAt(p: Profile, t: number): number {
+  if (p.outline?.length) {
+    const at = Math.min(p.outline.length - 1, Math.max(0, t * p.outline.length - 0.5));
+    const [a, b] = [p.outline[Math.floor(at)]!, p.outline[Math.ceil(at)]!];
+    return a + (b - a) * (at % 1);
+  }
   let f = 1;
   if (p.front > 0 && t < p.front) f = p.endFront + (1 - p.endFront) * (t / p.front);
   else if (p.rear > 0 && t > 1 - p.rear) f = p.endRear + (1 - p.endRear) * ((1 - t) / p.rear);

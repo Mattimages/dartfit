@@ -8,6 +8,7 @@ import {
   FLIGHT,
   FLIGHT_RGB,
   METAL_RGB,
+  paintAt,
   POINT_MM,
   radiusOf,
   SHAFT_MM,
@@ -226,8 +227,10 @@ function dartMesh(d: DartLook, grip: V3, front: number) {
     () => steel,
     0,
   );
-  const fine = Math.round(d.grip) === 4;
+  const fine = Math.round(d.grip) === 4 && !d.paint;
   const paint = (s: number, a: number): [number, number, number, number] => {
+    const own = paintAt(s, d);
+    if (own) return [...own, 1];
     const cut = Math.max(cutAt(s, d) / 0.3, crossCutAt(s, a, d) / 0.24);
     return [...metal, 1 - 0.72 * Math.min(1, cut)];
   };
@@ -241,7 +244,7 @@ function dartMesh(d: DartLook, grip: V3, front: number) {
     0,
     fine ? (s, a) => crossCutAt(s, a, d) : undefined,
   );
-  const nylon: [number, number, number, number] = [0.02, 0.02, 0.022, 1];
+  const nylon: [number, number, number, number] = [...(d.shaft ?? ([0.02, 0.02, 0.022] as const)), 1];
   const shaft = (s: number) => {
     const u = s - L;
     if (u < 3.2) return 3;
@@ -252,7 +255,7 @@ function dartMesh(d: DartLook, grip: V3, front: number) {
   turned(L, L + SHAFT_MM + 2, 0.4, 32, shaft, () => nylon, 1);
 
   // Four wings, a little off upright so that both pairs show.
-  const paper = FLIGHT_RGB[d.tone]!;
+  const paper = d.flight ?? FLIGHT_RGB[d.tone]!;
   const edge = (u: number) => {
     if (u < FLIGHT.bend)
       return 1.6 + (FLIGHT.shoulder - 1.6) * ((u - FLIGHT.from) / (FLIGHT.bend - FLIGHT.from)) ** 1.25;
@@ -320,7 +323,6 @@ export interface SceneInput {
 export interface Scene {
   /** Turn: around the upright axis and up or down, radians, from the usual view. */
   draw(turn: number, tip: number): void;
-  paint(tone: string): void;
   dispose(): void;
 }
 
@@ -424,7 +426,7 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   const centre: V3 = [(reach + back) / 2, pose.grip[1] - 14, pose.grip[2] + 14];
   const wide = reach - back;
 
-  let skinTone = linear(input.tone);
+  const skinTone = linear(input.tone);
   const draw = (turn: number, tip: number) => {
     // From the player's other side: the point to the left, the palm and thumb towards us, the arm down.
     const t = 0.3 + turn;
@@ -526,7 +528,6 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   };
   return {
     draw,
-    paint: (tone) => (skinTone = linear(tone)),
     dispose: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };
 }

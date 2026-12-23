@@ -1,6 +1,7 @@
-import { config, matchPctOf, variantBarrel, type Variant } from '@dartfit/engine';
+import { config, matchPctOf, type Variant } from '@dartfit/engine';
 import { dartArt } from './draw/art';
-import { lookOf, toneFor } from './draw/barrel-look';
+import { toneFor } from './draw/barrel-look';
+import { painted, realBarrel, realLook } from './draw/real-barrel';
 import { num } from './i18n';
 
 /**
@@ -12,7 +13,7 @@ export const matchPct = (cost: number) => matchPctOf(cost, config.match.displayS
 /** The dart illustration for a catalogue variant, from its real profile. */
 /** `dim` adds the red measuring line under the barrel with its length. */
 export function variantArt(v: Variant, className = '', dim = false) {
-  const g = variantBarrel(v);
+  const g = realBarrel(v);
   return dartArt(
     {
       lengthMm: v.lengthMm,
@@ -21,7 +22,8 @@ export function variantArt(v: Variant, className = '', dim = false) {
       grip: v.gripIntensity,
       soft: v.tip === 'soft',
       tone: toneFor(v.modelId),
-      look: lookOf(v, g.profile),
+      look: realLook(v),
+      painted: () => painted(v),
       dim: dim ? `${num(v.lengthMm)} mm` : undefined,
     },
     className,

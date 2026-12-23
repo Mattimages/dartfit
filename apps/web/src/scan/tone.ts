@@ -11,7 +11,7 @@ const hexOf = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2
 const light = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
 
 /** The drawn skin tone nearest to a colour, as an index into SKIN_TONES. */
-export function nearestTone(hex: string): number {
+function nearestTone(hex: string): number {
   const c = rgbOf(hex);
   const far = SKIN_TONES.map(([base]) => {
     const b = rgbOf(base);
@@ -21,8 +21,8 @@ export function nearestTone(hex: string): number {
 }
 
 /**
- * From a few spots on the back of the hand. Lamps colour a picture, so what is seen is brought halfway to the
- * nearest drawn tone; a colour no hand has (a glove, a blue lamp) gives nothing.
+ * From a few spots on the back of the hand. Lamps colour a picture, so what is seen is brought a third
+ * of the way to the nearest drawn tone; a colour no hand has (a glove, a blue lamp) gives nothing.
  */
 export function toneFrom(seen: Rgb[]): string | null {
   if (seen.length < 3) return null;
@@ -30,7 +30,7 @@ export function toneFrom(seen: Rgb[]): string | null {
   const [r, g, b] = mid;
   if (!(r > g && g >= b * 0.95 && r - b > 8 && light(mid) > 28 && light(mid) < 245)) return null;
   const near = rgbOf(SKIN_TONES[nearestTone(hexOf(mid))]![0]);
-  return hexOf(mid.map((v, i) => (v + near[i]!) / 2) as Rgb);
+  return hexOf(mid.map((v, i) => 0.7 * v + 0.3 * near[i]!) as Rgb);
 }
 
 /** Between the wrist and the knuckles, where the back of a hand is flat and evenly lit. */

@@ -101,6 +101,11 @@ export interface Profile {
   endFront: number;
   endRear: number;
   waist: number;
+  /**
+   * The radius from front to back as seen in a photo, evenly spaced, 1 = the thickest place. Only for drawing
+   * and for comparing outlines: weights are worked out from the numbers above.
+   */
+  outline?: number[];
 }
 
 /** The theoretical ideal barrel: the shape the engine would machine for this player. */

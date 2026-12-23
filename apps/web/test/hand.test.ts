@@ -87,6 +87,26 @@ describe('the hand that holds the dart', () => {
   });
 });
 
+describe('what the photos say (scripts/photo-shapes)', () => {
+  const data = join(__dirname, '..', '..', '..', 'packages', 'catalogue', 'data');
+  const outlines = JSON.parse(readFileSync(join(data, 'outlines.json'), 'utf8')) as Record<
+    string,
+    { o: string }
+  >;
+  const photos = readFileSync(join(data, 'photos.csv'), 'utf8').trim().split('\n').slice(1);
+  it('has the outline of every dart with a photo; run measure.py again when photos.csv changes', () => {
+    expect(Object.keys(outlines).sort()).toEqual(photos.map((l) => l.split(',')[0]).sort());
+    for (const [id, { o }] of Object.entries(outlines)) {
+      expect(o, id).toMatch(/^[A-Za-z0-9+/]{40}$/);
+      expect(o, id).toContain('/');
+    }
+  });
+  it('has two rows of colours per dart, in the same order', () => {
+    const png = readFileSync(join(__dirname, '..', 'public', 'darts', 'paint.png'));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([192, 2 * Object.keys(outlines).length]);
+  });
+});
+
 describe('the drawn dart', () => {
   const look = (grip: number): DartLook => ({
     lengthMm: 50,

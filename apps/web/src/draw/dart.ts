@@ -40,7 +40,12 @@ export function barrelPath(o: Outline, x0: number, cy: number, k: number, steps 
 const line = (x1: number, y1: number, x2: number, y2: number, cls: string): SVGElement =>
   s('line', { x1, y1, x2, y2, class: cls });
 
-export function dartDrawing(b: IdealBarrel, match: Outline, look?: DartLook): SVGElement {
+export function dartDrawing(
+  b: IdealBarrel,
+  match: Outline,
+  look?: DartLook,
+  painted?: Promise<DartLook>,
+): SVGElement {
   const maxL = Math.max(b.lengthMm, match.lengthMm);
   const k = Math.min(9, (W - 32) / (POINT_MM + maxL + SHAFT_MM));
   const x0 = 16 + POINT_MM * k;
@@ -72,6 +77,17 @@ export function dartDrawing(b: IdealBarrel, match: Outline, look?: DartLook): SV
 
   // The real dart as it looks, with the ideal barrel's outline over it.
   const photo = look ? dartPicture(look, 12, 'barrel') : null;
+  const picture =
+    photo &&
+    s('image', {
+      href: painted ? null : photo.url,
+      x: x0 + (photo.x - POINT_IN) * k,
+      y: cy + photo.y * k,
+      width: photo.width * k,
+      height: photo.height * k,
+    });
+  // With the colours from its photo as soon as those are in.
+  void painted?.then((d) => picture?.setAttribute('href', dartPicture(d, 12, 'barrel')?.url ?? photo!.url));
   return s(
     'svg',
     {
@@ -82,17 +98,7 @@ export function dartDrawing(b: IdealBarrel, match: Outline, look?: DartLook): SV
     },
     s('title', null, t('r.drawing')),
     line(14, cy, W - 14, cy, 'centre'),
-    ...(photo
-      ? [
-          s('image', {
-            href: photo.url,
-            x: x0 + (photo.x - POINT_IN) * k,
-            y: cy + photo.y * k,
-            width: photo.width * k,
-            height: photo.height * k,
-          }),
-        ]
-      : [point, shaft]),
+    ...(picture ? [picture] : [point, shaft]),
     s('path', { class: 'ideal', d: barrelPath(b, x0, cy, k) }),
     s('g', null, ...rings),
     s('path', { class: 'match', d: barrelPath(match, x0, cy, k) }),

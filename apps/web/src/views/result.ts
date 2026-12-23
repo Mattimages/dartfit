@@ -1,10 +1,4 @@
-import {
-  silhouetteOverlap,
-  variantBarrel,
-  type Fit,
-  type Pick as RecPick,
-  type Variant,
-} from '@dartfit/engine';
+import { silhouetteOverlap, type Fit, type Pick as RecPick, type Variant } from '@dartfit/engine';
 import { popNumber, replay, softSwap } from '../motion';
 import { h } from '../h';
 import { getLang, num, t, type Key } from '../i18n';
@@ -13,7 +7,7 @@ import { session } from '../store';
 import { bestDart, createFit, DEMO, shopLabel, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
 import { dartDrawing } from '../draw/dart';
-import { lookOf } from '../draw/barrel-look';
+import { painted, realBarrel, realLook } from '../draw/real-barrel';
 import { dartName } from './words';
 import { bandLabel, classOf, priceBand } from '../money';
 import { matchPct } from '../score';
@@ -103,13 +97,13 @@ const TIERS: TierKey[] = ['budget', 'standard', 'premium'];
  * much of the two silhouettes coincide.
  */
 function matchView(f: Fit, v: Variant): HTMLElement {
-  const g = variantBarrel(v);
+  const g = realBarrel(v);
   const overlap = Math.round(100 * silhouetteOverlap(f.barrel, g));
   return h(
     'div',
     { class: 'match-view' },
     h('p', { class: 'overlap' }, h('b', null, `${overlap}%`), h('span', null, t('r.overlap'))),
-    dartDrawing(f.barrel, g, lookOf(v, g.profile)),
+    dartDrawing(f.barrel, g, realLook(v), painted(v)),
     h(
       'div',
       { class: 'legend', 'aria-hidden': 'true' },

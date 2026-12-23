@@ -16,6 +16,25 @@ export interface DartLook {
   soft: boolean;
   /** Flight colour, 0–3. */
   tone: number;
+  /** Colours seen in the photo, where there is one. */
+  shaft?: Rgb;
+  flight?: Rgb;
+  paint?: Paint;
+}
+/** Linear light. */
+export type Rgb = [number, number, number];
+/** The barrel from front to back, evenly spaced: its colour, and its thickness with the grooves (1 = thickest). */
+export interface Paint {
+  rgb: Float32Array;
+  thick: Float32Array;
+}
+
+/** The barrel's colour at `x` mm from the front, or null when no photo told us. */
+export function paintAt(x: number, d: Pick<DartLook, 'paint' | 'lengthMm'>): Rgb | null {
+  if (!d.paint) return null;
+  const n = d.paint.thick.length;
+  const i = 3 * Math.min(n - 1, Math.max(0, Math.floor((x / d.lengthMm) * n)));
+  return [d.paint.rgb[i]!, d.paint.rgb[i + 1]!, d.paint.rgb[i + 2]!];
 }
 
 export const POINT_MM = 32;
@@ -110,6 +129,12 @@ export function crossCutAt(
 /** The barrel's radius at `x` mm from the front, cuts and rounded ends included. */
 export function radiusOf(x: number, d: DartLook, cuts = true): number {
   const L = d.lengthMm;
+  if (d.paint && cuts) {
+    const { thick } = d.paint;
+    const at = Math.min(thick.length - 1, Math.max(0, (x / L) * thick.length - 0.5));
+    const [a, b] = [thick[Math.floor(at)]!, thick[Math.ceil(at)]!];
+    return Math.max(1.15, (d.diameterMm / 2) * (a + (b - a) * (at % 1)));
+  }
   const r = (d.diameterMm / 2) * radiusAt(d.profile, Math.min(1, Math.max(0, x / L)));
   const end = Math.min(x, L - x);
   // The edges at both ends are rounded off.

@@ -24,6 +24,8 @@ declare module 'virtual:dartfit-catalogue' {
     pros: Pro[];
     shops: Shop[];
     photos: Record<string, PhotoRef>;
+    /** What the product photo shows (draw/real-barrel.ts): outline, and the colour of shaft and flight. */
+    outlines: Record<string, { o: string; s: string | null; f: string | null }>;
     /** Product pages per model, and the stores to try next (see @dartfit/catalogue/shops). */
     pages: ShopPages;
     pageFallback: Record<string, string[]>;

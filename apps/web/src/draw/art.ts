@@ -413,6 +413,8 @@ export interface DartShape {
   dim?: string;
   /** What it is made of: drawn as it would look in a photo. */
   look?: DartLook;
+  /** The same with the colours from its photo, when they are in. */
+  painted?: () => Promise<DartLook>;
 }
 
 const POINT = 32;
@@ -452,7 +454,7 @@ export function dartArt(d: DartShape, className = ''): SVGElement {
   const fx = sx + SHAFT;
   const flight = `M${fx - 30},${cy - 1.5}L${fx - 13},${cy - 16}L${fx + 7},${cy - 17.5}L${fx + 7},${cy + 17.5}L${fx - 13},${cy + 16}L${fx - 30},${cy + 1.5}Z`;
   const total = fx + 9;
-  const photo = d.look ? dartImage(d.look, cy) : null;
+  const photo = d.look ? dartImage(d.look, cy, d.painted) : null;
   const H = d.dim ? 54 : 44;
   // The dimension line spans the barrel exactly: what you see is the length that was matched.
   const dimY = 45;

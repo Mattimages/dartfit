@@ -3,16 +3,15 @@
  * dart"): a hand with the proportions of the visitor's own scan, their size and skin tone, closed around the
  * dart the way they said they hold it. Drawn on the phone (../hand/scene.ts, loaded when asked for).
  */
-import { variantBarrel, type Answers, type Fit, type Measurements, type Variant } from '@dartfit/engine';
+import { type Answers, type Fit, type Measurements, type Variant } from '@dartfit/engine';
 import { h } from '../h';
 import { t } from '../i18n';
 import { trackStep } from '../analytics';
 import { closeDialog } from '../motion';
 import { reducedMotion } from '../h';
 import { SKIN_TONES } from '../draw/skin-tones';
-import { lookOf } from '../draw/barrel-look';
-import { nearestTone } from '../scan/tone';
-import { session, update } from '../store';
+import { painted } from '../draw/real-barrel';
+import { session } from '../store';
 import { dartName } from './words';
 import { holdAt, realHand } from '../hand/size';
 import type { HandModel } from '../hand/mesh';
@@ -50,35 +49,13 @@ export function inHandButton(
 
 function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HTMLElement) {
   const s0 = session();
-  const scanned = s0.skin ? nearestTone(s0.skin) : 1;
-  const tones = SKIN_TONES.map(([base], i) => (i === scanned && s0.skin ? s0.skin : base) as string);
-  let tone = tones[scanned]!;
+  const tone = s0.skin ?? SKIN_TONES[1][0];
   const canvas = h('canvas', {
     class: 'in-hand-art',
     role: 'img',
     'aria-label': t('hand.alt', { name: dartName(v) }),
   }) as HTMLCanvasElement;
   const stage = h('div', { class: 'in-hand-stage wait' }, canvas);
-  const swatches = h(
-    'div',
-    { class: 'swatches', role: 'group', 'aria-label': t('hand.skin') },
-    ...tones.map((c, i) => {
-      const b = h('button', {
-        type: 'button',
-        'aria-pressed': String(i === scanned),
-        'aria-label': `${t('hand.skin')} ${i + 1}`,
-      });
-      b.style.setProperty('--tone', c);
-      b.addEventListener('click', () => {
-        tone = c;
-        update({ skin: c });
-        swatches.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        scene?.paint(tone);
-        show();
-      });
-      return b;
-    }),
-  );
   const close = h('button', { class: 'in-hand-close', type: 'button', 'aria-label': t('region.close') }, '×');
   const buy = shop?.cloneNode(true) as HTMLElement | undefined;
   const dialog = h(
@@ -91,13 +68,11 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
       { class: 'in-hand-text' },
       h('h2', { id: 'in-hand-title' }, t('hand.title')),
       h('p', null, t('hand.sub')),
-      swatches,
       buy ?? null,
     ),
   ) as HTMLDialogElement;
 
-  let scene: { draw(turn: number, tip: number): void; paint(tone: string): void; dispose(): void } | null =
-    null;
+  let scene: { draw(turn: number, tip: number): void; dispose(): void } | null = null;
   let turn = 0;
   let tip = 0;
   let queued = 0;
@@ -166,11 +141,12 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
 
   void (async () => {
     try {
-      const [hand, { skinOf }, { holdDart }, { handScene }] = await Promise.all([
+      const [hand, { skinOf }, { holdDart }, { handScene }, dart] = await Promise.all([
         model(),
         import('../hand/mesh'),
         import('../hand/pose'),
         import('../hand/scene'),
+        painted(v),
       ]);
       if (!dialog.isConnected) return;
       const pose = holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers });
@@ -179,7 +155,7 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
       scene = handScene(canvas, {
         skin: skinOf(hand, pose),
         pose,
-        dart: lookOf(v, variantBarrel(v).profile),
+        dart,
         holdAtMm: holdAt(f, v, holding),
         tone,
         leftHanded: left,
@@ -202,7 +178,6 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
       console.warn('in hand:', e);
       stage.classList.remove('wait');
       stage.replaceChildren(h('p', null, t('hand.fail')));
-      swatches.remove();
     }
   })();
 }
