@@ -21,9 +21,7 @@ export function fitNotes(sv: ScoredVariant, f: Pick<Fit, 'barrel' | 'hold'>, gif
     t(Math.abs(dL) <= 2 ? 'r.note.len.same' : dL > 0 ? 'r.note.len.longer' : 'r.note.len.shorter'),
     t(Math.abs(dW) <= 0.6 ? 'r.note.w.same' : dW > 0 ? 'r.note.w.heavier' : 'r.note.w.lighter'),
     v.shape ? t(v.shape === ideal.shape ? 'r.note.shape.same' : 'r.note.shape.diff') : '',
-    held
-      ? t(held.between ? 'r.note.hold.between' : held.offMm > 0 ? 'r.note.hold.behind' : 'r.note.hold.ahead')
-      : '',
+    held ? t(f.hold?.asked || !held.between ? 'r.note.hold.two' : 'r.note.hold.between') : '',
   ];
   return h(
     'div',

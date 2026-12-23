@@ -59,7 +59,8 @@ describe('fit rules', () => {
     const a = fit(hand(185), { ...baseAnswers, fingers: 2, hold: 'front' });
     const b = fit(hand(185), { ...baseAnswers, fingers: 4, hold: 'rear' });
     expect(b.length.mu - a.length.mu).toBeGreaterThan(8);
-    expect(a.preferredBalance).toBe('front');
+    // Two fingers can't keep a dart still at the front, so nothing is weighted for it (owner, 23 Dec).
+    expect(a.preferredBalance).toBe('centre');
     expect(b.preferredBalance).toBe('rear');
   });
 

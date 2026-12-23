@@ -7,6 +7,7 @@
 import {
   config,
   gripZone,
+  holdable,
   radiusAt,
   setupFor,
   shapeProfile,
@@ -39,7 +40,12 @@ export function quizDart() {
   el.append(svg);
   let last = '';
 
-  function update(a: Answers, focus: Focus) {
+  function update(said: Answers, focus: Focus) {
+    // While they say where they hold it, it shows just that; then where so many fingers can.
+    const a: Answers =
+      focus === 'hold'
+        ? { ...said, fingers: said.fingers === 2 ? 3 : said.fingers }
+        : { ...said, hold: holdable(said) };
     const key = JSON.stringify([a, focus]);
     if (key === last) return;
     const changed = last !== '';

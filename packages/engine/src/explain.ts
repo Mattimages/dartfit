@@ -3,6 +3,7 @@
  * reply that contains a number not present in the input. `templateExplanation` is the deterministic
  * fallback (and is held to the same rule by tests).
  */
+import { holdable } from './hold.js';
 import type { Fit, Answers, Pick as RecPick } from './types.js';
 import type { ProTwin } from './match.js';
 
@@ -60,7 +61,8 @@ export function buildExplainInput(
   return {
     lang,
     answers: {
-      hold: answers.hold,
+      // Where the fit has them hold it, so the words and the dart agree.
+      hold: holdable(answers),
       fingers: answers.fingers,
       throwStyle: answers.throwStyle,
       moisture: answers.moisture,
