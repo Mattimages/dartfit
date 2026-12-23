@@ -5,7 +5,7 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.5.6';
+export const ENGINE_VERSION = '3.6.0';
 
 export const config = {
   reference: {
@@ -105,8 +105,8 @@ export const config = {
     // Per z of stubbiness (positive = shorter fingers for the palm).
     stubby: { bomb: 0.08, torpedo: 0.04, straight: -0.08, scalloped: -0.02, tapered: -0.03 },
     // Share of the barrel the fingers cover: below mid is compact, above is long.
-    spreadMid: 0.85,
-    spreadHalf: 0.15,
+    spreadMid: 0.66,
+    spreadHalf: 0.105,
     compact: { bomb: 0.12, torpedo: 0.08, straight: -0.12, scalloped: -0.03, tapered: -0.05 },
     long: { straight: 0.1, scalloped: 0.05, bomb: -0.08, torpedo: -0.04, tapered: -0.03 },
     floor: 0.01,
@@ -148,11 +148,27 @@ export const config = {
     specCheck: [0.78, 1.25],
   },
   gripZone: {
-    // Fingertip width as a share of knuckle spacing (landmark 5–17 distance / 3).
-    tipShare: 0.72,
-    overlap: 0.9,
-    margin: 3,
     start: { front: 0.08, middle: 0.5, rear: 0.92 },
+  },
+  // The whole hand holding the whole dart: see hold.ts.
+  hold: {
+    // The 3D hand's fingertips, half their width on a hand of `modelHandMm`, and how far a palm may be off.
+    modelHandMm: 190,
+    fingerHalfMm: { thumb: 8.6, index: 7.2, middle: 7.4, ring: 7 },
+    palmRange: [0.82, 1.22],
+    // What is on a dart besides the barrel.
+    parts: {
+      pointOutMm: 32,
+      pointOutG: 0.8,
+      pointMiddle: 0.42,
+      pointInMm: 11,
+      pointInG: 0.35,
+      shaftGPerMm: 0.027,
+      flightG: 0.7,
+      flightLongMm: 37,
+      flightBackMm: 10,
+    },
+    throw: { speedMs: 6.3, radiusM: 0.6, releaseMs: 2.4, padMm: 1.5 },
   },
   setup: {
     shaft: { flat: 'short', unsure: 'inbetween', arc: 'medium' },
@@ -192,8 +208,8 @@ export const config = {
     medium: 0.5,
   },
   match: {
-    tolerance: { weight: 0.75, length: 2, diameter: 0.25, grip: 0.75 },
-    weights: { weight: 3, length: 2, diameter: 1.5, grip: 1, balance: 1, shape: 0.5 },
+    tolerance: { weight: 0.75, length: 2, diameter: 0.25, grip: 0.75, wobble: 60, over: 3 },
+    weights: { weight: 3, length: 2, diameter: 1.5, grip: 1, balance: 1, hold: 0.5, shape: 0.5 },
     unknownGripAssumed: 3,
     unknownSurcharge: 0.25,
     unknownBalanceP: 0.33,
@@ -398,7 +414,7 @@ export const provenance: Record<string, Prov> = {
   },
   'handShape.spreadMid': {
     p: 'heuristic',
-    note: 'Typical 3-finger grip covers about 80% of a 46 mm barrel.',
+    note: 'Two fingers cover about 40% of a barrel, three 60% and four 85% (finger widths of the 3D hand, engine 3.6); set so that a usual hand leans as it did before.',
   },
   'handShape.spreadHalf': {
     p: 'heuristic',
@@ -438,7 +454,33 @@ export const provenance: Record<string, Prov> = {
     note: 'About three times the catalogue spread of the listed/model ratio.',
   },
   'physics.grid': { p: 'heuristic', note: 'Resolution of the feasibility search.' },
-  gripZone: { p: 'heuristic', note: 'Fingertip width and finger placement along the barrel.' },
+  gripZone: { p: 'heuristic', note: 'Where along the barrel people say they hold it.' },
+  'hold.modelHandMm': { p: 'sourced', note: 'Length of the 3D hand (@webxr-input-profiles/assets).' },
+  'hold.fingerHalfMm': {
+    p: 'sourced',
+    note: 'Measured on the skin of the same 3D hand; the grip solver of the result page (apps/web/src/hand/pose.ts) puts its fingertips side by side at these widths.',
+  },
+  'hold.palmRange': { p: 'heuristic', note: 'A palm further off than this is a bad scan, not a hand.' },
+  'hold.parts': {
+    p: 'heuristic',
+    note: 'A steel point of 2.3 mm, 32 mm of it outside the barrel and 11 mm in it (7.85 g/cm³); a flight of 26 cm² in two layers of 0.1 mm PET.',
+  },
+  'hold.parts.shaftGPerMm': {
+    p: 'sourced',
+    note: 'Nylon shafts weighed by players: 0.9–1.0 g at 35 mm, 1.1–1.2 g at 41 mm, 1.2–1.4 g at 48 mm (dartsnutz.net, thread 41778).',
+  },
+  'hold.throw': {
+    p: 'sourced',
+    note: 'Hand speed at release 5.8–6.7 m/s on an arc of 0.5–0.7 m radius (Smeets et al. 2002, Exp Brain Res), middle of both: about 7 g.',
+  },
+  'hold.throw.releaseMs': {
+    p: 'heuristic',
+    note: 'Skilled players vary 2.4 ms in when they let go (PMC3922883); taken as how far apart the fingers let go.',
+  },
+  'hold.throw.padMm': {
+    p: 'heuristic',
+    note: 'How far the middle of the push wanders within one fingertip.',
+  },
   setup: {
     p: 'heuristic',
     note: 'Common fitting advice: harder, flatter throws suit shorter shafts and smaller flights; lofted throws longer shafts and standard flights.',
@@ -448,7 +490,16 @@ export const provenance: Record<string, Prov> = {
   'shape.rear': { p: 'heuristic', note: 'Rear weight comes from rear-tapered barrels.' },
   confidence: { p: 'heuristic', note: 'How much each kind of evidence narrows the fit.' },
   'match.tolerance': { p: 'heuristic', note: 'Differences a player is unlikely to feel.' },
+  'match.weights.hold': {
+    p: 'heuristic',
+    note: 'How steadily a dart leaves this grip comes on top of the listed balance: makers also move weight inside the barrel, where a photo cannot see it.',
+  },
   'match.weights': { p: 'heuristic', note: 'Weight matters most, then length; shape least.' },
+  'match.tolerance.wobble': {
+    p: 'heuristic',
+    note: 'Extra turn at release, degrees per second, that counts as one step worse. Darts differ by about this much in the same grip.',
+  },
+  'match.tolerance.over': { p: 'heuristic', note: 'A finger 3 mm off the barrel counts as one step worse.' },
   'match.unknownGripAssumed': { p: 'heuristic', note: 'Most listed barrels are grip 3 (catalogue median).' },
   'match.unknownSurcharge': { p: 'heuristic', note: 'Penalty for a value the listing does not give.' },
   'match.unknownBalanceP': { p: 'heuristic', note: 'Unknown balance treated as a 1-in-3 guess.' },

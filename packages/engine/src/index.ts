@@ -2,6 +2,7 @@ export * from './types.js';
 export { config, provenance, provenanceOf, numericLeaves, ENGINE_VERSION } from './config.js';
 export { fit, combine, handTier, enforcePhysics, gripZone, setupFor, trustedProportions } from './fit.js';
 export * from './barrel.js';
+export * from './hold.js';
 export {
   recommend,
   scoreVariant,

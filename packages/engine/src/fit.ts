@@ -1,6 +1,7 @@
 import { config as defaultConfig, ENGINE_VERSION, type EngineConfig } from './config.js';
 import { massRange, solveIdeal } from './barrel.js';
 import { effectiveThrowStyle, handFromHeight, measurementsFromHeight, trajectory } from './body.js';
+import { holdMiddle, playerHold } from './hold.js';
 import type {
   Answers,
   Balance,
@@ -109,15 +110,9 @@ export function gripZone(
   lengthMm: number,
   cfg: EngineConfig = defaultConfig,
 ): [number, number] {
-  const Z = cfg.gripZone;
-  const knuckleSpacing = (m?.palmWidthMm ?? cfg.reference.palmWidth.mu) / 3;
-  const tip = knuckleSpacing * Z.tipShare;
-  const contacts = Math.max(1, answers.fingers - 1); // the thumb sits opposite the other fingers
-  const len = Math.min(lengthMm, tip * contacts * Z.overlap + Z.margin);
-  const anchor = Z.start[answers.hold] * lengthMm;
-  let a = answers.hold === 'front' ? anchor : answers.hold === 'rear' ? anchor - len : anchor - len / 2;
-  a = clamp(a, 0, lengthMm - len);
-  return [Number(a.toFixed(1)), Number((a + len).toFixed(1))];
+  const { halfMm } = playerHold(m, answers.fingers, answers.hold, 0, cfg);
+  const mid = holdMiddle(answers.hold, halfMm, lengthMm, cfg);
+  return [Number(Math.max(0, mid - halfMm).toFixed(1)), Number(Math.min(lengthMm, mid + halfMm).toFixed(1))];
 }
 
 /**
@@ -558,6 +553,9 @@ export function fit(
   // ── Setup ──────────────────────────────────────────────────────────
   const setup = setupFor({ ...answers, throwStyle: style }, w.mu, cfg);
 
+  // The dart in this player's own fingers: every real dart is judged in this grip (match.ts).
+  const hold = playerHold(m, answers.fingers, answers.hold, (setup.shaftMm[0] + setup.shaftMm[1]) / 2, cfg);
+
   // ── Confidence ─────────────────────────────────────────────────────
   const C = cfg.confidence;
   const measured = m !== undefined && !m.estimatedFrom && !m.unscaled;
@@ -597,6 +595,7 @@ export function fit(
     physics,
     barrel,
     setup,
+    hold,
     trajectory: traj,
     throwStyle: style,
   };

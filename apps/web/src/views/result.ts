@@ -203,7 +203,7 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
         spec(num(v.lengthMm), 'mm', t('fit.r.length'), 7),
         spec(num(v.diameterMm, 1), 'mm', t('fit.r.diameter'), 10),
       ),
-      fitNotes(sv, r.fit.barrel, !!session().gift),
+      fitNotes(sv, r.fit, !!session().gift),
     ];
     panel.replaceChildren(...kids.filter((x): x is HTMLElement => x !== null));
   };
@@ -277,7 +277,7 @@ export async function resultView(root: HTMLElement, params: Record<string, strin
             { class: 'r-hero' },
             h('h1', null, dartName(v)),
             productMedia(f, v),
-            fitNotes(best, f.barrel, !!s0.gift),
+            fitNotes(best, f, !!s0.gift),
             h(
               'div',
               { class: 'specs3' },

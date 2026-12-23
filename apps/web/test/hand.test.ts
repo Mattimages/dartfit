@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { shapeProfile } from '@dartfit/engine';
+import { playerHold, shapeProfile } from '@dartfit/engine';
 import { CUT, cutAt, metalOf, radiusOf, type DartLook } from '../src/draw/barrel-look';
 import { grasp, readHand, skinOf } from '../src/hand/mesh';
 import {
@@ -125,6 +125,17 @@ describe('the hand that holds the dart', () => {
           const x = dot(g, folded!.axis);
           if (x > -98 && x < -58) expect(len(sub(g, mul(folded!.axis, x)))).toBeGreaterThan(17.5);
         }
+      }
+  });
+
+  it('puts the fingers where the engine counts on them', () => {
+    for (const s of HANDS)
+      for (const fingers of [2, 3, 4] as const) {
+        const { touch } = grasp(hand, s, { diameterMm: 7, fingers, fold: 1 });
+        const engine = playerHold(s, fingers, 'middle', 38).at;
+        const mine = (['index', 'middle', 'ring'] as const).slice(0, fingers - 1).map((f) => -touch[f]!);
+        const thumb = -touch.thumb!;
+        mine.forEach((x, i) => expect(Math.abs(x - thumb - engine[i]!), `${fingers} ${i}`).toBeLessThan(1.5));
       }
   });
 

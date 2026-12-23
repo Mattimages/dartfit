@@ -287,8 +287,8 @@ export function quizDart() {
         rx: 2.4,
       }),
     );
-    const anchor = x0 + config.gripZone.start[a.hold] * LENGTH;
-    const spot = Math.min(Math.max(anchor, za + 6), zb - 6);
+    // The thumb is across from the middle of the fingers.
+    const spot = (za + zb) / 2;
     hold.append(
       s('rect', {
         class: 'qd-spot',
@@ -300,14 +300,12 @@ export function quizDart() {
       }),
     );
     const pads = Math.max(1, a.fingers - 1);
-    const padSpan = Math.min(zb - za - 4, pads * 7.5);
-    const padFrom = Math.min(Math.max(spot - padSpan / 2, za + 2), zb - 2 - padSpan);
     for (let i = 0; i < pads; i++) {
-      const x = padFrom + (padSpan * (i + 0.5)) / pads;
-      hold.append(s('ellipse', { class: 'qd-pad', cx: f1(x), cy: f1(CY - R - 3.2), rx: 3.3, ry: 2.1 }));
+      const x = za + ((zb - za) * (i + 0.5)) / pads;
+      hold.append(s('ellipse', { class: 'qd-pad', cx: f1(x), cy: f1(CY - R - 3.2), rx: 5.4, ry: 2.3 }));
     }
     hold.append(
-      s('ellipse', { class: 'qd-pad thumb', cx: f1(spot), cy: f1(CY + R + 3.4), rx: 4.4, ry: 2.4 }),
+      s('ellipse', { class: 'qd-pad thumb', cx: f1(spot), cy: f1(CY + R + 3.4), rx: 6.4, ry: 2.6 }),
     );
     svg.append(hold);
 

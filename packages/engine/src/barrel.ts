@@ -86,6 +86,11 @@ export function radiusAt(p: Profile, t: number): number {
   return Math.max(0, f);
 }
 
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** An outline as scripts/photo-shapes writes it, a letter per place, as radii: 1 = the thickest place. */
+export const outlineRadii = (letters: string): number[] =>
+  [...letters].map((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63);
+
 const STEPS = 240;
 
 /** A barrel's side silhouette: length, maximum diameter and profile. */
@@ -307,6 +312,13 @@ export function variantBarrel(v: Variant, cfg: EngineConfig = defaultConfig): Ba
   const profile = shapeProfile(v.shape, v.balance, cfg);
   const g = { lengthMm: v.lengthMm, diameterMm: v.diameterMm, profile };
   return { ...g, ...barrelMetrics(g, v.tungstenPct, cfg, v.gripIntensity) };
+}
+
+/** The balance point of a barrel with the outline its photo shows, as a share of its length from the front. */
+export function photoCog(v: Variant, letters: string, cfg: EngineConfig = defaultConfig): number {
+  const profile = { ...shapeProfile(v.shape, v.balance, cfg), outline: outlineRadii(letters) };
+  const g = { lengthMm: v.lengthMm, diameterMm: v.diameterMm, profile };
+  return Number(barrelMetrics(g, v.tungstenPct, cfg, v.gripIntensity).cogFrac.toFixed(3));
 }
 
 /**

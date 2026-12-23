@@ -1,5 +1,6 @@
 import { config as defaultConfig, type EngineConfig } from './config.js';
 import { fit as runFit } from './fit.js';
+import { dartBody, holdDartBody, holdVariant } from './hold.js';
 import type {
   Answers,
   Dim,
@@ -68,13 +69,31 @@ export function scoreVariant(f: Fit, v: Variant, cfg: EngineConfig = defaultConf
   }
 
   // Categorical dims: penalty relative to the most-preferred option, so the best option costs 0.
+  // The listed balance says what the maker had in mind; the dart in this grip says how it leaves the hand:
+  // how much more it turns at release than this player's ideal barrel would, and fingers left without barrel.
+  let holdTerm = 0;
+  if (f.hold) {
+    const mine = holdVariant(f.hold, v, cfg);
+    const ideal = holdDartBody(f.hold, dartBody(f.barrel, f.hold.shaftMm, cfg), f.barrel.lengthMm, cfg);
+    holdTerm =
+      M.weights.hold *
+      ((Math.max(0, mine.wobble - ideal.wobble) / M.tolerance.wobble) ** 2 +
+        (mine.overMm / M.tolerance.over) ** 2);
+  }
   const pMaxBal = Math.max(...Object.values(f.balance));
   const pBal = v.balance ? f.balance[v.balance] : M.unknownBalanceP;
-  const balTerm = M.weights.balance * Math.max(0, Math.log(pMaxBal / Math.max(pBal, M.minP)));
+  const listed = M.weights.balance * Math.max(0, Math.log(pMaxBal / Math.max(pBal, M.minP)));
+  const balTerm = listed + holdTerm;
   cost += balTerm;
   checks.push({
     dim: 'balance',
-    status: !v.balance ? 'unknown' : v.balance === f.preferredBalance ? 'in' : balTerm < 1 ? 'near' : 'out',
+    status: !v.balance
+      ? 'unknown'
+      : v.balance === f.preferredBalance && holdTerm < 0.5
+        ? 'in'
+        : balTerm < 1
+          ? 'near'
+          : 'out',
     value: v.balance,
     term: Number(balTerm.toFixed(3)),
   });
@@ -119,7 +138,8 @@ export function matchBreakdown(s: ScoredVariant, cfg: EngineConfig = defaultConf
   const W = cfg.match.weights;
   const all = Object.values(W).reduce((a, b) => a + b, 0);
   const part = (dims: readonly DimCheck['dim'][]): MatchPart => {
-    const share = dims.reduce((a, d) => a + (W as Record<string, number>)[d]!, 0) / all;
+    const share =
+      dims.reduce((a, d) => a + (W as Record<string, number>)[d]! + (d === 'balance' ? W.hold : 0), 0) / all;
     const checks = dims.map((d) => s.checks.find((c) => c.dim === d)).filter((c): c is DimCheck => !!c);
     const cost = checks.reduce((a, c) => a + c.term, 0);
     return {

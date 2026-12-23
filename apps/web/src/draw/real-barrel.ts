@@ -3,15 +3,14 @@
  * once from every photo by scripts/photo-shapes/measure.py; the outlines are in the page, the colours in one
  * small picture that is fetched when a dart is first drawn.
  */
-import { variantBarrel, type Profile, type Variant } from '@dartfit/engine';
+import { outlineRadii, variantBarrel, type Profile, type Variant } from '@dartfit/engine';
 import { catalogue } from 'virtual:dartfit-catalogue';
 import { lookOf, type DartLook, type Paint, type Rgb } from './barrel-look';
 
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 /** The radius from front to back, 1 = the thickest place. */
 const outlineOf = (modelId: string): number[] | undefined => {
   const o = catalogue.outlines[modelId]?.o;
-  return o ? [...o].map((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63) : undefined;
+  return o ? outlineRadii(o) : undefined;
 };
 
 /** The barrel to draw: as in the photo, or the usual one for its shape when there is no photo. */
