@@ -16,7 +16,7 @@ import {
   robustSigma,
   type Dims,
   widthsOf,
-  type FingerWidths,
+  type FingersSeen,
   type Landmark,
   type Measurements,
 } from '@dartfit/engine';
@@ -76,15 +76,15 @@ const lookOf = (turn: number, own: number): Look | null => {
 };
 
 export class GuidedScan {
-  private frames: Array<{ dims: Dims; turn: number; widths: FingerWidths }> = [];
+  private frames: Array<{ dims: Dims; turn: number; widths: FingersSeen }> = [];
   private count: Record<Look, number> = { left: 0, straight: 0, right: 0 };
   /** Looks we stopped asking for, because this hand doesn't get there. */
   private waived = new Set<Look>();
 
   /**
-   * Takes a good frame; `widths` tells how wide its fingers are, given how many pixels of the picture are a
+   * Takes a good frame; `widths` tells what it shows of how wide the fingers are, given how many pixels of the picture are a
    * millimetre of the reference hand. False when that brings the scan no further (then it is time to turn). */
-  add(lm: Landmark[], w: number, h: number, widths?: (pxPerMm: number) => FingerWidths): boolean {
+  add(lm: Landmark[], w: number, h: number, widths?: (pxPerMm: number) => FingersSeen): boolean {
     const turn = turnOf(lm, w, h);
     const look = lookOf(turn, this.own);
     if (!look || this.count[look] >= (look === 'straight' ? WANTED.straight : KEPT)) return false;

@@ -47,8 +47,12 @@ export function fingersOf(
     return k >= F.range[0] && k <= F.range[1] ? [{ f, k }] : [];
   });
   const noise = m?.unscaled ? F.freeCv : F.cardCv;
-  // One finger is a third of a scan.
-  const scanVar = seen.length ? noise ** 2 * Math.sqrt(MEASURED.length / seen.length) : Infinity;
+  const ks = seen.map((x) => Math.log(x.k));
+  // One finger says less than three, and fingers that don't seem to be from one hand say little.
+  const apart = seen.length > 1 ? (Math.max(...ks) - Math.min(...ks)) / 2 : 0;
+  const scanVar = seen.length
+    ? noise ** 2 * Math.sqrt(MEASURED.length / seen.length) + Math.max(0, apart - F.apart) ** 2
+    : Infinity;
   const trust = seen.length ? F.cv ** 2 / (F.cv ** 2 + scanVar) : 0;
   const sorted = seen.map((x) => x.k).sort((a, b) => a - b);
   const mid = sorted.length ? (sorted[(sorted.length - 1) >> 1]! + sorted[sorted.length >> 1]!) / 2 : 1;

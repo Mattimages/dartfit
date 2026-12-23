@@ -332,6 +332,7 @@ async function fingers(n) {
     noise: between(2, 12),
     blur: between(0, 1.6),
     color: pick(SKINS),
+    rough: between(0, 1),
     ...light(),
   }));
   const rows = [];
@@ -353,7 +354,7 @@ async function fingers(n) {
   writeFileSync(join(out, 'fingers.json'), JSON.stringify(rows));
 }
 
-/* global location */
+/* global location, sessionStorage */
 /** Pictures in a film: more for a hand that moves. */
 const FRAMES = (c) => (c.round ? 300 : c.sweep ? 90 : 16);
 /** Ten seconds: one of palm, two of turning it around, and then the back. `a` runs from 0 to 2π. */
@@ -419,9 +420,11 @@ async function live() {
       .waitForFunction(() => location.hash.startsWith('#/hand'), null, { timeout: 60_000 })
       .then(() => true)
       .catch(() => false);
+    const mm =
+      done && (await page.evaluate(() => JSON.parse(sessionStorage.getItem('df_session')).measurements));
     const hint = done ? '' : ` ("${await page.textContent('.status')}")`;
     console.log(
-      `${name}: ${done ? `measured in ${Math.round((Date.now() - from) / 1000)} s` : `never${hint}`}`,
+      `${name}: ${done ? `measured in ${Math.round((Date.now() - from) / 1000)} s, fingers ${JSON.stringify(mm.fingerMm ?? null)} mm wide` : `never${hint}`}`,
     );
     await browser.close();
   }
@@ -436,11 +439,13 @@ else if (mode === 'turned') await turned(Number(count ?? 300));
 else if (mode === 'fingers') await fingers(Number(count ?? 200));
 else if (mode === 'live') await live();
 else {
-  console.error('Use: run.mjs hands [n] | sides [n] | turned [n] | sweeps [n] | cards [n] | live');
+  console.error(
+    'Use: run.mjs hands [n] | sides [n] | turned [n] | fingers [n] | sweeps [n] | cards [n] | live',
+  );
   process.exit(1);
 }
 server.close();
-if (!['live', 'sweeps', 'rotations'].includes(mode))
+if (!['live', 'sweeps', 'rotations', 'fingers'].includes(mode))
   spawnSync(
     process.execPath,
     [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), join(here, 'report.ts'), mode, out],

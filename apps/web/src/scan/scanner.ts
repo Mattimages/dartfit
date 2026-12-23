@@ -18,7 +18,6 @@ import {
   applyH,
   dist,
   fingerArea,
-  fingerWidths,
   findCard,
   followCard,
   freeDimensions,
@@ -27,8 +26,10 @@ import {
   handToDraw,
   landmarksToMm,
   mappingFromTaps,
+  seeFingers,
   widthsOf,
   type Dims,
+  type FingersSeen,
   type FingerWidths,
   type Gate,
   type HandSide,
@@ -167,7 +168,7 @@ function viewOf(
   return { data: ctx.getImageData(0, 0, area.w, area.h).data, area, frame: { w, h } };
 }
 
-/** How wide the fingers are in one picture, in what `far` measures. Read off here; no picture leaves the phone. */
+/** What one picture shows of how wide the fingers are, in what `far` measures. No picture leaves the phone. */
 function fingersIn(
   source: HTMLVideoElement | HTMLCanvasElement,
   lm: Landmark[],
@@ -175,10 +176,10 @@ function fingersIn(
   h: number,
   far: (a: Pt, b: Pt) => number,
   on: HTMLCanvasElement = document.createElement('canvas'),
-): FingerWidths {
+): FingersSeen {
   try {
     const view = viewOf(source, w, h, fingerArea(lm, w, h), on);
-    return view ? fingerWidths(view, lm, far) : {};
+    return view ? seeFingers(view, lm, far) : {};
   } catch {
     // Without them the hand's own size says roughly how thick its fingers are.
     return {};
@@ -204,8 +205,8 @@ export class Scanner {
   private running = false;
   private frames: Dims[] = [];
   private framesMm: Pt[][] = [];
-  /** How wide the fingers were in each of `frames`. */
-  private widths: FingerWidths[] = [];
+  /** What each of `frames` showed of how wide the fingers are. */
+  private widths: FingersSeen[] = [];
   /** Without a card: the hand seen straight on and turned both ways, and how long the next look is due. */
   private guided = new GuidedScan();
   private dueMs = 0;
@@ -451,7 +452,7 @@ export class Scanner {
     const dims = mm.map((x) => calibrate(handDimensionsFromMm(x), calibration));
     const m = aggregate(dims, calibration.calibrated);
     if (!m || !handSized(m)) return false;
-    const seen = widthsOf([fingersIn(picture, frames.at(-1)!, picture.width, picture.height, byCard(H))], 1);
+    const seen = widthsOf([fingersIn(picture, frames.at(-1)!, picture.width, picture.height, byCard(H))]);
     this.finish({ measurements: withFingers(m, seen), landmarksMm: handToDraw(mm) });
     return true;
   }
@@ -482,7 +483,7 @@ export function measureStillFree(
   const px = toUnitHand(landmarksToMm(lm, w, h, PIXELS));
   const d = calibrate(unitDimensions(lm, w, h), calibration);
   const pxPerMm = freeDimensions(lm, w, h).handLength / config.reference.handLength.mu;
-  const seen = picture && widthsOf([fingersIn(picture, lm, w, h, byHand(pxPerMm))], 1);
+  const seen = picture && widthsOf([fingersIn(picture, lm, w, h, byHand(pxPerMm))]);
   return unscaledResult(
     {
       ...(seen ? { fingerMm: seen } : {}),
@@ -506,7 +507,7 @@ export function measureStill(lm: Landmark[], picture: HTMLCanvasElement, taps: Q
   const d = calibrate(handDimensionsFromMm(mm), calibration);
   if (!handSized({ handLengthMm: d.handLength, palmWidthMm: d.palmWidth })) return null;
   const r1 = (x: number) => Number(x.toFixed(1));
-  const seen = widthsOf([fingersIn(picture, lm, picture.width, picture.height, byCard(H))], 1);
+  const seen = widthsOf([fingersIn(picture, lm, picture.width, picture.height, byCard(H))]);
   return {
     measurements: {
       ...(seen ? { fingerMm: seen } : {}),

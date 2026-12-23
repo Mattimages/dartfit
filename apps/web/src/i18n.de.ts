@@ -112,6 +112,9 @@ export const de: Partial<Record<Key, string>> = {
   'analyse.indexLength': 'Zeigefinger',
   'analyse.longer': 'Finger länger als bei etwa',
   'analyse.shorter': 'Finger kürzer als bei etwa',
+  'analyse.thicker': 'Dickere Finger als etwa',
+  'analyse.thinner': 'Schlankere Finger als etwa',
+  'analyse.fingerWidth': 'Dicke des Zeigefingers',
   'analyse.of10': 'von 10 Leuten',
   'analyse.ofHand': 'deiner Hand',
   'analyse.points': 'Gemessene Punkte',
@@ -433,6 +436,9 @@ export const de: Partial<Record<Key, string>> = {
   'r.note.shape.same.gift': 'Und die Form ist genau die, die wir auch für diesen Griff wählen würden.',
   'r.note.shape.diff.gift':
     'Die Form ist etwas anders, als wir sie gezeichnet hätten, aber das muss kein Problem sein.',
+  'r.note.fingers.thick':
+    'Du hast kräftige Finger, deshalb haben wir einen Dart gesucht, an dem du richtig was in der Hand hast.',
+  'r.note.fingers.thin': 'Du hast schlanke Finger, und darin liegt ein schlanker Dart am besten.',
   'r.note.feel.thicker':
     'Unter deinen Fingern ist er etwas dicker, als wir ihn für dich gezeichnet hätten, du hast also schön viel in der Hand.',
   'r.note.feel.thicker.gift':

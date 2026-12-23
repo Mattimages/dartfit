@@ -161,8 +161,12 @@ export const config = {
     cv: 0.07,
     cardCv: 0.05,
     freeCv: 0.065,
+    // How far apart fingers are on hands of one length: for telling someone how theirs compare.
+    lengthCv: 0.084,
     // How much of one finger's own difference from its neighbours is believed.
     own: 0.5,
+    // Fingers of one hand may be this far apart (half of it, a share) before the reading is doubted.
+    apart: 0.05,
     range: [0.7, 1.45],
     // The part of that width that lies on the barrel: a fingertip is narrower than its joint.
     tipShare: 0.88,
@@ -497,6 +501,10 @@ export const provenance: Record<string, Prov> = {
     p: 'sourced',
     note: 'Same survey: over men and women together finger breadth goes up in step with hand breadth, and 1.3 mm (7%) is left unexplained. Within one sex hand breadth explains only 14 to 21% of it.',
   },
+  'fingers.lengthCv': {
+    p: 'sourced',
+    note: 'Same survey, both sexes together: hand length explains about a third of the spread in finger breadth, which is 1.95 mm on 18.7.',
+  },
   'fingers.cardCv': {
     p: 'heuristic',
     note: 'On rendered hands of known thickness one picture is off by ±5% with a card (scripts/scan-bench, `fingers`). Real skin has yet to show (gate G1).',
@@ -508,6 +516,10 @@ export const provenance: Record<string, Prov> = {
   'fingers.own': {
     p: 'heuristic',
     note: 'Two fingers of one hand differ about as much as they are misread.',
+  },
+  'fingers.apart': {
+    p: 'heuristic',
+    note: 'Joints of one hand are alike: breadths correlate at 0.7 to 0.8 (Greiner 1991).',
   },
   'fingers.range': { p: 'heuristic', note: 'Thinner or thicker than this is a bad reading, not a finger.' },
   'fingers.tipShare': {

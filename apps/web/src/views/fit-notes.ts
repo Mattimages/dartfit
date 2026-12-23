@@ -4,14 +4,14 @@
  * millimetres (owner, 22 Dec).
  */
 import { holdVariant, type Fit, type ScoredVariant } from '@dartfit/engine';
-import { feelKey } from '../feel';
+import { feelKey, fingersKey } from '../feel';
 import { h } from '../h';
 import { t as tr, type Key } from '../i18n';
 import { matchPct } from '../score';
 
 export function fitNotes(
   sv: ScoredVariant,
-  f: Pick<Fit, 'barrel' | 'hold' | 'grip'>,
+  f: Pick<Fit, 'barrel' | 'hold' | 'grip' | 'fingers' | 'diameter'>,
   gift = false,
 ): HTMLElement {
   // Buying for someone else: the notes talk about "the player", like the questions did.
@@ -22,11 +22,26 @@ export function fitNotes(
   const held = f.hold && holdVariant(f.hold, v);
   const dL = v.lengthMm - ideal.lengthMm;
   const dW = v.weightG - ideal.massG;
-  const feel = feelKey(sv, f);
+  // Someone else's fingers were never seen, so these have no words for a gift.
+  const mine = fingersKey(sv, f);
+  const found = feelKey(sv, f);
+  // Slim fingers, a slim dart: that needs saying once.
+  const said =
+    (mine === 'r.note.fingers.thin' && found === 'r.note.feel.thinner') ||
+    (mine === 'r.note.fingers.thick' && found === 'r.note.feel.thicker');
+  const feel = said ? '' : found;
   const notes = [
-    t(Math.abs(dL) <= 2 ? 'r.note.len.same' : dL > 0 ? 'r.note.len.longer' : 'r.note.len.shorter'),
+    mine
+      ? tr(mine)
+      : t(Math.abs(dL) <= 2 ? 'r.note.len.same' : dL > 0 ? 'r.note.len.longer' : 'r.note.len.shorter'),
     t(Math.abs(dW) <= 0.6 ? 'r.note.w.same' : dW > 0 ? 'r.note.w.heavier' : 'r.note.w.lighter'),
-    feel ? t(feel) : v.shape ? t(v.shape === ideal.shape ? 'r.note.shape.same' : 'r.note.shape.diff') : '',
+    said
+      ? ''
+      : feel
+        ? t(feel)
+        : v.shape
+          ? t(v.shape === ideal.shape ? 'r.note.shape.same' : 'r.note.shape.diff')
+          : '',
     held?.between ? t('r.note.hold.between') : '',
   ];
   return h(

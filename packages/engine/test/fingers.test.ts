@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dist, fingerArea, fingerWidths, widthsOf, type Landmark, type View } from '../src/index.js';
+import { dist, fingerArea, seeFingers, widthsOf, type Landmark, type View } from '../src/index.js';
 
 const W = 360;
 const H = 480;
@@ -30,6 +30,9 @@ function picture(wide: number[], ground: (x: number, y: number) => Rgb, skin: Rg
   return { data, area: { x: 0, y: 0, w: W, h: H }, frame: { w: W, h: H } };
 }
 const plain = (): Rgb => [225, 222, 215];
+/** On a hand of 300 pixels: two of them are a millimetre. */
+const MM = 1 / 2;
+const see = (v: View) => seeFingers(v, lm, (a, b) => dist(a, b) * MM);
 
 describe('how thick the fingers are', () => {
   it('is read from the picture, whatever the skin and the table', () => {
@@ -42,16 +45,17 @@ describe('how thick the fingers are', () => {
       [wood, [120, 78, 56]],
       [() => [40, 42, 46] as Rgb, [84, 54, 40]],
     ] as Array<[typeof wood, Rgb | undefined]>) {
-      const got = fingerWidths(picture([30, 34, 26], ground, skin), lm, dist);
-      expect(got.index).toBeGreaterThan(28.5);
-      expect(got.index).toBeLessThan(31.5);
-      expect(got.middle! - got.ring!).toBeGreaterThan(5.5);
+      const got = widthsOf([see(picture([32, 34, 29], ground, skin))])!;
+      expect(Math.abs(got.index! - 16)).toBeLessThan(0.8);
+      expect(Math.abs(got.middle! - 17)).toBeLessThan(0.8);
+      expect(Math.abs(got.ring! - 14.5)).toBeLessThan(0.8);
     }
   });
   it('is not made up when there is nothing to see', () => {
     const fog = picture([30, 30, 30], () => [214, 160, 128]);
     for (let i = 0; i < fog.data.length; i++) if (i % 4 < 3) fog.data[i] = 150;
-    expect(fingerWidths(fog, lm, dist)).toEqual({});
+    expect(widthsOf([see(fog)])).toBeUndefined();
+    expect(widthsOf([])).toBeUndefined();
   });
   it('needs only the part of the picture with the fingers in it', () => {
     const all = picture([30, 34, 26], plain);
@@ -62,11 +66,13 @@ describe('how thick the fingers are', () => {
       const from = 4 * ((y + area.y) * W + area.x);
       data.set(all.data.subarray(from, from + 4 * area.w), 4 * y * area.w);
     }
-    expect(fingerWidths({ data, area, frame: all.frame }, lm, dist)).toEqual(fingerWidths(all, lm, dist));
+    expect(see({ data, area, frame: all.frame })).toEqual(see(all));
   });
-  it('is the middle of what the frames say, for fingers seen often enough', () => {
-    const frames = [{ index: 18 }, { index: 18.4, ring: 16 }, { index: 25 }, {}];
-    expect(widthsOf(frames)).toEqual({ index: 18.4 });
-    expect(widthsOf([{}, {}])).toBeUndefined();
+  it('comes from all pictures and fingers together: one that mistakes a shadow for the edge is outvoted', () => {
+    const good = [1, 2, 3].map(() => see(picture([32, 34, 29], plain)));
+    // The ring finger with a skin-coloured strip beside it: much too wide.
+    const odd = see(picture([32, 34, 44], plain));
+    const ring = widthsOf([...good, odd])!.ring!;
+    expect(Math.abs(ring - 14.5)).toBeLessThan(0.8);
   });
 });

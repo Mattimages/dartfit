@@ -157,6 +157,9 @@ const nl = {
   'analyse.indexLength': 'Wijsvinger',
   'analyse.longer': 'Vingers langer dan bij zo’n',
   'analyse.shorter': 'Vingers korter dan bij zo’n',
+  'analyse.thicker': 'Vingers dikker dan bij zo’n',
+  'analyse.thinner': 'Vingers dunner dan bij zo’n',
+  'analyse.fingerWidth': 'Dikte van je wijsvinger',
   'analyse.of10': 'van de 10 mensen',
   'analyse.ofHand': 'van je hand',
   'analyse.points': 'Gemeten punten',
@@ -451,6 +454,8 @@ const nl = {
   'r.note.shape.same.gift': 'En de vorm is die we zelf ook voor deze grip zouden kiezen.',
   'r.note.shape.diff.gift':
     'De vorm is net iets anders dan we hadden getekend, maar dat hoeft geen probleem te zijn.',
+  'r.note.fingers.thick': 'Je hebt stevige vingers, dus we zochten een dart waar je echt iets aan vast hebt.',
+  'r.note.fingers.thin': 'Je hebt slanke vingers, en dan ligt een slanke dart het lekkerst.',
   'r.note.feel.thicker':
     'Onder jouw vingers is hij iets dikker dan we voor je tekenden, dus je hebt lekker veel vast.',
   'r.note.feel.thicker.gift':
@@ -628,6 +633,9 @@ const en: Record<Key, string> = {
   'analyse.indexLength': 'Index finger',
   'analyse.longer': 'Longer fingers than about',
   'analyse.shorter': 'Shorter fingers than about',
+  'analyse.thicker': 'Thicker fingers than about',
+  'analyse.thinner': 'Slimmer fingers than about',
+  'analyse.fingerWidth': 'Index finger thickness',
   'analyse.of10': 'in 10 people',
   'analyse.ofHand': 'of your hand',
   'analyse.points': 'Points measured',
@@ -919,6 +927,8 @@ const en: Record<Key, string> = {
   'r.note.shape.same.gift': 'And it’s the very shape we’d choose for the way they hold it.',
   'r.note.shape.diff.gift':
     'The shape is slightly different from what we drew, but that needn’t be a problem.',
+  'r.note.fingers.thick': 'You’ve got sturdy fingers, so we looked for a dart you can really get hold of.',
+  'r.note.fingers.thin': 'You’ve got slim fingers, and a slim dart sits best in those.',
   'r.note.feel.thicker':
     'Under your fingers it’s a bit thicker than what we drew for you, so there’s plenty to hold on to.',
   'r.note.feel.thicker.gift':

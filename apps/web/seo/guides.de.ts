@@ -33,10 +33,10 @@ Halt deine Hand vor die Handykamera und erzähl uns, wie du wirfst. Dann suchen 
 Um deine Darts zu finden, musst du nichts davon wissen. Aber vielleicht bist du einfach neugierig, was in der Minute zwischen deiner Hand und deinem Dart passiert.
 
 ## Zuerst schauen wir, wie deine Hand gebaut ist
-Dein Handy erkennt deine Finger und deine Handfläche und sieht, wie sie sich zueinander verhalten. Wie groß deine Hand ist, schätzen wir aus deiner Körpergröße. Legst du eine Karte daneben, müssen wir nicht schätzen, denn jede Karte ist genau gleich groß. Das Foto bleibt auf deinem Handy, wir bekommen nur die Maße.
+Dein Handy erkennt deine Finger und deine Handfläche und sieht, wie lang und wie dick deine Finger sind. Wie groß deine Hand ist, schätzen wir aus deiner Körpergröße. Legst du eine Karte daneben, müssen wir nicht schätzen, denn jede Karte ist genau gleich groß. Das Foto bleibt auf deinem Handy, wir bekommen nur die Maße.
 
 ## Dann zeichnen wir den Dart, den du haben solltest
-Hältst du deinen Dart vorne, willst du dort auch das Gewicht haben, und mit vier Fingern brauchst du mehr Platz. So wird aus jeder Antwort ein Stück deines Darts. Wir rechnen auch gleich nach, ob man so einen Dart überhaupt bauen kann, denn einen schweren Dart, der so dünn ist wie ein Strohhalm, gibt es nun mal nicht.
+Hältst du deinen Dart vorne, willst du dort auch das Gewicht haben, und mit vier Fingern brauchst du mehr Platz. Hast du dicke Finger, suchen wir einen dickeren Dart, denn einen ganz dünnen bekommst du damit schlecht zu fassen. So wird aus jeder Antwort ein Stück deines Darts. Wir rechnen auch gleich nach, ob man so einen Dart überhaupt bauen kann, denn einen schweren Dart, der so dünn ist wie ein Strohhalm, gibt es nun mal nicht.
 
 ## Und dann suchen wir den echten Dart, der ihm am nächsten kommt
 Wir legen {darts} echte Darts neben diese Zeichnung. Die ähnlichsten bekommst du zu sehen, einen für jedes Budget, und die Prozentzahl daneben sagt dir, wie gut er passt. Passen zwei fast gleich gut, nehmen wir den, den unser Shop auch wirklich verkauft. Kaufst du ihn dort, bekommen wir einen kleinen Anteil, und du zahlst nichts extra.

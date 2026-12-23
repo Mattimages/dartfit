@@ -6,7 +6,8 @@
  * (Greiner 1991). So each finger is looked at: around its last joint the picture is laid out straight, and on
  * both sides the line is found where skin turns into something else over the whole height of that piece.
  */
-import { median, type Landmark, type Pt } from './measure.js';
+import { config as defaultConfig } from './config.js';
+import type { Landmark, Pt } from './measure.js';
 import type { Rect, View } from './vision.js';
 
 /** The part of the picture that is needed: the fingers from their middle joints on, with room beside them. */
@@ -38,12 +39,17 @@ const FAR = 0.088;
 const COLS = 110;
 const STEP = 0.001;
 
-export interface FingerEdges {
-  /** Both edges at the last joint, in the picture, and how clear they are: 0 (a guess) to 1. */
-  a: Pt;
-  b: Pt;
-  clear: number;
+/** For one finger in one picture: how well each width fits what is seen there. */
+export interface FingerSeen {
+  /** Score per width; the first is `LEAST`, each next one is `FINE` wider (shares of the hand's length). */
+  score: Float32Array;
+  /** What one share of the hand's length is at the finger's last joint, in the unit it is measured in. */
+  unit: number;
 }
+/** Widths looked at: 5% to 17% of a hand, 9 to 31 mm. */
+const LEAST = 0.05;
+const FINE = 0.001;
+const WIDTHS = 121;
 
 /** Bilinear colour at a point of the picture; null outside the part we have. */
 function colourAt({ data, area }: View, x: number, y: number): [number, number, number] | null {
@@ -79,7 +85,15 @@ const UNUSUAL = 0.1;
 const USUAL_AT = 0.049;
 const USUAL_CV = 0.25;
 
-export function fingerEdges(view: View, lm: Landmark[], finger: SeenFinger): FingerEdges | null {
+/**
+ * Looks at one finger. `far` measures between two places in the picture: pixels, or millimetres on the table.
+ */
+export function seeFinger(
+  view: View,
+  lm: Landmark[],
+  finger: SeenFinger,
+  far: (a: Pt, b: Pt) => number,
+): FingerSeen | null {
   const { w, h } = view.frame;
   const P = (i: number): Pt => ({ x: lm[i]!.x * w, y: lm[i]!.y * h });
   const [mid, last, tip] = JOINTS[finger].map(P) as [Pt, Pt, Pt];
@@ -107,12 +121,20 @@ export function fingerEdges(view: View, lm: Landmark[], finger: SeenFinger): Fin
       strip.set(split(got), 3 * (r * n + c));
     }
   }
-  const mean = (r: number, c0: number, c1: number) => {
-    const m = [0, 0, 0];
-    for (let c = c0; c <= c1; c++) for (let k = 0; k < 3; k++) m[k]! += strip[3 * (r * n + c) + k]!;
-    return m.map((x) => x / (c1 - c0 + 1));
+  // Running sums per row, so the mean over any stretch of it is two look-ups.
+  const sums = new Float64Array(ROWS * (n + 1) * 3);
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < n; c++)
+      for (let k = 0; k < 3; k++) {
+        const at = 3 * (r * (n + 1) + c) + k;
+        sums[at + 3] = sums[at]! + strip[3 * (r * n + c) + k]!;
+      }
+  const mean = (r: number, c0: number, c1: number): [number, number, number] => {
+    const [a, b] = [3 * (r * (n + 1) + c0), 3 * (r * (n + 1) + c1 + 1)];
+    const w = 1 / (c1 - c0 + 1);
+    return [(sums[b]! - sums[a]!) * w, (sums[b + 1]! - sums[a + 1]!) * w, (sums[b + 2]! - sums[a + 2]!) * w];
   };
-  const far = (a: number[], b: number[]) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+  const unlike = (a: number[], b: number[]) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
   // The colour of this finger: the middle third of a thin one.
   const skin = Array.from({ length: ROWS }, (_, r) => mean(r, COLS - 14, COLS + 14));
 
@@ -130,13 +152,14 @@ export function fingerEdges(view: View, lm: Landmark[], finger: SeenFinger): Fin
         const inside = dir > 0 ? mean(r, at - BESIDE, at - 1) : mean(r, at + 1, at + BESIDE);
         const outside = dir > 0 ? mean(r, at + 1, at + BESIDE) : mean(r, at - BESIDE, at - 1);
         // Only a change away from the finger's own colour is its edge.
-        jump[r * (COLS + 1) + c] = Math.max(0, Math.min(60, far(inside, outside)));
-        const d = far(mean(r, at, at), skin[r]!);
+        jump[r * (COLS + 1) + c] = Math.max(0, Math.min(60, unlike(inside, outside)));
+        const d = unlike(mean(r, at, at), skin[r]!);
         sum += Math.min(1, d / 45) ** 2;
         alien[r * (COLS + 1) + c] = sum;
       }
     }
-    let best = { score: -Infinity, off: 0, lean: 0, jump: 0 };
+    /** The best score of an edge at each distance, however it leans. */
+    const best = new Float32Array(hi + 1).fill(-Infinity);
     const joint = ((0 - FROM) / (TO - FROM)) * (ROWS - 1);
     for (let off = lo; off <= hi; off += 1)
       for (let lean = -1.2; lean <= 1.21; lean += 0.2) {
@@ -153,39 +176,96 @@ export function fingerEdges(view: View, lm: Landmark[], finger: SeenFinger): Fin
         if (seen < ROWS * 0.7) continue;
         const odd = Math.log((off * STEP) / USUAL_AT) / USUAL_CV;
         const score = j / seen / SHARP - ALIEN * (a / seen) - UNUSUAL * odd ** 2;
-        if (score > best.score) best = { score, off, lean, jump: j / seen };
+        if (score > best[off]!) best[off] = score;
       }
     return best;
   };
   const [L, R] = [edge(-1), edge(1)];
-  if (!Number.isFinite(L.score) || !Number.isFinite(R.score)) return null;
-  const at = (c: number): Pt => ({ x: last.x + side.x * c * px, y: last.y + side.y * c * px });
-  return { a: at(-L.off), b: at(R.off), clear: Math.max(0, Math.min(1, Math.min(L.score, R.score))) };
+  const score = new Float32Array(WIDTHS).fill(-1);
+  for (let l = 0; l < L.length; l++)
+    for (let r = 0; r < R.length; r++) {
+      const n = Math.round(((l + r) * STEP - LEAST) / FINE);
+      if (n < 0 || n >= WIDTHS) continue;
+      // The joints lie about in the middle of a finger. The weaker edge says how good the pair is.
+      const both =
+        Math.min(L[l]!, R[r]!) * 0.7 + Math.max(L[l]!, R[r]!) * 0.3 - ASKEW * ((l - r) * STEP) ** 2;
+      if (both > score[n]!) score[n] = both;
+    }
+  const half = 0.05 * hand;
+  const at = (k: number): Pt => ({ x: last.x + side.x * k * half, y: last.y + side.y * k * half });
+  return { score, unit: far(at(-1), at(1)) / 0.1 };
 }
 
-/** From here on an edge is believed. */
-const CLEAR = 0.3;
-/** In fewer frames than this a finger isn't counted as seen. */
-const FRAMES = 3;
+/** Beyond this, in shares of the hand's length squared, an edge pair lies too far off the joints. */
+const ASKEW = 250;
 
 export type FingerWidths = Partial<Record<SeenFinger, number>>;
+export type FingersSeen = Partial<Record<SeenFinger, FingerSeen>>;
 
-/** One frame: how wide each finger is that shows clearly, in the unit `far` measures in. */
-export function fingerWidths(view: View, lm: Landmark[], far: (a: Pt, b: Pt) => number): FingerWidths {
-  const out: FingerWidths = {};
+/** All three fingers in one picture. */
+export function seeFingers(view: View, lm: Landmark[], far: (a: Pt, b: Pt) => number): FingersSeen {
+  const out: FingersSeen = {};
   for (const f of SEEN_FINGERS) {
-    const e = fingerEdges(view, lm, f);
-    if (e && e.clear >= CLEAR) out[f] = far(e.a, e.b);
+    const seen = seeFinger(view, lm, f, far);
+    if (seen) out[f] = seen;
   }
   return out;
 }
 
-/** All frames together: the middle value per finger. */
-export function widthsOf(frames: FingerWidths[], least = FRAMES): FingerWidths | undefined {
-  const out: FingerWidths = {};
+/** Below this the pictures don't show where the fingers end. */
+const CLEAR = 0.3;
+/** How far one finger may be from what the others say, as a share, before it counts against it. */
+const ALIKE = 0.07;
+const DIFFERS = 0.12;
+/** The fingers' usual widths, next to each other (`config.fingers`). */
+const USUAL = defaultConfig.fingers.breadthMm;
+
+/**
+ * How wide the fingers are, from all pictures and all fingers together: the thickness of hand that explains
+ * most of what was seen. One finger in one picture can take a shadow for its edge; eighteen pictures of three
+ * fingers that belong to one hand don't.
+ */
+export function widthsOf(pictures: FingersSeen[]): FingerWidths | undefined {
+  const step = 0.1;
+  const from = 8;
+  const grid = 251;
+  const total: Partial<Record<SeenFinger, Float32Array>> = {};
   for (const f of SEEN_FINGERS) {
-    const seen = frames.map((x) => x[f]).filter((x): x is number => x !== undefined);
-    if (seen.length >= least) out[f] = Number(median(seen).toFixed(1));
+    const seen = pictures.flatMap((p) => p[f] ?? []);
+    if (!seen.length) continue;
+    const sum = new Float32Array(grid);
+    for (const { score, unit } of seen)
+      for (let g = 0; g < grid; g++) {
+        const at = ((from + g * step) / unit - LEAST) / FINE;
+        const n = Math.floor(at);
+        sum[g]! += n < 0 || n >= WIDTHS - 1 ? -1 : score[n]! + (score[n + 1]! - score[n]!) * (at - n);
+      }
+    total[f] = sum.map((x) => x / seen.length);
+  }
+  const fingers = SEEN_FINGERS.filter((f) => total[f]);
+  if (!fingers.length) return undefined;
+  /** The best width of one finger on a hand this thick. */
+  const pick = (f: SeenFinger, thick: number) => {
+    let best = { score: -Infinity, seen: 0, mm: 0 };
+    const usual = USUAL[f] * thick;
+    const lo = Math.max(0, Math.floor((usual * 0.8 - from) / step));
+    const hi = Math.min(grid - 1, Math.ceil((usual * 1.25 - from) / step));
+    for (let g = lo; g <= hi; g++) {
+      const mm = from + g * step;
+      const score = total[f]![g]! - DIFFERS * (Math.log(mm / usual) / ALIKE) ** 2;
+      if (score > best.score) best = { score, seen: total[f]![g]!, mm };
+    }
+    return best;
+  };
+  let hand = { score: -Infinity, thick: 1 };
+  for (let thick = 0.6; thick <= 1.6; thick += 0.01) {
+    const score = fingers.reduce((sum, f) => sum + pick(f, thick).score, 0);
+    if (score > hand.score) hand = { score, thick };
+  }
+  const out: FingerWidths = {};
+  for (const f of fingers) {
+    const { seen, mm } = pick(f, hand.thick);
+    if (seen >= CLEAR) out[f] = Number(mm.toFixed(1));
   }
   return Object.keys(out).length ? out : undefined;
 }

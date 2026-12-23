@@ -28,6 +28,34 @@
     if (o.isSkinnedMesh) skin = o;
   });
   skin.material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
+  // Real skin isn't even: blotches, fine hairs across the fingers and dark creases (`rough`, 0 to 1).
+  const rough = { value: 0 };
+  skin.material.onBeforeCompile = (sh) => {
+    sh.uniforms.rough = rough;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOwn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwn = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vOwn; uniform float rough;
+        float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float blotch = n3(vOwn * 90.) * .6 + n3(vOwn * 260.) * .4;
+        float hair = smoothstep(.72, .8, n3(vOwn * vec3(1500., 260., 700.)));
+        float crease = smoothstep(.74, .84, n3(vOwn * vec3(120., 900., 120.) + 7.));
+        diffuseColor.rgb *= 1. + rough * (.5 * (blotch - .5));
+        diffuseColor.rgb *= 1. - rough * (.45 * hair + .4 * crease);
+        diffuseColor.r *= 1. + rough * .12 * (n3(vOwn * 45. + 3.) - .5);`,
+      );
+  };
   skin.frustumCulled = false;
   skin.castShadow = skin.receiveShadow = true;
   const rest = Object.entries(J).map(([k, o]) => [
@@ -57,7 +85,16 @@
   }
 
   /** The hand in its own frame: fingers up (+y), back (or palm) towards the camera (+z). */
-  function poseHand({ spread = 0, curl = 0, palm = false, color = 0xd9a07c, fingers = 1, thick = 1 }) {
+  function poseHand({
+    spread = 0,
+    curl = 0,
+    palm = false,
+    color = 0xd9a07c,
+    fingers = 1,
+    thick = 1,
+    rough: uneven = 0,
+  }) {
+    rough.value = uneven;
     for (const [k, q, p, s] of rest) {
       J[k].scale.copy(s);
       J[k].quaternion.copy(q);

@@ -33,10 +33,10 @@ Houd je hand voor de camera van je telefoon en vertel hoe je gooit. Dan zoeken w
 Je hoeft hier niets van te weten om je darts te vinden. Maar misschien ben je gewoon nieuwsgierig naar wat er gebeurt tussen je hand en je dart.
 
 ## Eerst kijken we hoe je hand gebouwd is
-Je telefoon herkent je vingers en je handpalm en ziet hoe die zich tot elkaar verhouden. Hoe groot je hand is, schatten we uit je lengte. Leg je er een pasje naast, dan hoeven we niet te schatten, want elk pasje is precies even groot. De foto blijft op je telefoon en wij krijgen alleen de maten.
+Je telefoon herkent je vingers en je handpalm, en ziet hoe lang en hoe dik je vingers zijn. Hoe groot je hand is, schatten we uit je lengte. Leg je er een pasje naast, dan hoeven we niet te schatten, want elk pasje is precies even groot. De foto blijft op je telefoon en wij krijgen alleen de maten.
 
 ## Dan tekenen we de dart die jij zou moeten hebben
-Houd je je dart voorin vast, dan wil je het gewicht daar ook hebben, en met vier vingers heb je meer ruimte nodig. Zo wordt elk antwoord een stukje van je dart. We rekenen meteen na of je zo'n dart echt kunt maken, want een zware dart die zo dun is als een rietje bestaat nu eenmaal niet.
+Houd je je dart voorin vast, dan wil je het gewicht daar ook hebben, en met vier vingers heb je meer ruimte nodig. Heb je dikke vingers, dan zoeken we een dikkere dart, want een heel dunne krijg je daarmee niet lekker te pakken. Zo wordt elk antwoord een stukje van je dart. We rekenen meteen na of je zo'n dart echt kunt maken, want een zware dart die zo dun is als een rietje bestaat nu eenmaal niet.
 
 ## En dan zoeken we de echte dart die erop lijkt
 We leggen {darts} bestaande darts naast die tekening. De darts die er het dichtst bij komen krijg jij te zien, eentje voor elk budget. Het percentage erbij zegt hoe goed hij past. Passen twee darts bijna even goed, dan kiezen we de dart die onze winkel ook echt verkoopt. Koop je hem daar, dan krijgen wij er een klein beetje van en betaal jij niets extra.
