@@ -5,7 +5,7 @@ export const nl: GuideText = {
   guide: {
     slug: 'welke-dart-past-bij-mij',
     h1: 'Welke dart past bij mij?',
-    title: 'Zo kies je darts die echt lekker in je hand liggen',
+    title: 'Welke dart past bij mij? Zo vind je de jouwe',
     description:
       'Je hoeft niet te kopiëren wie gisteren op tv won. Zo vind je een dart die bij je eigen hand past, ook als je er nog helemaal niets van weet.',
     text: `
@@ -67,19 +67,19 @@ Doe je ogen dicht en pak je dart. Zitten je vingers meteen goed, dan heb je een 
   weight: {
     slug: 'welk-gewicht-dart',
     h1: 'Welk gewicht dart moet ik nemen?',
-    title: 'Gooi je beter met 21, 23 of 26 gram darts?',
+    title: 'Welk gewicht darts past bij jou: 21, 23 of 26 gram?',
     description:
       'De meeste spelers voelen zich thuis tussen 22 en 24 gram, maar een paar gram meer of minder kan je worp flink veranderen, dus zo vind je jouw gewicht.',
     text: `
 Voor de meeste mensen is 23 gram een prima begin. Het ligt midden in wat er te koop is, en van daaruit merk je snel of je liever iets zwaarders of iets lichters in je hand hebt.
 
 ## Is zwaarder beter, of juist lichter?
-Een zware dart vliegt rustig en vergeeft je een slordige worp, maar je arm moet er wel meer voor doen. Een lichte dart kost minder kracht en verraadt sneller dat je niet netjes losliet. Gooi je hard en recht, dan ligt iets zwaarders je vaak beter. Gooi je met een boogje, probeer dan eens iets lichters.
+Een zware dart vliegt rustig en vergeeft je een slordige worp, maar je arm moet er wel meer voor doen. Een lichte dart kost minder kracht en verraadt sneller dat je niet netjes losliet. Gooi je hard en recht, dan ligt [iets zwaarders](heavy) je vaak beter. Gooi je met een boogje, probeer dan eens [iets lichters](light).
 
 Heb je al darts en voelen ze net niet goed, ga dan hooguit twee gram omhoog of omlaag. Dat lijkt weinig, maar je merkt het bij de eerste worp.
 
-## En de profs dan?
-Die zijn het ook niet met elkaar eens. Gian van Veen gooit met 21 gram en Ryan Searle met 32, en ze horen allebei bij de besten van de wereld. Van de {darts} darts die wij kennen weegt {share2224} tussen de 22 en 24 gram, dus daar vind je in elk geval de meeste keus.
+## Hoeveel gram gooien de profs?
+[De profs](pros) zijn het ook niet met elkaar eens. Gian van Veen gooit met 21 gram en Ryan Searle met 32, en ze horen allebei bij de besten van de wereld. Van de {darts} darts die wij kennen weegt {share2224} tussen de 22 en 24 gram, dus daar vind je in elk geval de meeste keus.
 
 Wil je het niet zelf uitproberen? Dan [kijken wij naar je hand](scan) en zeggen we welk gewicht erbij past.
 `,
@@ -264,7 +264,7 @@ Pak een pen en doe alsof je gooit. Waar je duim dan zit, daar wil je het gewicht
   grip: {
     slug: 'grip-en-knurling',
     h1: 'Hoeveel grip moeten mijn darts hebben?',
-    title: 'Glad, ringen of knurling: grip die niet glipt of plakt',
+    title: 'Grip op je darts: glad, ringen of knurling?',
     description:
       'Of je handen nou warm worden in een volle kroeg of droog blijven in de schuur, de juiste grip houdt je darts stil zonder aan je huid te haken.',
     text: `
@@ -330,9 +330,9 @@ In het najaar kwamen de anderen aan de beurt. Ross Smith won het EK en de World 
   rules: {
     slug: 'darts-regels',
     h1: 'Darts regels uitgelegd',
-    title: 'Dartsregels: zo speel je 501 zonder discussie',
+    title: 'Dartsregels: afstand, hoogte en zo speel je 501',
     description:
-      'Leer in een paar minuten hoe 501 met dubbel uit werkt, en beslecht die gezellige discussies over wat er nou precies telt als bust.',
+      'Je staat op 2,37 meter van het bord en de roos hangt op 1,73 meter. Zo werkt 501 vanaf daar, en zo weet je wanneer het een bust is.',
     text: `
 Je hebt een bord, drie darts en iemand om van te winnen. Dit is wat je verder moet weten.
 
@@ -342,8 +342,8 @@ Je begint allebei op 501 en gooit om de beurt drie darts. Wat je gooit gaat eraf
 ## Wat is een bust?
 Gooi je te veel, houd je één punt over of kom je op nul zonder dubbel, dan telt je beurt niet. Je gaat terug naar de score waarmee je begon en je tegenstander mag. Dat overkomt iedereen, meestal op het slechtst denkbare moment.
 
-## Hoe hoog hangt het bord en waar sta je?
-Het midden van de roos hangt op 1,73 meter en je staat op 2,37 meter van het bord. Ga je het zelf ophangen, kijk dan even [hoe je dat in één keer goed doet](board).
+## Hoe ver sta je van het dartbord?
+Het midden van de roos hangt op 1,73 meter en je staat op 2,37 meter van het bord. Die lijn heet de oche, en je teen mag er niet overheen. Ga je het zelf ophangen, kijk dan even [hoe je dat in één keer goed doet](board).
 
 ## Mag je met elke dart gooien?
 Thuis natuurlijk wel. Op een toernooi van de PDC mag een dart niet zwaarder zijn dan 40 gram en niet langer dan 20 centimeter. Bij de WDF ligt de grens op 50 gram en 30,5 centimeter. De darts uit de winkel blijven daar ruim onder.

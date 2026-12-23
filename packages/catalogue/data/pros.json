@@ -60,8 +60,8 @@
     "country": "NED",
     "variantId": "winmau-noppert-sig2-23",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/winmau-danny-noppert-signature-edition-2-0-steel-tip-darts-23gm"
+    "playingWeightG": 23,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Danny_Noppert"
   },
   {
     "id": "vanbarneveld",
@@ -78,8 +78,8 @@
     "country": "NED",
     "variantId": "bulls-dvd-23",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/87-17423-23-bulls-dirk-van-deijvenbode-steel-tip-darts-23gm"
+    "playingWeightG": 23,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Dirk_van_Duijvenbode"
   },
   {
     "id": "anderson",
@@ -87,8 +87,8 @@
     "country": "SCO",
     "variantId": "unicorn-anderson-p6-duo-23",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/unicorn-gary-anderson-phase-6-duo-steel-tip-darts-23gm"
+    "playingWeightG": 23,
+    "sourceUrl": "https://www.dartscorner.co.uk/blogs/darts-fun/what-darts-do-the-pros-use"
   },
   {
     "id": "clayton",
@@ -96,8 +96,8 @@
     "country": "WAL",
     "variantId": "rd-clayton-original2-22",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/red-dragon-jonny-clayton-original-2-0-steel-tip-darts-22gm"
+    "playingWeightG": 22,
+    "sourceUrl": "https://en.wikipedia.org/wiki/Jonny_Clayton"
   },
   {
     "id": "bunting",
@@ -105,8 +105,14 @@
     "country": "ENG",
     "variantId": "target-bunting-gen5-22",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/target-stephen-bunting-gen-5-swiss-point-steel-tip-darts-22gm"
+    "playingWeightG": 18,
+    "sourceUrl": "https://www.dartscorner.co.uk/blogs/darts-fun/what-darts-do-the-pros-use",
+    "noteAbout": "weight",
+    "note": {
+      "en": "He used to throw 12 grams and went up to 18 in 2023.",
+      "nl": "Vroeger gooide hij met 12 gram, en in 2023 ging hij naar 18.",
+      "de": "Früher hat er 12 Gramm geworfen, 2023 ist er auf 18 umgestiegen."
+    }
   },
   {
     "id": "aspinall",
@@ -114,8 +120,8 @@
     "country": "ENG",
     "variantId": "target-aspinall-95k-26",
     "exactDart": false,
-    "playingWeightG": null,
-    "sourceUrl": "https://a-zdarts.com/products/target-nathan-aspinall-95k-swiss-point-steel-tip-darts-26gm"
+    "playingWeightG": 26,
+    "sourceUrl": "https://www.dartscorner.co.uk/blogs/darts-fun/what-darts-do-the-pros-use"
   },
   {
     "id": "rock",
@@ -183,7 +189,8 @@
       "en": "Few professionals throw anything as heavy.",
       "nl": "Bijna geen prof gooit met zulke zware darts.",
       "de": "Kaum ein Profi wirft so schwere Darts."
-    }
+    },
+    "noteAbout": "weight"
   },
   {
     "id": "woodhouse",

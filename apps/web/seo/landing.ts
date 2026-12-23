@@ -13,7 +13,7 @@ export interface LandingCopy {
   intro: string;
   stepsH2: string;
   steps: [string, string, string];
-  shelves: Record<'choose' | 'play' | 'watch', string>;
+  shelves: Record<'buy' | 'choose' | 'play' | 'watch', string>;
   faqH2: string;
   faq: Array<[string, string]>;
   /** WebApplication description and feature list (structured data). */
@@ -35,7 +35,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'Je vertelt met een paar tikjes hoe je gooit. Je hoeft er geen verstand van te hebben.',
       'Je krijgt je darts te zien, voor elk budget eentje, en je ontdekt welke prof net zo gooit als jij.',
     ],
-    shelves: { choose: 'Meer weten over darts?', play: 'Beter leren gooien', watch: 'Darts kijken' },
+    shelves: { buy: 'Op zoek naar nieuwe darts?', choose: 'Meer weten over darts?', play: 'Beter leren gooien', watch: 'Darts kijken' },
     faqH2: 'Dit vragen mensen ons vaak',
     faq: [
       [
@@ -75,7 +75,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'You tell us how you throw with a few taps. You don’t need to know anything about darts.',
       'You get to see your darts, one for each budget, and you find out which pro throws just like you.',
     ],
-    shelves: { choose: 'Want to know more about darts?', play: 'Learning to throw better', watch: 'Watching darts' },
+    shelves: { buy: 'Looking for new darts?', choose: 'Want to know more about darts?', play: 'Learning to throw better', watch: 'Watching darts' },
     faqH2: 'What people often ask us',
     faq: [
       [
@@ -115,7 +115,7 @@ export const LANDING: Record<Lang, LandingCopy> = {
       'Du erzählst uns mit ein paar Klicks, wie du wirfst. Auskennen musst du dich dafür nicht.',
       'Du bekommst deine Darts zu sehen, einen für jedes Budget, und erfährst, welcher Profi genauso wirft wie du.',
     ],
-    shelves: { choose: 'Mehr über Darts erfahren', play: 'Besser werfen lernen', watch: 'Darts schauen' },
+    shelves: { buy: 'Suchst du neue Darts?', choose: 'Mehr über Darts erfahren', play: 'Besser werfen lernen', watch: 'Darts schauen' },
     faqH2: 'Das werden wir oft gefragt',
     faq: [
       [

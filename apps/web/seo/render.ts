@@ -16,6 +16,9 @@ import { WC_SOURCES, WC_UPDATED } from './wc2027';
 import { checkout, hitLabel } from '../src/draw/checkout';
 import { ALL_DARTS, proHubLink, proWeight, renderProIndex, renderProPage, proPaths, type CatalogueRows } from './pro-pages';
 import { GIFT_CTA, LANDING, UTILITY_CTA, type EngineFacts } from './landing';
+import { isList } from './lists';
+import { carriesName } from './pro-names';
+import { dartCards } from './shop';
 import { CATALOGUE_SLUG, cataloguePath, renderCatalogue } from './catalogue';
 
 export const SITES: Site[] = [nl, en, de].map((s) => ({
@@ -334,7 +337,14 @@ export const app = (base: string, site: Site) => {
   };
 };
 
-export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?: CatalogueRows): string {
+export function renderPage(
+  site: Site,
+  page: Page,
+  st: Stats,
+  base: string,
+  cat?: CatalogueRows,
+  facts?: EngineFacts,
+): string {
   const f = (x: string) => fill(x, st, site.lang);
   const path = pathOf(site.lang, page.slug);
   const alternates = LANGS.map((l) => ({ lang: l, path: pathOf(l, pageOf(l, page.key).slug) }));
@@ -364,7 +374,22 @@ export function renderPage(site: Site, page: Page, st: Stats, base: string, cat?
     .map((p) => `<li><a href="${pathOf(site.lang, p.slug)}">${esc(f(p.h1))}</a></li>`)
     .join('');
   const wc = page.key === 'wc';
-  const slots: Record<string, string> = wc ? wcSlots(site.lang, cat) : page.key === 'checkout' ? { table: checkoutTable(site.lang) } : {};
+  // The darts a "darts for …" page is about, best fit first.
+  const darts = isList(page.key)
+    ? (facts?.lists[page.key] ?? []).flatMap((id) => cat?.variants.find((v) => v.id === id) ?? [])
+    : [];
+  const slots: Record<string, string> = wc
+    ? wcSlots(site.lang, cat)
+    : page.key === 'checkout'
+      ? { table: checkoutTable(site.lang) }
+      : isList(page.key)
+        ? {
+            list: dartCards(site.lang, darts, facts, (v) => {
+              const pro = cat?.pros.find((p) => carriesName(v.modelId, p));
+              return pro && { name: pro.name, path: proPaths.pro(site.lang, pro) };
+            }),
+          }
+        : {};
   const body = renderText(page.text, st, site.lang, slots);
   const date = new Date(updated).toLocaleDateString(site.locale.replace('_', '-'), {
     day: 'numeric',
@@ -423,6 +448,23 @@ ${wc ? '' : cta(site, ctaSub)}
                   name: 'Professional Darts Corporation',
                   url: 'https://www.pdc.tv/',
                 },
+              },
+            ]
+          : []),
+        ...(darts.length
+          ? [
+              {
+                // Things, not Products: this page shows no price or offer of its own.
+                '@type': 'ItemList',
+                '@id': `${url}#list`,
+                name: f(page.h1),
+                numberOfItems: darts.length,
+                itemListElement: darts.map((v, i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  name: `${v.brand} ${v.model} ${v.weight} g`,
+                  description: `${v.weight} g, ${v.length} mm, ${v.diameter} mm, ${v.tungsten ? `${v.tungsten}% tungsten` : 'brass'}`,
+                })),
               },
             ]
           : []),
@@ -590,7 +632,7 @@ export function buildGuides(
   const out: Record<string, string> = {};
   for (const site of SITES) {
     out[`${site.lang}/index.html`] = renderLanding(site, st, base);
-    for (const p of site.pages) out[`${site.lang}/${p.slug}/index.html`] = renderPage(site, p, st, base, cat);
+    for (const p of site.pages) out[`${site.lang}/${p.slug}/index.html`] = renderPage(site, p, st, base, cat, facts);
     out[`${proPaths.index(site.lang).slice(1)}index.html`] = renderProIndex(site, cat, base);
     out[`${site.lang}/${CATALOGUE_SLUG}/index.html`] = renderCatalogue(site, st, base, cat, facts);
     for (const pro of cat.pros)
@@ -637,7 +679,7 @@ function sitemaps(base: string, cat: CatalogueRows): Record<string, string> {
         entry(
           pathOf(site.lang, p.slug),
           withEnDefault(LANGS.map((l) => ({ lang: l, path: pathOf(l, pageOf(l, p.key).slug) }))),
-          p.key === 'guide' ? '0.9' : p.key === 'wc' ? '0.8' : '0.7',
+          p.key === 'guide' ? '0.9' : p.key === 'wc' || isList(p.key) ? '0.8' : '0.7',
           updatedOf(p.key),
         ),
       );
@@ -864,6 +906,7 @@ th,td{text-align:left;padding:.65rem .5rem .65rem 0;border-bottom:1px solid var(
 .checkout td,.checkout th{padding-block:.45rem;font-variant-numeric:tabular-nums}
 .plain{list-style:none;padding:0}.plain li{margin:0;padding:.7rem 0;border-bottom:1px solid var(--line);max-width:none}.plain b{display:block;font-weight:600;letter-spacing:-.015em}.plain span,.plain small{display:block;color:var(--ink-2)}.plain small{font-size:.85rem}.plain a{display:inline-block;margin-right:1.1rem;padding:.15rem 0;font-size:.95rem}.wc-todo a,.wc-day a,.wc-seeds a{display:inline-block;padding:.1rem 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.plain span.sr{display:inline}.dart-buy{margin:1.5rem 0 2rem;padding:1.1rem 1.2rem 1.2rem;border-radius:20px;background:#fff;border:1px solid var(--line)}.dart-buy p{margin:.2rem 0 .9rem;font-size:1.1rem}.dart-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:16rem;object-fit:contain}
+.cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1.6rem 0 2rem}.cards li{display:flex;flex-direction:column;gap:.35rem;margin:0;max-width:none;padding:.8rem .8rem .9rem;border-radius:16px;background:#fff;border:1px solid var(--line)}.cards b{font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere}.cards span:not(.sr){color:var(--ink-2);font-size:.92rem;line-height:1.4}.cards .whose{font-size:.9rem;padding:.15rem 0}.btn.small{min-height:2.75rem;margin-top:auto;padding:.3rem .8rem;font-size:.95rem}
 .links{list-style:none;padding:0}.links li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.links a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}.links a:hover{color:var(--cta)}
 .related{margin-top:2.5rem}.related ul:not(.pros){list-style:none;padding:0}.related ul:not(.pros) li{margin:0;max-width:none;border-bottom:1px solid var(--line)}.related ul:not(.pros) a{display:flex;align-items:center;min-height:3rem;padding:.4rem 0;color:var(--ink);text-decoration:none;font-weight:500}
 .pro-photo{margin:0 0 1.2rem;max-width:26rem;position:relative;border-radius:16px;overflow:hidden;background:#1d3762}.pro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 5%}.pro-photo figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .45rem;background:linear-gradient(to top,rgb(10 18 31/.82),rgb(10 18 31/0));color:rgb(255 255 255/.88);font-size:.72rem;text-align:right}.pro-photo figcaption a{color:inherit}

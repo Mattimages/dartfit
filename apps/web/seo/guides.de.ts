@@ -67,19 +67,19 @@ Mach die Augen zu und nimm deinen Dart in die Hand. Sitzen deine Finger sofort r
   weight: {
     slug: 'welches-dartgewicht',
     h1: 'Welches Dartgewicht ist das richtige für mich?',
-    title: 'Wirfst du besser mit 21, 23 oder 26 Gramm?',
+    title: 'Welches Dartgewicht passt zu dir: 21, 23 oder 26 Gramm?',
     description:
       'Die meisten fühlen sich zwischen 22 und 24 Gramm wohl, aber ein paar Gramm mehr oder weniger verändern deinen Wurf. So findest du dein Gewicht.',
     text: `
 Für die meisten sind 23 Gramm ein guter Anfang. Das liegt mitten in dem, was es zu kaufen gibt, und von dort merkst du schnell, ob du lieber etwas Schwereres oder etwas Leichteres in der Hand hast.
 
 ## Ist schwerer besser oder leichter?
-Ein schwerer Dart fliegt ruhig und verzeiht dir einen schlampigen Wurf, aber dein Arm muss dafür mehr arbeiten. Ein leichter Dart kostet weniger Kraft und zeigt dir schneller, wenn du nicht sauber losgelassen hast. Wirfst du hart und gerade, liegt dir oft etwas Schwereres. Fliegen deine Darts im Bogen, probier einmal etwas Leichteres.
+Ein schwerer Dart fliegt ruhig und verzeiht dir einen schlampigen Wurf, aber dein Arm muss dafür mehr arbeiten. Ein leichter Dart kostet weniger Kraft und zeigt dir schneller, wenn du nicht sauber losgelassen hast. Wirfst du hart und gerade, liegt dir oft [etwas Schwereres](heavy). Fliegen deine Darts im Bogen, probier einmal [etwas Leichteres](light).
 
 Hast du schon Darts und sie fühlen sich nicht ganz richtig an, dann geh höchstens zwei Gramm nach oben oder unten. Das klingt nach wenig, aber du merkst es beim ersten Wurf.
 
-## Und die Profis?
-Die sind sich auch nicht einig. Gian van Veen wirft 21 Gramm und Ryan Searle 32, und beide gehören zu den Besten der Welt. Von den {darts} Darts, die wir kennen, wiegen {share2224} zwischen 22 und 24 Gramm, dort hast du also die größte Auswahl.
+## Wie viel Gramm werfen die Profis?
+[Die Profis](pros) sind sich auch nicht einig. Gian van Veen wirft 21 Gramm und Ryan Searle 32, und beide gehören zu den Besten der Welt. Von den {darts} Darts, die wir kennen, wiegen {share2224} zwischen 22 und 24 Gramm, dort hast du also die größte Auswahl.
 
 Du willst das nicht selbst ausprobieren? Dann [schauen wir uns deine Hand an](scan) und sagen dir, welches Gewicht zu ihr passt.
 `,
@@ -264,7 +264,7 @@ Nimm einen Stift und tu so, als würdest du werfen. Wo dein Daumen dann sitzt, d
   grip: {
     slug: 'dart-grip-raendelung',
     h1: 'Wie viel Grip sollten meine Darts haben?',
-    title: 'Glatt oder geriffelt: Wie viel Grip brauchst du?',
+    title: 'Dart-Grip: glatt, Rillen oder Rändelung?',
     description:
       'Ob deine Hände in der vollen Kneipe warm werden oder in der Garage trocken bleiben: Mit dem richtigen Grip rutscht dein Dart nicht und klebt auch nicht.',
     text: `
@@ -330,9 +330,9 @@ Im Herbst waren die anderen dran. Ross Smith holte die EM und die World Series F
   rules: {
     slug: 'darts-regeln',
     h1: 'Darts-Regeln erklärt',
-    title: 'Darts-Regeln: So spielst du 501 ohne Streit',
+    title: 'Darts-Regeln: Abstand, Höhe und so geht 501',
     description:
-      'In ein paar Minuten weißt du, wie 501 mit Double Out funktioniert, und ihr müsst nie wieder darüber streiten, was als Bust zählt.',
+      'Du stehst 2,37 Meter vor der Scheibe, und das Bull hängt auf 1,73 Metern. So funktioniert 501 von da an, und so weißt du, was als Bust zählt.',
     text: `
 Du hast eine Scheibe, drei Darts und jemanden, gegen den du gewinnen willst. Das hier musst du sonst noch wissen.
 
@@ -342,8 +342,8 @@ Ihr startet beide bei 501 und werft abwechselnd drei Darts. Was du wirfst, wird 
 ## Was ist ein Bust?
 Wirfst du zu viel, bleibt dir genau ein Punkt übrig oder kommst du ohne Doppel auf null, dann zählt deine Aufnahme nicht. Du gehst zurück auf den Stand, mit dem du begonnen hast, und dein Gegner ist dran. Das passiert jedem, meistens im denkbar schlechtesten Moment.
 
-## Wie hoch hängt die Scheibe, und wo stehe ich?
-Die Mitte vom Bull hängt auf 1,73 Metern, und du stehst 2,37 Meter von der Scheibe weg. Willst du sie selbst aufhängen, schau kurz, [wie das beim ersten Mal klappt](board).
+## Wie weit steht man von der Dartscheibe weg?
+Die Mitte vom Bull hängt auf 1,73 Metern, und du stehst 2,37 Meter von der Scheibe weg. Diese Linie heißt Oche, und dein Zeh darf nicht darüber. Willst du sie selbst aufhängen, schau kurz, [wie das beim ersten Mal klappt](board).
 
 ## Darf ich mit jedem Dart werfen?
 Zu Hause natürlich schon. Bei Turnieren der PDC darf ein Dart höchstens 40 Gramm wiegen und 20 Zentimeter lang sein. Bei der WDF liegt die Grenze bei 50 Gramm und 30,5 Zentimetern. Die Darts aus dem Laden bleiben weit darunter.

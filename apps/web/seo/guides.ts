@@ -10,46 +10,58 @@
  *
  * The text is a small piece of Markdown: "## " for a heading, a blank line between paragraphs, "| a | b |"
  * rows for a table (the first row is the head), [words](page) for a link to another guide, or to `scan`,
- * `gift`, `pros` or `darts`. {darts} and {share2224} come from the live catalogue; {table} on its own line
+ * `gift`, `pros` or `darts`. The pages with darts to buy are in ./lists.ts, with {list} where the darts go. {darts} and {share2224} come from the live catalogue; {table} on its own line
  * is where the checkout chart goes.
  */
-import type { Lang, Page, PageKey } from './types';
+import type { Lang, ListKey, Page, PageKey } from './types';
 import { nl } from './guides.nl';
 import { en } from './guides.en';
 import { de } from './guides.de';
+import { LISTS, LIST_KEYS } from './lists';
 
-export type GuideKey = Exclude<PageKey, 'wc'>;
+export type GuideKey = Exclude<PageKey, 'wc' | ListKey>;
 export type GuideText = Record<GuideKey, Omit<Page, 'key'>>;
 
 const TEXTS: Record<Lang, GuideText> = { nl, en, de };
 export const guidePages = (lang: Lang): Page[] =>
-  (Object.entries(TEXTS[lang]) as Array<[GuideKey, Omit<Page, 'key'>]>).map(([key, p]) => ({ key, ...p }));
+  (Object.entries({ ...TEXTS[lang], ...LISTS[lang] }) as Array<[PageKey, Omit<Page, 'key'>]>).map(
+    ([key, p]) => ({ key, ...p }),
+  );
 
 /** What to read next: three guides that follow on naturally. */
 export const RELATED: Record<PageKey, [PageKey, PageKey, PageKey]> = {
-  guide: ['weight', 'shapes', 'beginners'],
+  guide: ['weight', 'shapes', 'cheap'],
   algorithm: ['guide', 'why', 'weight'],
   why: ['guide', 'weight', 'technique'],
-  weight: ['size', 'shapes', 'tungsten'],
-  gift: ['beginners', 'weight', 'guide'],
-  beginners: ['weight', 'board', 'technique'],
+  weight: ['light', 'heavy', 'size'],
+  gift: ['cheapPros', 'cheap', 'beginners'],
+  beginners: ['cheap', 'weight', 'board'],
   setup: ['technique', 'weight', 'grip'],
-  technique: ['why', 'setup', 'rules'],
+  technique: ['twoFingers', 'setup', 'rules'],
   steelsoft: ['beginners', 'board', 'weight'],
-  size: ['shapes', 'weight', 'tungsten'],
+  size: ['bigHands', 'smallHands', 'shapes'],
   care: ['setup', 'board', 'grip'],
   board: ['rules', 'care', 'checkout'],
   shapes: ['weight', 'size', 'grip'],
-  grip: ['shapes', 'care', 'setup'],
-  tungsten: ['weight', 'size', 'beginners'],
+  grip: ['strongGrip', 'twoFingers', 'care'],
+  tungsten: ['cheap', 'weight', 'size'],
   events: ['wc', 'rules', 'technique'],
   rules: ['checkout', 'board', 'technique'],
   checkout: ['rules', 'technique', 'beginners'],
   wc: ['events', 'rules', 'checkout'],
+  cheap: ['cheapPros', 'beginners', 'gift'],
+  cheapPros: ['cheap', 'gift', 'wc'],
+  bigHands: ['heavy', 'size', 'cheap'],
+  smallHands: ['light', 'size', 'cheap'],
+  twoFingers: ['strongGrip', 'technique', 'shapes'],
+  strongGrip: ['twoFingers', 'care', 'cheap'],
+  heavy: ['bigHands', 'light', 'weight'],
+  light: ['smallHands', 'heavy', 'weight'],
 };
 
 /** The guides on the landing page, by what someone came for. */
-export const SHELVES: Array<{ id: 'choose' | 'play' | 'watch'; keys: PageKey[] }> = [
+export const SHELVES: Array<{ id: 'buy' | 'choose' | 'play' | 'watch'; keys: PageKey[] }> = [
+  { id: 'buy', keys: LIST_KEYS },
   {
     id: 'choose',
     keys: [

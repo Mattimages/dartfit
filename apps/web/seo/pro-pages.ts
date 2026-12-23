@@ -5,6 +5,8 @@
  */
 import type { Lang, Site } from './types';
 import { PRO_COPY } from './pros';
+import { LISTS } from './lists';
+import { carriesName } from './pro-names';
 import { FIRST_PUBLISHED, LABELS, LANGS, UPDATED, app, chrome, cta, esc, fold, head, org, pathOf, siteOf, website } from './render';
 import type { PageKey } from './types';
 import type { EngineFacts } from './samples';
@@ -33,6 +35,8 @@ export interface ProRowLite {
   sourceUrl: string;
   retired?: boolean;
   note?: Record<Lang, string>;
+  /** The note is about the weight, so it goes with that. */
+  noteAbout?: 'weight';
 }
 export interface ProPhotoLite {
   file: string;
@@ -118,8 +122,16 @@ function sourceName(url: string): string {
 /** The weight a pro really throws; without a source for it, that of their dart in the catalogue. */
 export const proWeight = (pro: ProRowLite, v: VariantRowLite) => pro.playingWeightG ?? v.weight;
 
-function vars(lang: Lang, pro: ProRowLite, v: VariantRowLite): Record<string, string> {
+const AND: Record<Lang, string> = { nl: 'en', en: 'and', de: 'und' };
+/** "22, 23 and 24". */
+const weightsOf = (lang: Lang, vs: VariantRowLite[]) => {
+  const ws = [...new Set(vs.map((v) => v.weight))].sort((a, b) => a - b).map((w) => num(lang, w));
+  return ws.length > 1 ? `${ws.slice(0, -1).join(', ')} ${AND[lang]} ${ws[ws.length - 1]}` : ws[0]!;
+};
+
+function vars(lang: Lang, pro: ProRowLite, v: VariantRowLite, sizes: VariantRowLite[] = [v]): Record<string, string> {
   return {
+    ws: weightsOf(lang, sizes),
     name: pro.name,
     model: `${v.brand} ${v.model}`,
     w: num(lang, v.weight),
@@ -183,7 +195,8 @@ export function renderProPage(
   const lang = site.lang;
   const c = PRO_COPY[lang];
   const v = cat.variants.find((x) => x.id === pro.variantId)!;
-  const V = vars(lang, pro, v);
+  const inShop = cat.variants.filter((x) => x.modelId === v.modelId);
+  const V = vars(lang, pro, v, inShop);
   const f = (x: string) => tpl(x, V);
   const path = proPaths.pro(lang, pro);
   const url = base + path;
@@ -192,11 +205,16 @@ export function renderProPage(
   const say = (...parts: string[]) => `<p>${esc(parts.filter(Boolean).map(f).join(' '))}</p>`;
   const opening = say(
     pro.exactDart ? c.exact : c.signature,
-    shape ? c.aBarrel[shape] : c.aBarrelPlain,
-    // The shop version weighs something else than what the player throws.
-    proWeight(pro, v) === v.weight ? '' : pro.retired ? c.played : c.plays,
-    pro.note?.[lang] ?? '',
+    shape ? c.aBarrel[shape] : '',
+    v.grip === null ? '' : v.grip >= 4 ? c.grip.strong : v.grip <= 2 ? c.grip.smooth : c.grip.middle,
+    pro.noteAbout ? '' : (pro.note?.[lang] ?? ''),
   ).replace('<p>', '<p class="opening">');
+  const one = new Set(inShop.map((x) => x.weight)).size === 1;
+  // Saying twice that it weighs 23 grams helps nobody.
+  const same = one && v.weight === pro.playingWeightG;
+  const weight = pro.playingWeightG
+    ? say(pro.retired ? c.played : c.plays, pro.noteAbout ? (pro.note?.[lang] ?? '') : '', same ? '' : one ? c.soldOne : c.sold)
+    : say(one ? c.noWeightOne : c.noWeight);
   const suits = say(
     shape ? c.hold[shape] : '',
     v.length <= 46 ? c.length.short : v.length <= 50 ? c.length.mid : c.length.long,
@@ -210,7 +228,19 @@ export function renderProPage(
     ...(shape ? [['shape', c.shapes[shape]] as ['shape', string]] : []),
     ['tungsten', `${v.tungsten}%`],
   ];
-  const sim = similar(v, cat.variants);
+  // Every other set with this name on it, the cheapest first: that is what people come to buy.
+  const rank = { budget: 0, standard: 1, premium: 2 };
+  const classOf = (x: VariantRowLite) => rank[facts?.prices[x.id] ?? 'premium'];
+  const own = [...new Map(cat.variants.filter((x) => x.modelId !== v.modelId && carriesName(x.modelId, pro)).map((x) => [x.modelId, x])).values()]
+    .sort((a, b) => classOf(a) - classOf(b) || b.tungsten - a.tungsten);
+  const ownLine = (x: VariantRowLite) => {
+    const p = priceBand(lang, x.id, facts);
+    const w = weightsOf(lang, cat.variants.filter((y) => y.modelId === x.modelId));
+    const about = p ? tpl(c.about, { w, p }) : `${w} g`;
+    const name = `${x.brand} ${x.model}`;
+    return `<li><b>${esc(name)}</b><span>${esc(about)}</span>${shopLink(lang, x.id, name)}</li>`;
+  };
+  const sim = similar(v, cat.variants.filter((x) => !carriesName(x.modelId, pro)));
   const simLine = (x: VariantRowLite) => {
     const p = priceBand(lang, x.id, facts);
     const about = p ? tpl(c.about, { w: num(lang, x.weight), p }) : `${num(lang, x.weight)} g`;
@@ -223,7 +253,10 @@ export function renderProPage(
     .map((p) => proItem(lang, p, cat))
     .join('');
   const title = firstFit(c.titles.map(f), 58);
-  const description = firstFit(c.descriptions.map(f), 152);
+  const description = firstFit(
+    (!pro.playingWeightG ? c.descriptionsPlain : pro.retired ? [c.descriptionRetired] : c.descriptions).map(f),
+    152,
+  );
   const crumbs = `<nav class="crumbs" aria-label="${LABELS[lang].crumbs}"><a href="${pathOf(lang, '')}">DartFit</a> › <a href="${proPaths.index(lang)}">${esc(c.all)}</a> › <span aria-current="page">${esc(pro.name)}</span></nav>`;
   const photo = cat.photos[pro.id];
   const figure = photo
@@ -233,6 +266,9 @@ export function renderProPage(
 <h1>${esc(f(c.h1))}</h1>
 ${figure}${opening}
 ${shopBox(lang, v, cat.dartPhotos.has(v.modelId))}
+<h2 id="weight">${esc(f(pro.retired ? c.weightH2Retired : c.weightH2))}</h2>
+${weight}
+${own.length ? `<h2 id="more">${esc(f(c.ownH2))}</h2>\n<p>${esc(own.some((x) => classOf(x) < classOf(v)) ? c.ownCheaper : c.own)}</p>\n<ul class="plain">${own.map(ownLine).join('')}</ul>` : ''}
 <h2 id="fit">${esc(c.fitH2)}</h2>
 ${suits}
 ${cta(site, f(c.cta))}
@@ -243,7 +279,7 @@ ${fold(
   ' id="sizes"',
 )}
 </article>
-<nav class="related" aria-label="${esc(c.othersH2)}"><h2>${esc(c.othersH2)}</h2><ul class="pros">${others}<li><a href="${proPaths.index(lang)}">${esc(c.all)}</a></li></ul></nav>`;
+<nav class="related" aria-label="${esc(c.othersH2)}"><h2>${esc(c.othersH2)}</h2><ul class="pros">${others}<li><a href="${proPaths.index(lang)}">${esc(c.all)}</a></li><li><a href="${pathOf(lang, LISTS[lang].cheapPros.slug)}">${esc(LISTS[lang].cheapPros.h1)}</a></li></ul></nav>`;
   const jsonld = [
     {
       '@context': 'https://schema.org',
@@ -344,7 +380,8 @@ export function renderProIndex(site: Site, cat: CatalogueRows, base: string): st
   const list = byName
     .map((p) => {
       const v = cat.variants.find((x) => x.id === p.variantId)!;
-      return proItem(lang, p, cat, `${v.brand} ${v.model}`);
+      const model = `${v.brand} ${v.model}`;
+      return proItem(lang, p, cat, p.playingWeightG ? tpl(c.index.line, { w: num(lang, p.playingWeightG), model }) : model);
     })
     .join('');
   const crumbs = `<nav class="crumbs" aria-label="${LABELS[lang].crumbs}"><a href="${pathOf(lang, '')}">DartFit</a> › <span aria-current="page">${esc(c.index.h1)}</span></nav>`;

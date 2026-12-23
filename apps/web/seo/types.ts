@@ -6,7 +6,18 @@
  * so a number on a guide page is never out of date): see `Stats` in ./render.ts. The texts are in ./guides.ts.
  */
 export type Lang = 'nl' | 'en' | 'de';
+/** The pages with darts to buy, for one kind of hand, throw or budget (./lists.ts). */
+export type ListKey =
+  | 'cheap'
+  | 'cheapPros'
+  | 'bigHands'
+  | 'smallHands'
+  | 'twoFingers'
+  | 'strongGrip'
+  | 'heavy'
+  | 'light';
 export type PageKey =
+  | ListKey
   | 'guide'
   | 'algorithm'
   | 'why'

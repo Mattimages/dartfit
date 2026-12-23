@@ -7,6 +7,7 @@ import { LATEST } from '../seo/wc2027';
 import { catalogueRows } from '../seo/pro-pages';
 import { engineFacts } from '../seo/samples';
 import { GUIDE_LINKS, HOW_LINK } from '../src/guide-links';
+import { LIST_KEYS } from '../seo/lists';
 import { NOT_FOUND, renderNotFound } from '../seo/not-found';
 
 const data = join(__dirname, '..', '..', '..', 'packages', 'catalogue', 'data');
@@ -20,10 +21,10 @@ const files = buildGuides(stats, base, cat, facts);
 const html = Object.entries(files).filter(([f]) => f.endsWith('.html'));
 
 describe('guide pages (SEO)', () => {
-  it('has a hub, nineteen guides, a pro index and a page per pro in every language', () => {
-    expect(html).toHaveLength(LANGS.length * (1 + 19 + 1 + 1 + cat.pros.length));
-    for (const s of SITES) expect(new Set(s.pages.map((p) => p.key)).size).toBe(19);
-    for (const s of SITES) expect(new Set(s.pages.map((p) => p.slug)).size).toBe(19);
+  it('has a hub, nineteen guides, eight pages with darts to buy, a pro index and a page per pro in every language', () => {
+    expect(html).toHaveLength(LANGS.length * (1 + 27 + 1 + 1 + cat.pros.length));
+    for (const s of SITES) expect(new Set(s.pages.map((p) => p.key)).size).toBe(27);
+    for (const s of SITES) expect(new Set(s.pages.map((p) => p.slug)).size).toBe(27);
     expect(cat.pros.length).toBeGreaterThan(20);
   });
 
@@ -118,6 +119,37 @@ describe('guide pages (SEO)', () => {
     expect(files['robots.txt']).toContain(`Sitemap: ${base}/sitemap.xml`);
     expect(files['llms.txt']).toMatch(/^# DartFit/);
     expect(files['llms-full.txt']).toContain('| Luke Littler | Target Luke Littler G1 |');
+  });
+
+  it('pages with darts to buy: real darts of the right kind, each with a way to the shop', () => {
+    const of = (id: string) => cat.variants.find((v) => v.id === id)!;
+    for (const key of LIST_KEYS) {
+      const ids = facts.lists[key];
+      expect(ids.length, key).toBeGreaterThanOrEqual(6);
+      expect(new Set(ids.map((id) => of(id).modelId)).size, key).toBe(ids.length);
+      expect(
+        ids.filter((id) => facts.flagged.includes(id)),
+        key,
+      ).toEqual([]);
+      for (const s of SITES) {
+        const page = files[`${s.lang}/${s.pages.find((p) => p.key === key)!.slug}/index.html`]!;
+        for (const id of ids) expect(page, `${s.lang} ${key}`).toContain(`href="/go/auto:${id}"`);
+        expect(page).toContain('"@type":"ItemList"');
+      }
+    }
+    for (const id of [...facts.lists.cheap, ...facts.lists.cheapPros])
+      expect(facts.prices[id]).toBe('budget');
+    for (const id of facts.lists.heavy) expect(of(id).weight).toBeGreaterThanOrEqual(26);
+    for (const id of facts.lists.light) expect(of(id).weight).toBeLessThanOrEqual(21);
+    for (const id of facts.lists.strongGrip) expect(of(id).grip).toBeGreaterThanOrEqual(4);
+  });
+
+  it('pro pages answer “how many grams” and list every set with the name on it', () => {
+    const de = files['de/profis/luke-littler/index.html']!;
+    expect(de).toMatch(/<title>[^<]*wie viel Gramm[^<]*<\/title>/);
+    expect(de).toContain('Wie viel Gramm wirft Luke Littler?');
+    expect(de).toContain('/go/auto:target-littler-brass-22');
+    expect(files['nl/profs/michael-van-gerwen/index.html']).toContain('/go/auto:winmau-mvg-exact-');
   });
 
   it('landing pages: why, the button, and every guide to read on, with the root as x-default', () => {

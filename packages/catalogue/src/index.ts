@@ -45,6 +45,8 @@ export const ProRow = z.object({
   retired: z.boolean().optional(),
   /** One sentence worth knowing about their dart (a change of brand, say), per language. */
   note: z.object({ en: z.string(), nl: z.string(), de: z.string() }).optional(),
+  /** The note is about the weight they throw; the page tells it there. */
+  noteAbout: z.literal('weight').optional(),
 });
 
 export const Retailer = z.object({
