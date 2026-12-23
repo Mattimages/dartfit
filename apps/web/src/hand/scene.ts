@@ -37,6 +37,8 @@ float studio(vec3 d){
 }
 float lampAt(vec4 s){
   vec3 p=s.xyz/s.w*.5+.5; float sum=0.; float t=1./1024.;
+  // Nothing outside the map casts a shadow.
+  float rim=max(max(abs(p.x-.5),abs(p.y-.5)),abs(p.z-.5)); if(rim>.496) return 1.;
   for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) sum+=texture(uShadowMap,vec3(p.xy+vec2(i,j)*t*1.7,p.z-.0016));
   return sum/25.;
 }
@@ -176,14 +178,18 @@ const lookAt = (eye: V3, at: V3, up: V3) => {
 };
 
 /** The dart as triangles, its axis through `grip`, `front` mm of barrel before it. */
-function dartMesh(d: DartLook, grip: V3, front: number) {
+function dartMesh(d: DartLook, grip: V3, axis: V3, front: number) {
+  const e1 = unit(cross([0, 0, 1], axis));
+  const e2 = cross(axis, e1);
+  /** From the dart's own directions (along, and two across) to the hand's. */
+  const way = (x: number, y: number, z: number): V3 => add(add(mul(axis, x), mul(e1, y)), mul(e2, z));
   const pos: number[] = [];
   const nor: number[] = [];
   const col: number[] = [];
   const kind: number[] = [];
   const idx: number[] = [];
   /** `s`: mm from the front of the barrel, towards the flight. */
-  const at = (s: number, y: number, z: number): V3 => [grip[0] + front - s, grip[1] + y, grip[2] + z];
+  const at = (s: number, y: number, z: number): V3 => add(grip, way(front - s, y, z));
   const metal = METAL_RGB[d.metal];
   const turned = (
     from: number,
@@ -206,7 +212,7 @@ function dartMesh(d: DartLook, grip: V3, front: number) {
         const a = (2 * Math.PI * j) / around;
         const R = r(s) - (square?.(s, a) ?? 0);
         pos.push(...at(s, R * Math.cos(a), R * Math.sin(a)));
-        nor.push(slope / l, Math.cos(a) / l, Math.sin(a) / l);
+        nor.push(...way(slope / l, Math.cos(a) / l, Math.sin(a) / l));
         col.push(...paint(s, a));
         kind.push(k);
         if (i < n && j < around) {
@@ -283,7 +289,7 @@ function dartMesh(d: DartLook, grip: V3, front: number) {
         const bow = 0.5 * Math.sin((j / across) * Math.PI);
         pos.push(...at(L + SHAFT_MM + u, h * cy - bow * cz, h * cz + bow * cy));
         const tilt = 0.12 * Math.cos((j / across) * Math.PI);
-        nor.push(0, -cz - tilt * cy, cy - tilt * cz);
+        nor.push(...way(0, -cz - tilt * cy, cy - tilt * cz));
         const band = u > 1.4 && u < 2.8 ? 1 : 0;
         col.push(...paper, band);
         kind.push(2);
@@ -393,7 +399,7 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     ],
     skin.corners,
   );
-  const D = dartMesh(input.dart, pose.grip, input.holdAtMm);
+  const D = dartMesh(input.dart, pose.grip, pose.axis, input.holdAtMm);
   const drawDart = mesh(
     [
       [0, D.pos, 3],
@@ -418,18 +424,19 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-  // The dart and the hand in the picture: the middle of the dart, a little towards the hand.
+  // What has to be in the picture: the dart from point to flight, and the hand down to the wrist.
   const L = input.dart.lengthMm;
-  const front = pose.grip[0] + input.holdAtMm + POINT_MM;
-  const back = pose.grip[0] + input.holdAtMm - L - SHAFT_MM - FLIGHT.to;
-  const reach = Math.max(front, ...pose.moves.map((m) => m.to[0] + 13));
-  const centre: V3 = [(reach + back) / 2, pose.grip[1] - 14, pose.grip[2] + 14];
-  const wide = reach - back;
+  const on = (mm: number) => add(pose.grip, mul(pose.axis, mm));
+  const show: Array<{ p: V3; r: number }> = [
+    { p: on(input.holdAtMm + POINT_MM), r: 2 },
+    { p: on(input.holdAtMm - L - SHAFT_MM - FLIGHT.to), r: FLIGHT.high * 0.9 },
+    ...pose.moves.map((m, i) => ({ p: m.to, r: i ? 13 : 24 })),
+  ];
 
   const skinTone = linear(input.tone);
   const draw = (turn: number, tip: number) => {
     // From the player's other side: the point to the left, the palm and thumb towards us, the arm down.
-    const t = 0.3 + turn;
+    const t = turn - 0.4;
     const e = 0.16 + tip;
     const dist = 620;
     const lean = 0.2;
@@ -441,13 +448,24 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
         mul(up, Math.sin(e)),
       ),
     );
+    const { s: right, u: high } = lookAt(from, [0, 0, 0], up);
+    /** The middle of everything along `d`, and how much room it takes. */
+    const span = (d: V3) => {
+      const lo = Math.min(...show.map(({ p, r }) => dot(p, d) - r));
+      const hi = Math.max(...show.map(({ p, r }) => dot(p, d) + r));
+      return { mid: (lo + hi) / 2, half: (hi - lo) / 2 };
+    };
+    const [x, y] = [span(right), span(high)];
+    const centre = add(
+      pose.grip,
+      add(mul(right, x.mid - dot(pose.grip, right)), mul(high, y.mid - dot(pose.grip, high))),
+    );
     const eye = add(centre, mul(from, dist));
     const view = lookAt(eye, centre, up);
     const w = canvas.width;
     const h = canvas.height;
-    // Everything the dart needs across, plus some air.
-    const halfW = (wide / 2) * 1.05;
-    const scale = Math.min(w / (2 * halfW), h / (2 * halfW * 0.86));
+    // With some air around it; the arm may run out of the picture.
+    const scale = Math.min(w / (2.16 * x.half), h / (2.1 * y.half));
     const flip = input.leftHanded ? -1 : 1;
     const [n, f] = [200, 1100];
     const proj = m4([
@@ -514,8 +532,8 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     gl.uniform3fv(skinP.u('uTipDir'), dirs.flat());
     gl.uniform3fv(skinP.u('uTipUp'), ups.flat());
     gl.uniform3fv(skinP.u('uJoint'), creases.flat());
-    gl.uniform3fv(skinP.u('uBarrelA'), add(pose.grip, [input.holdAtMm, 0, 0]));
-    gl.uniform3fv(skinP.u('uBarrelB'), add(pose.grip, [input.holdAtMm - L, 0, 0]));
+    gl.uniform3fv(skinP.u('uBarrelA'), add(pose.grip, mul(pose.axis, input.holdAtMm)));
+    gl.uniform3fv(skinP.u('uBarrelB'), add(pose.grip, mul(pose.axis, input.holdAtMm - L)));
     gl.uniform1f(skinP.u('uBarrelR'), input.dart.diameterMm / 2);
     gl.uniform1f(skinP.u('uFadeY'), -40);
     gl.uniform1f(skinP.u('uFadeH'), 45);

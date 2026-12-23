@@ -49,10 +49,27 @@ export const CHAINS = {
 export type Finger = keyof typeof CHAINS;
 /** The bone in the palm that carries each finger. */
 const ROOT: Record<Finger, number> = { thumb: 0, index: 5, middle: 10, ring: 15, little: 20 };
-/** From the bone to the skin on the inside of the fingertip, mm, on the model. */
-const PAD: Record<Finger, number> = { thumb: 8.4, index: 7, middle: 7.2, ring: 6.8, little: 6.2 };
-/** Where on the last bone the dart rests: a share of the way from the last joint to the tip. */
-const ON_PAD = 0.86;
+/** A fingertip is round at the end: how far from the last joint the middle of that roundness is, and how thick
+ * the flesh is around it, mm, on the model once its skin is smoothed. */
+export interface Tip {
+  at: number;
+  r: number;
+  /** How far that middle lies from the bone, towards its back and sideways. */
+  up?: number;
+  side?: number;
+}
+export type Tips = Record<Finger, Tip>;
+export const TIPS: Tips = {
+  thumb: { at: 15.5, r: 6.95 },
+  index: { at: 16, r: 4.55 },
+  middle: { at: 17, r: 5 },
+  ring: { at: 16.5, r: 4.85 },
+  little: { at: 15, r: 4.1 },
+};
+/** Half the width of a fingertip, mm, on the model. */
+const HALF: Record<Finger, number> = { thumb: 8.6, index: 7.2, middle: 7.4, ring: 7, little: 6 };
+/** How far a pad gives way under the barrel, mm: that is what makes it a patch of skin and not one point. */
+export const PRESS_MM = 0.9;
 
 /** What happens to the skin around one joint: moved from `from` to `to`, turned, and made longer or wider. */
 export interface JointMove {
@@ -70,10 +87,16 @@ export interface Pose {
   /** The middle of the barrel's grip, on its axis, and which way the point goes. */
   grip: V3;
   axis: V3;
+  /** How thick the barrel is where it is held, mm from the axis. */
+  radiusMm: number;
   /** The fingers and the thumb as rounded sticks, for soft shadows. */
   sticks: Array<{ a: V3; b: V3; r: number }>;
   /** Where each finger touches, along the axis from `grip` (+ is towards the point). */
   touch: Partial<Record<Finger, number>>;
+  /** Which way each finger pushes: from its pad to the middle of the barrel. */
+  push: Partial<Record<Finger, V3>>;
+  /** The last bone of each finger that holds: its directions, and what a millimetre of the model is on it. */
+  tip: Partial<Record<Finger, Frame & { long: number; thick: number }>>;
 }
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
@@ -86,44 +109,96 @@ function turnFrom(a: V3, n: V3, a2: V3, n2: V3): [V3, V3, V3] {
   return [row(0), row(1), row(2)];
 }
 
-/** Three bones from `base`, bent in one plane, that bring the pad of the last one to `goal`. */
-function reach(base: V3, goal: V3, L: [number, number, number], out: V3, bendShare: number) {
-  const u = sub(goal, base);
-  const d = len(u);
-  const at = (bend: number) => {
-    // Bent towards the palm, in the plane of the finger: x along the first bone, y to the back of the hand.
-    const b2 = bend * bendShare;
-    const p1 = [L[0], 0];
-    const p2 = [p1[0]! + L[1] * Math.cos(bend), -L[1] * Math.sin(bend)];
-    const p3 = [p2[0]! + L[2] * Math.cos(bend + b2), p2[1]! - L[2] * Math.sin(bend + b2)];
-    return { p1, p2, p3, d: Math.hypot(p3[0]!, p3[1]!), end: bend + b2 };
-  };
-  let lo = 0;
-  let hi = 2.1;
-  for (let i = 0; i < 26; i++) {
-    const mid = (lo + hi) / 2;
-    if (at(mid).d > d) lo = mid;
-    else hi = mid;
+/** A bone's own directions: along it, out of the back of the finger, and sideways. */
+export interface Frame {
+  a: V3;
+  up: V3;
+}
+/** Bent towards the pad by `x` radians. */
+const bent = ({ a, up }: Frame, x: number): Frame => {
+  const [c, s] = [Math.cos(x), Math.sin(x)];
+  return { a: sub(mul(a, c), mul(up, s)), up: add(mul(up, c), mul(a, s)) };
+};
+/** `v` turned around the vector `w`, by its length in radians. */
+function spun(v: V3, w: V3): V3 {
+  const angle = len(w);
+  if (angle < 1e-9) return v;
+  const n = mul(w, 1 / angle);
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return add(add(mul(v, c), mul(cross(n, v), s)), mul(n, dot(n, v) * (1 - c)));
+}
+const spin = (f: Frame, w: V3): Frame => ({ a: spun(f.a, w), up: spun(f.up, w) });
+
+/** Three bones from `base`, each with its own frame. */
+interface Chain {
+  joints: [V3, V3, V3, V3];
+  frames: [Frame, Frame, Frame];
+}
+function chain(base: V3, first: Frame, L: readonly number[], bend2: number, bend3: number): Chain {
+  const f2 = bent(first, bend2);
+  const f3 = bent(f2, bend3);
+  const p1 = add(base, mul(first.a, L[0]!));
+  const p2 = add(p1, mul(f2.a, L[1]!));
+  return { joints: [base, p1, p2, add(p2, mul(f3.a, L[2]!))], frames: [first, f2, f3] };
+}
+
+/**
+ * Least squares: moves `x` until the residuals are as small as they get (Levenberg–Marquardt, slopes by
+ * small steps). About twenty joint angles, so this takes a few milliseconds.
+ */
+function settle(x: number[], residuals: (x: number[]) => number[], rounds = 60): number[] {
+  const n = x.length;
+  let r = residuals(x);
+  const sum = (v: number[]) => v.reduce((t, e) => t + e * e, 0);
+  let cost = sum(r);
+  let damp = 1e-2;
+  for (let round = 0; round < rounds; round++) {
+    const J = x.map((v, i) => {
+      const h = 1e-4;
+      const y = [...x];
+      y[i] = v + h;
+      return residuals(y).map((e, k) => (e - r[k]!) / h);
+    });
+    let better = false;
+    for (let attempt = 0; attempt < 8 && !better; attempt++) {
+      // (JᵀJ + damping) step = −Jᵀr, by elimination.
+      const A = J.map((ji, i) => [
+        ...J.map((jj, j) => {
+          let t = 0;
+          for (let k = 0; k < ji.length; k++) t += ji[k]! * jj[k]!;
+          return i === j ? t * (1 + damp) + 1e-9 : t;
+        }),
+        -ji.reduce((t, e, k) => t + e * r[k]!, 0),
+      ]);
+      for (let c = 0; c < n; c++) {
+        let p = c;
+        for (let i = c + 1; i < n; i++) if (Math.abs(A[i]![c]!) > Math.abs(A[p]![c]!)) p = i;
+        [A[c], A[p]] = [A[p]!, A[c]!];
+        for (let i = c + 1; i < n; i++) {
+          const q = A[i]![c]! / A[c]![c]!;
+          if (q) for (let k = c; k <= n; k++) A[i]![k]! -= q * A[c]![k]!;
+        }
+      }
+      const step = new Array<number>(n).fill(0);
+      for (let c = n - 1; c >= 0; c--) {
+        let t = A[c]![n]!;
+        for (let k = c + 1; k < n; k++) t -= A[c]![k]! * step[k]!;
+        step[c] = t / A[c]![c]!;
+      }
+      const y = x.map((v, i) => v + step[i]!);
+      const ry = residuals(y);
+      const cy = sum(ry);
+      if (cy < cost) {
+        better = true;
+        const gain = cost - cy;
+        [x, r, cost] = [y, ry, cy];
+        damp = Math.max(1e-7, damp * 0.3);
+        if (gain < 1e-7 * cost) return x;
+      } else damp *= 5;
+    }
+    if (!better) break;
   }
-  const c = at(lo);
-  const e1 = unit(u);
-  const e2 = across(out, e1);
-  // Turn the bent finger so its end lies on the line to the goal.
-  const tilt = -Math.atan2(c.p3[1]!, c.p3[0]!);
-  const to3 = (x: number, y: number): V3 => {
-    const X = x * Math.cos(tilt) - y * Math.sin(tilt);
-    const Y = x * Math.sin(tilt) + y * Math.cos(tilt);
-    return add(mul(e1, X), mul(e2, Y));
-  };
-  const joints = [
-    base,
-    add(base, to3(c.p1[0]!, c.p1[1]!)),
-    add(base, to3(c.p2[0]!, c.p2[1]!)),
-    add(base, to3(c.p3[0]!, c.p3[1]!)),
-  ];
-  // The inside of the last bone looks this way.
-  const inward = to3(-Math.sin(c.end), -Math.cos(c.end));
-  return { joints, bend: lo, short: Math.max(0, d - at(0).d), inward, side: cross(e1, e2) };
+  return x;
 }
 
 /** The hand of this size with its joints in the model's own, open pose. */
@@ -157,124 +232,198 @@ function sized(bind: V3[], size: HandSize) {
   return { k, wide, palm, factor, thick, joints };
 }
 
-/** The hand closed around the dart. `bind`: the joints as the model file has them. */
-export function holdDart(bind: V3[], size: HandSize, held: Held): Pose {
+/** How a relaxed hand bends when it picks up something thin, radians: knuckle, middle joint, last joint. */
+const EASY = { finger: [0.82, 0.95, 0.35], thumb: [0.3, 0.35] } as const;
+/** How far joints go, radians. */
+const LIMIT = {
+  finger: [
+    [0.1, 1.45],
+    [0.25, 1.75],
+    [-0.12, 0.95],
+  ],
+  thumb: [
+    [-0.1, 0.8],
+    [-0.2, 0.9],
+  ],
+} as const;
+/** The first bone of a thumb brought across from the fingers: out of the palm, its pad towards theirs. */
+const OPPOSED: { a: V3; up: V3 } = { a: unit([0.1, 0.5, -0.86]), up: [-0.5, -0.75, -0.3] };
+/** You hold something thin between the front of the pads, not flat between them: the sine of that tilt. */
+const FRONT = 0.35;
+/** Beyond a limit it gets hard, quickly. */
+const over = (x: number, [lo, hi]: readonly [number, number]) => 12 * (x < lo ? x - lo : x > hi ? x - hi : 0);
+/** Shortest distance between two bones. */
+function apart(a: V3, b: V3, c: V3, d: V3): number {
+  let best = Infinity;
+  for (let i = 0; i <= 4; i++) {
+    const p = add(a, mul(sub(b, a), i / 4));
+    const cd = sub(d, c);
+    const t = clamp(dot(sub(p, c), cd) / dot(cd, cd), 0, 1);
+    best = Math.min(best, len(sub(p, add(c, mul(cd, t)))));
+  }
+  return best;
+}
+
+/**
+ * The hand closed around the dart. `bind`: the joints as the model file has them.
+ *
+ * A dart stays put when the pushes on it cancel out: every finger pushes through the middle of the barrel
+ * with the middle of its pad, the thumb straight across from the fingers, and at the place along the barrel
+ * where it neither tips up nor down. All joints together look for the grip that does that, with bends a hand
+ * likes to make.
+ */
+export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TIPS): Pose {
   const S = sized(bind, size);
   const r = held.diameterMm / 2;
-  const axis: V3 = [1, 0, 0];
   const holding: Finger[] =
     held.fingers === 2 ? ['index'] : held.fingers === 3 ? ['index', 'middle'] : ['index', 'middle', 'ring'];
-  const bones = (f: Finger): [number, number, number] => {
-    const c = CHAINS[f];
-    const l = (i: number) => len(sub(S.joints[c[i + 1]!]!, S.joints[c[i]!]!));
-    return [l(0), l(1), l(2) * ON_PAD];
+  const bones = (f: Finger) =>
+    [0, 1, 2].map((i) => len(sub(S.joints[CHAINS[f][i + 1]!]!, S.joints[CHAINS[f][i]!]!)));
+  const L = Object.fromEntries((Object.keys(CHAINS) as Finger[]).map((f) => [f, bones(f)])) as Record<
+    Finger,
+    number[]
+  >;
+  const base = (f: Finger) => S.joints[CHAINS[f][0]]!;
+  /** The first bone of a stretched finger, and of the open thumb. */
+  const rest = (f: Finger): Frame => {
+    const d = sub(S.joints[CHAINS[f][1]]!, base(f));
+    if (f !== 'thumb') return { a: unit([d[0], d[1], 0]), up: [0, 0, 1] };
+    const a = unit(d);
+    return { a, up: across(THUMB_BACK, a) };
   };
-  const gap = 15.5 * S.thick;
-  const x0 = S.joints[CHAINS.index[0]]![0] + 3 * S.k;
-  const at: Partial<Record<Finger, number>> = { index: x0, middle: x0 + gap, ring: x0 + 2 * gap };
-  at.thumb = held.fingers === 2 ? x0 - 1 : x0 + gap * 0.42;
+  const rests = Object.fromEntries((Object.keys(CHAINS) as Finger[]).map((f) => [f, rest(f)])) as Record<
+    Finger,
+    Frame
+  >;
+  /** A finger from its angles: sideways, rolled, knuckle, middle joint, last joint. */
+  const finger = (f: Finger, x: readonly number[]): Chain => {
+    let first = spin(rests[f], [0, 0, x[0]!]);
+    first = bent(first, x[2]!);
+    first = spin(first, mul(first.a, x[1]!));
+    return chain(base(f), first, L[f], x[3]!, x[4]!);
+  };
+  const opposed: Frame = { a: OPPOSED.a, up: across(OPPOSED.up, OPPOSED.a) };
+  /** The thumb: the turn at its root (three), then its two joints. */
+  const thumb = (x: readonly number[]): Chain =>
+    chain(base('thumb'), spin(opposed, [x[0]!, x[1]!, x[2]!]), L.thumb, x[3]!, x[4]!);
 
-  /** The best way for a finger to touch the barrel whose axis runs through (y, z): where around it, how well. */
-  const touch = (f: Finger, y: number, z: number, out: V3, from: number, to: number) => {
-    let best: { cost: number; psi: number; r: ReturnType<typeof reach> } | null = null;
-    const base = S.joints[CHAINS[f][0]]!;
-    const L = bones(f);
-    for (let i = 0; i <= 30; i++) {
-      const psi = from + ((to - from) * i) / 30;
-      const dir: V3 = [0, Math.cos(psi), Math.sin(psi)];
-      const goal = add([at[f]!, y, z], mul(dir, r + PAD[f] * S.thick));
-      const got = reach(base, goal, L, out, f === 'thumb' ? 0.8 : 0.62);
-      // The pad has to face the barrel.
-      const cost = 1 + dot(got.inward, dir) + got.short * 0.2;
-      if (!best || cost < best.cost) best = { cost, psi, r: got };
+  const long = (f: Finger) => S.k * S.factor[f];
+  const x0 = base('index')[0] + 5 * S.k;
+  const N = holding.length;
+  /** The unknowns: where the barrel is and how it points; per finger its angles. */
+  const read = (x: readonly number[]) => {
+    const grip: V3 = [x0, x[0]! * 100 * S.k, x[1]! * 100 * S.k];
+    const axis = unit([1, x[2]!, x[3]!]);
+    const part = (n: number) => x.slice(4 + 5 * n, 9 + 5 * n);
+    const hold = (f: Finger, c: Chain) => {
+      const { a, up } = c.frames[2];
+      const tip = tips[f];
+      const off = add(mul(up, tip.up ?? 0), mul(cross(a, up), tip.side ?? 0));
+      const p = add(c.joints[2], add(mul(a, tip.at * long(f)), mul(off, S.thick)));
+      const at = dot(sub(p, grip), axis);
+      const to = sub(add(grip, mul(axis, at)), p);
+      const d = len(to);
+      return { f, c, at, d, push: mul(to, 1 / d) };
+    };
+    const fingers = holding.map((f, n) => {
+      const q = part(n);
+      return { ...hold(f, finger(f, q)), q };
+    });
+    const q = part(N);
+    return { grip, axis, fingers, thumb: { ...hold('thumb', thumb(q)), q } };
+  };
+  const residuals = (x: number[]) => {
+    const { axis, fingers, thumb: t } = read(x);
+    const out: number[] = [];
+    // Every pad rests on the barrel, with its middle, square on.
+    for (const h of [...fingers, t]) {
+      const { a, up } = h.c.frames[2];
+      out.push(6 * (h.d - (r + tips[h.f].r * S.thick - PRESS_MM)));
+      out.push(3 * (dot(h.push, a) - FRONT), 6 * dot(h.push, cross(a, up)));
+      out.push(5 * (dot(h.push, up) + Math.sqrt(1 - FRONT * FRONT)));
     }
-    return best!;
+    // The pushes cancel out: the thumb straight across from the fingers …
+    const total = fingers.reduce<V3>((s, h) => add(s, mul(h.push, 1 / N)), t.push);
+    out.push(...mul(total, 14));
+    // … and halfway along them, so nothing turns the dart.
+    out.push(0.9 * (t.at - fingers.reduce((s, h) => s + h.at / N, 0)));
+    // Fingers side by side.
+    for (let n = 1; n < N; n++)
+      out.push(
+        0.5 * (fingers[n]!.at - fingers[n - 1]!.at - (HALF[holding[n]!] + HALF[holding[n - 1]!]) * S.thick),
+      );
+    // Bends that feel easy.
+    fingers.forEach(({ q }, n) => {
+      out.push(1.6 * q[0]!, 2.2 * q[1]!);
+      EASY.finger.forEach((e, i) => {
+        out.push([0.9, 0.7, 1.1][i]! * (q[2 + i]! - e));
+        out.push(over(q[2 + i]!, LIMIT.finger[i]!));
+      });
+      // Neighbours bend alike.
+      const next = fingers[n + 1]?.q;
+      if (next) for (const i of [2, 3, 4]) out.push(1.2 * (next[i]! - q[i]!));
+    });
+    for (const i of [0, 1, 2]) out.push(1.1 * t.q[i]!);
+    EASY.thumb.forEach((e, i) => {
+      out.push(0.9 * (t.q[3 + i]! - e));
+      out.push(over(t.q[3 + i]!, LIMIT.thumb[i]!));
+    });
+    // The dart about square to the arm, its point a touch away from the palm.
+    out.push(3 * x[2]!, 3 * (x[3]! + 0.1));
+    // The thumb lies across the barrel, not along it.
+    out.push(3 * Math.max(0, Math.abs(dot(t.c.frames[2].a, axis)) - 0.6));
+    return out;
   };
+  const start = [
+    0.95,
+    -0.75,
+    0,
+    -0.1,
+    ...holding.flatMap(() => [0, 0, ...EASY.finger]),
+    0,
+    0,
+    0,
+    ...EASY.thumb,
+  ];
+  const got = read(settle(start, residuals));
+  const { axis } = got;
+  const hold = [...got.fingers, got.thumb];
+  const mid = hold.reduce((s, h) => s + h.at, 0) / hold.length;
+  const grip = add(got.grip, mul(axis, mid));
 
-  // Where in the hand the dart lies: where the fingers bend the way they like to, and the thumb is across.
-  let best: { cost: number; y: number; z: number } | null = null;
-  const back: V3 = [0, 0.25, 1];
-  const thumbOut: V3 = [-0.75, 0.1, -0.65];
-  const search = (y0: number, y1: number, z0: number, z1: number, n: number) => {
-    for (let i = 0; i <= n; i++)
-      for (let j = 0; j <= n; j++) {
-        const y = y0 + ((y1 - y0) * i) / n;
-        const z = z0 + ((z1 - z0) * j) / n;
-        const fs = holding.map((f) => touch(f, y, z, back, -0.4, 2.4));
-        const t = touch('thumb', y, z, thumbOut, 2.6, 5.4);
-        let cost = 14 * t.cost + 1.2 * (t.r.bend - 0.42) ** 2;
-        fs.forEach((x, m) => {
-          // From the knuckle a finger comes forward about 45 degrees; further and it is a fist.
-          const first = unit(sub(x.r.joints[1]!, x.r.joints[0]!));
-          const knuckle = Math.atan2(-first[2], first[1]);
-          cost += (10 * x.cost + 1.6 * (x.r.bend - 0.95) ** 2 + 2.4 * (knuckle - 0.72) ** 2) / (m + 1);
-        });
-        // Thumb across from the first finger.
-        const opp = Math.cos(t.psi - fs[0]!.psi);
-        cost += 1.1 * (1 + opp);
-        if (!best || cost < best.cost) best = { cost, y, z };
-      }
-  };
-  search(70 * S.k, 140 * S.k, -95 * S.k, -30 * S.k, 12);
-  const near = best!;
-  search(near.y - 6 * S.k, near.y + 6 * S.k, near.z - 6 * S.k, near.z + 6 * S.k, 6);
-  const { y, z } = best!;
-
-  const joints = S.joints.map((p) => [...p] as V3);
-  const outs: Partial<Record<Finger, V3>> = {};
-  const lay = (f: Finger, got: ReturnType<typeof reach>, out: V3) => {
-    const c = CHAINS[f];
-    joints[c[1]] = got.joints[1]!;
-    joints[c[2]] = got.joints[2]!;
-    const last = sub(got.joints[3]!, got.joints[2]!);
-    joints[c[3]] = add(got.joints[2]!, mul(last, 1 / ON_PAD));
-    outs[f] = out;
-  };
-  for (const f of holding) lay(f, touch(f, y, z, back, -0.4, 2.4).r, back);
-  lay('thumb', touch('thumb', y, z, thumbOut, 2.6, 5.4).r, thumbOut);
+  const chains: Partial<Record<Finger, Chain>> = {};
+  for (const h of hold) chains[h.f] = h.c;
 
   // Fingers that don't hold hang loosely curled, and open up as far as it takes to stay off the dart.
+  const front = add(grip, mul(axis, 75));
   const loose = (['middle', 'ring', 'little'] as Finger[]).filter((f) => !holding.includes(f));
+  const last = got.fingers[N - 1]!.q;
   loose.forEach((f, i) => {
-    const c = CHAINS[f];
-    const L = [0, 1, 2].map((n) => len(sub(S.joints[c[n + 1]!]!, S.joints[c[n]!]!)));
-    const spread = unit(sub(S.joints[c[1]]!, S.joints[c[0]]!))[0] * 0.8 + 0.05 * i;
-    for (let curl = 1; curl > 0; curl -= 0.04) {
-      let a = 0.5 * curl + 0.06 * i;
-      let p = S.joints[c[0]]!;
-      const ps: V3[] = [p];
-      for (let n = 0; n < 3; n++) {
-        const d = unit([spread, Math.cos(a), -Math.sin(a)]);
-        p = add(p, mul(d, L[n]!));
-        ps.push(p);
-        a += [0.85, 0.5, 0][n]! * curl;
-      }
+    for (let curl = 1; ; curl -= 0.04) {
+      const c = finger(f, [
+        -0.04 * (i + 1),
+        0,
+        (last[2]! * 0.75 - 0.1 * i) * curl,
+        (last[3]! * 0.8 - 0.08 * i) * curl,
+        0.3 * curl,
+      ]);
+      const tip = add(c.joints[2], mul(c.frames[2].a, 20 * long(f)));
       const clear = Math.min(
-        ...[1, 2, 3].map((n) => Math.hypot(ps[n]![1] - y, ps[n]![2] - z)),
-        Math.hypot((ps[2]![1] + ps[3]![1]) / 2 - y, (ps[2]![2] + ps[3]![2]) / 2 - z),
+        apart(c.joints[1], c.joints[2], grip, front),
+        apart(c.joints[2], tip, grip, front),
       );
-      if ((clear > r + 13 * S.thick && ps[3]![1] > y + r + 14 * S.thick) || curl < 0.08) {
-        for (let n = 1; n < 4; n++) joints[c[n]!] = ps[n]!;
-        outs[f] = back;
+      if (clear > r + (HALF[f] + 3) * S.thick || curl < 0.08) {
+        chains[f] = c;
         break;
       }
     }
   });
 
+  const joints = S.joints.map((p) => [...p] as V3);
+  for (const f of Object.keys(CHAINS) as Finger[])
+    CHAINS[f].forEach((j, i) => (joints[j] = chains[f]!.joints[i]!));
+
   // From joints to moves of the skin around them.
-  const child: Record<number, number> = {};
-  const long: Record<number, number> = {};
-  const wideOf: Record<number, number> = {};
-  for (const f of Object.keys(CHAINS) as Finger[]) {
-    const c = CHAINS[f];
-    child[c[0]] = c[1];
-    child[c[1]] = c[2];
-    child[c[2]] = c[3];
-    for (const j of c) {
-      long[j] = S.k * S.factor[f];
-      wideOf[j] = S.thick;
-    }
-  }
   const moves = bind.map((from, j): JointMove => {
     const to = joints[j]!;
     const f = (Object.keys(CHAINS) as Finger[]).find((n) => (CHAINS[n] as readonly number[]).includes(j));
@@ -291,27 +440,16 @@ export function holdDart(bind: V3[], size: HandSize, held: Held): Pose {
         long: S.k * S.palm,
         wide: S.k * S.wide,
       };
-    const c = CHAINS[f] as readonly number[];
-    const [i0, i1] = child[j] === undefined ? [c[2]!, c[3]!] : [j, child[j]!];
-    const a = unit(sub(bind[i1]!, bind[i0]!));
-    const a2 = unit(sub(joints[i1]!, joints[i0]!));
-    // Which side is up: for the bent finger, away from the way it bends.
-    const flat = across(f === 'thumb' ? THUMB_BACK : [0, 0, 1], a);
-    const plane = unit(cross(sub(joints[c[1]!]!, joints[c[0]!]!), sub(joints[c[3]!]!, joints[c[1]!]!)));
-    const bends = len(cross(sub(joints[c[1]!]!, joints[c[0]!]!), sub(joints[c[3]!]!, joints[c[1]!]!))) > 20;
-    let up = across(outs[f]!, a2);
-    if (bends) {
-      // The same side all along the finger, told by its first bone: bent far, the last one looks the other way.
-      const first = unit(sub(joints[c[1]!]!, joints[c[0]!]!));
-      up = mul(cross(plane, a2), dot(cross(plane, first), outs[f]!) < 0 ? -1 : 1);
-    }
+    const i = Math.min(2, (CHAINS[f] as readonly number[]).indexOf(j));
+    const a = unit(sub(bind[CHAINS[f][i + 1]!]!, bind[CHAINS[f][i]!]!));
+    const now = chains[f]!.frames[i]!;
     return {
       from,
       to,
-      turn: turnFrom(a, flat, a2, across(up, a2)),
+      turn: turnFrom(a, across(f === 'thumb' ? THUMB_BACK : [0, 0, 1], a), now.a, now.up),
       along: a,
-      long: long[j]!,
-      wide: wideOf[j]!,
+      long: long(f),
+      wide: S.thick,
     };
   });
 
@@ -319,17 +457,19 @@ export function holdDart(bind: V3[], size: HandSize, held: Held): Pose {
   for (const f of Object.keys(CHAINS) as Finger[]) {
     const c = CHAINS[f];
     for (let i = 0; i < 3; i++)
-      sticks.push({ a: joints[c[i]!]!, b: joints[c[i + 1]!]!, r: (PAD[f] + 1.2 - i * 0.7) * S.thick });
+      sticks.push({ a: joints[c[i]!]!, b: joints[c[i + 1]!]!, r: (HALF[f] + 1 - i * 0.7) * S.thick });
   }
   for (const f of ['index', 'middle', 'ring', 'little'] as Finger[])
     sticks.push({ a: joints[ROOT[f]]!, b: joints[CHAINS[f][0]]!, r: 11 * S.k });
-  const middleX = holding.concat('thumb').reduce((sum, f) => sum + at[f]!, 0) / (holding.length + 1);
   return {
     moves,
-    grip: [middleX, y, z],
+    grip,
     axis,
+    radiusMm: r,
     sticks,
-    touch: Object.fromEntries(holding.concat('thumb').map((f) => [f, at[f]! - middleX])),
+    touch: Object.fromEntries(hold.map((h) => [h.f, h.at - mid])),
+    push: Object.fromEntries(hold.map((h) => [h.f, h.push])),
+    tip: Object.fromEntries(hold.map((h) => [h.f, { ...h.c.frames[2], long: long(h.f), thick: S.thick }])),
   };
 }
 

@@ -3,8 +3,20 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { shapeProfile } from '@dartfit/engine';
 import { CUT, cutAt, metalOf, radiusOf, type DartLook } from '../src/draw/barrel-look';
-import { readHand, skinOf } from '../src/hand/mesh';
-import { CHAINS, holdDart, len, sub, type Finger, type V3 } from '../src/hand/pose';
+import { grasp, readHand, skinOf } from '../src/hand/mesh';
+import {
+  add,
+  CHAINS,
+  dot,
+  holdDart,
+  len,
+  mul,
+  sub,
+  unit,
+  type Finger,
+  type Pose,
+  type V3,
+} from '../src/hand/pose';
 import { toneFrom } from '../src/scan/tone';
 import { holdAt, realHand } from '../src/hand/size';
 
@@ -25,23 +37,93 @@ describe('the hand that holds the dart', () => {
     expect(hand.joints[CHAINS.thumb[3]]![0]).toBeLessThan(hand.joints[CHAINS.little[0]]![0]);
   });
 
-  it('touches the barrel with every finger that holds it, for any hand and any dart', () => {
+  /** What the skin of each finger does to the barrel: how deep it is pressed in, where, and which way it pushes. */
+  const presses = (pose: Pose) => {
+    const { position: at, place } = skinOf(hand, pose, 2, false);
+    const J = hand.joints;
+    return (Object.keys(CHAINS) as Finger[]).map((f) => {
+      const [, , a, b] = CHAINS[f];
+      const along = unit(sub(J[b]!, J[a]!));
+      let deep = -Infinity;
+      let force = 0;
+      let spot = 0;
+      let way: V3 = [0, 0, 0];
+      for (let i = 0; i < at.length; i += 3) {
+        const q = sub([place[i]!, place[i + 1]!, place[i + 2]!], J[a]!);
+        const t = dot(q, along);
+        if (t < -10 || t > 30 || len(sub(q, mul(along, t))) > 14) continue;
+        const g = sub([at[i]!, at[i + 1]!, at[i + 2]!], pose.grip);
+        const x = dot(g, pose.axis);
+        const out = sub(g, mul(pose.axis, x));
+        const d = pose.radiusMm - len(out);
+        deep = Math.max(deep, d);
+        if (d <= 0) continue;
+        // Skin pushes back harder the further it is pressed in, straight at the barrel's surface.
+        force += d;
+        spot += d * x;
+        way = add(way, mul(unit(out), -d));
+      }
+      return { f, deep, force, spot: spot / force, way };
+    });
+  };
+
+  it('holds the dart so that it can’t roll or slip out, for any hand, any barrel and any number of fingers', () => {
     for (const s of HANDS)
       for (const fingers of [2, 3, 4] as const)
-        for (const diameterMm of [5.8, 6.8, 8.8]) {
-          const pose = holdDart(hand.joints, s, { diameterMm, fingers });
-          const holding = Object.keys(pose.touch) as Finger[];
-          expect(holding).toHaveLength(fingers);
-          for (const f of holding) {
-            const c = CHAINS[f];
-            const [a, b] = [pose.moves[c[2]]!.to, pose.moves[c[3]]!.to];
-            const pad = a.map((v, i) => v + (b[i]! - v) * 0.86) as V3;
-            // From the bone to the axis: the barrel's radius and the flesh of a fingertip.
-            const d = Math.hypot(pad[1] - pose.grip[1], pad[2] - pose.grip[2]) - diameterMm / 2;
-            expect(d, `${f} ${fingers} ${diameterMm} ${s.handLengthMm}`).toBeGreaterThan(4);
-            expect(d, `${f} ${fingers} ${diameterMm} ${s.handLengthMm}`).toBeLessThan(11.5);
+        for (const diameterMm of [5.8, 7, 8.8]) {
+          const what = `${fingers} fingers, ${diameterMm} mm, hand of ${s.handLengthMm}`;
+          const all = presses(grasp(hand, s, { diameterMm, fingers }));
+          const hold = all.filter((p) => p.deep > 0);
+          // Only the fingers that hold it touch it, and each really does.
+          expect(
+            hold.map((p) => p.f),
+            what,
+          ).toEqual((['thumb', 'index', 'middle', 'ring'] as const).slice(0, fingers));
+          for (const p of hold) {
+            expect(p.deep, `${what}: ${p.f}`).toBeGreaterThan(0.7);
+            expect(p.deep, `${what}: ${p.f}`).toBeLessThan(1.1);
           }
+          for (const p of all.filter((x) => !hold.includes(x)))
+            expect(p.deep, `${what}: ${p.f}`).toBeLessThan(-2);
+          // The thumb pushes straight across from the fingers. What is left has to come from friction: dry skin
+          // on metal gives about 0.5, and this asks for less than a tenth of that.
+          const thumb = hold[0]!;
+          const rest = hold.slice(1);
+          const together = unit(rest.reduce<V3>((t, p) => add(t, unit(p.way)), [0, 0, 0]));
+          const off = Math.acos(-dot(unit(thumb.way), together));
+          expect(Math.tan(off / 2), what).toBeLessThan(0.05);
+          for (const p of rest) expect(dot(unit(p.way), together), `${what}: ${p.f}`).toBeGreaterThan(0.99);
+          // And in the middle of them, so the point neither tips up nor down.
+          const middle = rest.reduce((t, p) => t + p.spot, 0) / rest.length;
+          expect(Math.abs(thumb.spot - middle), what).toBeLessThan(1);
         }
+  });
+
+  it('bends no joint further than a hand can', () => {
+    for (const s of HANDS)
+      for (const fingers of [2, 3, 4] as const) {
+        const { moves } = grasp(hand, s, { diameterMm: 7, fingers });
+        for (const f of Object.keys(CHAINS) as Finger[]) {
+          const [a, b, c, d] = CHAINS[f].map((j) => moves[j]!.to) as [V3, V3, V3, V3];
+          const bend = (p: V3, q: V3, r: V3) =>
+            Math.acos(dot(unit(sub(q, p)), unit(sub(r, q)))) * (180 / Math.PI);
+          expect(bend(a, b, c), f).toBeLessThan(100);
+          expect(bend(b, c, d), f).toBeLessThan(55);
+        }
+      }
+  });
+
+  it('lets the pads give way: no skin inside the metal', () => {
+    const pose = grasp(hand, size(1), { diameterMm: 7, fingers: 3 });
+    const { position: at } = skinOf(hand, pose);
+    let least = Infinity;
+    for (let i = 0; i < at.length; i += 3) {
+      const g = sub([at[i]!, at[i + 1]!, at[i + 2]!], pose.grip);
+      const x = dot(g, pose.axis);
+      if (Math.abs(x) < 25) least = Math.min(least, len(sub(g, mul(pose.axis, x))));
+    }
+    expect(least).toBeGreaterThan(3.49);
+    expect(least).toBeLessThan(3.6);
   });
 
   it('keeps the player’s own proportions: the bones are as long as the scan says', () => {

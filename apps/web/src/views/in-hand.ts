@@ -10,6 +10,7 @@ import { trackStep } from '../analytics';
 import { closeDialog } from '../motion';
 import { reducedMotion } from '../h';
 import { SKIN_TONES } from '../draw/skin-tones';
+import { radiusOf, type DartLook } from '../draw/barrel-look';
 import { painted } from '../draw/real-barrel';
 import { session } from '../store';
 import { dartName } from './words';
@@ -17,6 +18,10 @@ import { holdAt, realHand } from '../hand/size';
 import type { HandModel } from '../hand/mesh';
 
 const canDraw = () => typeof WebGL2RenderingContext !== 'undefined';
+
+/** How far from its axis a fingertip feels the barrel, `x` mm from the front: the ridges, not the grooves. */
+const thickAt = (x: number, d: DartLook) =>
+  Math.max(...[-3, -2, -1, 0, 1, 2, 3].map((k) => radiusOf(x + k, d)));
 
 let file: Promise<HandModel> | null = null;
 const model = () =>
@@ -109,7 +114,7 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
   // Turn it around: sideways all the way to the back of the hand, up and down a little.
   let from: { x: number; y: number; turn: number; tip: number } | null = null;
   const turnTo = (a: number, b: number) => {
-    turn = Math.max(-1.5, Math.min(1.7, a));
+    turn = Math.max(-0.9, Math.min(2.4, a));
     tip = Math.max(-0.6, Math.min(0.9, b));
     show();
   };
@@ -141,7 +146,7 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
 
   void (async () => {
     try {
-      const [hand, { skinOf }, { holdDart }, { handScene }, dart] = await Promise.all([
+      const [hand, { grasp, skinOf }, { holdDart }, { handScene }, dart] = await Promise.all([
         model(),
         import('../hand/mesh'),
         import('../hand/pose'),
@@ -149,14 +154,17 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
         painted(v),
       ]);
       if (!dialog.isConnected) return;
-      const pose = holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers });
-      const holding = Object.values(pose.touch);
+      // Many barrels are thinner towards an end: the fingers close as far as the metal is there.
+      const first = Object.values(holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers }).touch);
+      const at = holdAt(f, v, first);
+      const thick = first.reduce((sum, x) => sum + 2 * thickAt(at - x, dart), 0) / first.length;
+      const pose = grasp(hand, m, { diameterMm: thick, fingers });
       fit();
       scene = handScene(canvas, {
         skin: skinOf(hand, pose),
         pose,
         dart,
-        holdAtMm: holdAt(f, v, holding),
+        holdAtMm: holdAt(f, v, Object.values(pose.touch)),
         tone,
         leftHanded: left,
         joints: hand.joints,

@@ -1,5 +1,24 @@
 /** The hand's skin: read from the model file, moved with the joints (./pose.ts) and made smooth. */
-import { add, cross, mul, sub, unit, type JointMove, type Pose, type V3 } from './pose';
+import {
+  add,
+  CHAINS,
+  cross,
+  dot,
+  holdDart,
+  len,
+  mul,
+  PRESS_MM,
+  sub,
+  TIPS,
+  unit,
+  type Finger,
+  type HandSize,
+  type Held,
+  type JointMove,
+  type Pose,
+  type Tips,
+  type V3,
+} from './pose';
 
 export interface HandModel {
   joints: V3[];
@@ -44,7 +63,9 @@ export function readHand(file: ArrayBuffer): HandModel {
 
 /** The model stops just below the wrist; from here on it is drawn out into a forearm. */
 const WRIST_Y = -3;
-const FOREARM = 9;
+const FOREARM = 180;
+/** Where the model ends, mm below the wrist: cut off at a slant, further down on the inside of the arm. */
+const endsAt = (z: number) => 16 - 0.35 * z;
 
 function moved(m: JointMove, p: V3): V3 {
   const d = sub(p, m.from);
@@ -114,7 +135,26 @@ function smoother(
   return { sets: next, corners: out };
 }
 
-export function skinOf(hand: HandModel, pose: Pose, rounds = 2): Skin {
+/**
+ * A pad gives way under the barrel: skin that would be inside it lies against it, and the flesh next to that
+ * makes room, so the finger closes around the metal a little.
+ */
+function press(pos: Float32Array, { grip, axis, radiusMm: r }: Pose) {
+  const deep = 1.4;
+  const soft = 2.6;
+  for (let i = 0; i < pos.length; i += 3) {
+    const g = sub([pos[i]!, pos[i + 1]!, pos[i + 2]!], grip);
+    const x = g[0] * axis[0] + g[1] * axis[1] + g[2] * axis[2];
+    const out = sub(g, mul(axis, x));
+    const d = Math.hypot(...out) - r;
+    if (Math.abs(x) > 30 || d > soft || d < -r / 2) continue;
+    const k = Math.max(0, (d + deep) / (soft + deep));
+    pos.set(add(grip, add(mul(axis, x), mul(out, (r + soft * k * k * (1.5 - 0.5 * k)) / (d + r)))), i);
+  }
+}
+
+/** `soft`: the pads give way under the barrel; without it, how deep they are pressed in can be measured. */
+export function skinOf(hand: HandModel, pose: Pose, rounds = 2, soft = true): Skin {
   const n = hand.points.length / 3;
   const position = new Float32Array(3 * n);
   for (let i = 0; i < n; i++) {
@@ -129,10 +169,11 @@ export function skinOf(hand: HandModel, pose: Pose, rounds = 2): Skin {
     }
     const v = mul(sum, 1 / total);
     if (p[1] < WRIST_Y) {
-      const down = WRIST_Y - p[1];
+      // Drawn out so that the end is level, or you look into the arm on one side.
+      const down = Math.min(1, (WRIST_Y - p[1]) / (endsAt(p[2]) + WRIST_Y));
       v[1] -= down * FOREARM;
-      v[0] *= 1 + down * 0.006;
-      v[2] *= 1 + down * 0.012;
+      v[0] *= 1 + down * 0.1;
+      v[2] *= 1 + down * 0.2;
     }
     position.set(v, 3 * i);
   }
@@ -140,6 +181,7 @@ export function skinOf(hand: HandModel, pose: Pose, rounds = 2): Skin {
   let corners: Uint32Array = Uint32Array.from(hand.corners);
   for (let r = 0; r < rounds; r++) ({ sets, corners } = smoother(sets, corners));
   const [pos, place] = sets as [Float32Array, Float32Array];
+  if (soft) press(pos, pose);
   const normal = new Float32Array(pos.length);
   for (let i = 0; i < corners.length; i += 3) {
     const at = (k: number): V3 => {
@@ -153,4 +195,58 @@ export function skinOf(hand: HandModel, pose: Pose, rounds = 2): Skin {
   for (let i = 0; i < normal.length; i += 3)
     normal.set(unit([normal[i]!, normal[i + 1]!, normal[i + 2]!]), i);
   return { position: pos, normal, place, corners };
+}
+
+/**
+ * What the skin of a finger does to the barrel: how deep it is pressed in, and which way it pushes, all its
+ * points together. Skin pushes back harder the further it goes in, straight at the surface of the metal.
+ */
+function felt(hand: HandModel, { position: at, place }: Skin, pose: Pose, f: Finger) {
+  const [, , a, b] = CHAINS[f];
+  const from = hand.joints[a]!;
+  const along = unit(sub(hand.joints[b]!, from));
+  let deep = -Infinity;
+  let way: V3 = [0, 0, 0];
+  for (let i = 0; i < at.length; i += 3) {
+    const q = sub([place[i]!, place[i + 1]!, place[i + 2]!], from);
+    const t = dot(q, along);
+    if (t < -4 || t > 30 || len(sub(q, mul(along, t))) > 14) continue;
+    const g = sub([at[i]!, at[i + 1]!, at[i + 2]!], pose.grip);
+    const out = sub(g, mul(pose.axis, dot(g, pose.axis)));
+    const d = pose.radiusMm - len(out);
+    deep = Math.max(deep, d);
+    if (d > 0) way = sub(way, mul(unit(out), d));
+  }
+  return { deep, way: len(way) > 0 ? unit(way) : null };
+}
+
+/**
+ * The hand around the dart, checked on its own skin: no fingertip is quite round, and every hand's are
+ * different. So: hold it, feel how each finger really pushes, and take hold again with that known.
+ */
+export function grasp(hand: HandModel, size: HandSize, held: Held): Pose {
+  let tips: Tips = TIPS;
+  let pose = holdDart(hand.joints, size, held, tips);
+  for (let again = 0; again < 2; again++) {
+    const skin = skinOf(hand, pose, 2, false);
+    const next = { ...tips };
+    for (const f of Object.keys(pose.touch) as Finger[]) {
+      const { deep, way } = felt(hand, skin, pose, f);
+      const { a, up, long, thick } = pose.tip[f]!;
+      const was = tips[f];
+      const r = was.r + (PRESS_MM - deep) / -thick;
+      const d = pose.radiusMm + was.r * thick - PRESS_MM;
+      // The middle of the flesh that pushes lies behind the push.
+      const shift = way ? mul(sub(pose.push[f]!, way), d) : ([0, 0, 0] as V3);
+      next[f] = {
+        r,
+        at: was.at + dot(shift, a) / long,
+        up: (was.up ?? 0) + dot(shift, up) / thick,
+        side: (was.side ?? 0) + dot(shift, cross(a, up)) / thick,
+      };
+    }
+    tips = next;
+    pose = holdDart(hand.joints, size, held, tips);
+  }
+  return pose;
 }
