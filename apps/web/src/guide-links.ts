@@ -11,6 +11,7 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/en/which-darts-are-right-for-me/', 'Which darts are right for me?'],
     ['/en/darts-checkout-chart/', 'Checkout chart'],
     ['/en/pros/', 'What the pros throw'],
+    ['/en/best-cheap-darts/', 'The best cheap darts'],
     ['/en/darts/', 'All darts'],
   ],
   nl: [
@@ -18,6 +19,7 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/nl/welke-dart-past-bij-mij/', 'Welke dart past bij mij?'],
     ['/nl/uitgooitabel/', 'Uitgooitabel'],
     ['/nl/profs/', 'Waar de profs mee gooien'],
+    ['/nl/goede-darts-tot-50-euro/', 'Goede darts tot 50 euro'],
     ['/nl/darts/', 'Alle darts'],
   ],
   de: [
@@ -25,6 +27,7 @@ export const GUIDE_LINKS: Record<Lang, Array<[path: string, label: string]>> = {
     ['/de/welcher-dart-passt-zu-mir/', 'Welcher Dart passt zu mir?'],
     ['/de/checkout-tabelle/', 'Checkout-Tabelle'],
     ['/de/profis/', 'Womit die Profis werfen'],
+    ['/de/gute-darts-bis-50-euro/', 'Gute Darts bis 50 Euro'],
     ['/de/darts/', 'Alle Darts'],
   ],
 };

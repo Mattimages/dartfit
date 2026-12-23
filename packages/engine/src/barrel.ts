@@ -40,6 +40,7 @@ export function density(tungstenPct: number, cfg: EngineConfig = defaultConfig):
   const table = cfg.physics.density;
   if (tungstenPct <= 0) return table.brass;
   const pts: Array<[number, number]> = [
+    [50, table.w50],
     [80, table.w80],
     [85, table.w85],
     [90, table.w90],
@@ -56,8 +57,22 @@ export function density(tungstenPct: number, cfg: EngineConfig = defaultConfig):
   return pts.at(-1)![1];
 }
 
+/** Share of the metal left after machining: 90% and up (and brass) one figure, cheaper alloys more. */
+export function machiningShare(tungstenPct: number, cfg: EngineConfig = defaultConfig): number {
+  const { machiningFactor: k, machiningCheap: c } = cfg.physics;
+  if (tungstenPct <= 0 || tungstenPct >= 90) return k;
+  if (tungstenPct <= 80) return c.w80;
+  if (tungstenPct <= 85) return c.w80 + ((tungstenPct - 80) / 5) * (c.w85 - c.w80);
+  return c.w85 + ((tungstenPct - 85) / 5) * (k - c.w85);
+}
+
 /** Radius fraction (0..1) at position t ∈ [0,1] along the barrel. */
 export function radiusAt(p: Profile, t: number): number {
+  if (p.outline?.length) {
+    const at = Math.min(p.outline.length - 1, Math.max(0, t * p.outline.length - 0.5));
+    const [a, b] = [p.outline[Math.floor(at)]!, p.outline[Math.ceil(at)]!];
+    return a + (b - a) * (at % 1);
+  }
   let f = 1;
   if (p.front > 0 && t < p.front) f = p.endFront + (1 - p.endFront) * (t / p.front);
   else if (p.rear > 0 && t > 1 - p.rear) f = p.endRear + (1 - p.endRear) * ((1 - t) / p.rear);
@@ -70,6 +85,11 @@ export function radiusAt(p: Profile, t: number): number {
   }
   return Math.max(0, f);
 }
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** An outline as scripts/photo-shapes writes it, a letter per place, as radii: 1 = the thickest place. */
+export const outlineRadii = (letters: string): number[] =>
+  [...letters].map((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63);
 
 const STEPS = 240;
 
@@ -127,7 +147,7 @@ export function barrelMetrics(
     vol += area * dx;
     moment += area * dx * x;
   }
-  const k = P.machiningFactor * (1 - P.gripSlope * ((gripIntensity ?? 3) - 3));
+  const k = machiningShare(tungstenPct, cfg) * (1 - P.gripSlope * ((gripIntensity ?? 3) - 3));
   const massG = (density(tungstenPct, cfg) * k * vol) / 1000;
   const cogMm = vol > 0 ? moment / vol : L / 2;
   return { massG, cogMm, cogFrac: cogMm / L };
@@ -294,6 +314,13 @@ export function variantBarrel(v: Variant, cfg: EngineConfig = defaultConfig): Ba
   return { ...g, ...barrelMetrics(g, v.tungstenPct, cfg, v.gripIntensity) };
 }
 
+/** The balance point of a barrel with the outline its photo shows, as a share of its length from the front. */
+export function photoCog(v: Variant, letters: string, cfg: EngineConfig = defaultConfig): number {
+  const profile = { ...shapeProfile(v.shape, v.balance, cfg), outline: outlineRadii(letters) };
+  const g = { lengthMm: v.lengthMm, diameterMm: v.diameterMm, profile };
+  return Number(barrelMetrics(g, v.tungstenPct, cfg, v.gripIntensity).cogFrac.toFixed(3));
+}
+
 /**
  * Calibrate the machining factor k on catalogue barrels of a given shape: the median ratio of the
  * listed mass to the mass a solid barrel of that profile would have (k = 1).
@@ -302,7 +329,7 @@ export function calibrateMachining(
   variants: Variant[],
   cfg: EngineConfig = defaultConfig,
 ): { k: number; gripSlope: number; n: number; spread: number } {
-  const straight = variants.filter((v) => v.shape === 'straight' && v.tungstenPct >= 80);
+  const straight = variants.filter((v) => v.shape === 'straight' && v.tungstenPct >= 90);
   const stats = (slope: number) => {
     const unit = {
       ...cfg,

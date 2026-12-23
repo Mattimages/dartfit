@@ -6,6 +6,7 @@
 import type { Lang } from './types';
 import type { EngineFacts, PriceClass } from './samples';
 import { esc } from './render';
+import { LINE } from './lists';
 
 const COPY: Record<Lang, { button: string; link: string; band: Record<PriceClass, string> }> = {
   nl: {
@@ -47,3 +48,48 @@ ${img}<p><b>${esc(name)}</b></p>
 /** In a list: a plain link, with the dart's name for whoever hears only the link. */
 export const shopLink = (lang: Lang, id: string, name: string) =>
   `<a class="buy" ${attrs(id)}>${esc(COPY[lang].link)}<span class="sr"> ${esc(name)}</span></a>`;
+
+interface Dart {
+  id: string;
+  modelId: string;
+  brand: string;
+  model: string;
+  weight: number;
+  shape: string;
+  grip: number | null;
+  tungsten: number;
+}
+
+/** "22 grams, straight, with plenty of grip". */
+function lineOf(lang: Lang, v: Dart): string {
+  const L = LINE[lang];
+  return [
+    L.w.replace('{w}', String(v.weight)),
+    v.tungsten <= 0 ? L.brass : '',
+    L.shape[v.shape as keyof typeof L.shape] ?? '',
+    v.grip !== null && v.grip >= 4 ? L.grip : v.grip !== null && v.grip <= 2 ? L.smooth : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** The darts on a list page: a photo, what it is, whose it is, roughly what it costs, and the way to the shop. */
+export function dartCards(
+  lang: Lang,
+  darts: Dart[],
+  facts: EngineFacts | undefined,
+  proOf: (v: Dart) => { name: string; path: string } | undefined,
+): string {
+  const card = (v: Dart, i: number) => {
+    const name = `${v.brand} ${v.model}`;
+    const pro = proOf(v);
+    // “Target Luke Littler Brass” says whose dart it is; “Winmau MvG Brass” doesn’t.
+    const says = pro && name.toLowerCase().includes(pro.name.toLowerCase().split(' ').pop()!);
+    const p = priceBand(lang, v.id, facts);
+    return `<li><a class="dart-shot" ${attrs(v.id)} tabindex="-1" aria-hidden="true"><img src="/img/${v.modelId}?w=400" alt="" width="400" height="300"${i > 1 ? ' loading="lazy"' : ''} referrerpolicy="no-referrer"></a>
+<b>${esc(name)}</b><span>${esc(lineOf(lang, v))}${p ? `<br>${esc(p[0]!.toUpperCase() + p.slice(1))}` : ''}</span>${
+      pro && !says ? `<a class="whose" href="${pro.path}">${esc(LINE[lang].pro.replace('{name}', pro.name))}</a>` : ''
+    }<a class="btn small" ${attrs(v.id)}>${esc(COPY[lang].link)}<span class="sr"> ${esc(name)}</span></a></li>`;
+  };
+  return `<ul class="cards">${darts.map(card).join('\n')}</ul>`;
+}

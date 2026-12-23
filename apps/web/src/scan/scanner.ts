@@ -36,6 +36,7 @@ import {
   type View,
 } from '@dartfit/engine';
 import type { HandDetector } from './detector';
+import { skinTone } from './tone';
 import { GuidedScan, pointing, turnOf, type Look } from './turn';
 
 export type Status =
@@ -45,6 +46,8 @@ export interface ScanResult {
   measurements: Measurements;
   /** The hand in millimetres with its fingers up (for drawing; never uploaded). */
   landmarksMm: Pt[];
+  /** The colour of the hand, for drawing it; never uploaded either. */
+  skin?: string;
 }
 
 /** What the drawing over the viewfinder shows; `round` is from the palm to the back. */
@@ -413,6 +416,9 @@ export class Scanner {
 
   private finish(r: ScanResult) {
     this.stop();
+    const hand = this.recent.at(-1);
+    const skin = hand && skinTone(this.video, hand, this.video.videoWidth, this.video.videoHeight);
+    if (skin) r.skin = skin;
     this.view.status('done', 1);
     this.view.done(r);
   }

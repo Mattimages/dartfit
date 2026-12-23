@@ -3,21 +3,49 @@ import type { Lang } from './types';
 
 type Shape = 'straight' | 'torpedo' | 'tapered' | 'bomb' | 'scalloped';
 
-/** {name}, {model}, {w} (g), {pw} (the weight they throw themselves), {src} (who says so), {n} (pros). */
+/**
+ * {name}, {model}, {w} (g), {ws} (every weight it's sold in), {pw} (the weight they throw themselves), {src}
+ * (who says so), {n} (pros). People search for "luke littler darts gewicht" and "how heavy are …'s darts",
+ * so the title, the description and the first question are about the weight.
+ */
 export interface ProCopy {
   slug: string;
-  index: { title: string; description: string; h1: string; intro: string; photos: string; photosP: string };
+  index: {
+    title: string;
+    description: string;
+    h1: string;
+    intro: string;
+    /** "23 grams, Target Luke Littler G1". */ line: string;
+    photos: string;
+    photosP: string;
+  };
   /** The first that fits in a search result is used. */
   titles: string[];
   descriptions: string[];
+  /** For who has stopped playing. */
+  descriptionRetired: string;
+  /** When nobody has written down what they throw themselves. */
+  descriptionsPlain: string[];
   h1: string;
   /** What they throw; `Plain` when we don't know the barrel's shape. */
   exact: string;
   signature: string;
   aBarrel: Record<Shape, string>;
-  aBarrelPlain: string;
+  /** How rough the barrel is: people look up a pro’s grip. */
+  grip: { strong: string; middle: string; smooth: string };
+  weightH2: string;
+  weightH2Retired: string;
   plays: string;
   played: string;
+  /** After `plays`/`played`: the weights in the shop. */
+  sold: string;
+  soldOne: string;
+  /** No source for their own weight. */
+  noWeight: string;
+  noWeightOne: string;
+  ownH2: string;
+  own: string;
+  ownCheaper: string;
   fitH2: string;
   hold: Record<Shape, string>;
   length: { short: string; mid: string; long: string };
@@ -37,37 +65,64 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
   nl: {
     slug: 'profs',
     index: {
-      title: 'Met welke darts gooien de profs?',
+      title: 'Hoeveel gram gooien de profs, en met welke darts?',
+      line: '{w} gram, {model}',
       description:
         'De een zweert bij {minW} gram en de ander gooit met {maxW}. Kijk met welke darts je favoriete prof gooit, en of die ook iets voor jou zouden zijn.',
       h1: 'Met welke darts gooien de profs?',
       intro:
         'De een zweert bij {minW} gram en de ander gooit met {maxW}, en toch staan ze op hetzelfde podium. Tik op je favoriet om te zien welke dart het is en of die ook iets voor jou zou zijn.',
       photos: 'Wie heeft deze foto’s gemaakt?',
-      photosP: 'De foto’s komen van Wikimedia Commons. We gebruiken ze met een Creative Commons-licentie en hebben ze bijgesneden.',
+      photosP:
+        'De foto’s komen van Wikimedia Commons. We gebruiken ze met een Creative Commons-licentie en hebben ze bijgesneden.',
     },
-    titles: ['Met welke darts gooit {name}?', 'De darts van {name}'],
+    titles: [
+      'Darts van {name}: hoeveel gram en welk model?',
+      'Darts van {name}: welk gewicht en model?',
+      'De darts van {name}',
+    ],
     descriptions: [
-      'Benieuwd met welke darts {name} gooit? Het is de {model}. Lees voor wie die fijn in de hand ligt en welke darts erop lijken.',
-      '{name} gooit met de {model}. Lees voor wie die dart fijn in de hand ligt en welke darts er het meest op lijken.',
-      '{name} gooit met de {model}. Lees voor wie die fijn in de hand ligt.',
+      '{name} gooit met {pw} gram. Kijk welk model dat is, wat het ongeveer kost en of die dart ook iets voor jouw hand zou zijn.',
+      '{name} gooit met {pw} gram. Kijk welk model dat is, wat het ongeveer kost en of het iets voor jou is.',
+    ],
+    descriptionRetired:
+      '{name} gooide met {pw} gram. Kijk welk model dat was, wat het ongeveer kost en of die dart ook iets voor jouw hand zou zijn.',
+    descriptionsPlain: [
+      'De dart van {name} is de {model}, en die is er in {ws} gram. Kijk wat hij ongeveer kost en of hij ook in jouw hand past.',
+      '{name} heeft een eigen dart, de {model}, in {ws} gram. Kijk of hij ook in jouw hand past en wat hij ongeveer kost.',
+      'De eigen dart van {name} is er in {ws} gram. Kijk welk model het is, wat hij ongeveer kost en of hij ook in jouw hand past.',
     ],
     h1: 'Met welke darts gooit {name}?',
     exact: '{name} gooit met de {model}.',
     signature: 'Er is een dart naar {name} vernoemd, en dat is de {model}.',
     aBarrel: {
-      straight: 'Die weegt {w} gram en heeft een rechte barrel.',
-      torpedo: 'Die weegt {w} gram en heeft de vorm van een torpedo, dus met het gewicht voorin.',
-      tapered: 'Die weegt {w} gram en heeft een barrel die naar achteren toe steeds dunner wordt.',
-      bomb: 'Die weegt {w} gram en heeft een korte, dikke barrel die darters een bomb noemen.',
-      scalloped: 'Die weegt {w} gram en heeft een barrel met een kuiltje voor je vingers.',
+      straight: 'Die heeft een rechte barrel.',
+      torpedo: 'Die heeft de vorm van een torpedo, dus met het gewicht voorin.',
+      tapered: 'Die heeft een barrel die naar achteren toe steeds dunner wordt.',
+      bomb: 'Die heeft een korte, dikke barrel die darters een bomb noemen.',
+      scalloped: 'Die heeft een barrel met een kuiltje voor je vingers.',
     },
-    aBarrelPlain: 'Die weegt {w} gram.',
-    plays: 'Volgens {src} gooit {name} zelf trouwens met {pw} gram.',
-    played: 'Volgens {src} gooide {name} zelf trouwens met {pw} gram.',
+    grip: {
+      strong: 'Hij heeft flink wat grip.',
+      middle: 'Hij heeft een gewone hoeveelheid grip, niet glad en niet ruw.',
+      smooth: 'Hij is vrij glad.',
+    },
+    weightH2: 'Hoeveel gram gooit {name}?',
+    weightH2Retired: 'Hoeveel gram gooide {name}?',
+    plays: 'Volgens {src} gooit {name} met {pw} gram.',
+    played: 'Volgens {src} gooide {name} met {pw} gram.',
+    sold: 'In de winkel is de {model} er in {ws} gram, dus je hoeft niet hetzelfde gewicht te nemen.',
+    soldOne: 'In de winkel vonden we de {model} in {ws} gram.',
+    noWeight: 'Dat hebben we nergens zwart op wit gevonden. De {model} is er in elk geval in {ws} gram.',
+    noWeightOne:
+      'Dat hebben we nergens zwart op wit gevonden. De {model} die in de winkel ligt, weegt {ws} gram.',
+    ownH2: 'Meer darts van {name}',
+    own: 'Er zijn meer sets met dezelfde naam erop.',
+    ownCheaper: 'Er zijn meer sets met dezelfde naam erop, en daar zitten ook goedkopere bij.',
     fitH2: 'Is die dart ook iets voor jou?',
     hold: {
-      straight: 'Een rechte barrel kun je pakken waar je wilt, dus daar komen de meeste mensen goed mee uit de voeten.',
+      straight:
+        'Een rechte barrel kun je pakken waar je wilt, dus daar komen de meeste mensen goed mee uit de voeten.',
       torpedo: 'Hij ligt het fijnst als je je dart voorin vasthoudt.',
       tapered: 'Hij ligt het fijnst als je je dart wat verder naar achteren vasthoudt.',
       bomb: 'Hij ligt het fijnst als je je vingers dicht bij elkaar houdt.',
@@ -95,37 +150,60 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
   en: {
     slug: 'pros',
     index: {
-      title: 'Which darts do the pros throw?',
+      title: 'What weight darts do the pros use, and which ones?',
+      line: '{w} grams, {model}',
       description:
         'One swears by {minW} grams and another throws {maxW}. See which darts your favourite pro uses, and whether they might be something for you too.',
       h1: 'Which darts do the pros throw?',
       intro:
         'One swears by {minW} grams and another throws {maxW}, and yet they share the same stage. Tap your favourite to see which dart it is and whether it might be something for you too.',
       photos: 'Who took these photos?',
-      photosP: 'The photos come from Wikimedia Commons. We use them under a Creative Commons licence and have cropped them.',
+      photosP:
+        'The photos come from Wikimedia Commons. We use them under a Creative Commons licence and have cropped them.',
     },
-    titles: ['Which darts does {name} throw?', '{name}’s darts'],
+    titles: ['{name}’s darts: what weight and which model?', '{name}’s darts: weight and model'],
     descriptions: [
-      'Wondering which darts {name} throws? It’s the {model}. Read whose hand they sit well in and which darts are most like them.',
-      '{name} throws the {model}. Read whose hand that dart sits well in and which other darts are most like it.',
-      '{name} throws the {model}. Read whose hand that dart sits well in.',
+      '{name} throws {pw} gram darts. See which model they are, roughly what they cost and whether they would suit your own hand as well.',
+      '{name} throws {pw} gram darts. See which model they are, roughly what they cost and whether they’d suit you.',
+    ],
+    descriptionRetired:
+      '{name} threw {pw} gram darts. See which model that was, roughly what it costs and whether it would suit your own hand as well.',
+    descriptionsPlain: [
+      '{name}’s dart is the {model}, which comes in {ws} grams. See roughly what it costs and whether it would suit your hand too.',
+      '{name} has a dart of their own, the {model}, in {ws} grams. See whether it would suit your hand too and what it costs.',
+      '{name}’s own dart comes in {ws} grams. See which model it is, roughly what it costs and whether it would suit your hand too.',
     ],
     h1: 'Which darts does {name} throw?',
     exact: '{name} throws the {model}.',
     signature: 'There’s a dart named after {name}, and that’s the {model}.',
     aBarrel: {
-      straight: 'It weighs {w} grams and has a straight barrel.',
-      torpedo: 'It weighs {w} grams and is shaped like a torpedo, so the weight sits at the front.',
-      tapered: 'It weighs {w} grams and has a barrel that gets thinner and thinner towards the back.',
-      bomb: 'It weighs {w} grams and has a short, fat barrel that darts players call a bomb.',
-      scalloped: 'It weighs {w} grams and has a barrel with a dip in it for your fingers.',
+      straight: 'It has a straight barrel.',
+      torpedo: 'It’s shaped like a torpedo, so the weight sits at the front.',
+      tapered: 'It has a barrel that gets thinner and thinner towards the back.',
+      bomb: 'It has a short, fat barrel that darts players call a bomb.',
+      scalloped: 'It has a barrel with a dip in it for your fingers.',
     },
-    aBarrelPlain: 'It weighs {w} grams.',
-    plays: 'According to {src}, though, {name} throws {pw} grams.',
-    played: 'According to {src}, though, {name} threw {pw} grams.',
+    grip: {
+      strong: 'It has plenty of grip.',
+      middle: 'It has a medium grip, neither smooth nor rough.',
+      smooth: 'It’s fairly smooth.',
+    },
+    weightH2: 'What weight darts does {name} use?',
+    weightH2Retired: 'What weight darts did {name} use?',
+    plays: 'According to {src}, {name} throws {pw} grams.',
+    played: 'According to {src}, {name} threw {pw} grams.',
+    sold: 'In the shops the {model} comes in {ws} grams, so you don’t have to pick the same weight.',
+    soldOne: 'In the shops we found the {model} in {ws} grams.',
+    noWeight:
+      'We haven’t found that in writing anywhere. What we do know is that the {model} comes in {ws} grams.',
+    noWeightOne: 'We haven’t found that in writing anywhere. The {model} you can buy weighs {ws} grams.',
+    ownH2: 'More darts from {name}',
+    own: 'There are more sets with the same name on them.',
+    ownCheaper: 'There are more sets with the same name on them, and some of them are cheaper.',
     fitH2: 'Would that dart suit you too?',
     hold: {
-      straight: 'You can hold a straight barrel wherever you like, so most people get along with it just fine.',
+      straight:
+        'You can hold a straight barrel wherever you like, so most people get along with it just fine.',
       torpedo: 'It feels best if you hold your dart near the front.',
       tapered: 'It feels best if you hold your dart a little further back.',
       bomb: 'It feels best if you keep your fingers close together.',
@@ -145,45 +223,81 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     similarH2: 'These darts are a lot like it',
     about: '{w} grams, {p}',
     sizes: 'All the sizes of the {model}',
-    specs: { weight: 'Weight', length: 'Length', diameter: 'Thickness', shape: 'Shape', tungsten: 'Tungsten' },
-    shapes: { straight: 'Straight', torpedo: 'Torpedo', tapered: 'Tapered', bomb: 'Bomb', scalloped: 'Scalloped' },
+    specs: {
+      weight: 'Weight',
+      length: 'Length',
+      diameter: 'Thickness',
+      shape: 'Shape',
+      tungsten: 'Tungsten',
+    },
+    shapes: {
+      straight: 'Straight',
+      torpedo: 'Torpedo',
+      tapered: 'Tapered',
+      bomb: 'Bomb',
+      scalloped: 'Scalloped',
+    },
     othersH2: 'Have a look at these too',
     all: 'All the pros',
   },
   de: {
     slug: 'profis',
     index: {
-      title: 'Mit welchen Darts werfen die Profis?',
+      title: 'Wie viel Gramm werfen die Profis, und welche Darts?',
+      line: '{w} Gramm, {model}',
       description:
         'Der eine schwört auf {minW} Gramm, der andere wirft {maxW}. Schau, mit welchen Darts dein Lieblingsprofi wirft und ob sie auch etwas für dich wären.',
       h1: 'Mit welchen Darts werfen die Profis?',
       intro:
         'Der eine schwört auf {minW} Gramm, der andere wirft {maxW}, und trotzdem stehen beide auf derselben Bühne. Tipp auf deinen Favoriten, dann siehst du, welcher Dart es ist und ob er auch etwas für dich wäre.',
       photos: 'Wer hat diese Fotos gemacht?',
-      photosP: 'Die Fotos stammen von Wikimedia Commons. Wir nutzen sie unter einer Creative-Commons-Lizenz und haben sie zugeschnitten.',
+      photosP:
+        'Die Fotos stammen von Wikimedia Commons. Wir nutzen sie unter einer Creative-Commons-Lizenz und haben sie zugeschnitten.',
     },
-    titles: ['Mit welchen Darts wirft {name}?', 'Die Darts von {name}'],
+    titles: ['{name} Darts: wie viel Gramm und welches Modell?', '{name} Darts: Gewicht und Modell'],
     descriptions: [
-      'Mit welchen Darts wirft {name}? Es ist der {model}. Lies, für welche Hände er sich gut eignet und welche Darts ihm ähnlich sind.',
-      '{name} wirft den {model}. Lies, für welche Hände sich dieser Dart gut eignet und welche Darts ihm am ähnlichsten sind.',
-      '{name} wirft den {model}. Lies, für welche Hände sich dieser Dart gut eignet.',
+      '{name} wirft {pw} Gramm. Schau, welches Modell das ist, was es ungefähr kostet und ob der Dart auch in deine Hand passt.',
+      '{name} wirft {pw} Gramm. Schau, welches Modell das ist, was es ungefähr kostet und ob es zu dir passt.',
+    ],
+    descriptionRetired:
+      '{name} warf {pw} Gramm. Schau, welches Modell das war, was es ungefähr kostet und ob der Dart auch in deine Hand passt.',
+    descriptionsPlain: [
+      'Der Dart von {name} ist der {model}, und es gibt ihn mit {ws} Gramm. Schau, was er ungefähr kostet und ob er zu deiner Hand passt.',
+      '{name} hat einen eigenen Dart, den {model}, mit {ws} Gramm. Schau, was er ungefähr kostet und ob er dir passt.',
+      'Den Dart von {name} gibt es mit {ws} Gramm. Schau, welches Modell es ist, was es ungefähr kostet und ob es dir passt.',
     ],
     h1: 'Mit welchen Darts wirft {name}?',
     exact: '{name} wirft den {model}.',
     signature: 'Nach {name} ist ein Dart benannt, und das ist der {model}.',
     aBarrel: {
-      straight: 'Er wiegt {w} Gramm und hat ein gerades Barrel.',
-      torpedo: 'Er wiegt {w} Gramm und ist geformt wie ein Torpedo, das Gewicht sitzt also vorne.',
-      tapered: 'Er wiegt {w} Gramm und hat ein Barrel, das nach hinten immer dünner wird.',
-      bomb: 'Er wiegt {w} Gramm und hat ein kurzes, dickes Barrel, das Dartspieler Bomb nennen.',
-      scalloped: 'Er wiegt {w} Gramm und hat ein Barrel mit einer Mulde für deine Finger.',
+      straight: 'Er hat ein gerades Barrel.',
+      torpedo: 'Er ist geformt wie ein Torpedo, das Gewicht sitzt also vorne.',
+      tapered: 'Er hat ein Barrel, das nach hinten immer dünner wird.',
+      bomb: 'Er hat ein kurzes, dickes Barrel, das Dartspieler Bomb nennen.',
+      scalloped: 'Er hat ein Barrel mit einer Mulde für deine Finger.',
     },
-    aBarrelPlain: 'Er wiegt {w} Gramm.',
-    plays: 'Laut {src} wirft {name} selbst übrigens {pw} Gramm.',
-    played: 'Laut {src} warf {name} selbst übrigens {pw} Gramm.',
+    grip: {
+      strong: 'Er hat ordentlich Grip.',
+      middle: 'Er hat mittelviel Grip, also weder glatt noch rau.',
+      smooth: 'Er ist ziemlich glatt.',
+    },
+    weightH2: 'Wie viel Gramm wirft {name}?',
+    weightH2Retired: 'Wie viel Gramm warf {name}?',
+    plays: 'Laut {src} wirft {name} ein Gewicht von {pw} Gramm.',
+    played: 'Laut {src} warf {name} ein Gewicht von {pw} Gramm.',
+    sold: 'Im Handel gibt es den {model} mit {ws} Gramm, du musst also nicht dasselbe Gewicht nehmen.',
+    soldOne: 'Im Handel haben wir den {model} mit {ws} Gramm gefunden.',
+    noWeight:
+      'Schwarz auf weiß haben wir das nirgends gefunden. Den {model} gibt es jedenfalls mit {ws} Gramm.',
+    noWeightOne:
+      'Schwarz auf weiß haben wir das nirgends gefunden. Der {model} aus dem Handel wiegt {ws} Gramm.',
+    ownH2: 'Weitere Darts von {name}',
+    own: 'Es gibt noch mehr Sets mit demselben Namen.',
+    ownCheaper: 'Es gibt noch mehr Sets mit demselben Namen, und einige davon sind günstiger.',
     fitH2: 'Wäre der Dart auch etwas für dich?',
     hold: {
-      straight: 'Ein gerades Barrel kannst du greifen, wo du willst, deshalb kommen die meisten gut damit zurecht.',
+      straight:
+        'Ein gerades Barrel kannst du greifen, wo du willst, deshalb kommen die meisten gut damit zurecht.',
       torpedo: 'Am angenehmsten liegt er, wenn du deinen Dart vorne hältst.',
       tapered: 'Am angenehmsten liegt er, wenn du deinen Dart etwas weiter hinten hältst.',
       bomb: 'Am angenehmsten liegt er, wenn du deine Finger eng beieinander hältst.',
@@ -204,7 +318,13 @@ export const PRO_COPY: Record<Lang, ProCopy> = {
     about: '{w} Gramm, {p}',
     sizes: 'Alle Maße des {model}',
     specs: { weight: 'Gewicht', length: 'Länge', diameter: 'Dicke', shape: 'Form', tungsten: 'Wolfram' },
-    shapes: { straight: 'Gerade', torpedo: 'Torpedo', tapered: 'Konisch', bomb: 'Bomb', scalloped: 'Scalloped' },
+    shapes: {
+      straight: 'Gerade',
+      torpedo: 'Torpedo',
+      tapered: 'Konisch',
+      bomb: 'Bomb',
+      scalloped: 'Scalloped',
+    },
     othersH2: 'Schau auch mal hier',
     all: 'Alle Profis',
   },

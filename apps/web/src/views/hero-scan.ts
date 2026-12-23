@@ -17,14 +17,15 @@ import {
   proTwin,
   recommend,
   tierBoundsUsd,
-  variantBarrel,
   type Silhouette,
   type Answers,
   type Fit,
   type ScoredVariant,
   type Variant,
 } from '@dartfit/engine';
-import { handArt, SKIN_TONES, templateHand, type MmPoint } from '../draw/art';
+import { handArt, templateHand, type MmPoint } from '../draw/art';
+import { realBarrel } from '../draw/real-barrel';
+import { SKIN_TONES } from '../draw/skin-tones';
 import { h } from '../h';
 import { pros, variants } from '../api';
 import { num, t } from '../i18n';
@@ -194,7 +195,7 @@ export function castFor(
     const b = matchBreakdown(sv);
     return { shape: b.shape.pct, style: b.style.pct, total: b.total };
   };
-  const scored = pool.map((v) => ({ v, shape: variantBarrel(v), m: split(scoreVariant(f, v)) }));
+  const scored = pool.map((v) => ({ v, shape: realBarrel(v), m: split(scoreVariant(f, v)) }));
   const byId = new Map(scored.map((x) => [x.v.id, x]));
   const bounds = tierBoundsUsd();
   const tierOf = (v: Variant): Tier =>
@@ -207,10 +208,10 @@ export function castFor(
   let tierPicks: Array<(typeof scored)[number]>;
   if (pinned) {
     const v = pinned.best.variant;
-    best = { v, shape: variantBarrel(v), m: split(pinned.best) };
+    best = { v, shape: realBarrel(v), m: split(pinned.best) };
     tierPicks = TIERS.map((k) => pinned.tiers[k])
       .filter((x): x is ScoredVariant => !!x)
-      .map((x) => ({ v: x.variant, shape: variantBarrel(x.variant), m: split(x) }));
+      .map((x) => ({ v: x.variant, shape: realBarrel(x.variant), m: split(x) }));
   } else {
     // One dart per price class, plus the engine's overall pick.
     const tiers = priceTiers(f, pool, bounds);

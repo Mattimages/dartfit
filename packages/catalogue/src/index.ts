@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { physicsOutliers, USD_PER_EUR, type Pro, type Variant } from '@dartfit/engine';
+import { photoCog, physicsOutliers, USD_PER_EUR, type Pro, type Variant } from '@dartfit/engine';
 import type { ShopPages } from './shops.js';
 
 export * from './shops.js';
@@ -45,6 +45,8 @@ export const ProRow = z.object({
   retired: z.boolean().optional(),
   /** One sentence worth knowing about their dart (a change of brand, say), per language. */
   note: z.object({ en: z.string(), nl: z.string(), de: z.string() }).optional(),
+  /** The note is about the weight they throw; the page tells it there. */
+  noteAbout: z.literal('weight').optional(),
 });
 
 export const Retailer = z.object({
@@ -70,7 +72,21 @@ export type Retailer = z.infer<typeof Retailer>;
  * Hosts a product photo may come from: the spec source's shop CDN and the image hosts of the
  * affiliate feeds (bol.com, Amazon, eBay). The API fetches from these server-side only.
  */
-export const PHOTO_HOSTS = ['cdn.shopify.com', 'media.s-bol.com', 'm.media-amazon.com', 'i.ebayimg.com'];
+export const PHOTO_HOSTS = [
+  'cdn.shopify.com',
+  'media.s-bol.com',
+  'm.media-amazon.com',
+  'i.ebayimg.com',
+  // The makers and shops the sizes come from (all on Shopify: /cdn/shop/…).
+  'winmau.com',
+  'www.reddragondarts.com',
+  'a-zdarts.com',
+  'www.dartscorner.co.uk',
+  'premierdarts.co.uk',
+  'aviddarts.com.au',
+  'missiondarts.com',
+  'www.doubletopdartshop.com',
+];
 
 export const PhotoRow = z.object({
   model_id: z.string().regex(/^[a-z0-9-]+$/),
@@ -300,12 +316,19 @@ export function loadCatalogue() {
   const flagged = new Map(physicsOutliers(variants).map((o) => [o.id, o]));
   // The specs come from a US shop, and so did its prices. What the dart costs over here decides its class.
   const eur = new Map(eu.rows.map((r) => [r.model_id, r.eur]));
+  const outlines = JSON.parse(readFileSync(join(DATA, 'outlines.json'), 'utf8')) as Record<
+    string,
+    { o: string } | undefined
+  >;
   const checked = variants.map((v) => {
+    const outline = outlines[v.modelId]?.o;
     const o = flagged.get(v.id);
     const e = eur.get(v.modelId);
     return {
       ...v,
       ...(e === undefined ? {} : { priceUsd: Math.round(e * USD_PER_EUR * 100) / 100 }),
+      // Its balance point, from the outline in its photo.
+      ...(outline ? { cogFrac: photoCog(v, outline) } : {}),
       ...(o ? { specCheck: { listedG: o.listedG, modelG: o.modelG } } : {}),
     };
   });

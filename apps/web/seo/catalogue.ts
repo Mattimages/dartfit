@@ -6,6 +6,7 @@
 import type { Lang, Site } from './types';
 import { LABELS, LANGS, UPDATED, chrome, cta, esc, fill, fold, head, org, pathOf, website, type Stats } from './render';
 import { proPaths, type CatalogueRows, type VariantRowLite } from './pro-pages';
+import { LISTS, LIST_KEYS } from './lists';
 import type { EngineFacts } from './samples';
 import { priceBand, shopLink } from './shop';
 
@@ -115,6 +116,7 @@ export function renderCatalogue(site: Site, st: Stats, base: string, cat: Catalo
 <h1>${esc(f(C.h1))}</h1>
 <p class="opening">${esc(f(C.intro))}</p>
 ${cta(site)}
+<ul class="links">${LIST_KEYS.map((k) => `<li><a href="${pathOf(lang, LISTS[lang][k].slug)}">${esc(LISTS[lang][k].h1)}</a></li>`).join('')}</ul>
 ${sections}
 </article>`;
   const langLinks = alternates

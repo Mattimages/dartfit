@@ -5,6 +5,8 @@ export interface Session {
   measurements?: Measurements;
   /** Measured hand on the table plane, mm. Only for drawing; never sent anywhere. */
   landmarksMm?: Pt[];
+  /** The colour of the scanned hand (#rrggbb). Only for drawing; never sent anywhere. */
+  skin?: string;
   answers?: Answers;
   /** Name of the catalogue dart the player picked as their current one. */
   currentName?: string;

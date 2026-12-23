@@ -1,3 +1,5 @@
+import type { PlayerHold } from './hold.js';
+
 export type TipType = 'steel' | 'soft';
 export type HoldPosition = 'front' | 'middle' | 'rear';
 export type ThrowStyle = 'flat' | 'arc' | 'unsure';
@@ -101,6 +103,11 @@ export interface Profile {
   endFront: number;
   endRear: number;
   waist: number;
+  /**
+   * The radius from front to back as seen in a photo, evenly spaced, 1 = the thickest place. For drawing,
+   * for comparing outlines and for the balance point (`photoCog`): weights are worked out from the numbers above.
+   */
+  outline?: number[];
 }
 
 /** The theoretical ideal barrel: the shape the engine would machine for this player. */
@@ -155,6 +162,8 @@ export interface Fit {
   physics: Physics;
   barrel: IdealBarrel;
   setup: Setup;
+  /** Where this hand's fingers lie on a barrel (engine 3.6 and later). */
+  hold?: PlayerHold;
   /** The throw's geometry from body size, when the height is known. */
   trajectory: Trajectory | null;
   /** Throw style used for weight and setup: the answer, or what the geometry suggests. */
@@ -192,6 +201,8 @@ export interface Variant {
   sourceUrl: string;
   /** Date the specs were checked against the source page (YYYY-MM-DD). */
   verifiedAt?: string;
+  /** The barrel's balance point as a share of its length from the front, measured from its product photo. */
+  cogFrac?: number;
   /**
    * Set when the listed weight does not fit the listed size and alloy (barrel physics model).
    * Such darts stay browsable but are not recommended until the listing is re-checked.
