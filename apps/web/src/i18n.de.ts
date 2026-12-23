@@ -435,16 +435,8 @@ export const de: Partial<Record<Key, string>> = {
     'Die Form ist etwas anders, als wir sie gezeichnet hätten, aber das muss kein Problem sein.',
   'r.note.hold.between':
     'Der Schwerpunkt liegt schön zwischen deinen Fingern, er verlässt deine Hand also ganz ruhig.',
-  'r.note.hold.behind':
-    'Der Schwerpunkt liegt allerdings hinter deinen Fingern. Flattert er in der Luft, dann fass ihn etwas weiter hinten an.',
-  'r.note.hold.ahead':
-    'Der Schwerpunkt liegt allerdings vor deinen Fingern. Flattert er in der Luft, dann fass ihn etwas weiter vorne an.',
   'r.note.hold.between.gift':
     'Der Schwerpunkt liegt schön zwischen den Fingern, er verlässt die Hand also ganz ruhig.',
-  'r.note.hold.behind.gift':
-    'Der Schwerpunkt liegt allerdings hinter den Fingern. Flattert er in der Luft, dann hilft es, ihn etwas weiter hinten anzufassen.',
-  'r.note.hold.ahead.gift':
-    'Der Schwerpunkt liegt allerdings vor den Fingern. Flattert er in der Luft, dann hilft es, ihn etwas weiter vorne anzufassen.',
   'r.note.match': '{n}% Match',
   'meta.title': 'DartFit: Steeldarts finden, die gut in deiner Hand liegen',
   'meta.desc':
