@@ -16,6 +16,7 @@ import { session } from '../store';
 import { dartName } from './words';
 import { holdAt, realHand } from '../hand/size';
 import type { HandModel } from '../hand/mesh';
+import type { Hold, Scene } from '../hand/scene';
 
 const canDraw = () => typeof WebGL2RenderingContext !== 'undefined';
 
@@ -77,13 +78,49 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
     ),
   ) as HTMLDialogElement;
 
-  let scene: { draw(turn: number, tip: number): void; dispose(): void } | null = null;
+  // The way people throw, with the dart folded into the hand; opened up you see more of it.
+  const ways = (['fold', 'open'] as const).map((k, i) => {
+    const b = h('button', { type: 'button', 'aria-pressed': String(!i) }, t(`hand.${k}`));
+    b.addEventListener('click', () => openTo(i));
+    return b;
+  });
+  const choice = h('div', { class: 'view-toggle', role: 'group', 'aria-label': t('hand.way') }, ...ways);
+  // A tap on the switch isn't the start of a turn.
+  choice.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  let scene: Scene | null = null;
+  /** Works out the open hand; only when there is time for it, or somebody asks. */
+  let prepare: (() => void) | null = null;
+  let open = 0;
+  let moving = 0;
   let turn = 0;
   let tip = 0;
   let queued = 0;
   const show = () => {
     cancelAnimationFrame(queued);
-    queued = requestAnimationFrame(() => scene?.draw(turn, tip));
+    queued = requestAnimationFrame(() => scene?.draw(turn, tip, open));
+  };
+  /** The hand opens or closes, 0.55 s, and the view comes back to where you see it best. */
+  const openTo = (goal: number) => {
+    ways.forEach((b, i) => b.setAttribute('aria-pressed', String(i === goal)));
+    if (!scene) return;
+    prepare?.();
+    cancelAnimationFrame(moving);
+    const start = { open, turn, tip };
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (!scene || !dialog.isConnected) return;
+      const k = reducedMotion() ? 1 : Math.min(1, Math.max(0, (now - t0) / 550));
+      const e = k * k * (3 - 2 * k);
+      open = start.open + (goal - start.open) * e;
+      if (!from) {
+        turn = start.turn * (1 - e);
+        tip = start.tip * (1 - e);
+      }
+      scene.draw(turn, tip, open);
+      if (k < 1) moving = requestAnimationFrame(step);
+    };
+    moving = requestAnimationFrame(step);
   };
   /** As sharp as the screen, but no more than a phone can draw while it is being turned. */
   const fit = () => {
@@ -99,7 +136,9 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
     removeEventListener('resize', fit);
     closeDialog(dialog, () => {
       cancelAnimationFrame(queued);
+      cancelAnimationFrame(moving);
       scene?.dispose();
+      scene = null;
       dialog.remove();
     });
   };
@@ -114,7 +153,8 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
   // Turn it around: sideways all the way to the back of the hand, up and down a little.
   let from: { x: number; y: number; turn: number; tip: number } | null = null;
   const turnTo = (a: number, b: number) => {
-    turn = Math.max(-0.9, Math.min(2.4, a));
+    // From the back of the hand to the other side of it, whichever way it is held.
+    turn = Math.max(-1.7 + 0.8 * open, Math.min(1.6 + 0.8 * open, a));
     tip = Math.max(-0.6, Math.min(0.9, b));
     show();
   };
@@ -155,31 +195,35 @@ function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HT
       ]);
       if (!dialog.isConnected) return;
       // Many barrels are thinner towards an end: the fingers close as far as the metal is there.
-      const first = Object.values(holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers }).touch);
-      const at = holdAt(f, v, first);
-      const thick = first.reduce((sum, x) => sum + 2 * thickAt(at - x, dart), 0) / first.length;
-      const pose = grasp(hand, m, { diameterMm: thick, fingers });
+      const holdOf = (fold: number): Hold => {
+        const first = Object.values(
+          holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers, fold }).touch,
+        );
+        const at = holdAt(f, v, first);
+        const thick = first.reduce((sum, x) => sum + 2 * thickAt(at - x, dart), 0) / first.length;
+        const pose = grasp(hand, m, { diameterMm: thick, fingers, fold });
+        return { pose, skin: skinOf(hand, pose), holdAtMm: holdAt(f, v, Object.values(pose.touch)) };
+      };
       fit();
-      scene = handScene(canvas, {
-        skin: skinOf(hand, pose),
-        pose,
-        dart,
-        holdAtMm: holdAt(f, v, Object.values(pose.touch)),
-        tone,
-        leftHanded: left,
-        joints: hand.joints,
-      });
+      scene = handScene(canvas, { hold: holdOf(1), dart, tone, leftHanded: left, joints: hand.joints });
       if (!scene) throw new Error('no picture');
+      prepare = () => {
+        prepare = null;
+        scene?.opened(holdOf(0));
+      };
       stage.classList.remove('wait');
+      stage.append(choice);
       if (reducedMotion()) return show();
       // It turns towards you once, so it is clear that it can.
       const t0 = performance.now();
       const enter = (now: number) => {
-        if (!scene || from || !dialog.isConnected) return;
+        if (!scene || !dialog.isConnected) return;
+        if (from || !prepare) return;
         const k = Math.min(1, (now - t0) / 1100);
         turn = 0.75 * (1 - k) ** 3;
-        scene.draw(turn, tip);
+        scene.draw(turn, tip, open);
         if (k < 1) requestAnimationFrame(enter);
+        else setTimeout(() => scene && prepare?.(), 150);
       };
       requestAnimationFrame(enter);
     } catch (e) {

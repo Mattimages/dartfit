@@ -21,9 +21,10 @@ const HEAD = '#version 300 es\nprecision highp float;\nprecision highp sampler2D
 
 const SKIN_VS = `${HEAD}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aPlace;
+layout(location=4) in vec3 aPosB; layout(location=5) in vec3 aNormalB; uniform float uMix;
 uniform mat4 uView, uProj, uShadow;
 out vec3 vPos, vNormal, vPlace; out vec4 vShadow;
-void main(){ vPos=aPos; vNormal=aNormal; vPlace=aPlace; vShadow=uShadow*vec4(aPos+aNormal*0.5,1.); gl_Position=uProj*uView*vec4(aPos,1.); }`;
+void main(){ vec3 p=mix(aPos,aPosB,uMix), n=normalize(mix(aNormal,aNormalB,uMix)); vPos=p; vNormal=n; vPlace=aPlace; vShadow=uShadow*vec4(p+n*0.5,1.); gl_Position=uProj*uView*vec4(p,1.); }`;
 
 /** Shared by both materials: the studio, the shadow of the lamp, soft shadows between fingers and dart. */
 const COMMON = `
@@ -128,8 +129,9 @@ void main(){
 
 const DART_VS = `${HEAD}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aColor; layout(location=3) in float aKind;
+layout(location=4) in vec3 aPosB; layout(location=5) in vec3 aNormalB; uniform float uMix;
 uniform mat4 uView, uProj, uShadow; out vec3 vPos, vNormal; out vec4 vColor, vShadow; flat out float vKind;
-void main(){ vPos=aPos; vNormal=aNormal; vColor=aColor; vKind=aKind; vShadow=uShadow*vec4(aPos+aNormal*.25,1.); gl_Position=uProj*uView*vec4(aPos,1.); }`;
+void main(){ vec3 p=mix(aPos,aPosB,uMix), n=normalize(mix(aNormal,aNormalB,uMix)); vPos=p; vNormal=n; vColor=aColor; vKind=aKind; vShadow=uShadow*vec4(p+n*.25,1.); gl_Position=uProj*uView*vec4(p,1.); }`;
 const DART_FS = `${HEAD}${COMMON}
 in vec3 vPos, vNormal; in vec4 vColor, vShadow; flat in float vKind; out vec4 color;
 void main(){
@@ -145,7 +147,7 @@ void main(){
   else { float l=dot(n,uLamp); float through=max(-l,0.)*.35; c=vColor.rgb*(1.25*(max(l,0.)*lamp+through)+.42*(.6+.4*dot(n,uUp)))*(.5+.5*open)+vColor.a*.3; c+=.05*room+.25*pow(max(dot(r,uLamp),0.),24.)*lamp; }
   color=vec4(screen(c*.92),1.);
 }`;
-const DEPTH_VS = `${HEAD}layout(location=0) in vec3 aPos; uniform mat4 uShadow; void main(){ gl_Position=uShadow*vec4(aPos,1.); }`;
+const DEPTH_VS = `${HEAD}layout(location=0) in vec3 aPos; layout(location=4) in vec3 aPosB; uniform float uMix; uniform mat4 uShadow; void main(){ gl_Position=uShadow*vec4(mix(aPos,aPosB,uMix),1.); }`;
 const DEPTH_FS = `${HEAD}void main(){}`;
 
 type M4 = Float32Array;
@@ -314,12 +316,17 @@ const clampTo = (x: number, m: number) => Math.max(-m, Math.min(m, x));
 const linear = (hex: string): V3 =>
   [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as V3;
 
-export interface SceneInput {
+/** One way of holding the dart. */
+export interface Hold {
   skin: Skin;
   pose: Pose;
-  dart: DartLook;
   /** Where on the barrel the fingers are, mm from its front. */
   holdAtMm: number;
+}
+export interface SceneInput {
+  /** The way it is held at first: folded into the hand. */
+  hold: Hold;
+  dart: DartLook;
   /** Skin tone, #rrggbb. */
   tone: string;
   leftHanded: boolean;
@@ -327,8 +334,10 @@ export interface SceneInput {
   joints: V3[];
 }
 export interface Scene {
-  /** Turn: around the upright axis and up or down, radians, from the usual view. */
-  draw(turn: number, tip: number): void;
+  /** The hand opened up, for `draw`'s `open`. */
+  opened(hold: Hold): void;
+  /** Turn: around the upright axis and up or down, radians, from the usual view. `open`: 0 folded … 1 open. */
+  draw(turn: number, tip: number, open: number): void;
   dispose(): void;
 }
 
@@ -376,22 +385,32 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   const mesh = (parts: Array<[number, Float32Array, number]>, corners: Uint32Array) => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
-    for (const [slot, data, size] of parts) {
+    const put = (slot: number, data: Float32Array, size: number) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(slot);
       gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 0, 0);
-    }
+    };
+    for (const [slot, data, size] of parts) put(slot, data, size);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return () => {
-      gl.bindVertexArray(vao);
-      gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_INT, 0);
+    return {
+      draw: () => {
+        gl.bindVertexArray(vao);
+        gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_INT, 0);
+      },
+      /** Where every point goes when the hand opens. */
+      to: (position: Float32Array, normal: Float32Array) => {
+        gl.bindVertexArray(vao);
+        put(4, position, 3);
+        put(5, normal, 3);
+        gl.bindVertexArray(null);
+      },
     };
   };
-  const { skin, pose } = input;
-  const drawHand = mesh(
+  const { skin } = input.hold;
+  const handMesh = mesh(
     [
       [0, skin.position, 3],
       [1, skin.normal, 3],
@@ -399,8 +418,9 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     ],
     skin.corners,
   );
-  const D = dartMesh(input.dart, pose.grip, pose.axis, input.holdAtMm);
-  const drawDart = mesh(
+  const dartOf = ({ pose: p, holdAtMm }: Hold) => dartMesh(input.dart, p.grip, p.axis, holdAtMm);
+  const D = dartOf(input.hold);
+  const theDart = mesh(
     [
       [0, D.pos, 3],
       [1, D.nor, 3],
@@ -424,19 +444,40 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-  // What has to be in the picture: the dart from point to flight, and the hand down to the wrist.
   const L = input.dart.lengthMm;
-  const on = (mm: number) => add(pose.grip, mul(pose.axis, mm));
-  const show: Array<{ p: V3; r: number }> = [
-    { p: on(input.holdAtMm + POINT_MM), r: 2 },
-    { p: on(input.holdAtMm - L - SHAFT_MM - FLIGHT.to), r: FLIGHT.high * 0.9 },
-    ...pose.moves.map((m, i) => ({ p: m.to, r: i ? 13 : 24 })),
-  ];
+  /** What the picture needs to know of a hold besides its points. */
+  const facts = ({ pose: p, holdAtMm }: Hold) => {
+    const on = (mm: number) => add(p.grip, mul(p.axis, mm));
+    // In the picture: the dart from point to flight, and the hand down to the wrist.
+    const show: Array<{ p: V3; r: number }> = [
+      { p: on(holdAtMm + POINT_MM), r: 2 },
+      { p: on(holdAtMm - L - SHAFT_MM - FLIGHT.to), r: FLIGHT.high * 0.9 },
+      ...p.moves.map((m, i) => ({ p: m.to, r: i ? 13 : 24 })),
+    ];
+    return { grip: p.grip, show, sticks: p.sticks, barrel: [on(holdAtMm), on(holdAtMm - L)] as const };
+  };
+  const folded = facts(input.hold);
+  let open = folded;
+  const between = (a: V3, b: V3, k: number): V3 => add(a, mul(sub(b, a), k));
+  /** The facts part of the way from folded to open. */
+  const now = (k: number): typeof folded => ({
+    grip: between(folded.grip, open.grip, k),
+    show: folded.show.map(({ p, r }, i) => ({ p: between(p, open.show[i]!.p, k), r })),
+    sticks: folded.sticks.map((s, i) => {
+      const o = open.sticks[i]!;
+      return { a: between(s.a, o.a, k), b: between(s.b, o.b, k), r: s.r };
+    }),
+    barrel: [between(folded.barrel[0], open.barrel[0], k), between(folded.barrel[1], open.barrel[1], k)],
+  });
+  handMesh.to(skin.position, skin.normal);
+  theDart.to(D.pos, D.nor);
 
   const skinTone = linear(input.tone);
-  const draw = (turn: number, tip: number) => {
+  const draw = (turn: number, tip: number, k: number) => {
+    const { grip, show, sticks, barrel } = now(k);
     // From the player's other side: the point to the left, the palm and thumb towards us, the arm down.
-    const t = turn - 0.4;
+    // Folded, you see it best a little from the side of the thumb.
+    const t = turn + 0.4 - 0.8 * k;
     const e = 0.16 + tip;
     const dist = 620;
     const lean = 0.2;
@@ -456,10 +497,7 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
       return { mid: (lo + hi) / 2, half: (hi - lo) / 2 };
     };
     const [x, y] = [span(right), span(high)];
-    const centre = add(
-      pose.grip,
-      add(mul(right, x.mid - dot(pose.grip, right)), mul(high, y.mid - dot(pose.grip, high))),
-    );
+    const centre = add(grip, add(mul(right, x.mid - dot(grip, right)), mul(high, y.mid - dot(grip, high))));
     const eye = add(centre, mul(from, dist));
     const view = lookAt(eye, centre, up);
     const w = canvas.width;
@@ -493,8 +531,9 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(depthP.p);
     gl.uniformMatrix4fv(depthP.u('uShadow'), false, shadow);
-    drawHand();
-    drawDart();
+    gl.uniform1f(depthP.u('uMix'), k);
+    handMesh.draw();
+    theDart.draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
@@ -511,18 +550,19 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
       gl.uniform3fv(P.u('uSide'), view.s);
       gl.uniform3fv(P.u('uFront'), view.f);
       gl.uniform1i(P.u('uShadowMap'), 0);
-      gl.uniform1i(P.u('uSticks'), pose.sticks.length);
+      gl.uniform1f(P.u('uMix'), k);
+      gl.uniform1i(P.u('uSticks'), sticks.length);
       gl.uniform3fv(
         P.u('uStickA'),
-        pose.sticks.flatMap((s) => s.a),
+        sticks.flatMap((s) => s.a),
       );
       gl.uniform3fv(
         P.u('uStickB'),
-        pose.sticks.flatMap((s) => s.b),
+        sticks.flatMap((s) => s.b),
       );
       gl.uniform1fv(
         P.u('uStickR'),
-        pose.sticks.map((s) => s.r),
+        sticks.map((s) => s.r),
       );
     }
     gl.useProgram(skinP.p);
@@ -532,20 +572,26 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     gl.uniform3fv(skinP.u('uTipDir'), dirs.flat());
     gl.uniform3fv(skinP.u('uTipUp'), ups.flat());
     gl.uniform3fv(skinP.u('uJoint'), creases.flat());
-    gl.uniform3fv(skinP.u('uBarrelA'), add(pose.grip, mul(pose.axis, input.holdAtMm)));
-    gl.uniform3fv(skinP.u('uBarrelB'), add(pose.grip, mul(pose.axis, input.holdAtMm - L)));
+    gl.uniform3fv(skinP.u('uBarrelA'), barrel[0]);
+    gl.uniform3fv(skinP.u('uBarrelB'), barrel[1]);
     gl.uniform1f(skinP.u('uBarrelR'), input.dart.diameterMm / 2);
     gl.uniform1f(skinP.u('uFadeY'), -40);
     gl.uniform1f(skinP.u('uFadeH'), 45);
     gl.useProgram(dartP.p);
-    drawDart();
+    theDart.draw();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(skinP.p);
-    drawHand();
+    handMesh.draw();
   };
   return {
     draw,
+    opened: (hold) => {
+      open = facts(hold);
+      handMesh.to(hold.skin.position, hold.skin.normal);
+      const d = dartOf(hold);
+      theDart.to(d.pos, d.nor);
+    },
     dispose: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };
 }

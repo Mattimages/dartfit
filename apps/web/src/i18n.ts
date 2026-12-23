@@ -195,6 +195,9 @@ const nl = {
   'hand.title': 'Zo ligt hij in jouw hand',
   'hand.sub': 'We hebben je hand nagemaakt met de maten uit je scan. Draai hem gerust rond.',
   'hand.alt': 'Je eigen hand met de {name} erin',
+  'hand.way': 'Hoe je hem vasthoudt',
+  'hand.fold': 'Zo gooi je',
+  'hand.open': 'Hand open',
   'hand.fail': 'Je telefoon kan dit plaatje helaas niet tekenen.',
   'r.none':
     'We kennen nog geen {tip} die bij je past. Kom gerust een keer terug, want er komen steeds nieuwe darts bij.',
@@ -648,6 +651,9 @@ const en: Record<Key, string> = {
   'hand.title': 'This is how it sits in your hand',
   'hand.sub': 'We rebuilt your hand from the measurements in your scan. Go on, turn it around.',
   'hand.alt': 'Your own hand holding the {name}',
+  'hand.way': 'How you hold it',
+  'hand.fold': 'How you throw',
+  'hand.open': 'Hand open',
   'hand.fail': 'Sorry, your phone can’t draw this picture.',
   'r.none':
     'We don’t know a {tip} that suits you yet. Do come back sometime, because we keep adding new darts.',

@@ -5581,6 +5581,18 @@ button.hs-card {
     transform: rotate(1turn);
   }
 }
+.in-hand-stage .view-toggle {
+  position: absolute;
+  inset: auto 0 var(--s3);
+  width: max-content;
+  margin-inline: auto;
+  white-space: nowrap;
+  cursor: auto;
+  background: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px var(--line);
+}
 .in-hand-close {
   position: absolute;
   top: var(--s3);

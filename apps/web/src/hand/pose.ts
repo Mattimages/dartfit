@@ -32,6 +32,8 @@ export interface Held {
   diameterMm: number;
   /** Fingers on the dart, the thumb included. */
   fingers: 2 | 3 | 4;
+  /** 0: held out on the fingertips, so you can see it. 1: folded into the hand, the way people throw. */
+  fold?: number;
 }
 
 /** The ruler sizes of a usual hand (`config.reference` of the engine) and the model's own length. */
@@ -234,11 +236,22 @@ function sized(bind: V3[], size: HandSize) {
 
 /** How a relaxed hand bends when it picks up something thin, radians: knuckle, middle joint, last joint. */
 const EASY = { finger: [0.82, 0.95, 0.35], thumb: [0.3, 0.35] } as const;
+/** The same with the hand closed: the barrel nearer to the palm, mm on the model, and its point turned in. */
+const FOLDED = {
+  finger: [0.85, 1.6, 0.55],
+  thumb: [0.45, 0.75],
+  grip: [88, -52],
+  axis: [0.02, -0.2],
+  thumbIn: 0,
+  front: 0.72,
+} as const;
 /** How far joints go, radians. */
 const LIMIT = {
+  sideways: [-0.4, 0.45],
+  roll: [-0.5, 0.65],
   finger: [
     [0.1, 1.45],
-    [0.25, 1.75],
+    [0.25, 1.68],
     [-0.12, 0.95],
   ],
   thumb: [
@@ -274,6 +287,7 @@ function apart(a: V3, b: V3, c: V3, d: V3): number {
  */
 export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TIPS): Pose {
   const S = sized(bind, size);
+  const fold = held.fold ?? 0;
   const r = held.diameterMm / 2;
   const holding: Finger[] =
     held.fingers === 2 ? ['index'] : held.fingers === 3 ? ['index', 'middle'] : ['index', 'middle', 'ring'];
@@ -332,19 +346,26 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
     const q = part(N);
     return { grip, axis, fingers, thumb: { ...hold('thumb', thumb(q)), q } };
   };
-  const residuals = (x: number[]) => {
+  const residuals = (x: number[], fold: number) => {
+    const mix = (a: readonly number[], b: readonly number[]) => a.map((v, i) => v + (b[i]! - v) * fold);
+    const easy = { finger: mix(EASY.finger, FOLDED.finger), thumb: mix(EASY.thumb, FOLDED.thumb) };
+    // Which way the point goes: a touch away from the palm when it is held out.
+    const way = mix([0, -0.1], FOLDED.axis);
     const { axis, fingers, thumb: t } = read(x);
     const out: number[] = [];
     // Every pad rests on the barrel, with its middle, square on.
     for (const h of [...fingers, t]) {
       const { a, up } = h.c.frames[2];
       out.push(6 * (h.d - (r + tips[h.f].r * S.thick - PRESS_MM)));
-      out.push(3 * (dot(h.push, a) - FRONT), 6 * dot(h.push, cross(a, up)));
-      out.push(5 * (dot(h.push, up) + Math.sqrt(1 - FRONT * FRONT)));
+      const lean = FRONT + (FOLDED.front - FRONT) * fold;
+      out.push(3 * (dot(h.push, a) - lean), 6 * dot(h.push, cross(a, up)));
+      out.push(5 * (dot(h.push, up) + Math.sqrt(1 - lean * lean)));
     }
     // The pushes cancel out: the thumb straight across from the fingers …
     const total = fingers.reduce<V3>((s, h) => add(s, mul(h.push, 1 / N)), t.push);
     out.push(...mul(total, 14));
+    // … which all push the same way …
+    for (const h of fingers) out.push(...mul(add(h.push, sub(t.push, total)), 3));
     // … and halfway along them, so nothing turns the dart.
     out.push(0.9 * (t.at - fingers.reduce((s, h) => s + h.at / N, 0)));
     // Fingers side by side.
@@ -354,8 +375,13 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
       );
     // Bends that feel easy.
     fingers.forEach(({ q }, n) => {
-      out.push(1.6 * q[0]!, 2.2 * q[1]!);
-      EASY.finger.forEach((e, i) => {
+      out.push(
+        (1.6 + 2 * fold) * q[0]!,
+        (2.2 + 2 * fold) * q[1]!,
+        over(q[0]!, LIMIT.sideways),
+        over(q[1]!, LIMIT.roll),
+      );
+      easy.finger.forEach((e, i) => {
         out.push([0.9, 0.7, 1.1][i]! * (q[2 + i]! - e));
         out.push(over(q[2 + i]!, LIMIT.finger[i]!));
       });
@@ -364,28 +390,25 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
       if (next) for (const i of [2, 3, 4]) out.push(1.2 * (next[i]! - q[i]!));
     });
     for (const i of [0, 1, 2]) out.push(1.1 * t.q[i]!);
-    EASY.thumb.forEach((e, i) => {
+    easy.thumb.forEach((e, i) => {
       out.push(0.9 * (t.q[3 + i]! - e));
       out.push(over(t.q[3 + i]!, LIMIT.thumb[i]!));
     });
-    // The dart about square to the arm, its point a touch away from the palm.
-    out.push(3 * x[2]!, 3 * (x[3]! + 0.1));
+    // The dart about square to the arm.
+    out.push(3 * (x[2]! - way[0]!), 3 * (x[3]! - way[1]!));
+    // Folded in: near the palm.
+    if (fold) FOLDED.grip.forEach((e, i) => out.push(fold * 0.12 * (x[i]! * 100 - e)));
+    // … the thumb on the outside of the barrel, pushing it towards the hand.
+    if (fold) out.push(2.5 * fold * Math.min(0, t.push[2] - FOLDED.thumbIn));
     // The thumb lies across the barrel, not along it.
     out.push(3 * Math.max(0, Math.abs(dot(t.c.frames[2].a, axis)) - 0.6));
     return out;
   };
-  const start = [
-    0.95,
-    -0.75,
-    0,
-    -0.1,
-    ...holding.flatMap(() => [0, 0, ...EASY.finger]),
-    0,
-    0,
-    0,
-    ...EASY.thumb,
-  ];
-  const got = read(settle(start, residuals));
+  let x = [0.95, -0.75, 0, -0.1, ...holding.flatMap(() => [0, 0, ...EASY.finger]), 0, 0, 0, ...EASY.thumb];
+  // From the open grip the hand closes bit by bit, so the barrel stays on the inside of every pad.
+  for (let step = 0; step <= 1; step += 0.25)
+    if (step <= fold) x = settle(x, (y) => residuals(y, step), step < fold ? 12 : 60);
+  const got = read(x);
   const { axis } = got;
   const hold = [...got.fingers, got.thumb];
   const mid = hold.reduce((s, h) => s + h.at, 0) / hold.length;
@@ -403,9 +426,9 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
       const c = finger(f, [
         -0.04 * (i + 1),
         0,
-        (last[2]! * 0.75 - 0.1 * i) * curl,
-        (last[3]! * 0.8 - 0.08 * i) * curl,
-        0.3 * curl,
+        (last[2]! * (0.75 + 0.3 * fold) - 0.1 * i * (1 - fold)) * curl,
+        Math.min(1.68, last[3]! * (0.8 + 0.25 * fold) - 0.08 * i * (1 - fold)) * curl,
+        (0.3 + 0.4 * fold) * curl,
       ]);
       const tip = add(c.joints[2], mul(c.frames[2].a, 20 * long(f)));
       const clear = Math.min(

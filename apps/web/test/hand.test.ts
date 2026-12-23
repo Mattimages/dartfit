@@ -70,9 +70,9 @@ describe('the hand that holds the dart', () => {
   it('holds the dart so that it can’t roll or slip out, for any hand, any barrel and any number of fingers', () => {
     for (const s of HANDS)
       for (const fingers of [2, 3, 4] as const)
-        for (const diameterMm of [5.8, 7, 8.8]) {
-          const what = `${fingers} fingers, ${diameterMm} mm, hand of ${s.handLengthMm}`;
-          const all = presses(grasp(hand, s, { diameterMm, fingers }));
+        for (const [diameterMm, fold] of [5.8, 7, 8.8].flatMap((d) => [[d, 0] as const, [d, 1] as const])) {
+          const what = `${fingers} fingers, ${diameterMm} mm, hand of ${s.handLengthMm}, ${fold ? 'folded' : 'open'}`;
+          const all = presses(grasp(hand, s, { diameterMm, fingers, fold }));
           const hold = all.filter((p) => p.deep > 0);
           // Only the fingers that hold it touch it, and each really does.
           expect(
@@ -101,14 +101,29 @@ describe('the hand that holds the dart', () => {
 
   it('bends no joint further than a hand can', () => {
     for (const s of HANDS)
-      for (const fingers of [2, 3, 4] as const) {
-        const { moves } = grasp(hand, s, { diameterMm: 7, fingers });
+      for (const [fingers, fold] of ([2, 3, 4] as const).flatMap((n) => [[n, 0] as const, [n, 1] as const])) {
+        const { moves } = grasp(hand, s, { diameterMm: 7, fingers, fold });
         for (const f of Object.keys(CHAINS) as Finger[]) {
           const [a, b, c, d] = CHAINS[f].map((j) => moves[j]!.to) as [V3, V3, V3, V3];
           const bend = (p: V3, q: V3, r: V3) =>
             Math.acos(dot(unit(sub(q, p)), unit(sub(r, q)))) * (180 / Math.PI);
           expect(bend(a, b, c), f).toBeLessThan(100);
           expect(bend(b, c, d), f).toBeLessThan(55);
+        }
+      }
+  });
+
+  it('folds the dart into the hand the way people throw, with the flight clear of it', () => {
+    for (const s of HANDS)
+      for (const fingers of [2, 3, 4] as const) {
+        const [open, folded] = [0, 1].map((fold) => grasp(hand, s, { diameterMm: 7, fingers, fold }));
+        // Closer to the palm: that is on the −z side.
+        expect(folded!.grip[2] - open!.grip[2]).toBeGreaterThan(8);
+        const { position: at } = skinOf(hand, folded!);
+        for (let i = 0; i < at.length; i += 3) {
+          const g = sub([at[i]!, at[i + 1]!, at[i + 2]!], folded!.grip);
+          const x = dot(g, folded!.axis);
+          if (x > -98 && x < -58) expect(len(sub(g, mul(folded!.axis, x)))).toBeGreaterThan(17.5);
         }
       }
   });
