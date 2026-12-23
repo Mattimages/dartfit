@@ -1,7 +1,7 @@
 import { config as defaultConfig, ENGINE_VERSION, type EngineConfig } from './config.js';
 import { massRange, solveIdeal } from './barrel.js';
 import { effectiveThrowStyle, handFromHeight, measurementsFromHeight, trajectory } from './body.js';
-import { holdMiddle, playerHold } from './hold.js';
+import { fingersOf, holdMiddle, playerHold } from './hold.js';
 import type {
   Answers,
   Balance,
@@ -182,6 +182,9 @@ export function setupFor(answers: Answers, weightMid: number, cfg: EngineConfig 
   };
 }
 
+const scaled = (mm: NonNullable<Measurements['fingerMm']>, k: number) =>
+  Object.fromEntries(Object.entries(mm).map(([f, x]) => [f, Number((x * k).toFixed(1))]));
+
 export function fit(
   measurements: Measurements | undefined,
   answers: Answers,
@@ -210,6 +213,7 @@ export function fit(
       indexLengthMm: r1(m.indexLengthMm * k),
       middleLengthMm: r1(m.middleLengthMm * k),
       thumbIndexSpanMm: r1(m.thumbIndexSpanMm * k),
+      ...(m.fingerMm ? { fingerMm: scaled(m.fingerMm, k) } : {}),
       spreadMm: Math.max(m.spreadMm, target.sigma),
     };
     reasons.push({
@@ -263,7 +267,8 @@ export function fit(
   const style = effectiveThrowStyle(answers, traj, cfg);
   const handZ = m ? (m.handLengthMm - ref.handLength.mu) / ref.handLength.sigma : null;
   const fingerZ = m ? (m.middleLengthMm - ref.middleLength.mu) / ref.middleLength.sigma : null;
-  const palmZ = m ? (m.palmWidthMm - ref.palmWidth.mu) / ref.palmWidth.sigma : null;
+  // Every finger's own thickness, measured or estimated.
+  const fingers = fingersOf(m, cfg);
 
   // ── Weight ─────────────────────────────────────────────────────────
   const W = cfg.weight;
@@ -333,9 +338,14 @@ export function fit(
     l.mu += holdShift;
     reasons.push({ code: 'length_hold', dim: 'length', effect: holdShift, params: { hold: answers.hold } });
   }
-  if (fingerZ !== null && palmZ !== null && m) {
-    // Longer fingers reach further along the barrel; wider fingers cover more of it.
-    const shift = clamp(L.fingerPerZ * fingerZ + L.palmPerZ * palmZ, -L.fingerCap, L.fingerCap);
+  if (fingerZ !== null && m) {
+    // Longer fingers reach further along the barrel; thicker fingers, all of them, cover more of it.
+    const cover = (hand?: Measurements) => 2 * playerHold(hand, answers.fingers, answers.hold, 0, cfg).halfMm;
+    const shift = clamp(
+      L.fingerPerZ * fingerZ + L.coverShare * (cover(m) - cover()),
+      -L.fingerCap,
+      L.fingerCap,
+    );
     l.mu += shift;
     l.sigma = Math.hypot(l.sigma, L.fingerPerZ * zSigma(m, ref.middleLength.sigma));
     if (Math.abs(shift) >= 0.25) {
@@ -370,17 +380,18 @@ export function fit(
   if (answers.thickness !== 'auto') {
     d = { mu: D.chosen[answers.thickness], sigma: D.chosenSigma };
     reasons.push({ code: 'diameter_chosen', dim: 'diameter', params: { thickness: answers.thickness } });
-  } else if (handZ !== null && palmZ !== null && m) {
-    const shift = clamp(D.autoPerZ * handZ + D.palmPerZ * palmZ, -0.5, 0.5);
-    d = { mu: D.autoMu + shift, sigma: D.autoSigma };
+  } else if (m) {
+    // The same feel for thicker fingers takes a thicker barrel: around a thin one they are in each other's way.
+    const shift = clamp(D.autoMu * (fingers.thick ** D.perFinger - 1), -D.fingerCap, D.fingerCap);
+    d = { mu: D.autoMu + shift, sigma: Math.hypot(D.autoSigma, D.autoMu * D.perFinger * fingers.cv) };
     reasons.push({
       code: 'diameter_hand',
       dim: 'diameter',
       effect: r2(shift),
-      params: { handLengthMm: Math.round(m.handLengthMm), palmWidthMm: Math.round(m.palmWidthMm) },
+      params: { fingerMm: Math.round(fingers.index), seen: fingers.seen ? 'yes' : 'no' },
     });
   } else {
-    d = { mu: D.autoMu, sigma: D.autoSigma * 1.25 };
+    d = { mu: D.autoMu, sigma: Math.hypot(D.autoSigma, D.autoMu * D.perFinger * 1.4 * cfg.fingers.cv) };
     reasons.push({ code: 'diameter_default', dim: 'diameter', params: {} });
   }
   if (cur?.diameterMm) {
@@ -596,6 +607,7 @@ export function fit(
     barrel,
     setup,
     hold,
+    fingers,
     trajectory: traj,
     throwStyle: style,
   };

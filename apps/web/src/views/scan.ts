@@ -485,7 +485,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
   });
   /** The photo's hand without a card: its proportions, sized by the player's height later on. */
   const finishFree = () => {
-    const r = still && measureStillFree(still.lm, still.w, still.h);
+    const r = still && measureStillFree(still.lm, still.w, still.h, freeze);
     if (!r) return false;
     keep(r);
     go('/hand');

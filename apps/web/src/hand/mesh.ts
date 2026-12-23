@@ -198,8 +198,8 @@ export function skinOf(hand: HandModel, pose: Pose, rounds = 2, soft = true): Sk
 }
 
 /**
- * What the skin of a finger does to the barrel: how deep it is pressed in, and which way it pushes, all its
- * points together. Skin pushes back harder the further it goes in, straight at the surface of the metal.
+ * What the skin of a finger does to the barrel: how deep it is pressed in, which way it pushes and where along
+ * it, all its points together. Skin pushes back harder the further it goes in, straight at the surface of the metal.
  */
 function felt(hand: HandModel, { position: at, place }: Skin, pose: Pose, f: Finger) {
   const [, , a, b] = CHAINS[f];
@@ -207,17 +207,23 @@ function felt(hand: HandModel, { position: at, place }: Skin, pose: Pose, f: Fin
   const along = unit(sub(hand.joints[b]!, from));
   let deep = -Infinity;
   let way: V3 = [0, 0, 0];
+  let force = 0;
+  let spot = 0;
   for (let i = 0; i < at.length; i += 3) {
     const q = sub([place[i]!, place[i + 1]!, place[i + 2]!], from);
     const t = dot(q, along);
     if (t < -4 || t > 30 || len(sub(q, mul(along, t))) > 14) continue;
     const g = sub([at[i]!, at[i + 1]!, at[i + 2]!], pose.grip);
-    const out = sub(g, mul(pose.axis, dot(g, pose.axis)));
+    const x = dot(g, pose.axis);
+    const out = sub(g, mul(pose.axis, x));
     const d = pose.radiusMm - len(out);
     deep = Math.max(deep, d);
-    if (d > 0) way = sub(way, mul(unit(out), d));
+    if (d <= 0) continue;
+    way = sub(way, mul(unit(out), d));
+    force += d;
+    spot += d * x;
   }
-  return { deep, way: len(way) > 0 ? unit(way) : null };
+  return { deep, way: len(way) > 0 ? unit(way) : null, spot: force ? spot / force : null };
 }
 
 /**
@@ -226,12 +232,16 @@ function felt(hand: HandModel, { position: at, place }: Skin, pose: Pose, f: Fin
  */
 export function grasp(hand: HandModel, size: HandSize, held: Held): Pose {
   let tips: Tips = TIPS;
+  /** How much further towards the point the thumb really pushes than its tip lies, against the fingers. */
+  let ahead = 0;
   let pose = holdDart(hand.joints, size, held, tips);
-  for (let again = 0; again < 2; again++) {
+  for (let again = 0; again < 3; again++) {
     const skin = skinOf(hand, pose, 2, false);
     const next = { ...tips };
+    const off: Partial<Record<Finger, number>> = {};
     for (const f of Object.keys(pose.touch) as Finger[]) {
-      const { deep, way } = felt(hand, skin, pose, f);
+      const { deep, way, spot } = felt(hand, skin, pose, f);
+      off[f] = spot === null ? 0 : spot - pose.touch[f]! + (f === 'thumb' ? ahead : 0);
       const { a, up, long, thick } = pose.tip[f]!;
       const was = tips[f];
       const r = was.r + (PRESS_MM - deep) / -thick;
@@ -246,7 +256,10 @@ export function grasp(hand: HandModel, size: HandSize, held: Held): Pose {
       };
     }
     tips = next;
-    pose = holdDart(hand.joints, size, held, tips);
+    const { thumb = 0, ...rest } = off;
+    const others = Object.values(rest);
+    ahead = 0.7 * (thumb - others.reduce((a, b) => a + b, 0) / others.length);
+    pose = holdDart(hand.joints, size, held, tips, ahead);
   }
   return pose;
 }

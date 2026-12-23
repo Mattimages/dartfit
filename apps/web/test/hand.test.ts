@@ -22,13 +22,22 @@ import { holdAt, realHand } from '../src/hand/size';
 
 const bin = readFileSync(join(__dirname, '..', 'public', 'hand', 'hand.bin'));
 const hand = readHand(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer);
-const size = (k: number, fingers = 1, palm = 1) => ({
+const size = (k: number, fingers = 1, palm = 1, thick = 1) => ({
   handLengthMm: 185 * k,
   palmWidthMm: 78 * k * palm,
   indexLengthMm: 78 * k * fingers,
   middleLengthMm: 85 * k * fingers,
+  indexWidthMm: 18.45 * k * palm * thick,
 });
-const HANDS = [size(1), size(0.88), size(1.15), size(1, 1.12, 0.92), size(1, 0.88, 1.1)];
+const HANDS = [
+  size(1),
+  size(0.88),
+  size(1.15),
+  size(1, 1.12, 0.92),
+  size(1, 0.88, 1.1),
+  size(1, 1, 1, 0.82),
+  size(1, 1, 1, 1.2),
+];
 
 describe('the hand that holds the dart', () => {
   it('reads the model: 25 joints, a closed skin, the thumb on the left of the back', () => {
@@ -132,7 +141,7 @@ describe('the hand that holds the dart', () => {
     for (const s of HANDS)
       for (const fingers of [2, 3, 4] as const) {
         const { touch } = grasp(hand, s, { diameterMm: 7, fingers, fold: 1 });
-        const engine = playerHold(s, fingers, 'middle', 38).at;
+        const engine = playerHold({ palmWidthMm: (78 * s.indexWidthMm) / 18.45 }, fingers, 'middle', 38).at;
         const mine = (['index', 'middle', 'ring'] as const).slice(0, fingers - 1).map((f) => -touch[f]!);
         const thumb = -touch.thumb!;
         mine.forEach((x, i) => expect(Math.abs(x - thumb - engine[i]!), `${fingers} ${i}`).toBeLessThan(1.5));
@@ -177,8 +186,9 @@ describe('the hand that holds the dart', () => {
   });
 
   it('takes the size of a hand scanned without a card from the height', () => {
-    const m = { ...size(1), thumbIndexSpanMm: 120, spreadMm: 1, samples: 18, calibrated: false };
-    expect(realHand(m, { heightCm: 200 } as never)).toEqual(m);
+    const { indexWidthMm: _, ...sizes } = size(1);
+    const m = { ...sizes, thumbIndexSpanMm: 120, spreadMm: 1, samples: 18, calibrated: false };
+    expect(realHand(m, { heightCm: 200 } as never)).toEqual({ ...sizes, indexWidthMm: 18.4 });
     const tall = realHand({ ...m, unscaled: true }, { heightCm: 200 } as never);
     const short = realHand({ ...m, unscaled: true }, { heightCm: 160 } as never);
     expect(tall.handLengthMm).toBeGreaterThan(short.handLengthMm * 1.2);

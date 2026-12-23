@@ -24,6 +24,7 @@ export * from './measure.js';
 export { calibration } from './calibration.js';
 export { storedHand } from './stored.js';
 export * from './vision.js';
+export * from './fingers.js';
 export { allowedNumbers, findUnsupportedNumbers, templateExplanation, buildExplainInput } from './explain.js';
 export type { ExplainInput, Lang } from './explain.js';
 export { USD_PER_EUR, PRICE_CLASS_EUR, tierBoundsUsd } from './money.js';

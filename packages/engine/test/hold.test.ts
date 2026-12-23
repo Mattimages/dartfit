@@ -3,6 +3,7 @@ import {
   config,
   dartBody,
   feltGrip,
+  fingersOf,
   fingersOnVariant,
   fit,
   holdDartBody,
@@ -11,7 +12,7 @@ import {
   scoreVariant,
   type Variant,
 } from '../src/index.js';
-import { baseAnswers, hand, photoOf } from './helpers.js';
+import { baseAnswers, hand, photoOf, wantedForm } from './helpers.js';
 
 const barrel = (lengthMm: number, cogFrac = 0.49, massG = 23) => ({ massG, lengthMm, cogFrac });
 const held = (fingers: 2 | 3 | 4, place: 'front' | 'middle' | 'rear', b = barrel(48), size = 185) =>
@@ -29,6 +30,79 @@ describe('the whole dart', () => {
     expect(dartBody(barrel(54), 38).inertia).toBeGreaterThan(dartBody(barrel(42), 38).inertia * 1.15);
   });
 });
+
+describe('the fingers', () => {
+  const seen = (k: number, o = {}) => ({
+    ...hand(185, o),
+    fingerMm: { index: 18.45 * k, middle: 18.2 * k, ring: 16.9 * k },
+  });
+  const D = (m: Parameters<typeof fit>[0], o = {}) => fit(m, { ...baseAnswers, ...o }).diameter;
+  it('are as thick as people’s are, and go up with the palm when nobody looked', () => {
+    expect(fingersOf(hand(185))).toMatchObject({ thumb: 22, thick: 1, seen: false });
+    expect(fingersOf(hand(185, { palmWidthMm: 86 })).thick).toBeCloseTo(86 / 78, 2);
+  });
+  it('count as the scan sees them, for as much as a scan can be trusted', () => {
+    const card = fingersOf(seen(1.2)).thick;
+    const free = fingersOf({ ...seen(1.2), unscaled: true }).thick;
+    expect(card).toBeGreaterThan(free);
+    expect(free).toBeGreaterThan(1.08);
+    expect(card).toBeLessThan(1.2);
+    // One finger says less than three.
+    expect(fingersOf({ ...hand(185), fingerMm: { index: 18.45 * 1.2 } }).thick).toBeLessThan(card);
+  });
+  it('keep their own differences, and a reading no finger can have is left out', () => {
+    const f = fingersOf({ ...hand(185), fingerMm: { index: 18.45, middle: 18.2, ring: 16.9 * 1.15 } });
+    expect(f.ring).toBeGreaterThan(17.4);
+    expect(f.index).toBeCloseTo(18.5, 0);
+    expect(fingersOf({ ...hand(185), fingerMm: { index: 40 } })).toMatchObject({ thick: 1, seen: false });
+  });
+  it('that are fat want a thicker barrel, and are surer of it once they were seen', () => {
+    expect(D(seen(1.2)).mu).toBeGreaterThan(D(seen(1)).mu + 0.6);
+    expect(D(seen(0.82)).mu).toBeLessThan(D(seen(1)).mu - 0.3);
+    expect(D(seen(1)).sigma).toBeLessThan(D(hand(185)).sigma);
+  });
+  it('that are fat take more room, and more so the more of them hold the dart', () => {
+    const room = (n: 2 | 3 | 4) =>
+      playerHold(seen(1.2), n, 'middle', 38).halfMm - playerHold(seen(1), n, 'middle', 38).halfMm;
+    expect(room(4)).toBeGreaterThan(room(3));
+    expect(room(3)).toBeGreaterThan(room(2));
+    expect(playerHold(hand(185), 4, 'middle', 38).wideMm).toHaveLength(4);
+  });
+  it('that are fat can’t get hold of a skinny barrel, and mind a thick one less', () => {
+    const f = fit(seen(1.2), baseAnswers);
+    const base = { ...barrelVariant, lengthMm: f.length.mu, photo: photoOf(wantedForm(f)) };
+    const cost = (mm: number) =>
+      scoreVariant(f, { ...base, diameterMm: f.diameter.mu + mm }).checks.find((c) => c.dim === 'diameter')!
+        .term;
+    expect(cost(0)).toBeLessThan(0.01);
+    expect(cost(-0.8)).toBeGreaterThan(cost(0.8) * 1.5);
+    expect(cost(-1.4)).toBeGreaterThan(4);
+  });
+  it('give the same dart whichever of two equally good shapes the ideal barrel gets', () => {
+    const f = fit(hand(185), baseAnswers);
+    const other = { ...f, barrel: { ...f.barrel, diameterMm: f.barrel.diameterMm + 0.5 } };
+    const v = { ...barrelVariant, photo: photoOf(wantedForm(f)) };
+    const term = (x: typeof f) => scoreVariant(x, v).checks.find((c) => c.dim === 'diameter')!.term;
+    expect(term(other)).toBe(term(f));
+  });
+});
+
+const barrelVariant: Variant = {
+  id: 'x-23',
+  modelId: 'x',
+  brand: 'X',
+  model: 'X',
+  tip: 'steel',
+  weightG: 23,
+  lengthMm: 48,
+  diameterMm: 6.8,
+  shape: 'straight',
+  balance: 'centre',
+  gripIntensity: 3,
+  tungstenPct: 90,
+  priceUsd: 60,
+  sourceUrl: 'https://example.com',
+};
 
 describe('the dart in the hand', () => {
   it('lies on wider fingers further apart', () => {

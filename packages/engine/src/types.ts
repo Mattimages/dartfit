@@ -1,4 +1,4 @@
-import type { PlayerHold } from './hold.js';
+import type { Fingers, PlayerHold } from './hold.js';
 
 export type TipType = 'steel' | 'soft';
 export type HoldPosition = 'front' | 'middle' | 'rear';
@@ -18,6 +18,8 @@ export interface Measurements {
   indexLengthMm: number;
   middleLengthMm: number;
   thumbIndexSpanMm: number;
+  /** How wide the fingers are at their last joint, for those the scan could see clearly. */
+  fingerMm?: { index?: number; middle?: number; ring?: number };
   /** Robust spread (median absolute deviation) of hand length across captured frames, mm. */
   spreadMm: number;
   /** Number of frames that passed the quality gates. */
@@ -164,6 +166,8 @@ export interface Fit {
   setup: Setup;
   /** Where this hand's fingers lie on a barrel (engine 3.6 and later). */
   hold?: PlayerHold;
+  /** How thick this hand's fingers are (engine 3.8 and later). */
+  fingers?: Fingers;
   /** The throw's geometry from body size, when the height is known. */
   trajectory: Trajectory | null;
   /** Throw style used for weight and setup: the answer, or what the geometry suggests. */

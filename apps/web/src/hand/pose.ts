@@ -26,6 +26,8 @@ export interface HandSize {
   palmWidthMm: number;
   indexLengthMm: number;
   middleLengthMm: number;
+  /** How wide the index finger is at its last joint, mm. */
+  indexWidthMm: number;
 }
 export interface Held {
   /** Thickness of the barrel, mm. */
@@ -39,6 +41,8 @@ export interface Held {
 /** The ruler sizes of a usual hand (`config.reference` of the engine) and the model's own length. */
 const USUAL = { handLengthMm: 185, palmWidthMm: 78, indexLengthMm: 78, middleLengthMm: 85 };
 const MODEL_LENGTH = 190;
+/** The model's own index finger there: thinner than most people's. */
+const MODEL_FINGER = 15;
 
 /** The model's joints per finger: knuckle, the two joints after it, and the tip. */
 export const CHAINS = {
@@ -68,8 +72,11 @@ export const TIPS: Tips = {
   ring: { at: 16.5, r: 4.85 },
   little: { at: 15, r: 4.1 },
 };
-/** Half the width of a fingertip, mm, on the model. */
-const HALF: Record<Finger, number> = { thumb: 8.6, index: 7.2, middle: 7.4, ring: 7, little: 6 };
+/**
+ * The room a fingertip takes up beside its neighbour, half of it, mm on the model: people's tips are narrower
+ * than the joint before them (`config.fingers` of the engine, which counts on the same places).
+ */
+const HALF: Record<Finger, number> = { thumb: 7.9, index: 6.6, middle: 6.5, ring: 6.05, little: 5.5 };
 /** How far a pad gives way under the barrel, mm: that is what makes it a patch of skin and not one point. */
 export const PRESS_MM = 0.9;
 
@@ -223,7 +230,7 @@ function sized(bind: V3[], size: HandSize) {
     ring: middle,
     little: middle,
   };
-  const thick = k * Math.sqrt(wide);
+  const thick = size.indexWidthMm / MODEL_FINGER;
   const place = (p: V3): V3 => [p[0] * k * wide, p[1] * k * palm, p[2] * k];
   const joints = bind.map(place);
   for (const f of Object.keys(CHAINS) as Finger[]) {
@@ -283,9 +290,9 @@ function apart(a: V3, b: V3, c: V3, d: V3): number {
  * A dart stays put when the pushes on it cancel out: every finger pushes through the middle of the barrel
  * with the middle of its pad, the thumb straight across from the fingers, and at the place along the barrel
  * where it neither tips up nor down. All joints together look for the grip that does that, with bends a hand
- * likes to make.
+ * likes to make. `ahead`: how much further towards the point the thumb pushes than the middle of its tip.
  */
-export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TIPS): Pose {
+export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TIPS, ahead = 0): Pose {
   const S = sized(bind, size);
   const fold = held.fold ?? 0;
   const r = held.diameterMm / 2;
@@ -363,16 +370,14 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
     }
     // The pushes cancel out: the thumb straight across from the fingers …
     const total = fingers.reduce<V3>((s, h) => add(s, mul(h.push, 1 / N)), t.push);
-    out.push(...mul(total, 14));
+    out.push(...mul(total, 25));
     // … which all push the same way …
     for (const h of fingers) out.push(...mul(add(h.push, sub(t.push, total)), 3));
     // … and halfway along them, so nothing turns the dart.
-    out.push(0.9 * (t.at - fingers.reduce((s, h) => s + h.at / N, 0)));
+    out.push(2 * (t.at + ahead - fingers.reduce((s, h) => s + h.at / N, 0)));
     // Fingers side by side.
     for (let n = 1; n < N; n++)
-      out.push(
-        0.5 * (fingers[n]!.at - fingers[n - 1]!.at - (HALF[holding[n]!] + HALF[holding[n - 1]!]) * S.thick),
-      );
+      out.push(fingers[n]!.at - fingers[n - 1]!.at - (HALF[holding[n]!] + HALF[holding[n - 1]!]) * S.thick);
     // Bends that feel easy.
     fingers.forEach(({ q }, n) => {
       out.push(
@@ -490,7 +495,7 @@ export function holdDart(bind: V3[], size: HandSize, held: Held, tips: Tips = TI
     axis,
     radiusMm: r,
     sticks,
-    touch: Object.fromEntries(hold.map((h) => [h.f, h.at - mid])),
+    touch: Object.fromEntries(hold.map((h) => [h.f, h.at + (h.f === 'thumb' ? ahead : 0) - mid])),
     push: Object.fromEntries(hold.map((h) => [h.f, h.push])),
     tip: Object.fromEntries(hold.map((h) => [h.f, { ...h.c.frames[2], long: long(h.f), thick: S.thick }])),
   };

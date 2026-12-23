@@ -6,6 +6,14 @@ export const MeasurementsSchema = z.object({
   indexLengthMm: z.number().min(40).max(140),
   middleLengthMm: z.number().min(40).max(150),
   thumbIndexSpanMm: z.number().min(40).max(260),
+  /** How wide the fingers are at their last joint, those the scan could see. */
+  fingerMm: z
+    .object({
+      index: z.number().min(5).max(45).optional(),
+      middle: z.number().min(5).max(45).optional(),
+      ring: z.number().min(5).max(45).optional(),
+    })
+    .optional(),
   spreadMm: z.number().min(0).max(30),
   samples: z.number().int().min(3).max(500),
   calibrated: z.boolean(),

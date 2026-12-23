@@ -3,7 +3,7 @@
  * Only rounded numbers and multiple-choice answers; no account, no fit id, no timestamp finer than
  * the month, no free text. See migrations/003_hand_samples.sql.
  */
-import { config, type Answers, type Fit, type Measurements } from '@dartfit/engine';
+import { config, median, type Answers, type Fit, type Measurements } from '@dartfit/engine';
 import type { Db } from './db.js';
 
 const r0 = (v: number | undefined | null) =>
@@ -33,6 +33,9 @@ export function sampleRow(
   const m = body.measurements;
   const a = body.answers;
   const source = m ? ((m.samples ?? 0) > 0 ? 'scan' : 'manual') : a.heightCm ? 'height' : 'none';
+  const wide = Object.entries(m?.fingerMm ?? {}).map(
+    ([f, mm]) => (mm * config.fingers.breadthMm.index) / config.fingers.breadthMm[f as 'index'],
+  );
   const answers: Record<string, unknown> = {};
   for (const k of KEEP) if (a[k] !== undefined) answers[k] = a[k];
   if (a.current?.weightG) answers.currentWeightG = r1(a.current.weightG);
@@ -45,6 +48,7 @@ export function sampleRow(
     index_length_mm: r0(m?.indexLengthMm),
     middle_length_mm: r0(m?.middleLengthMm),
     thumb_index_span_mm: r0(m?.thumbIndexSpanMm),
+    finger_width_mm: wide.length ? r0(median(wide)) : null,
     height_cm: r0(a.heightCm),
     forearm_cm: r0(a.forearmCm),
     answers,
@@ -67,8 +71,8 @@ export async function saveHandSample(
   await db.query(
     `INSERT INTO hand_samples(month, country, engine_version, source, hand_length_mm, palm_width_mm, index_length_mm,
        middle_length_mm, thumb_index_span_mm, height_cm, forearm_cm, answers, ideal_weight_g, ideal_length_mm,
-       ideal_diameter_mm, best_variant_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+       ideal_diameter_mm, best_variant_id, finger_width_mm)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
     [
       s.month,
       s.country,
@@ -86,6 +90,7 @@ export async function saveHandSample(
       s.ideal_length_mm,
       s.ideal_diameter_mm,
       s.best_variant_id,
+      s.finger_width_mm,
     ],
   );
 }
@@ -100,6 +105,7 @@ const COLS = [
   'index_length_mm',
   'middle_length_mm',
   'thumb_index_span_mm',
+  'finger_width_mm',
   'height_cm',
   'forearm_cm',
   'hold',
@@ -153,6 +159,7 @@ export async function handStats(db: Db): Promise<string[]> {
          ${m('palm_width_mm::float8 / hand_length_mm', 'palm_hand')},
          ${m('index_length_mm::float8 / hand_length_mm', 'index_hand')},
          ${m('middle_length_mm::float8 / hand_length_mm', 'middle_hand')},
+         ${m('finger_width_mm::float8 / hand_length_mm', 'finger_hand')},
          ${m('hand_length_mm::float8', 'hand')},
          ${m('hand_length_mm::float8 / (10 * height_cm * $2::float8)', 'height')},
          coalesce(var_samp(ln(middle_length_mm::float8 / palm_width_mm)), 0) AS wobble
@@ -161,7 +168,7 @@ export async function handStats(db: Db): Promise<string[]> {
        GROUP BY 1, 2, country, height_cm)
      SELECT v, free, count(*)::int AS n, sum(scans)::int AS scans,
        round((100 * sqrt(sum(wobble * (scans - 1)) / nullif(sum(scans - 1), 0)))::numeric, 1)::text AS repeat,
-       ${['middle_palm', 'palm_hand', 'index_hand', 'middle_hand', 'hand', 'height'].map(q).join(', ')}
+       ${['middle_palm', 'palm_hand', 'index_hand', 'middle_hand', 'finger_hand', 'hand', 'height'].map(q).join(', ')}
      FROM hands GROUP BY 1, 2 HAVING count(*) >= ${MIN_HANDS} ORDER BY 1, 2`,
     // A scan without a card is stored at the reference length: only its proportions are real.
     [config.reference.handLength.mu, config.body.handPerHeight],
@@ -174,6 +181,6 @@ export async function handStats(db: Db): Promise<string[]> {
       .join('/');
   return rows.map(
     (r) =>
-      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}, hand ${show(r.hand)} mm${r.free || r.height === null ? '' : ` (${show(r.height)} of what height predicts)`}, repeat ±${r.repeat ?? '?'}%`,
+      `hand samples, engine ${r.v}, ${r.free ? 'no card' : 'card'}, n=${r.n} (${r.scans} scans): middle/palm ${show(r.middle_palm)}, palm/hand ${show(r.palm_hand)}, index/hand ${show(r.index_hand)}, middle/hand ${show(r.middle_hand)}${r.finger_hand === null ? '' : `, finger width/hand ${show(r.finger_hand)}`}, hand ${show(r.hand)} mm${r.free || r.height === null ? '' : ` (${show(r.height)} of what height predicts)`}, repeat ±${r.repeat ?? '?'}%`,
   );
 }

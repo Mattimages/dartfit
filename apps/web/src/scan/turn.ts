@@ -15,6 +15,8 @@ import {
   median,
   robustSigma,
   type Dims,
+  widthsOf,
+  type FingerWidths,
   type Landmark,
   type Measurements,
 } from '@dartfit/engine';
@@ -74,13 +76,15 @@ const lookOf = (turn: number, own: number): Look | null => {
 };
 
 export class GuidedScan {
-  private frames: Array<{ dims: Dims; turn: number }> = [];
+  private frames: Array<{ dims: Dims; turn: number; widths: FingerWidths }> = [];
   private count: Record<Look, number> = { left: 0, straight: 0, right: 0 };
   /** Looks we stopped asking for, because this hand doesn't get there. */
   private waived = new Set<Look>();
 
-  /** Takes a good frame; false when that brings the scan no further (then it is time to turn). */
-  add(lm: Landmark[], w: number, h: number): boolean {
+  /**
+   * Takes a good frame; `widths` tells how wide its fingers are, given how many pixels of the picture are a
+   * millimetre of the reference hand. False when that brings the scan no further (then it is time to turn). */
+  add(lm: Landmark[], w: number, h: number, widths?: (pxPerMm: number) => FingerWidths): boolean {
     const turn = turnOf(lm, w, h);
     const look = lookOf(turn, this.own);
     if (!look || this.count[look] >= (look === 'straight' ? WANTED.straight : KEPT)) return false;
@@ -88,7 +92,7 @@ export class GuidedScan {
     const d = freeDimensions(lm, w, h);
     const k = d.handLength > 0 ? config.reference.handLength.mu / d.handLength : 1;
     for (const key of Object.keys(d) as Array<keyof Dims>) d[key] *= k;
-    this.frames.push({ dims: d, turn });
+    this.frames.push({ dims: d, turn, widths: widths?.(1 / k) ?? {} });
     // Counted anew each time: a hand that comes in from the side shows only later what straight is for it.
     this.count = { left: 0, straight: 0, right: 0 };
     for (const f of this.frames) this.count[lookOf(f.turn, this.own) ?? 'straight']++;
@@ -149,7 +153,10 @@ export class GuidedScan {
       const slope = turns.reduce((sum, t, n) => sum + (t - mean(turns)) * (v[n]! - mean(v)), 0) / spread;
       return Number((mean(v) - slope * mean(turns)).toFixed(1));
     };
+    // A finger is about as deep as it is wide, so a turned hand shows them just as well.
+    const fingerMm = widthsOf(all.map((f) => f.widths));
     return {
+      ...(fingerMm ? { fingerMm } : {}),
       handLengthMm: config.reference.handLength.mu,
       palmWidthMm: mid('palmWidth'),
       indexLengthMm: mid('indexLength'),

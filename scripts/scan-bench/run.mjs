@@ -5,6 +5,7 @@ import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSyn
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -299,6 +300,59 @@ async function cards(n) {
   writeFileSync(join(out, 'cards.json'), JSON.stringify(rows));
 }
 
+/**
+ * Hands with thin, usual and thick fingers, held up and next to a card: can the thickness be read from the
+ * picture? The pictures are kept, so the finder can be worked on without rendering again.
+ */
+async function fingers(n) {
+  const dir = join(out, 'fingers');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir);
+  const behind = ['light', 'dark', 'wood', 'oak', 'stone', 'cloth', 'checks', 'tiles', 'mat'];
+  const cases = Array.from({ length: n }, (_, i) => ({
+    table: pick(behind),
+    behind: rnd() < 0.7 ? pick(behind) : undefined,
+    bg: pick([0x8a7a66, 0xd8d4cc, 0x5a4634, 0x2f3438, 0xb89468]),
+    room: between(0.08, 1),
+    mm: between(5, 30),
+    card: pick(['white', 'blue', 'orange', 'black', 'green', 'photo']),
+    onTable: i % 2 === 1,
+    w: 720,
+    h: 1280,
+    thick: between(0.85, 1.45),
+    fingers: between(0.88, 1.12),
+    spread: between(1, 8),
+    curl: Math.abs(about(4)),
+    dir: Math.round(about(25)),
+    handRot: about(6, 15),
+    tiltX: about(6),
+    tiltY: about(8),
+    height: between(0.24, 0.32),
+    dist: between(0.32, 0.55),
+    noise: between(2, 12),
+    blur: between(0, 1.6),
+    color: pick(SKINS),
+    ...light(),
+  }));
+  const rows = [];
+  await each(cases, 2, async (page, c, i) => {
+    const { table, card, ...held } = c;
+    const got = await page.evaluate(
+      ([f, x]) => window[f](x),
+      c.onTable ? ['shootTable', { ...held, table, card }] : ['shootHand', held],
+    );
+    rows[i] = { c, ...got };
+    const raw = Buffer.from(await page.evaluate(() => window.lastPixels()), 'base64');
+    writeFileSync(join(dir, `${i}.rgba.gz`), gzipSync(raw, { level: 1 }));
+    if (i < 12)
+      writeFileSync(
+        join(dir, `${i}.jpg`),
+        Buffer.from((await page.evaluate(() => window.lastPicture('image/jpeg'))).split(',')[1], 'base64'),
+      );
+  });
+  writeFileSync(join(out, 'fingers.json'), JSON.stringify(rows));
+}
+
 /* global location */
 /** Pictures in a film: more for a hand that moves. */
 const FRAMES = (c) => (c.round ? 300 : c.sweep ? 90 : 16);
@@ -379,6 +433,7 @@ else if (mode === 'sweeps') await sweeps(Number(count ?? 45));
 else if (mode === 'rotations') await rotations(Number(count ?? 40));
 else if (mode === 'sides') await sides(Number(count ?? 60));
 else if (mode === 'turned') await turned(Number(count ?? 300));
+else if (mode === 'fingers') await fingers(Number(count ?? 200));
 else if (mode === 'live') await live();
 else {
   console.error('Use: run.mjs hands [n] | sides [n] | turned [n] | sweeps [n] | cards [n] | live');

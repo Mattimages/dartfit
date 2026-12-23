@@ -15,6 +15,7 @@ import { painted } from '../draw/real-barrel';
 import { session } from '../store';
 import { dartName } from './words';
 import { holdAt, realHand } from '../hand/size';
+import type { HandSize } from '../hand/pose';
 import type { HandModel } from '../hand/mesh';
 import type { Hold, Scene } from '../hand/scene';
 
@@ -53,7 +54,7 @@ export function inHandButton(
   return btn;
 }
 
-function open(f: Fit, v: Variant, m: Measurements, fingers: 2 | 3 | 4, shop?: HTMLElement) {
+function open(f: Fit, v: Variant, m: HandSize, fingers: 2 | 3 | 4, shop?: HTMLElement) {
   const s0 = session();
   const tone = s0.skin ?? SKIN_TONES[1][0];
   const canvas = h('canvas', {

@@ -5,7 +5,7 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.7.0';
+export const ENGINE_VERSION = '3.8.0';
 
 export const config = {
   reference: {
@@ -29,6 +29,8 @@ export const config = {
     // Without a card the hand is often held at an angle, which shortens the fingers in the picture:
     // the share of an unusual proportion that is taken as real.
     freeTrust: 0.5,
+    // And the fingers look a little wider for the hand's length than they are.
+    fingerFree: 0.96,
   },
   weight: {
     steel: { mu: 22, sigma: 2, min: 14, max: 32 },
@@ -46,11 +48,11 @@ export const config = {
     byFingers: { 2: 44, 3: 48, 4: 52 },
     sigma: 3,
     fingerPerZ: 1.5,
-    fingerCap: 3,
+    fingerCap: 4,
     hold: { front: -1.5, middle: 0, rear: 2 },
     currentSigma: 2,
     missingHandSigma: 1.5,
-    palmPerZ: 1,
+    coverShare: 0.4,
     feelStep: 4,
     feelSigma: 2.5,
     min: 36,
@@ -62,9 +64,10 @@ export const config = {
     chosen: { slim: 6.3, standard: 6.8, chunky: 7.4 },
     chosenSigma: 0.3,
     autoMu: 6.8,
-    autoPerZ: 0.25,
-    autoSigma: 0.4,
-    palmPerZ: 0.15,
+    // Barrel thickness follows finger thickness: twice as thick a finger, 2^0.85 as thick a barrel.
+    perFinger: 0.85,
+    fingerCap: 1.1,
+    autoSigma: 0.25,
     currentSigma: 0.25,
     feelStep: 0.5,
     min: 5.6,
@@ -105,8 +108,8 @@ export const config = {
     // Per z of stubbiness (positive = shorter fingers for the palm).
     stubby: { bomb: 0.08, torpedo: 0.04, straight: -0.08, scalloped: -0.02, tapered: -0.03 },
     // Share of the barrel the fingers cover: below mid is compact, above is long.
-    spreadMid: 0.66,
-    spreadHalf: 0.105,
+    spreadMid: 0.76,
+    spreadHalf: 0.12,
     compact: { bomb: 0.12, torpedo: 0.08, straight: -0.12, scalloped: -0.03, tapered: -0.05 },
     long: { straight: 0.1, scalloped: 0.05, bomb: -0.08, torpedo: -0.04, tapered: -0.03 },
     floor: 0.01,
@@ -150,12 +153,22 @@ export const config = {
   gripZone: {
     start: { front: 0.08, middle: 0.5, rear: 0.92 },
   },
+  // How thick each finger is: see fingers in hold.ts.
+  fingers: {
+    // Width at the last joint (the thumb's only one) on the reference hand, mm.
+    breadthMm: { thumb: 22, index: 18.45, middle: 18.2, ring: 16.9 },
+    // How far people's fingers lie from what their palm says, and how far a scan is off, as shares.
+    cv: 0.07,
+    cardCv: 0.05,
+    freeCv: 0.065,
+    // How much of one finger's own difference from its neighbours is believed.
+    own: 0.5,
+    range: [0.7, 1.45],
+    // The part of that width that lies on the barrel: a fingertip is narrower than its joint.
+    tipShare: 0.88,
+  },
   // The whole hand holding the whole dart: see hold.ts.
   hold: {
-    // The 3D hand's fingertips, half their width on a hand of `modelHandMm`, and how far a palm may be off.
-    modelHandMm: 190,
-    fingerHalfMm: { thumb: 8.6, index: 7.2, middle: 7.4, ring: 7 },
-    palmRange: [0.82, 1.22],
     // The part of a fingertip that lies on the metal, half its length along the barrel.
     padHalfMm: 4,
     // How much of a usual barrel is cut: there it feels as grippy as the shops say.
@@ -214,6 +227,8 @@ export const config = {
   match: {
     tolerance: { weight: 0.75, length: 2, diameter: 0.25, grip: 0.75, wobble: 60, over: 3 },
     weights: { weight: 3, length: 2, diameter: 1.5, grip: 1, balance: 1, hold: 0.5, shape: 0.5 },
+    // Too thin is worse than too thick: how many times a miss counts either way.
+    thickness: { thin: 1.3, thick: 0.7 },
     unknownGripAssumed: 3,
     unknownSurcharge: 0.25,
     unknownBalanceP: 0.33,
@@ -257,6 +272,10 @@ export const provenance: Record<string, Prov> = {
   landmarks: {
     p: 'tuned',
     note: 'Medians of 77 anonymous scans of about 29 hands (Nov–Dec 2026, engine 3.4.0): palm 0.373, index finger 0.475 and middle finger 0.514 of the hand length, with and without a card alike. The factors bring that typical hand to the reference proportions (78, 78 and 85 on 185 mm); before, every scan read as extremely slender. Replace after gate G1 (10 hands measured with a ruler).',
+  },
+  'landmarks.fingerFree': {
+    p: 'tuned',
+    note: 'Rendered hands held up at 0.32 to 0.55 m with fingers of known thickness: read 4.8% and, on fresh ones, 3.6% too wide for the hand length (scripts/scan-bench, `fingers`, 23 Dec 2026).',
   },
   'landmarks.freeTrust': {
     p: 'tuned',
@@ -338,14 +357,17 @@ export const provenance: Record<string, Prov> = {
   'length.byFingers': { p: 'heuristic', note: 'More fingers on the barrel need more barrel.' },
   'length.sigma': { p: 'heuristic', note: 'Spread of barrel lengths for one grip type.' },
   'length.fingerPerZ': { p: 'heuristic', note: 'Longer fingers reach further along the barrel.' },
-  'length.fingerCap': { p: 'heuristic', note: 'Finger length never moves length more than ±3 mm.' },
+  'length.fingerCap': { p: 'heuristic', note: 'The hand never moves length more than ±4 mm.' },
   'length.hold': {
     p: 'heuristic',
     note: 'Rear grippers need barrel behind the fingers; front grippers less.',
   },
   'length.currentSigma': { p: 'heuristic', note: 'Current barrel length is strong evidence.' },
   'length.missingHandSigma': { p: 'heuristic', note: 'Extra uncertainty without a hand scan.' },
-  'length.palmPerZ': { p: 'heuristic', note: 'Wider fingers cover more barrel.' },
+  'length.coverShare': {
+    p: 'heuristic',
+    note: 'Of the extra room thicker fingers take up on the barrel, this share comes back in its length. As much as the old rule (1 mm per SD of palm) for three fingers.',
+  },
   'length.feelStep': { p: 'heuristic', note: 'Too short / too long moves about 4 mm.' },
   'length.feelSigma': { p: 'heuristic', note: 'Length feel is softer evidence than a listed length.' },
   'length.min': { p: 'heuristic', note: 'Shortest common barrels.' },
@@ -357,9 +379,15 @@ export const provenance: Record<string, Prov> = {
   },
   'diameter.chosenSigma': { p: 'heuristic', note: 'Stated thickness preference is strong evidence.' },
   'diameter.autoMu': { p: 'heuristic', note: 'Standard barrel thickness when nothing else is known.' },
-  'diameter.autoPerZ': { p: 'heuristic', note: 'Bigger hands tolerate thicker barrels.' },
-  'diameter.autoSigma': { p: 'heuristic', note: 'Thickness is a loose guess without a stated preference.' },
-  'diameter.palmPerZ': { p: 'heuristic', note: 'Wider knuckles tolerate thicker barrels.' },
+  'diameter.perFinger': {
+    p: 'heuristic',
+    note: 'A thinner handle takes more pinch force: 7 mm a third more than 10 mm, 8.5 mm 13% more (Dong et al. 2006, dental tools, average hands). The same effort for a thicker finger asks for a barrel thicker by the same share; a bit less, as barrels run from 6 to 8.5 mm. Together as strong as the old rules for hand length and knuckles.',
+  },
+  'diameter.fingerCap': { p: 'heuristic', note: 'Fingers never move the thickness more than this, mm.' },
+  'diameter.autoSigma': {
+    p: 'heuristic',
+    note: 'Taste, on top of what is not known about the fingers: with both 0.47 mm from the hand alone, 0.38 with a scan and 0.35 with a card.',
+  },
   'diameter.currentSigma': { p: 'heuristic', note: 'Thickness of a dart you know is strong evidence.' },
   'diameter.feelStep': { p: 'heuristic', note: 'Too thin / too thick moves about 0.5 mm.' },
   'diameter.min': { p: 'heuristic', note: 'Thinnest common barrels.' },
@@ -461,12 +489,31 @@ export const provenance: Record<string, Prov> = {
   },
   'physics.grid': { p: 'heuristic', note: 'Resolution of the feasibility search.' },
   gripZone: { p: 'heuristic', note: 'Where along the barrel people say they hold it.' },
-  'hold.modelHandMm': { p: 'sourced', note: 'Length of the 3D hand (@webxr-input-profiles/assets).' },
-  'hold.fingerHalfMm': {
+  'fingers.breadthMm': {
     p: 'sourced',
-    note: 'Measured on the skin of the same 3D hand; the grip solver of the result page (apps/web/src/hand/pose.ts) puts its fingertips side by side at these widths.',
+    note: 'Joint breadths of 1,003 men and 1,304 women (Greiner 1991, Hand Anthropometry of U.S. Army Personnel): last joint index 20.1 / 17.3, middle 19.8 / 17.1, ring 18.5 / 15.8, thumb 24.0 / 20.6 mm; the middle of both, on a hand of 185 mm.',
   },
-  'hold.palmRange': { p: 'heuristic', note: 'A palm further off than this is a bad scan, not a hand.' },
+  'fingers.cv': {
+    p: 'sourced',
+    note: 'Same survey: over men and women together finger breadth goes up in step with hand breadth, and 1.3 mm (7%) is left unexplained. Within one sex hand breadth explains only 14 to 21% of it.',
+  },
+  'fingers.cardCv': {
+    p: 'heuristic',
+    note: 'On rendered hands of known thickness one picture is off by ±5% with a card (scripts/scan-bench, `fingers`). Real skin has yet to show (gate G1).',
+  },
+  'fingers.freeCv': {
+    p: 'heuristic',
+    note: 'The same without a card, where it is measured against the length of the hand: one picture ±8%, the middle of eighteen somewhat less.',
+  },
+  'fingers.own': {
+    p: 'heuristic',
+    note: 'Two fingers of one hand differ about as much as they are misread.',
+  },
+  'fingers.range': { p: 'heuristic', note: 'Thinner or thicker than this is a bad reading, not a finger.' },
+  'fingers.tipShare': {
+    p: 'sourced',
+    note: 'Fingertips of 18 mm (men) and 15 mm (women) wide (PMC10872733) against joints of 20.1 and 17.3 mm (Greiner 1991).',
+  },
   'hold.padHalfMm': {
     p: 'sourced',
     note: 'Measured on the 3D hand: a thumb lies on 8 to 9 mm of barrel, a finger on 6 (apps/web/src/hand/mesh.ts, 0.9 mm pressed in).',
@@ -514,6 +561,10 @@ export const provenance: Record<string, Prov> = {
     note: 'Extra turn at release, degrees per second, that counts as one step worse. Darts differ by about this much in the same grip.',
   },
   'match.tolerance.over': { p: 'heuristic', note: 'A finger 3 mm off the barrel counts as one step worse.' },
+  'match.thickness': {
+    p: 'heuristic',
+    note: 'Handles thinner than the hand wants take more pinch force (a third more at 7 mm than at 10), thicker ones neither more nor less (Dong et al. 2006). For a dart thicker does cost something: less room beside it on the board.',
+  },
   'match.unknownGripAssumed': { p: 'heuristic', note: 'Most listed barrels are grip 3 (catalogue median).' },
   'match.unknownSurcharge': { p: 'heuristic', note: 'Penalty for a value the listing does not give.' },
   'match.unseenSurcharge': {

@@ -19,6 +19,58 @@ import type { HoldPosition, Measurements, Profile, Variant } from './types.js';
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 export type FingerName = 'thumb' | 'index' | 'middle' | 'ring';
+const MEASURED = ['index', 'middle', 'ring'] as const;
+
+/** How wide each finger is at its last joint, mm. */
+export interface Fingers extends Record<FingerName, number> {
+  /** Thicker or thinner than on the reference hand: 1 is usual. */
+  thick: number;
+  /** How sure that is (a share), and whether a scan saw them. */
+  cv: number;
+  seen: boolean;
+}
+
+/**
+ * This hand's fingers. The palm gives a first idea (wide palms have thick fingers, give or take 7%); a scan
+ * that saw the fingers themselves is weighed against it by how precise each of them is.
+ */
+export function fingersOf(
+  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled'> | undefined,
+  cfg: EngineConfig = defaultConfig,
+): Fingers {
+  const F = cfg.fingers;
+  const usual = F.breadthMm;
+  const palm = (m?.palmWidthMm ?? cfg.reference.palmWidth.mu) / cfg.reference.palmWidth.mu;
+  const seen = MEASURED.flatMap((f) => {
+    const mm = m?.fingerMm?.[f];
+    const k = mm ? mm / usual[f] : 0;
+    return k >= F.range[0] && k <= F.range[1] ? [{ f, k }] : [];
+  });
+  const noise = m?.unscaled ? F.freeCv : F.cardCv;
+  // One finger is a third of a scan.
+  const scanVar = seen.length ? noise ** 2 * Math.sqrt(MEASURED.length / seen.length) : Infinity;
+  const trust = seen.length ? F.cv ** 2 / (F.cv ** 2 + scanVar) : 0;
+  const sorted = seen.map((x) => x.k).sort((a, b) => a - b);
+  const mid = sorted.length ? (sorted[(sorted.length - 1) >> 1]! + sorted[sorted.length >> 1]!) / 2 : 1;
+  const thick = clamp(palm ** (1 - trust) * mid ** trust, F.range[0], F.range[1]);
+  const own = (f: FingerName) => {
+    const k = seen.find((x) => x.f === f)?.k;
+    return usual[f] * thick * (k ? (k / mid) ** (F.own * trust) : 1);
+  };
+  const r1 = (x: number) => Number(x.toFixed(1));
+  return {
+    thumb: r1(own('thumb')),
+    index: r1(own('index')),
+    middle: r1(own('middle')),
+    ring: r1(own('ring')),
+    thick: Number(thick.toFixed(3)),
+    cv: Number((F.cv * Math.sqrt(1 - trust)).toFixed(3)),
+    seen: seen.length > 0,
+  };
+}
+
+/** The fingers that hold the dart besides the thumb: 2 is thumb and index finger, 4 has the ring finger too. */
+export const holding = (fingers: 2 | 3 | 4) => MEASURED.slice(0, fingers - 1);
 
 /** How a player holds a barrel: everything that doesn't depend on the dart. */
 export interface PlayerHold {
@@ -29,42 +81,35 @@ export interface PlayerHold {
   halfMm: number;
   /** The shaft that goes with this throw, mm. */
   shaftMm: number;
-}
-
-/** How thick this hand's fingers are, as a share of the hand model's (hand length 190 mm). */
-export function fingerThickness(
-  m: Pick<Measurements, 'handLengthMm' | 'palmWidthMm'> | undefined,
-  cfg: EngineConfig = defaultConfig,
-): number {
-  const R = cfg.reference;
-  const H = cfg.hold;
-  const hand = m?.handLengthMm ?? R.handLength.mu;
-  const palm = m?.palmWidthMm ?? R.palmWidth.mu;
-  const wide = clamp(palm / (R.palmWidth.mu * (hand / R.handLength.mu)), H.palmRange[0], H.palmRange[1]);
-  return (hand / H.modelHandMm) * Math.sqrt(wide);
+  /** How wide the thumb and each finger in `at` are, mm; fits from before engine 3.8 don't have it. */
+  wideMm?: number[];
 }
 
 export function playerHold(
-  m: Pick<Measurements, 'handLengthMm' | 'palmWidthMm'> | undefined,
+  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled'> | undefined,
   fingers: 2 | 3 | 4,
   place: HoldPosition,
   shaftMm: number,
   cfg: EngineConfig = defaultConfig,
 ): PlayerHold {
-  const half = cfg.hold.fingerHalfMm;
-  const k = fingerThickness(m, cfg);
-  if (fingers === 2) return { place, at: [0], halfMm: half.thumb * k, shaftMm };
-  const on = (['index', 'middle', 'ring'] as const).slice(0, fingers - 1).map((f) => half[f] * k);
+  const mine = fingersOf(m, cfg);
+  const half = (f: FingerName) => (mine[f] * cfg.fingers.tipShare) / 2;
+  const on = holding(fingers);
+  const wideMm = [mine.thumb, ...on.map((f) => mine[f])];
+  const r1 = (x: number) => Number(x.toFixed(1));
   // Side by side; the index finger is the one nearest to the flight.
   const at: number[] = [0];
-  for (let i = 1; i < on.length; i++) at.push(at[i - 1]! - on[i - 1]! - on[i]!);
-  const mid = (at[0]! + on[0]! + (at.at(-1)! - on.at(-1)!)) / 2;
-  const r1 = (x: number) => Number(x.toFixed(1));
+  for (let i = 1; i < on.length; i++) at.push(at[i - 1]! - half(on[i - 1]!) - half(on[i]!));
+  const [back, front] = [at[0]! + half(on[0]!), at.at(-1)! - half(on.at(-1)!)];
+  // The thumb pushes back halfway along them, and that is the middle of the grip.
+  const mid = at.reduce((a, b) => a + b, 0) / at.length;
   return {
     place,
     at: at.map((x) => r1(x - mid)),
-    halfMm: r1((at[0]! + on[0]! - (at.at(-1)! - on.at(-1)!)) / 2),
+    // The thumb lies across from them, and is wider than one finger.
+    halfMm: r1(Math.max(back - mid, mid - front, half('thumb'))),
     shaftMm,
+    wideMm,
   };
 }
 
@@ -155,6 +200,23 @@ export function holdVariant(hold: PlayerHold, v: Variant, cfg: EngineConfig = de
   return holdDartBody(hold, body, v.lengthMm, cfg);
 }
 
+/** The usual width of the thumb (0), index (1), middle (2) and ring finger (3). */
+const usualWidth = (i: number, cfg: EngineConfig) =>
+  cfg.fingers.breadthMm[(['thumb', ...MEASURED] as const)[i]!];
+
+/**
+ * How thick the barrel should be under each finger, as a share of the thickness this hand wants. The thumb
+ * and a finger squeeze it between them, so a pair of thinner ones (the ring finger's) wants a bit less there.
+ */
+export function wantedShare(hold: PlayerHold, cfg: EngineConfig = defaultConfig): number[] {
+  const wide = hold.wideMm;
+  if (!wide) return [0, ...hold.at].map(() => 1);
+  const [thumb, ...rest] = wide;
+  const pairs = rest.map((f) => (thumb! + f) / 2);
+  const mean = pairs.reduce((a, b) => a + b, 0) / pairs.length;
+  return [1, ...pairs.map((p) => (p / mean) ** cfg.diameter.perFinger)];
+}
+
 /** What one fingertip finds under it. */
 export interface Underfoot {
   /** How thick the barrel is there, mm. */
@@ -196,10 +258,12 @@ export function fingersOn(
 ): Underfoot[] {
   const L = b.lengthMm;
   const mid = holdMiddle(hold.place, hold.halfMm, L, cfg);
-  const half = cfg.hold.padHalfMm / L;
   const places = hold.at.length === 1 ? [0, hold.at[0]!] : [0, ...hold.at];
-  return places.map((off) => {
+  return places.map((off, i) => {
     const x = (mid + off) / L;
+    // A thicker finger lies on more of the barrel.
+    const wide = hold.wideMm ? hold.wideMm[i]! / usualWidth(i, cfg) : 1;
+    const half = (cfg.hold.padHalfMm * wide) / L;
     return {
       thickMm: b.diameterMm * under((t) => radiusAt(b.profile, t), x, half),
       cut: grooves && under(along(grooves), x, half),
