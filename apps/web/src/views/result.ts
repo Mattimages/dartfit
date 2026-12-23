@@ -13,12 +13,14 @@ import { session } from '../store';
 import { bestDart, createFit, DEMO, shopLabel, type FitResult, type Offer } from '../api';
 import { loadFit } from './load-fit';
 import { dartDrawing } from '../draw/dart';
+import { lookOf } from '../draw/barrel-look';
 import { dartName } from './words';
 import { bandLabel, classOf, priceBand } from '../money';
 import { matchPct } from '../score';
 import { dartMedia } from '../media';
 import { alertSignup } from './alert-signup';
 import { fitNotes } from './fit-notes';
+import { inHandButton } from './in-hand';
 import { partnerBanner } from './partner';
 import { proPortrait } from '../draw/pro-photo';
 import { resultShare, shareBox } from './share';
@@ -107,7 +109,7 @@ function matchView(f: Fit, v: Variant): HTMLElement {
     'div',
     { class: 'match-view' },
     h('p', { class: 'overlap' }, h('b', null, `${overlap}%`), h('span', null, t('r.overlap'))),
-    dartDrawing(f.barrel, g),
+    dartDrawing(f.barrel, g, lookOf(v, g.profile)),
     h(
       'div',
       { class: 'legend', 'aria-hidden': 'true' },
@@ -192,6 +194,13 @@ function tierHero(r: FitResult, start: TierKey | null): HTMLElement | null {
       // Shop first, then the sizes, then why it fits (owner, 19 Nov). What it costs is the shop's to say.
       h('div', { class: 'offers' }, ...buttons),
       basketTip(buttons),
+      inHandButton(
+        r.fit,
+        v,
+        r.measurements ?? session().measurements,
+        r.answers ?? session().answers,
+        buttons[0],
+      ),
       h(
         'div',
         { class: 'specs3' },

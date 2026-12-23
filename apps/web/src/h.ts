@@ -28,6 +28,7 @@ const SVG_TAGS = new Set([
   'filter',
   'feTurbulence',
   'feDisplacementMap',
+  'image',
 ]);
 
 function append(el: Element, c: Child) {

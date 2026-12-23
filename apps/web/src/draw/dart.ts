@@ -5,6 +5,8 @@
  */
 import { radiusAt, type IdealBarrel, type Profile } from '@dartfit/engine';
 import { s } from '../h';
+import type { DartLook } from './barrel-look';
+import { dartPicture } from './dart-photo';
 import { t } from '../i18n';
 
 export interface Outline {
@@ -16,6 +18,8 @@ export interface Outline {
 const W = 480;
 const POINT_MM = 10;
 const SHAFT_MM = 9;
+/** Where the barrel starts in the picture of a dart (`dartPicture`), mm from its tip. */
+const POINT_IN = 32;
 
 /** Closed outline path of a barrel at scale `k` px/mm, front at x0, centreline at cy. */
 export function barrelPath(o: Outline, x0: number, cy: number, k: number, steps = 90): string {
@@ -36,7 +40,7 @@ export function barrelPath(o: Outline, x0: number, cy: number, k: number, steps 
 const line = (x1: number, y1: number, x2: number, y2: number, cls: string): SVGElement =>
   s('line', { x1, y1, x2, y2, class: cls });
 
-export function dartDrawing(b: IdealBarrel, match: Outline): SVGElement {
+export function dartDrawing(b: IdealBarrel, match: Outline, look?: DartLook): SVGElement {
   const maxL = Math.max(b.lengthMm, match.lengthMm);
   const k = Math.min(9, (W - 32) / (POINT_MM + maxL + SHAFT_MM));
   const x0 = 16 + POINT_MM * k;
@@ -66,13 +70,29 @@ export function dartDrawing(b: IdealBarrel, match: Outline): SVGElement {
     rings.push(line(x0 + x * k, cy - r + 1, x0 + x * k, cy + r - 1, 'grip'));
   }
 
+  // The real dart as it looks, with the ideal barrel's outline over it.
+  const photo = look ? dartPicture(look, 12, 'barrel') : null;
   return s(
     'svg',
-    { class: 'drawing', viewBox: `0 0 ${W} ${2 * cy}`, role: 'img', 'aria-label': t('r.drawing') },
+    {
+      class: `drawing${photo ? ' real' : ''}`,
+      viewBox: `0 0 ${W} ${2 * cy}`,
+      role: 'img',
+      'aria-label': t('r.drawing'),
+    },
     s('title', null, t('r.drawing')),
     line(14, cy, W - 14, cy, 'centre'),
-    point,
-    shaft,
+    ...(photo
+      ? [
+          s('image', {
+            href: photo.url,
+            x: x0 + (photo.x - POINT_IN) * k,
+            y: cy + photo.y * k,
+            width: photo.width * k,
+            height: photo.height * k,
+          }),
+        ]
+      : [point, shaft]),
     s('path', { class: 'ideal', d: barrelPath(b, x0, cy, k) }),
     s('g', null, ...rings),
     s('path', { class: 'match', d: barrelPath(match, x0, cy, k) }),

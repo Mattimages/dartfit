@@ -1,5 +1,6 @@
 import { config, matchPctOf, variantBarrel, type Variant } from '@dartfit/engine';
-import { dartArt, toneFor } from './draw/art';
+import { dartArt } from './draw/art';
+import { lookOf, toneFor } from './draw/barrel-look';
 import { num } from './i18n';
 
 /**
@@ -20,6 +21,7 @@ export function variantArt(v: Variant, className = '', dim = false) {
       grip: v.gripIntensity,
       soft: v.tip === 'soft',
       tone: toneFor(v.modelId),
+      look: lookOf(v, g.profile),
       dim: dim ? `${num(v.lengthMm)} mm` : undefined,
     },
     className,

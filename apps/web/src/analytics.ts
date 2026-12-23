@@ -24,6 +24,8 @@ export type Step =
   | '/save/done'
   | '/save/later'
   | '/shop'
+  /** Looked at the dart in their own hand. */
+  | '/result/in-hand'
   | `/from/${string}`;
 
 export const routeOf = (path: string) => path.replace(/^\/fit\/[^/]+/, '/fit/[id]');

@@ -9,7 +9,7 @@ const COPY = {
     blocks: [
       [
         'Je foto blijft van jou',
-        'Je telefoon kijkt zelf naar je hand. Het camerabeeld, of de foto die je kiest, blijft daar en gaat nooit naar ons of naar iemand anders.',
+        'Je telefoon kijkt zelf naar je hand. Het camerabeeld, of de foto die je kiest, blijft daar en gaat nooit naar ons of naar iemand anders. Ook de kleur die we je getekende hand geven, blijft op je telefoon.',
       ],
       [
         'Wat we wel bewaren',
@@ -55,7 +55,7 @@ const COPY = {
     blocks: [
       [
         'Your photo stays yours',
-        'Your phone looks at your hand all by itself. The camera image, or the photo you choose, stays there and is never sent to us or to anyone else.',
+        'Your phone looks at your hand all by itself. The camera image, or the photo you choose, stays there and is never sent to us or to anyone else. The colour we give your drawn hand stays on your phone too.',
       ],
       [
         'What we do keep',
@@ -101,7 +101,7 @@ const COPY = {
     blocks: [
       [
         'Dein Foto bleibt deins',
-        'Dein Handy schaut sich deine Hand ganz allein an. Das Kamerabild oder das Foto, das du auswählst, bleibt dort und geht nie an uns oder an jemand anderen.',
+        'Dein Handy schaut sich deine Hand ganz allein an. Das Kamerabild oder das Foto, das du auswählst, bleibt dort und geht nie an uns oder an jemand anderen. Auch die Farbe, die deine gezeichnete Hand bekommt, bleibt auf deinem Handy.',
       ],
       [
         'Was wir aber speichern',

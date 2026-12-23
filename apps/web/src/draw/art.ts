@@ -5,6 +5,8 @@
  */
 import { radiusAt, type Profile } from '@dartfit/engine';
 import { s } from '../h';
+import type { DartLook } from './barrel-look';
+import { dartImage } from './dart-photo';
 
 export type MmPoint = { x: number; y: number };
 
@@ -45,15 +47,6 @@ const FINGERS = [
 ];
 /** Finger widths at the base, mm, for a 185 mm hand (thumb, index, middle, ring, little). */
 const FINGER_W = [21, 18, 18.5, 17, 15];
-
-/** Skin tones for the drawing: base, highlight, shade, nail. */
-export const SKIN_TONES = [
-  ['#f0cdb4', '#fbe5d6', '#cc9c80', '#f8e0d8'],
-  ['#e3b896', '#f3d5be', '#b9805e', '#f4dbd1'],
-  ['#c68d68', '#dcab89', '#9a6343', '#e6c7b8'],
-  ['#a06a48', '#bf8c6a', '#74462c', '#d2ac99'],
-  ['#6f4731', '#8f5f45', '#4a2c1c', '#b88f7c'],
-] as const;
 
 type V = MmPoint;
 const add = (a: V, b: V): V => ({ x: a.x + b.x, y: a.y + b.y });
@@ -418,13 +411,12 @@ export interface DartShape {
   tone?: number;
   /** Red measuring line under the barrel with this label, e.g. "48 mm". */
   dim?: string;
+  /** What it is made of: drawn as it would look in a photo. */
+  look?: DartLook;
 }
 
 const POINT = 32;
 const SHAFT = 34;
-
-/** Deterministic flight colour from an id, so a dart always looks the same. */
-export const toneFor = (id: string) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
 
 /** A complete dart, side view, point left. Same scale for every dart (1 unit = 1 mm). */
 export function dartArt(d: DartShape, className = ''): SVGElement {
@@ -460,6 +452,7 @@ export function dartArt(d: DartShape, className = ''): SVGElement {
   const fx = sx + SHAFT;
   const flight = `M${fx - 30},${cy - 1.5}L${fx - 13},${cy - 16}L${fx + 7},${cy - 17.5}L${fx + 7},${cy + 17.5}L${fx - 13},${cy + 16}L${fx - 30},${cy + 1.5}Z`;
   const total = fx + 9;
+  const photo = d.look ? dartImage(d.look, cy) : null;
   const H = d.dim ? 54 : 44;
   // The dimension line spans the barrel exactly: what you see is the length that was matched.
   const dimY = 45;
@@ -494,11 +487,15 @@ export function dartArt(d: DartShape, className = ''): SVGElement {
     ),
     s('ellipse', { cx: (x0 + total) / 2, cy: 39, rx: (total - x0) * 0.55, ry: 2.6, fill: `url(#${id}s)` }),
     ...dim,
-    s('path', { class: `dart-flight tone-${d.tone ?? 0}`, d: flight }),
-    s('path', { class: 'dart-shaft', d: shaft }),
-    s('path', { class: 'dart-point', d: point }),
-    s('path', { class: 'dart-barrel', d: barrel, fill: `url(#${id})` }),
-    ...rings,
+    ...(photo
+      ? [photo]
+      : [
+          s('path', { class: `dart-flight tone-${d.tone ?? 0}`, d: flight }),
+          s('path', { class: 'dart-shaft', d: shaft }),
+          s('path', { class: 'dart-point', d: point }),
+          s('path', { class: 'dart-barrel', d: barrel, fill: `url(#${id})` }),
+          ...rings,
+        ]),
   );
 }
 

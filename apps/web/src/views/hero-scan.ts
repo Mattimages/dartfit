@@ -24,7 +24,8 @@ import {
   type ScoredVariant,
   type Variant,
 } from '@dartfit/engine';
-import { handArt, SKIN_TONES, templateHand, type MmPoint } from '../draw/art';
+import { handArt, templateHand, type MmPoint } from '../draw/art';
+import { SKIN_TONES } from '../draw/skin-tones';
 import { h } from '../h';
 import { pros, variants } from '../api';
 import { num, t } from '../i18n';

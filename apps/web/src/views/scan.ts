@@ -240,7 +240,7 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const b = h('button', { class: cls, type: 'button' }, t('scan.skip'));
     b.addEventListener('click', () => {
       trackStep('/scan/skipped');
-      update({ measurements: undefined, landmarksMm: undefined, answers: undefined });
+      update({ measurements: undefined, landmarksMm: undefined, skin: undefined, answers: undefined });
       go('/questions');
     });
     return b;
@@ -393,7 +393,8 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     });
   };
 
-  const keep = (r: ScanResult) => update({ measurements: r.measurements, landmarksMm: r.landmarksMm });
+  const keep = (r: ScanResult) =>
+    update({ measurements: r.measurements, landmarksMm: r.landmarksMm, skin: r.skin });
 
   // ── Tap mode ────────────────────────────────────────────────────────
   let taps: Pt[] = [];
