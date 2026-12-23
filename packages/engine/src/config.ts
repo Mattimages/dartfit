@@ -5,7 +5,7 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.5.5';
+export const ENGINE_VERSION = '3.5.6';
 
 export const config = {
   reference: {
@@ -121,10 +121,12 @@ export const config = {
   handType: { slender: -1.5, stubby: 1.5 },
   physics: {
     // Alloy density in g/cm³.
-    density: { w80: 15.05, w85: 16.05, w90: 17.05, w925: 17.5, w95: 18.05, w97: 18.55, brass: 8.5 },
+    density: { w50: 11.6, w80: 15.2, w85: 16.05, w90: 17.05, w925: 17.5, w95: 18.05, w97: 18.55, brass: 8.5 },
     bore: { frontDiaMm: 2.3, frontDepthMm: 11, rearDiaMm: 3.9, rearDepthMm: 9 },
     // Share of metal left after grip machining. Calibrated on the catalogue: see calibrateMachining().
     machiningFactor: 0.876,
+    // Cheaper alloys are cut less deep and drilled less far, so more of the metal is left.
+    machiningCheap: { w80: 1, w85: 0.96 },
     // Deeper grip machining removes more metal: k × (1 − gripSlope × (grip − 3)).
     gripSlope: 0.03,
     shapes: {
@@ -362,7 +364,7 @@ export const provenance: Record<string, Prov> = {
   'balance.flatFrontNudge': { p: 'heuristic', note: 'Flat throwers lean slightly towards front weight.' },
   'physics.density': {
     p: 'sourced',
-    note: 'ASTM B777 tungsten heavy alloy classes 1–4 (90, 92.5, 95, 97% W), class midpoints; 80/85% extrapolated; brass ≈ 8.5.',
+    note: 'ASTM B777 tungsten heavy alloy classes 1–4 (90, 92.5, 95, 97% W), class midpoints; 50/80/85% from the rule of mixtures (tungsten 19.25, binder 8.3); brass ≈ 8.5.',
   },
   'physics.bore': {
     p: 'heuristic',
@@ -371,6 +373,10 @@ export const provenance: Record<string, Prov> = {
   'physics.machiningFactor': {
     p: 'tuned',
     note: 'Median listed/solid mass ratio over 34 catalogue straight barrels (20 Oct 2026); interquartile spread ±7%.',
+  },
+  'physics.machiningCheap': {
+    p: 'tuned',
+    note: 'Median listed/solid mass ratio over the catalogue: 0.96 for 50 straight 85% barrels and 1.02 (capped at solid) for 16 of 80% (23 Dec 2026), against 0.88 for 115 of 90%. Between classes it is interpolated.',
   },
   'physics.gripSlope': {
     p: 'heuristic',

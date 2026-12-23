@@ -39,7 +39,8 @@ export function servablePhotos(env: Env, photos: Photo[] = loadCatalogue().photo
 /** The upstream URL at the wanted width (Shopify's CDN resizes on request). */
 export function upstreamUrl(photo: Photo, width: number): string {
   const u = new URL(photo.url);
-  if (u.hostname === 'cdn.shopify.com') u.searchParams.set('width', String(width));
+  if (u.hostname === 'cdn.shopify.com' || u.pathname.startsWith('/cdn/shop/'))
+    u.searchParams.set('width', String(width));
   return u.toString();
 }
 

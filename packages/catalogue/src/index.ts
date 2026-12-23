@@ -70,7 +70,20 @@ export type Retailer = z.infer<typeof Retailer>;
  * Hosts a product photo may come from: the spec source's shop CDN and the image hosts of the
  * affiliate feeds (bol.com, Amazon, eBay). The API fetches from these server-side only.
  */
-export const PHOTO_HOSTS = ['cdn.shopify.com', 'media.s-bol.com', 'm.media-amazon.com', 'i.ebayimg.com'];
+export const PHOTO_HOSTS = [
+  'cdn.shopify.com',
+  'media.s-bol.com',
+  'm.media-amazon.com',
+  'i.ebayimg.com',
+  // The makers and shops the sizes come from (all on Shopify: /cdn/shop/…).
+  'winmau.com',
+  'www.reddragondarts.com',
+  'a-zdarts.com',
+  'www.dartscorner.co.uk',
+  'premierdarts.co.uk',
+  'aviddarts.com.au',
+  'missiondarts.com',
+];
 
 export const PhotoRow = z.object({
   model_id: z.string().regex(/^[a-z0-9-]+$/),

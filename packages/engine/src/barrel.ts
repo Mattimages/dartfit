@@ -40,6 +40,7 @@ export function density(tungstenPct: number, cfg: EngineConfig = defaultConfig):
   const table = cfg.physics.density;
   if (tungstenPct <= 0) return table.brass;
   const pts: Array<[number, number]> = [
+    [50, table.w50],
     [80, table.w80],
     [85, table.w85],
     [90, table.w90],
@@ -54,6 +55,15 @@ export function density(tungstenPct: number, cfg: EngineConfig = defaultConfig):
     if (tungstenPct <= x1) return y0 + ((tungstenPct - x0) / (x1 - x0)) * (y1 - y0);
   }
   return pts.at(-1)![1];
+}
+
+/** Share of the metal left after machining: 90% and up (and brass) one figure, cheaper alloys more. */
+export function machiningShare(tungstenPct: number, cfg: EngineConfig = defaultConfig): number {
+  const { machiningFactor: k, machiningCheap: c } = cfg.physics;
+  if (tungstenPct <= 0 || tungstenPct >= 90) return k;
+  if (tungstenPct <= 80) return c.w80;
+  if (tungstenPct <= 85) return c.w80 + ((tungstenPct - 80) / 5) * (c.w85 - c.w80);
+  return c.w85 + ((tungstenPct - 85) / 5) * (k - c.w85);
 }
 
 /** Radius fraction (0..1) at position t ∈ [0,1] along the barrel. */
@@ -127,7 +137,7 @@ export function barrelMetrics(
     vol += area * dx;
     moment += area * dx * x;
   }
-  const k = P.machiningFactor * (1 - P.gripSlope * ((gripIntensity ?? 3) - 3));
+  const k = machiningShare(tungstenPct, cfg) * (1 - P.gripSlope * ((gripIntensity ?? 3) - 3));
   const massG = (density(tungstenPct, cfg) * k * vol) / 1000;
   const cogMm = vol > 0 ? moment / vol : L / 2;
   return { massG, cogMm, cogFrac: cogMm / L };
@@ -302,7 +312,7 @@ export function calibrateMachining(
   variants: Variant[],
   cfg: EngineConfig = defaultConfig,
 ): { k: number; gripSlope: number; n: number; spread: number } {
-  const straight = variants.filter((v) => v.shape === 'straight' && v.tungstenPct >= 80);
+  const straight = variants.filter((v) => v.shape === 'straight' && v.tungstenPct >= 90);
   const stats = (slope: number) => {
     const unit = {
       ...cfg,
