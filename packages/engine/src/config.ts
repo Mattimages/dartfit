@@ -5,7 +5,7 @@
  *   tuned     — fitted from user feedback (none yet at launch)
  * A unit test fails if a numeric leaf has no provenance entry.
  */
-export const ENGINE_VERSION = '3.8.0';
+export const ENGINE_VERSION = '3.8.1';
 
 export const config = {
   reference: {
@@ -144,6 +144,7 @@ export const config = {
     },
     // A target needs 95% tungsten when that makes it buildable at a fit cost this much lower.
     upgradeGain: 1,
+    lengthGives: 0.5,
     standardTungsten: 90,
     premiumTungsten: 95,
     grid: { lengthStep: 0.5, diameterStep: 0.05 },
@@ -484,6 +485,10 @@ export const provenance: Record<string, Prov> = {
     note: 'How far the ideal diameter may move from the fitted one to make the preferred shape at the target weight.',
   },
   'handShape.diameterSigma': { p: 'heuristic', note: 'Cost scale for moving the diameter.' },
+  'physics.lengthGives': {
+    p: 'heuristic',
+    note: 'Where weight, length and thickness can’t go together, length gives way half as easily as its spread says: every finger that holds the dart has to fit on it.',
+  },
   'physics.upgradeGain': { p: 'heuristic', note: 'Recommend 95% tungsten only when it clearly helps.' },
   'physics.standardTungsten': { p: 'heuristic', note: 'Most barrels are 90% tungsten.' },
   'physics.premiumTungsten': { p: 'heuristic', note: 'The common premium alloy.' },

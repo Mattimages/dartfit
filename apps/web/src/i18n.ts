@@ -163,6 +163,7 @@ const nl = {
   'analyse.of10': 'van de 10 mensen',
   'analyse.ofHand': 'van je hand',
   'analyse.points': 'Gemeten punten',
+  'analyse.scans': 'Je hebt je hand nu {n} keer gescand, en we nemen wat daar tussenin zit.',
   'analyse.spread': 'We hebben je hand {n} keer gemeten, en die metingen lagen ongeveer {s} mm uit elkaar.',
   'analyse.next': 'Verder',
 
@@ -639,6 +640,7 @@ const en: Record<Key, string> = {
   'analyse.of10': 'in 10 people',
   'analyse.ofHand': 'of your hand',
   'analyse.points': 'Points measured',
+  'analyse.scans': 'You’ve scanned your hand {n} times, and we took what sits in the middle of those.',
   'analyse.spread': 'We measured your hand {n} times, and those measurements were about {s} mm apart.',
   'analyse.next': 'Next',
 

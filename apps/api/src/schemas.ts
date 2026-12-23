@@ -16,6 +16,7 @@ export const MeasurementsSchema = z.object({
     .optional(),
   spreadMm: z.number().min(0).max(30),
   samples: z.number().int().min(3).max(500),
+  scans: z.number().int().min(1).max(10).optional(),
   calibrated: z.boolean(),
   unscaled: z.boolean().optional(),
   /** Ruler entry: one length, typical proportions (the hand type may reshape them). */
@@ -54,6 +55,8 @@ export const AnswersSchema = z.object({
 
 export const FitRequest = z.object({
   measurements: MeasurementsSchema.optional(),
+  /** The last scan by itself, when `measurements` is several together: for the anonymous statistics. */
+  lastScan: MeasurementsSchema.optional(),
   answers: AnswersSchema,
   lang: z.enum(['nl', 'en', 'de']).default('nl'),
   country: z.string().length(2).toUpperCase().optional(),

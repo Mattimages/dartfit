@@ -65,6 +65,7 @@ function unscaledNote(scan: Measurements, readout: Readout) {
         : readout('analyse.palmWidth', share(m.palmWidthMm), t('analyse.ofHand')),
       m.samples >= LIVE_FROM ? readout('analyse.points', num(m.samples * POINTS, 0)) : null,
     ),
+    m.scans ? h('p', { class: 'small' }, t('analyse.scans', { n: m.scans })) : null,
     h('p', { class: 'unscaled-hint', role: 'note' }, t('analyse.unscaled')),
   );
 }

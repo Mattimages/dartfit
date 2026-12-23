@@ -125,8 +125,11 @@ export function trustedProportions(m: Measurements, cfg: EngineConfig = defaultC
   if (!m.unscaled) return m;
   const ref = cfg.reference;
   const s = m.handLengthMm / ref.handLength.mu;
+  // Of one scan half is believed; the more scans, the less of what is left can be chance.
+  const once = cfg.landmarks.freeTrust;
+  const trust = once / (once + (1 - once) / (m.scans ?? 1));
   const toward = (measured: number, usual: number) =>
-    Number((usual * s * (measured / (usual * s)) ** cfg.landmarks.freeTrust).toFixed(1));
+    Number((usual * s * (measured / (usual * s)) ** trust).toFixed(1));
   return {
     ...m,
     palmWidthMm: toward(m.palmWidthMm, ref.palmWidth.mu),
@@ -411,7 +414,8 @@ export function fit(
   // ── Physics: the three must describe a barrel that can exist ───────
   const phys = enforcePhysics(
     w,
-    l,
+    // The fingers need their room: here the length gives way less easily than taste in it varies.
+    { ...l, sigma: l.sigma * cfg.physics.lengthGives },
     d,
     {
       length: [L.min, L.max],

@@ -333,8 +333,9 @@ export function createApp(deps: AppDeps) {
           body.lang,
         ],
       );
-      await saveHandSample(db, f, body, cty, result.recommendation.picks[0]?.variant.id ?? null).catch((e) =>
-        console.error('hand sample not saved', e),
+      const sample = { measurements: body.lastScan ?? body.measurements, answers: body.answers };
+      await saveHandSample(db, f, sample, cty, result.recommendation.picks[0]?.variant.id ?? null).catch(
+        (e) => console.error('hand sample not saved', e),
       );
       res.json({ id, saved: !!req.user, ...result });
     }),

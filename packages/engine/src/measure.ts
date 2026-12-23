@@ -218,6 +218,36 @@ export function aggregate(frames: Dims[], calibrated: boolean): Measurements | n
 }
 
 /**
+ * Several scans of one hand as one: each is a bit off in its own way, so together they are nearer to the hand
+ * and a next one changes less. Scans with a card know the size too, so when there is one the others don't count.
+ */
+export function mergeScans(scans: Measurements[]): Measurements | undefined {
+  const withCard = scans.filter((m) => !m.unscaled);
+  const use = withCard.length ? withCard : scans;
+  const last = use.at(-1);
+  if (!last || use.length === 1) return last;
+  const mid = (of: (m: Measurements) => number | undefined) => {
+    const v = use.map(of).filter((x): x is number => x !== undefined);
+    return v.length ? Number(median(v).toFixed(1)) : undefined;
+  };
+  const fingers = (['index', 'middle', 'ring'] as const).flatMap((f) => {
+    const mm = mid((m) => m.fingerMm?.[f]);
+    return mm === undefined ? [] : [[f, mm] as const];
+  });
+  return {
+    ...last,
+    handLengthMm: mid((m) => m.handLengthMm)!,
+    palmWidthMm: mid((m) => m.palmWidthMm)!,
+    indexLengthMm: mid((m) => m.indexLengthMm)!,
+    middleLengthMm: mid((m) => m.middleLengthMm)!,
+    thumbIndexSpanMm: mid((m) => m.thumbIndexSpanMm)!,
+    ...(fingers.length ? { fingerMm: Object.fromEntries(fingers) } : {}),
+    samples: use.reduce((n, m) => n + m.samples, 0),
+    scans: use.length,
+  };
+}
+
+/**
  * Least-squares line through (measured, true) pairs; used by scripts/calibrate.ts after
  * tape-measuring a group of hands.
  */

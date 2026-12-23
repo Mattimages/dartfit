@@ -118,6 +118,7 @@ export const de: Partial<Record<Key, string>> = {
   'analyse.of10': 'von 10 Leuten',
   'analyse.ofHand': 'deiner Hand',
   'analyse.points': 'Gemessene Punkte',
+  'analyse.scans': 'Du hast deine Hand jetzt {n} Mal gescannt, und wir nehmen, was dazwischen liegt.',
   'analyse.spread':
     'Wir haben deine Hand {n} Mal gemessen, und die Messungen lagen ungefähr {s} mm auseinander.',
   'analyse.next': 'Weiter',

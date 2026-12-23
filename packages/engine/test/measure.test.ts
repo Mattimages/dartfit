@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  mergeScans,
   aggregate,
   calibrate,
   checkHandFrame,
@@ -54,6 +55,37 @@ function syntheticHand(scale = 1, cx = 0.5, cy = 0.75): Landmark[] {
   });
   return lm;
 }
+
+describe('several scans of one hand', () => {
+  const scan = (ratio: number, k = 1, o = {}) => ({
+    handLengthMm: 185,
+    palmWidthMm: 78,
+    indexLengthMm: 78 * ratio,
+    middleLengthMm: 85 * ratio,
+    thumbIndexSpanMm: 120,
+    fingerMm: { index: 18 * k, ring: 16 * k },
+    spreadMm: 1,
+    samples: 20,
+    calibrated: false,
+    unscaled: true,
+    ...o,
+  });
+  it('count together, and are believed more than one', () => {
+    const one = scan(1.2, 1.1);
+    const two = mergeScans([one, scan(1.1, 1)])!;
+    expect(two).toMatchObject({ scans: 2, samples: 40, fingerMm: { index: 18.9, ring: 16.8 } });
+    expect(two.middleLengthMm).toBeCloseTo(97.8, 0);
+    expect(trustedProportions({ ...one, scans: 4 }).middleLengthMm).toBeGreaterThan(
+      trustedProportions(one).middleLengthMm + 2,
+    );
+  });
+  it('leave out the odd one, and those without a card once there is one with', () => {
+    expect(mergeScans([scan(1), scan(1.02), scan(1.6)])!.middleLengthMm).toBeCloseTo(86.7, 0);
+    const card = scan(1, 1, { unscaled: undefined, handLengthMm: 201 });
+    expect(mergeScans([scan(1.3), card])).toEqual(card);
+    expect(mergeScans([])).toBeUndefined();
+  });
+});
 
 describe('hand geometry', () => {
   it('measures a synthetic hand in pixels', () => {

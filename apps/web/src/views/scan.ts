@@ -3,7 +3,7 @@ import { setText, softSwap } from '../motion';
 import { handArt } from '../draw/art';
 import { turnGuide } from '../draw/turn-guide';
 import { LOOKS_TOTAL } from '../scan/turn';
-import { checkHandFrame, type Landmark, type Pt, type Quad } from '@dartfit/engine';
+import { checkHandFrame, mergeScans, type Landmark, type Pt, type Quad } from '@dartfit/engine';
 import { h, s } from '../h';
 import { getLang, t, type Key } from '../i18n';
 import { go } from '../router';
@@ -139,6 +139,8 @@ function setupDiagram(withCard = true): SVGElement {
   );
 }
 
+/** Scans of one hand that are kept; more add next to nothing. */
+const MOST_SCANS = 5;
 const NO_CAMERA = import.meta.env.VITE_NO_CAMERA === '1';
 
 const RESCUE: Record<Blocked, Key> = {
@@ -240,7 +242,13 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     const b = h('button', { class: cls, type: 'button' }, t('scan.skip'));
     b.addEventListener('click', () => {
       trackStep('/scan/skipped');
-      update({ measurements: undefined, landmarksMm: undefined, skin: undefined, answers: undefined });
+      update({
+        measurements: undefined,
+        scans: undefined,
+        landmarksMm: undefined,
+        skin: undefined,
+        answers: undefined,
+      });
       go('/questions');
     });
     return b;
@@ -393,8 +401,11 @@ export function scanView(root: HTMLElement, _params?: Record<string, string>, qu
     });
   };
 
-  const keep = (r: ScanResult) =>
-    update({ measurements: r.measurements, landmarksMm: r.landmarksMm, skin: r.skin });
+  /** Who measures again gets the middle of all scans of this hand (a new start from home forgets them). */
+  const keep = (r: ScanResult) => {
+    const scans = [...(session().scans ?? []), r.measurements].slice(-MOST_SCANS);
+    update({ scans, measurements: mergeScans(scans), landmarksMm: r.landmarksMm, skin: r.skin });
+  };
 
   // ── Tap mode ────────────────────────────────────────────────────────
   let taps: Pt[] = [];
