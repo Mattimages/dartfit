@@ -38,6 +38,7 @@ export function manualView(root: HTMLElement) {
     }
     const s = v / 185;
     update({
+      scans: undefined,
       measurements: {
         handLengthMm: v,
         palmWidthMm: Number((78 * s).toFixed(1)),

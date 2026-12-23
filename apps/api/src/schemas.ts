@@ -17,6 +17,7 @@ export const MeasurementsSchema = z.object({
   spreadMm: z.number().min(0).max(30),
   samples: z.number().int().min(3).max(500),
   scans: z.number().int().min(1).max(10).optional(),
+  fingerScans: z.number().int().min(1).max(10).optional(),
   calibrated: z.boolean(),
   unscaled: z.boolean().optional(),
   /** Ruler entry: one length, typical proportions (the hand type may reshape them). */

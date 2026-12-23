@@ -241,7 +241,9 @@ export function mergeScans(scans: Measurements[]): Measurements | undefined {
     indexLengthMm: mid((m) => m.indexLengthMm)!,
     middleLengthMm: mid((m) => m.middleLengthMm)!,
     thumbIndexSpanMm: mid((m) => m.thumbIndexSpanMm)!,
-    ...(fingers.length ? { fingerMm: Object.fromEntries(fingers) } : {}),
+    ...(fingers.length
+      ? { fingerMm: Object.fromEntries(fingers), fingerScans: use.filter((m) => m.fingerMm).length }
+      : {}),
     samples: use.reduce((n, m) => n + m.samples, 0),
     scans: use.length,
   };

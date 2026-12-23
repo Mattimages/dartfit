@@ -84,6 +84,9 @@ describe('several scans of one hand', () => {
     const card = scan(1, 1, { unscaled: undefined, handLengthMm: 201 });
     expect(mergeScans([scan(1.3), card])).toEqual(card);
     expect(mergeScans([])).toBeUndefined();
+    // Fingers seen in one scan out of three count as seen once.
+    const blind = scan(1, 1, { fingerMm: undefined });
+    expect(mergeScans([blind, scan(1), blind])).toMatchObject({ scans: 3, fingerScans: 1 });
   });
 });
 

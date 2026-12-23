@@ -81,7 +81,7 @@ function smoothClosed(ps: V[]): string {
  * between them, the bulge of the thumb muscle, and the forearm running out of frame.
  * Works for any orientation and for left or right hands (sides are taken from the landmarks).
  */
-function handGeometry(pts: V[], k: number) {
+function handGeometry(pts: V[], k: number, thick = 1) {
   const P = (i: number) => pts[i]!;
   const across = unit(sub(P(17), P(5))); // towards the little finger
   const side = (d: V) => {
@@ -95,11 +95,13 @@ function handGeometry(pts: V[], k: number) {
     const d = [0, 1, 2].map((j) => unit(sub(c[j + 1]!, c[j]!)));
     const dTip = d[2]!;
     const n = [side(d[0]!), side(unit(add(d[0]!, d[1]!))), side(unit(add(d[1]!, d[2]!))), side(dTip)];
-    const w = FINGER_W[i]! * k;
+    const w = FINGER_W[i]! * k * thick;
+    // At the base fingers grow into the hand, and into each other, so there it shows less.
+    const base = w * thick ** -0.5;
     const wt = w * 0.8; // fingertips are narrower than the base
     const tip = c[3]!;
     const edge = (sgn: -1 | 1) => ({
-      web: add(lerp(c[0]!, c[1]!, 0.3), mul(n[0]!, (sgn * w) / 2)),
+      web: add(lerp(c[0]!, c[1]!, 0.3), mul(n[0]!, (sgn * base) / 2)),
       pip: add(c[1]!, mul(n[1]!, sgn * w * 0.465)),
       dip: add(c[2]!, mul(n[2]!, sgn * w * 0.43)),
       near: add(sub(tip, mul(dTip, wt * 0.5)), mul(n[3]!, (sgn * wt) / 2)),
@@ -177,6 +179,8 @@ export function templateHand(lengthMm = 185): MmPoint[] {
 interface HandOpts {
   points?: MmPoint[];
   lengthMm?: number;
+  /** How thick the fingers are for a hand of this length: 1 is usual. */
+  thick?: number;
   /** Red landmark dots, as the scanner sees them. */
   dots?: boolean;
   /** Wrist-to-fingertip measuring line with its value. */
@@ -199,7 +203,7 @@ export function handArt(o: HandOpts = {}): SVGElement {
   const maxX = Math.max(...xs) + pad + (o.measure ? 30 * k : 0);
   const minY = Math.min(...ys) - pad;
   const maxY = Math.max(...ys) + 26 * k;
-  const g = handGeometry(pts, k);
+  const g = handGeometry(pts, k, Math.min(1.3, Math.max(0.8, o.thick ?? 1)));
   const P = g.P;
   const id = `hf${++gid}`;
   const light = sub(lerp(P(0), P(9), 0.62), mul(g.nA, 8 * k));

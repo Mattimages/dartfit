@@ -26,6 +26,8 @@ export interface Measurements {
   samples: number;
   /** How many scans of this hand these numbers come from, when there was more than one. */
   scans?: number;
+  /** And in how many of those the fingers could be seen. */
+  fingerScans?: number;
   /** True when a tape-measure calibration has been applied (see scripts/calibrate.ts). */
   calibrated: boolean;
   /** Set when these numbers were estimated (from height, or the reference hand) rather than measured. */

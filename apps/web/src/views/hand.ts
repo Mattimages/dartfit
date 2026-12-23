@@ -17,6 +17,10 @@ export function outOf10(off: number, cv: number = config.handShape.ratioCv): num
   return Math.min(9, Math.max(1, Math.round(10 * share)));
 }
 
+/** Finger thickness for a hand of this length, 1 being usual. */
+const relativeThickness = (m: Measurements) =>
+  (fingersOf(m).thick * config.reference.handLength.mu) / m.handLengthMm;
+
 /** The model finds 21 points on a hand; a photo is measured once, and counts as three (`STILL`). */
 const POINTS = 21;
 const LIVE_FROM = 6;
@@ -36,7 +40,7 @@ function unscaledNote(scan: Measurements, readout: Readout) {
   const pct = Math.round(off * 100);
   // How thick they are for a hand of this length, when the camera could see it.
   const fingers = fingersOf(m);
-  const thick = fingers.thick / (m.handLengthMm / config.reference.handLength.mu) - 1;
+  const thick = relativeThickness(m) - 1;
   const cv = config.fingers.lengthCv;
   const share = (mm: number) => `${num((100 * mm) / m.handLengthMm, 0)}%`;
   const line =
@@ -92,6 +96,8 @@ export function handView(root: HTMLElement) {
         handArt({
           points: landmarksMm?.length === 21 ? landmarksMm : undefined,
           lengthMm: m.handLengthMm,
+          // Their own fingers, when the scan could see how thick they are.
+          thick: fingersOf(m).seen ? relativeThickness(m) : 1,
           dots: true,
           className: 'scan',
         }),
@@ -105,7 +111,7 @@ export function handView(root: HTMLElement) {
             mm('analyse.handLength', m.handLengthMm),
             mm('analyse.palmWidth', m.palmWidthMm),
             mm('analyse.middleLength', m.middleLengthMm),
-            m.fingerMm
+            fingersOf(m).seen
               ? mm('analyse.fingerWidth', fingersOf(m).index)
               : mm('analyse.indexLength', m.indexLengthMm),
           ),

@@ -35,7 +35,7 @@ export interface Fingers extends Record<FingerName, number> {
  * that saw the fingers themselves is weighed against it by how precise each of them is.
  */
 export function fingersOf(
-  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled' | 'scans'> | undefined,
+  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled' | 'fingerScans'> | undefined,
   cfg: EngineConfig = defaultConfig,
 ): Fingers {
   const F = cfg.fingers;
@@ -46,7 +46,7 @@ export function fingersOf(
     const k = mm ? mm / usual[f] : 0;
     return k >= F.range[0] && k <= F.range[1] ? [{ f, k }] : [];
   });
-  const noise = (m?.unscaled ? F.freeCv : F.cardCv) / Math.sqrt(m?.scans ?? 1);
+  const noise = (m?.unscaled ? F.freeCv : F.cardCv) / Math.sqrt(m?.fingerScans ?? 1);
   const ks = seen.map((x) => Math.log(x.k));
   // One finger says less than three, and fingers that don't seem to be from one hand say little.
   const apart = seen.length > 1 ? (Math.max(...ks) - Math.min(...ks)) / 2 : 0;
@@ -90,7 +90,7 @@ export interface PlayerHold {
 }
 
 export function playerHold(
-  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled' | 'scans'> | undefined,
+  m: Pick<Measurements, 'palmWidthMm' | 'fingerMm' | 'unscaled' | 'fingerScans'> | undefined,
   fingers: 2 | 3 | 4,
   place: HoldPosition,
   shaftMm: number,
