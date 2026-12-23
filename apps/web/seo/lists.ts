@@ -145,7 +145,7 @@ We zijn hier uitgegaan van een hand van bijna 17 centimeter. Koop je voor een ki
       description:
         'Gooi je met alleen je duim en wijsvinger, dan wil je een dart die je op één plek goed vast hebt. Deze passen het best bij een greep met twee vingers.',
       text: `
-Je houdt je dart vast tussen je duim en je wijsvinger, en verder niets. Dat gooit heerlijk los, zolang de barrel niet te lang is en je vingers steeds dezelfde plek vinden. Zoek die plek in het midden, want voorin of achterin draait een dart tussen twee vingers zo weg. Deze darts zijn hier goed in.
+Je houdt je dart vast tussen je duim en je wijsvinger, en verder niets. Dat gooit heerlijk los, zolang de barrel niet te lang is en je vingers steeds dezelfde plek vinden. Deze darts zijn daar goed in.
 
 {list}
 
@@ -283,7 +283,7 @@ We worked this out for a hand of almost 17 centimetres. If you’re buying for a
       description:
         'If you throw with just your thumb and index finger, you want a dart that sits right in one spot. These are the ones that suit a 2 finger grip best.',
       text: `
-You hold your dart between your thumb and your index finger, and that’s it. It gives you a lovely loose throw, as long as the barrel isn’t too long and your fingers keep finding the same spot. Look for that spot in the middle, because near the front or the back a dart soon turns between two fingers. These darts are good at this.
+You hold your dart between your thumb and your index finger, and that’s it. It gives you a lovely loose throw, as long as the barrel isn’t too long and your fingers keep finding the same spot. These darts are good at that.
 
 {list}
 
@@ -421,7 +421,7 @@ Gerechnet haben wir hier mit einer Hand von knapp 17 Zentimetern. Kaufst du für
       description:
         'Hältst du den Dart nur mit Daumen und Zeigefinger, dann muss er an einer Stelle richtig gut liegen. Diese Darts passen am besten zum Zwei-Finger-Griff.',
       text: `
-Du hältst deinen Dart zwischen Daumen und Zeigefinger, und das war’s. Das wirft sich herrlich locker, solange das Barrel nicht zu lang ist und deine Finger immer dieselbe Stelle finden. Such dir diese Stelle in der Mitte, denn vorne oder hinten dreht sich ein Dart zwischen zwei Fingern schnell weg. Diese Darts sind dafür gut geeignet.
+Du hältst deinen Dart zwischen Daumen und Zeigefinger, und das war’s. Das wirft sich herrlich locker, solange das Barrel nicht zu lang ist und deine Finger immer dieselbe Stelle finden. Genau das können diese Darts gut.
 
 {list}
 

@@ -145,10 +145,10 @@ describe('personas (gate G2 fixtures)', () => {
     return { f, r, best: r.picks[0]?.variant };
   };
 
-  it('p01 small-hand 2-finger front pinch → short, held in the middle, not heavy', () => {
+  it('p01 small-hand 2-finger front pinch → short, front-leaning, not heavy', () => {
     const { f, best } = run('p01');
     expect(f.length.band[1]).toBeLessThanOrEqual(45);
-    expect(f.preferredBalance).toBe('centre');
+    expect(f.preferredBalance).toBe('front');
     expect(best!.lengthMm).toBeLessThanOrEqual(47);
     expect(best!.weightG).toBeLessThanOrEqual(23);
   });

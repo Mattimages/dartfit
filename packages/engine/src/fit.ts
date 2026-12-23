@@ -1,7 +1,7 @@
 import { config as defaultConfig, ENGINE_VERSION, type EngineConfig } from './config.js';
 import { massRange, solveIdeal } from './barrel.js';
 import { effectiveThrowStyle, handFromHeight, measurementsFromHeight, trajectory } from './body.js';
-import { holdable, holdMiddle, playerHold } from './hold.js';
+import { holdMiddle, playerHold } from './hold.js';
 import type {
   Answers,
   Balance,
@@ -110,9 +110,8 @@ export function gripZone(
   lengthMm: number,
   cfg: EngineConfig = defaultConfig,
 ): [number, number] {
-  const place = holdable(answers);
-  const { halfMm } = playerHold(m, answers.fingers, place, 0, cfg);
-  const mid = holdMiddle(place, halfMm, lengthMm, cfg);
+  const { halfMm } = playerHold(m, answers.fingers, answers.hold, 0, cfg);
+  const mid = holdMiddle(answers.hold, halfMm, lengthMm, cfg);
   return [Number(Math.max(0, mid - halfMm).toFixed(1)), Number(Math.min(lengthMm, mid + halfMm).toFixed(1))];
 }
 
@@ -185,10 +184,9 @@ export function setupFor(answers: Answers, weightMid: number, cfg: EngineConfig 
 
 export function fit(
   measurements: Measurements | undefined,
-  said: Answers,
+  answers: Answers,
   cfg: EngineConfig = defaultConfig,
 ): Fit {
-  const answers: Answers = { ...said, hold: holdable(said) };
   const reasons: Reason[] = [];
   const cur = answers.current;
   const ref = cfg.reference;
@@ -556,10 +554,7 @@ export function fit(
   const setup = setupFor({ ...answers, throwStyle: style }, w.mu, cfg);
 
   // The dart in this player's own fingers: every real dart is judged in this grip (match.ts).
-  const hold = {
-    ...playerHold(m, answers.fingers, answers.hold, (setup.shaftMm[0] + setup.shaftMm[1]) / 2, cfg),
-    ...(said.hold === answers.hold ? {} : { asked: said.hold }),
-  };
+  const hold = playerHold(m, answers.fingers, answers.hold, (setup.shaftMm[0] + setup.shaftMm[1]) / 2, cfg);
 
   // ── Confidence ─────────────────────────────────────────────────────
   const C = cfg.confidence;

@@ -452,11 +452,15 @@ const nl = {
   'r.note.shape.diff.gift':
     'De vorm is net iets anders dan we hadden getekend, maar dat hoeft geen probleem te zijn.',
   'r.note.hold.between': 'Het zwaartepunt ligt mooi tussen je vingers, dus hij gaat rustig je hand uit.',
-  'r.note.hold.two':
-    'Met twee vingers draait een dart al gauw in je hand als je hem voorin of achterin vastpakt. Houd deze daarom in het midden vast, want daar is hij in balans.',
+  'r.note.hold.behind':
+    'Het zwaartepunt ligt wel achter je vingers. Zwabbert hij in de lucht, pak hem dan iets verder naar achteren vast.',
+  'r.note.hold.ahead':
+    'Het zwaartepunt ligt wel voor je vingers. Zwabbert hij in de lucht, pak hem dan iets verder naar voren vast.',
   'r.note.hold.between.gift': 'Het zwaartepunt ligt mooi tussen de vingers, dus hij gaat rustig de hand uit.',
-  'r.note.hold.two.gift':
-    'Met twee vingers draait een dart al gauw in de hand als je hem voorin of achterin vastpakt. De speler kan deze het best in het midden vasthouden, want daar is hij in balans.',
+  'r.note.hold.behind.gift':
+    'Het zwaartepunt ligt wel achter de vingers. Zwabbert hij in de lucht, dan helpt het om hem iets verder naar achteren vast te pakken.',
+  'r.note.hold.ahead.gift':
+    'Het zwaartepunt ligt wel voor de vingers. Zwabbert hij in de lucht, dan helpt het om hem iets verder naar voren vast te pakken.',
   'r.note.match': '{n}% match',
   'meta.title': 'DartFit: vind steeltip darts die lekker in je hand liggen',
   'meta.desc':
@@ -911,11 +915,15 @@ const en: Record<Key, string> = {
   'r.note.shape.diff.gift':
     'The shape is slightly different from what we drew, but that needn’t be a problem.',
   'r.note.hold.between': 'It balances right between your fingers, so it leaves your hand nice and steady.',
-  'r.note.hold.two':
-    'With two fingers a dart easily turns in your hand when you hold it near the front or the back. So hold this one in the middle, because that’s where it balances.',
+  'r.note.hold.behind':
+    'It does balance behind your fingers. If it wobbles in the air, try holding it a little further back.',
+  'r.note.hold.ahead':
+    'It does balance in front of your fingers. If it wobbles in the air, try holding it a little further forward.',
   'r.note.hold.between.gift': 'It balances right between the fingers, so it leaves the hand nice and steady.',
-  'r.note.hold.two.gift':
-    'With two fingers a dart easily turns in the hand when you hold it near the front or the back. This one is best held in the middle, because that’s where it balances.',
+  'r.note.hold.behind.gift':
+    'It does balance behind the fingers. If it wobbles in the air, holding it a little further back helps.',
+  'r.note.hold.ahead.gift':
+    'It does balance in front of the fingers. If it wobbles in the air, holding it a little further forward helps.',
   'r.note.match': '{n}% match',
   'meta.title': 'DartFit: find steel-tip darts that feel right in your hand',
   'meta.desc':

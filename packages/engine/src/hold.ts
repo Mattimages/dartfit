@@ -18,22 +18,11 @@ import type { HoldPosition, Measurements, Variant } from './types.js';
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
-/**
- * Where the player can really hold it. Between two fingers a dart stays put only within a few millimetres of
- * its balance point; at the front or the back of the barrel it turns in the hand, however hard you pinch
- * (scripts/throw-sim/reach.py). So whoever throws with two fingers holds it in the middle here, whatever they
- * answered, and is never sent to a grip that doesn't work.
- */
-export const holdable = (a: { hold: HoldPosition; fingers: 2 | 3 | 4 }): HoldPosition =>
-  a.fingers === 2 ? 'middle' : a.hold;
-
 export type FingerName = 'thumb' | 'index' | 'middle' | 'ring';
 
 /** How a player holds a barrel: everything that doesn't depend on the dart. */
 export interface PlayerHold {
   place: HoldPosition;
-  /** Set when the player said another place, one where so few fingers can't keep a dart still. */
-  asked?: HoldPosition;
   /** The middle of each finger on the barrel, mm from the middle of the grip, + towards the flight. */
   at: number[];
   /** How far the fingers reach on either side of the middle, mm. */

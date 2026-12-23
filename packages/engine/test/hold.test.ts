@@ -85,20 +85,9 @@ describe('the match', () => {
     ...o,
   });
   it('prefers the dart that balances nearer to the fingers, all else equal', () => {
-    const f = fit(hand(185), { ...baseAnswers, fingers: 3, hold: 'front' });
-    const far = scoreVariant(f, v({ cogFrac: 0.6 })).cost;
-    expect(scoreVariant(f, v({ cogFrac: 0.45 })).cost).toBeLessThan(far);
-  });
-  it('never sends two fingers to the front or the back of the barrel (owner, 23 Dec)', () => {
-    const middle = fit(hand(185), { ...baseAnswers, fingers: 2, hold: 'middle' });
-    expect(middle.hold!.asked).toBeUndefined();
-    for (const place of ['front', 'rear'] as const) {
-      const f = fit(hand(185), { ...baseAnswers, fingers: 2, hold: place });
-      expect(f.hold).toEqual({ ...middle.hold, asked: place });
-      expect(f.barrel).toEqual(middle.barrel);
-      expect(f.preferredBalance).toBe('centre');
-      expect(fit(hand(185), { ...baseAnswers, fingers: 3, hold: place }).hold!.place).toBe(place);
-    }
+    const f = fit(hand(185), { ...baseAnswers, fingers: 2, hold: 'front' });
+    const [near, far] = [0.45, 0.55].map((cogFrac) => scoreVariant(f, v({ cogFrac })).cost);
+    expect(near!).toBeLessThan(far!);
   });
   it('still scores against a fit from before it knew the grip', () => {
     const { hold: _hold, ...old } = fit(hand(185), baseAnswers);
