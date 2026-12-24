@@ -3640,6 +3640,59 @@ a.card {
   stroke: rgb(0 0 0 / 0.35);
   stroke-width: 0.5;
 }
+/* The visitor's hand around their best dart, just before it is thrown. */
+.hs-grip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  animation: bw-in 0.3s ease both;
+  transition: opacity 0.28s ease;
+}
+.hs-grip.out {
+  opacity: 0;
+}
+.hs-grip-art {
+  position: absolute;
+  /* Lower than the middle, so the arm runs out of the picture. */
+  inset: 6% 0 -6%;
+  width: 100%;
+  height: 100%;
+  /* The elbow: what the hand swings around when it throws. */
+  transform-origin: 50% 118%;
+  will-change: transform;
+}
+/* Where each finger presses on the barrel: a ring that opens once. */
+.hs-press {
+  position: absolute;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: -1.7rem 0 0 -1.7rem;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: hs-press 0.65s var(--ease) both;
+}
+.hs-grip.throwing .hs-press {
+  visibility: hidden;
+}
+@keyframes hs-press {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.hs-gripped .hs-modelbox,
+.hs-gripped .hs-hand {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
 /* The dart flies in from the right and sticks in the bull with a little wobble. */
 .bw-dart {
   transform-box: view-box;

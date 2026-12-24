@@ -10,32 +10,13 @@ import { trackStep } from '../analytics';
 import { closeDialog } from '../motion';
 import { reducedMotion } from '../h';
 import { SKIN_TONES } from '../draw/skin-tones';
-import { radiusOf, type DartLook } from '../draw/barrel-look';
 import { painted } from '../draw/real-barrel';
 import { session } from '../store';
 import { dartName } from './words';
-import { holdAt, realHand } from '../hand/size';
+import { canDrawHand, handModel } from '../hand/load';
+import { realHand } from '../hand/size';
 import type { HandSize } from '../hand/pose';
-import type { HandModel } from '../hand/mesh';
-import type { Hold, Scene } from '../hand/scene';
-
-const canDraw = () => typeof WebGL2RenderingContext !== 'undefined';
-
-/** How far from its axis a fingertip feels the barrel, `x` mm from the front: the ridges, not the grooves. */
-const thickAt = (x: number, d: DartLook) =>
-  Math.max(...[-3, -2, -1, 0, 1, 2, 3].map((k) => radiusOf(x + k, d)));
-
-let file: Promise<HandModel> | null = null;
-const model = () =>
-  (file ??= (async () => {
-    const [{ readHand }, res] = await Promise.all([import('../hand/mesh'), fetch('/hand/hand.bin')]);
-    if (!res.ok) throw new Error(`hand model: ${res.status}`);
-    return readHand(await res.arrayBuffer());
-  })().catch((e: unknown) => {
-    // A next tap tries again.
-    file = null;
-    throw e;
-  }));
+import type { Scene } from '../hand/scene';
 
 /** The button, or null when there is no scanned hand to show. */
 export function inHandButton(
@@ -45,7 +26,7 @@ export function inHandButton(
   answers: Answers | undefined,
   shop?: HTMLElement,
 ): HTMLElement | null {
-  if (!canDraw() || !measurements || measurements.estimatedFrom || session().gift) return null;
+  if (!canDrawHand() || !measurements || measurements.estimatedFrom || session().gift) return null;
   const btn = h('button', { class: 'btn ghost block in-hand-btn', type: 'button' }, t('hand.see'));
   btn.addEventListener('click', () => {
     trackStep('/result/in-hand');
@@ -187,30 +168,26 @@ function open(f: Fit, v: Variant, m: HandSize, fingers: 2 | 3 | 4, shop?: HTMLEl
 
   void (async () => {
     try {
-      const [hand, { grasp, skinOf }, { holdDart }, { handScene }, dart] = await Promise.all([
-        model(),
-        import('../hand/mesh'),
-        import('../hand/pose'),
+      const [hand, { holdOf }, { handScene }, dart] = await Promise.all([
+        handModel(),
+        import('../hand/hold'),
         import('../hand/scene'),
         painted(v),
       ]);
       if (!dialog.isConnected) return;
-      // Many barrels are thinner towards an end: the fingers close as far as the metal is there.
-      const holdOf = (fold: number): Hold => {
-        const first = Object.values(
-          holdDart(hand.joints, m, { diameterMm: v.diameterMm, fingers, fold }).touch,
-        );
-        const at = holdAt(f, v, first);
-        const thick = first.reduce((sum, x) => sum + 2 * thickAt(at - x, dart), 0) / first.length;
-        const pose = grasp(hand, m, { diameterMm: thick, fingers, fold });
-        return { pose, skin: skinOf(hand, pose), holdAtMm: holdAt(f, v, Object.values(pose.touch)) };
-      };
+      const what = { size: m, fingers, barrel: f.barrel, dart };
       fit();
-      scene = handScene(canvas, { hold: holdOf(1), dart, tone, leftHanded: left, joints: hand.joints });
+      scene = handScene(canvas, {
+        hold: holdOf(hand, what, 1),
+        dart,
+        tone,
+        leftHanded: left,
+        joints: hand.joints,
+      });
       if (!scene) throw new Error('no picture');
       prepare = () => {
         prepare = null;
-        scene?.opened(holdOf(0));
+        scene?.opened(holdOf(hand, what, 0));
       };
       stage.classList.remove('wait');
       stage.append(choice);

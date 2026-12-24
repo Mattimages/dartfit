@@ -167,6 +167,7 @@ export const de: Partial<Record<Key, string>> = {
   'fit.s.measure': 'Deine Maße',
   'fit.s.ask': 'Deine Antworten',
   'fit.s.model': 'Dein idealer Dart',
+  'fit.s.grip': 'So liegt er in der Hand',
   'fit.s.best': 'Dein bestes Match',
   'fit.win': 'Bullseye!',
   'hs.twin': 'Du wirfst wie: {name}',

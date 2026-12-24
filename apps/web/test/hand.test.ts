@@ -18,7 +18,9 @@ import {
   type V3,
 } from '../src/hand/pose';
 import { toneFrom } from '../src/scan/tone';
-import { holdAt, realHand } from '../src/hand/size';
+import { holdOf } from '../src/hand/hold';
+import { holdAt } from '../src/hand/place';
+import { realHand } from '../src/hand/size';
 
 const bin = readFileSync(join(__dirname, '..', 'public', 'hand', 'hand.bin'));
 const hand = readHand(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer);
@@ -183,6 +185,33 @@ describe('the hand that holds the dart', () => {
     expect(holdAt(fit(20, 30), { lengthMm: 50 }, touch)).toBe(25);
     expect(holdAt(fit(0, 10), { lengthMm: 50 }, touch)).toBe(19);
     expect(holdAt(fit(40, 50), { lengthMm: 50 }, touch)).toBe(31);
+  });
+
+  it('works out both grips of a real dart from plain data, as the film’s worker does', () => {
+    const profile = shapeProfile('torpedo', 'front');
+    const dart: DartLook = {
+      lengthMm: 48,
+      diameterMm: 7.2,
+      profile,
+      grip: 3,
+      metal: metalOf({ tungstenPct: 90, model: 'X' } as never),
+      soft: false,
+      tone: 0,
+    };
+    const what = {
+      size: size(1),
+      fingers: 3 as const,
+      barrel: { gripZone: [12, 36] as [number, number], lengthMm: 48 },
+      dart,
+    };
+    const [folded, open] = [1, 0].map((fold) => holdOf(hand, structuredClone(what), fold));
+    for (const x of [folded!, open!]) {
+      expect(Object.keys(x.pose.touch).sort()).toEqual(['index', 'middle', 'thumb']);
+      expect(x.holdAtMm).toBeGreaterThan(12);
+      expect(x.holdAtMm).toBeLessThan(36);
+    }
+    // One hand in two poses: point for point the same skin, so the film can move from one to the other.
+    expect(folded!.skin.position.length).toBe(open!.skin.position.length);
   });
 
   it('takes the size of a hand scanned without a card from the height', () => {
