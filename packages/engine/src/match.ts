@@ -1,6 +1,15 @@
 import { config as defaultConfig, type EngineConfig } from './config.js';
+import { shapeProfile } from './barrel.js';
 import { fit as runFit } from './fit.js';
-import { dartBody, holdDartBody, holdVariant } from './hold.js';
+import {
+  dartBody,
+  feltGrip,
+  fingersOn,
+  fingersOnVariant,
+  holdDartBody,
+  holdVariant,
+  wantedShare,
+} from './hold.js';
 import type {
   Answers,
   Dim,
@@ -41,31 +50,67 @@ function status(value: number, est: Estimate, near: number): DimCheck['status'] 
   return dist <= half * (near - 1) + 1e-9 ? 'near' : 'out';
 }
 
+/**
+ * How thick a barrel should be under the thumb and each finger, mm. The hand says how thick, the shapes that
+ * suit it where: all of them, each for as much as it suits. With only the best one, a second scan of the same
+ * hand that just tipped to another shape gave another dart.
+ */
+const wantedFor = new WeakMap<Fit, { cfg: EngineConfig; mm: number[] }>();
+function wantedThickness(f: Fit, cfg: EngineConfig): number[] {
+  const known = wantedFor.get(f);
+  if (known?.cfg === cfg) return known.mm;
+  const hold = f.hold!;
+  const mm = wantedShare(hold, cfg).map(() => 0);
+  const shapes = Object.entries(f.shape) as Array<[Shape, number]>;
+  const all = shapes.reduce((sum, [, p]) => sum + p, 0);
+  for (const [shape, p] of shapes) {
+    const profile = shapeProfile(shape, f.preferredBalance, cfg);
+    const barrel = { lengthMm: f.length.mu, diameterMm: f.diameter.mu, profile };
+    fingersOn(hold, barrel, null, cfg).forEach((x, i) => (mm[i]! += (p / all) * x.thickMm));
+  }
+  const share = wantedShare(hold, cfg);
+  const wanted = mm.map((x, i) => x * share[i]!);
+  wantedFor.set(f, { cfg, mm: wanted });
+  return wanted;
+}
+
 /** Score one variant against a fit. Lower cost is better; 0 is a perfect match. */
 export function scoreVariant(f: Fit, v: Variant, cfg: EngineConfig = defaultConfig): ScoredVariant {
   const M = cfg.match;
   const checks: DimCheck[] = [];
   let cost = 0;
+  // Only a photo shows what lies under the fingers; without one the dart's own numbers have to do.
+  const fingers = f.hold && v.photo && fingersOnVariant(f.hold, v, cfg);
+  const wanted = fingers && wantedThickness(f, cfg);
 
   for (const dim of ['weight', 'length', 'diameter', 'grip'] as NumDim[]) {
     const est = f[dim];
     const val = numericValue(v, dim);
-    if (val === null) {
-      // Missing data must never beat a known value: score it as the catalogue-typical value,
-      // then add a surcharge for not knowing.
-      const assumed = dim === 'grip' ? M.unknownGripAssumed : est.mu;
-      const s = Math.hypot(est.sigma, M.tolerance[dim]);
-      const z = (assumed - est.mu) / s;
-      const term = M.weights[dim] * z * z + M.unknownSurcharge;
-      cost += term;
-      checks.push({ dim, status: 'unknown', value: null, term: Number(term.toFixed(3)) });
-      continue;
-    }
+    // Missing data must never beat a known value: score it as the catalogue-typical value, then add a
+    // surcharge for not knowing.
+    const has = val ?? (dim === 'grip' ? M.unknownGripAssumed : est.mu);
     const s = Math.hypot(est.sigma, M.tolerance[dim]);
-    const z = (val - est.mu) / s;
-    const term = M.weights[dim] * z * z;
+    // Thickness and grip are what the fingers feel, each at its own place.
+    const off =
+      fingers && wanted && dim === 'diameter' && val !== null
+        ? fingers.map((x, i) => x.thickMm - wanted[i]!)
+        : fingers && dim === 'grip'
+          ? fingers.map((x) => feltGrip(has, x.cut, cfg) - est.mu)
+          : [has - est.mu];
+    // A barrel too thin for these fingers is harder to hold than one that is too thick.
+    const lean = (miss: number) =>
+      dim === 'diameter' ? (miss < 0 ? M.thickness.thin : M.thickness.thick) : 1;
+    const term =
+      (M.weights[dim] * off.reduce((a, d) => a + (d / s) ** 2 * lean(d), 0)) / off.length +
+      (val === null ? M.unknownSurcharge : 0) +
+      (dim === 'diameter' && f.hold && v.photo === null ? M.unseenSurcharge : 0);
     cost += term;
-    checks.push({ dim, status: status(val, est, M.nearFactor), value: val, term: Number(term.toFixed(3)) });
+    checks.push({
+      dim,
+      status: val === null ? 'unknown' : status(val, est, M.nearFactor),
+      value: val,
+      term: Number(term.toFixed(3)),
+    });
   }
 
   // Categorical dims: penalty relative to the most-preferred option, so the best option costs 0.
@@ -74,10 +119,10 @@ export function scoreVariant(f: Fit, v: Variant, cfg: EngineConfig = defaultConf
   let holdTerm = 0;
   if (f.hold) {
     const mine = holdVariant(f.hold, v, cfg);
-    const ideal = holdDartBody(f.hold, dartBody(f.barrel, f.hold.shaftMm, cfg), f.barrel.lengthMm, cfg);
+    const best = holdDartBody(f.hold, dartBody(f.barrel, f.hold.shaftMm, cfg), f.barrel.lengthMm, cfg);
     holdTerm =
       M.weights.hold *
-      ((Math.max(0, mine.wobble - ideal.wobble) / M.tolerance.wobble) ** 2 +
+      ((Math.max(0, mine.wobble - best.wobble) / M.tolerance.wobble) ** 2 +
         (mine.overMm / M.tolerance.over) ** 2);
   }
   const pMaxBal = Math.max(...Object.values(f.balance));
@@ -237,15 +282,17 @@ export function recommend(
   const best = ranked[0];
   add(best, 'best');
   if (best) {
-    const value = ranked
+    // The others are there to look around: only darts there is a photo of.
+    const others = ranked.filter((s) => s.variant.photo !== null);
+    const value = others
       .filter((s) => !used.has(s.variant.modelId) && s.variant.priceUsd !== null)
       .filter((s) => s.cost <= best.cost + cfg.match.valueSlack)
       .filter((s) => best.variant.priceUsd === null || (s.variant.priceUsd as number) < best.variant.priceUsd)
       .sort((a, b) => (a.variant.priceUsd as number) - (b.variant.priceUsd as number))[0];
-    const alternative = ranked.find((s) => !used.has(s.variant.modelId) && s !== value);
+    const alternative = others.find((s) => !used.has(s.variant.modelId) && s !== value);
     add(alternative, 'alternative');
     add(value, 'value');
-    const branch = ranked.find(
+    const branch = others.find(
       (s) =>
         !used.has(s.variant.modelId) &&
         s.cost <= best.cost + cfg.match.branchOutSlack &&

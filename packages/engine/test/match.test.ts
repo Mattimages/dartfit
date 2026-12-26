@@ -13,7 +13,7 @@ import {
   type Variant,
 } from '../src/index.js';
 import { config } from '../src/config.js';
-import { baseAnswers, hand } from './helpers.js';
+import { baseAnswers, hand, photoOf, wantedForm } from './helpers.js';
 import { personas } from './personas.js';
 
 const { variants, pros } = loadCatalogue();
@@ -30,6 +30,7 @@ describe('scoreVariant', () => {
       gripIntensity: f.grip.mu,
       balance: 'centre',
       shape: 'straight',
+      photo: photoOf(wantedForm(f)),
     };
     expect(scoreVariant(f, ideal).cost).toBeLessThan(0.01);
   });
@@ -54,6 +55,18 @@ describe('scoreVariant', () => {
 });
 
 describe('recommend', () => {
+  it('only suggests other darts there is a photo of', () => {
+    const f = fit(hand(185), baseAnswers);
+    const before = recommend(f, variants).picks;
+    const gone = new Set(before.map((p) => p.variant.modelId));
+    const after = recommend(
+      f,
+      variants.map((v) => (gone.has(v.modelId) ? { ...v, photo: null } : v)),
+    ).picks;
+    expect(after.length).toBeGreaterThan(1);
+    for (const p of after.slice(1)) expect(p.variant.photo).not.toBeNull();
+  });
+
   it('returns distinct models with roles, best first', () => {
     const r = recommend(fit(hand(185), baseAnswers), variants);
     expect(r.picks[0]?.role).toBe('best');

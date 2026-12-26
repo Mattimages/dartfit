@@ -16,6 +16,9 @@ import { bestDart, createFit, previewFit, variants } from '../api';
 import { trackStep } from '../analytics';
 import { templateHand } from '../draw/art';
 import { castFor, fitFilm, type Tier } from './hero-scan';
+import { SKIN_TONES } from '../draw/skin-tones';
+import { realHand } from '../hand/size';
+import { gripShot } from './grip-shot';
 import { resultShare, shareResultButton } from './share';
 import { showWhileLoading } from './waiting';
 
@@ -102,7 +105,27 @@ export function fittingView(root: HTMLElement) {
   }
 
   root.append(h('section', { class: 'fit-screen' }, title, status, holder, ends, skip));
-  const film = fitFilm(c, (tier) => void open({ tier }));
+  // Their hand around their best dart: from the scan, or else a hand of their size.
+  const lm = s0.landmarksMm;
+  const size = m
+    ? realHand(m, a)
+    : {
+        handLengthMm: len,
+        palmWidthMm: 78 * k,
+        indexLengthMm: 78 * k,
+        middleLengthMm: 85 * k,
+        indexWidthMm: f.fingers?.index ?? 18.4 * k,
+      };
+  const grip = gripShot(
+    f,
+    best.variant,
+    size,
+    a.fingers,
+    s0.skin ?? SKIN_TONES[1][0],
+    // The back of a right hand with its fingers up has the thumb on the left.
+    lm?.length === 21 ? lm[5]!.x > lm[17]!.x : false,
+  );
+  const film = fitFilm(c, (tier) => void open({ tier }), grip);
   holder.append(film.el);
   skip.hidden = false;
   void film.done.then(() => {

@@ -114,13 +114,17 @@ interface VariantRow {
   spec_check: { listedG: number; modelG: number } | null;
 }
 
+/** What the photo shows; nothing for a dart that isn't in the code yet. */
+const photoOf = (v?: Variant): Partial<Variant> =>
+  v ? { photo: v.photo, ...(v.cogFrac === undefined ? {} : { cogFrac: v.cogFrac }) } : {};
+
 export async function activeVariants(db: Db): Promise<Variant[]> {
   const rows = await db.query<VariantRow>(
     `SELECT v.*, m.brand, m.name, m.tip, m.shape, m.balance
      FROM dart_variants v JOIN dart_models m ON m.id = v.model_id WHERE v.active ORDER BY v.id`,
   );
-  // The balance points come with the code (they follow from the photos), not from the database.
-  const cog = new Map(loadCatalogue().variants.map((v) => [v.id, v.cogFrac]));
+  // What the photos show comes with the code, not from the database.
+  const seen = new Map(loadCatalogue().variants.map((v) => [v.id, v]));
   return rows.map((r) => ({
     id: r.id,
     modelId: r.model_id,
@@ -141,7 +145,7 @@ export async function activeVariants(db: Db): Promise<Variant[]> {
       typeof r.verified_at === 'string'
         ? r.verified_at.slice(0, 10)
         : r.verified_at.toISOString().slice(0, 10),
-    ...(cog.get(r.id) === undefined ? {} : { cogFrac: cog.get(r.id) }),
+    ...photoOf(seen.get(r.id)),
     ...(r.spec_check ? { specCheck: r.spec_check } : {}),
   }));
 }

@@ -3,6 +3,8 @@ import type { Answers, Measurements, Pt } from '@dartfit/engine';
 
 export interface Session {
   measurements?: Measurements;
+  /** Every scan of this hand since the start; `measurements` is all of them together. */
+  scans?: Measurements[];
   /** Measured hand on the table plane, mm. Only for drawing; never sent anywhere. */
   landmarksMm?: Pt[];
   /** The colour of the scanned hand (#rrggbb). Only for drawing; never sent anywhere. */

@@ -17,6 +17,7 @@ const nl = {
   'fit.s.measure': 'Jouw maten',
   'fit.s.ask': 'Jouw antwoorden',
   'fit.s.model': 'Jouw ideale dart',
+  'fit.s.grip': 'Zo ligt hij in de hand',
   'fit.s.best': 'Jouw beste match',
   'fit.win': 'Bullseye!',
   'hs.twin': 'Je gooit als: {name}',
@@ -157,9 +158,13 @@ const nl = {
   'analyse.indexLength': 'Wijsvinger',
   'analyse.longer': 'Vingers langer dan bij zo’n',
   'analyse.shorter': 'Vingers korter dan bij zo’n',
+  'analyse.thicker': 'Vingers dikker dan bij zo’n',
+  'analyse.thinner': 'Vingers dunner dan bij zo’n',
+  'analyse.fingerWidth': 'Dikte van je wijsvinger',
   'analyse.of10': 'van de 10 mensen',
   'analyse.ofHand': 'van je hand',
   'analyse.points': 'Gemeten punten',
+  'analyse.scans': 'Je hebt je hand nu {n} keer gescand, en we nemen wat daar tussenin zit.',
   'analyse.spread': 'We hebben je hand {n} keer gemeten, en die metingen lagen ongeveer {s} mm uit elkaar.',
   'analyse.next': 'Verder',
 
@@ -451,16 +456,23 @@ const nl = {
   'r.note.shape.same.gift': 'En de vorm is die we zelf ook voor deze grip zouden kiezen.',
   'r.note.shape.diff.gift':
     'De vorm is net iets anders dan we hadden getekend, maar dat hoeft geen probleem te zijn.',
+  'r.note.fingers.thick': 'Je hebt stevige vingers, dus we zochten een dart waar je echt iets aan vast hebt.',
+  'r.note.fingers.thin': 'Je hebt slanke vingers, en dan ligt een slanke dart het lekkerst.',
+  'r.note.feel.thicker':
+    'Onder jouw vingers is hij iets dikker dan we voor je tekenden, dus je hebt lekker veel vast.',
+  'r.note.feel.thicker.gift':
+    'Onder de vingers van de speler is hij iets dikker dan we tekenden, dus die heeft lekker veel vast.',
+  'r.note.feel.thinner':
+    'Onder jouw vingers is hij iets dunner dan we voor je tekenden, dus hij ligt slank in je hand.',
+  'r.note.feel.thinner.gift':
+    'Onder de vingers van de speler is hij iets dunner dan we tekenden, dus hij ligt slank in de hand.',
+  'r.note.feel.both': 'Precies waar jouw vingers liggen is hij zo dik en zo stroef als jij het wilt.',
+  'r.note.feel.both.gift':
+    'Precies waar de vingers van de speler liggen is hij zo dik en zo stroef als het moet.',
+  'r.note.feel.thick': 'Precies waar jouw vingers liggen is hij zo dik als hij voor jou moet zijn.',
+  'r.note.feel.thick.gift': 'Precies waar de vingers van de speler liggen is hij zo dik als hij moet zijn.',
   'r.note.hold.between': 'Het zwaartepunt ligt mooi tussen je vingers, dus hij gaat rustig je hand uit.',
-  'r.note.hold.behind':
-    'Het zwaartepunt ligt wel achter je vingers. Zwabbert hij in de lucht, pak hem dan iets verder naar achteren vast.',
-  'r.note.hold.ahead':
-    'Het zwaartepunt ligt wel voor je vingers. Zwabbert hij in de lucht, pak hem dan iets verder naar voren vast.',
   'r.note.hold.between.gift': 'Het zwaartepunt ligt mooi tussen de vingers, dus hij gaat rustig de hand uit.',
-  'r.note.hold.behind.gift':
-    'Het zwaartepunt ligt wel achter de vingers. Zwabbert hij in de lucht, dan helpt het om hem iets verder naar achteren vast te pakken.',
-  'r.note.hold.ahead.gift':
-    'Het zwaartepunt ligt wel voor de vingers. Zwabbert hij in de lucht, dan helpt het om hem iets verder naar voren vast te pakken.',
   'r.note.match': '{n}% match',
   'meta.title': 'DartFit: vind steeltip darts die lekker in je hand liggen',
   'meta.desc':
@@ -484,6 +496,7 @@ const en: Record<Key, string> = {
   'fit.s.measure': 'Your measurements',
   'fit.s.ask': 'Your answers',
   'fit.s.model': 'Your ideal dart',
+  'fit.s.grip': 'How it sits in the hand',
   'fit.s.best': 'Your best match',
   'fit.win': 'Bullseye!',
   'hs.twin': 'You throw like: {name}',
@@ -623,9 +636,13 @@ const en: Record<Key, string> = {
   'analyse.indexLength': 'Index finger',
   'analyse.longer': 'Longer fingers than about',
   'analyse.shorter': 'Shorter fingers than about',
+  'analyse.thicker': 'Thicker fingers than about',
+  'analyse.thinner': 'Slimmer fingers than about',
+  'analyse.fingerWidth': 'Index finger thickness',
   'analyse.of10': 'in 10 people',
   'analyse.ofHand': 'of your hand',
   'analyse.points': 'Points measured',
+  'analyse.scans': 'You’ve scanned your hand {n} times, and we took what sits in the middle of those.',
   'analyse.spread': 'We measured your hand {n} times, and those measurements were about {s} mm apart.',
   'analyse.next': 'Next',
 
@@ -914,16 +931,23 @@ const en: Record<Key, string> = {
   'r.note.shape.same.gift': 'And it’s the very shape we’d choose for the way they hold it.',
   'r.note.shape.diff.gift':
     'The shape is slightly different from what we drew, but that needn’t be a problem.',
+  'r.note.fingers.thick': 'You’ve got sturdy fingers, so we looked for a dart you can really get hold of.',
+  'r.note.fingers.thin': 'You’ve got slim fingers, and a slim dart sits best in those.',
+  'r.note.feel.thicker':
+    'Under your fingers it’s a bit thicker than what we drew for you, so there’s plenty to hold on to.',
+  'r.note.feel.thicker.gift':
+    'Under the player’s fingers it’s a bit thicker than what we drew, so there’s plenty to hold on to.',
+  'r.note.feel.thinner':
+    'Under your fingers it’s a bit thinner than what we drew for you, so it feels slim in your hand.',
+  'r.note.feel.thinner.gift':
+    'Under the player’s fingers it’s a bit thinner than what we drew, so it feels slim in the hand.',
+  'r.note.feel.both': 'Right where your fingers go, it’s as thick and as grippy as you want it.',
+  'r.note.feel.both.gift':
+    'Right where the player’s fingers go, it’s as thick and as grippy as it should be.',
+  'r.note.feel.thick': 'Right where your fingers go, it’s just as thick as it should be for you.',
+  'r.note.feel.thick.gift': 'Right where the player’s fingers go, it’s just as thick as it should be.',
   'r.note.hold.between': 'It balances right between your fingers, so it leaves your hand nice and steady.',
-  'r.note.hold.behind':
-    'It does balance behind your fingers. If it wobbles in the air, try holding it a little further back.',
-  'r.note.hold.ahead':
-    'It does balance in front of your fingers. If it wobbles in the air, try holding it a little further forward.',
   'r.note.hold.between.gift': 'It balances right between the fingers, so it leaves the hand nice and steady.',
-  'r.note.hold.behind.gift':
-    'It does balance behind the fingers. If it wobbles in the air, holding it a little further back helps.',
-  'r.note.hold.ahead.gift':
-    'It does balance in front of the fingers. If it wobbles in the air, holding it a little further forward helps.',
   'r.note.match': '{n}% match',
   'meta.title': 'DartFit: find steel-tip darts that feel right in your hand',
   'meta.desc':

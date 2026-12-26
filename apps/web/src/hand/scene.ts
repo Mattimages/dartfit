@@ -130,8 +130,8 @@ void main(){
 const DART_VS = `${HEAD}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aColor; layout(location=3) in float aKind;
 layout(location=4) in vec3 aPosB; layout(location=5) in vec3 aNormalB; uniform float uMix;
-uniform mat4 uView, uProj, uShadow; out vec3 vPos, vNormal; out vec4 vColor, vShadow; flat out float vKind;
-void main(){ vec3 p=mix(aPos,aPosB,uMix), n=normalize(mix(aNormal,aNormalB,uMix)); vPos=p; vNormal=n; vColor=aColor; vKind=aKind; vShadow=uShadow*vec4(p+n*.25,1.); gl_Position=uProj*uView*vec4(p,1.); }`;
+uniform mat4 uView, uProj, uShadow; uniform vec3 uFly; out vec3 vPos, vNormal; out vec4 vColor, vShadow; flat out float vKind;
+void main(){ vec3 p=mix(aPos,aPosB,uMix)+uFly, n=normalize(mix(aNormal,aNormalB,uMix)); vPos=p; vNormal=n; vColor=aColor; vKind=aKind; vShadow=uShadow*vec4(p+n*.25,1.); gl_Position=uProj*uView*vec4(p,1.); }`;
 const DART_FS = `${HEAD}${COMMON}
 in vec3 vPos, vNormal; in vec4 vColor, vShadow; flat in float vKind; out vec4 color;
 void main(){
@@ -147,7 +147,7 @@ void main(){
   else { float l=dot(n,uLamp); float through=max(-l,0.)*.35; c=vColor.rgb*(1.25*(max(l,0.)*lamp+through)+.42*(.6+.4*dot(n,uUp)))*(.5+.5*open)+vColor.a*.3; c+=.05*room+.25*pow(max(dot(r,uLamp),0.),24.)*lamp; }
   color=vec4(screen(c*.92),1.);
 }`;
-const DEPTH_VS = `${HEAD}layout(location=0) in vec3 aPos; layout(location=4) in vec3 aPosB; uniform float uMix; uniform mat4 uShadow; void main(){ gl_Position=uShadow*vec4(mix(aPos,aPosB,uMix),1.); }`;
+const DEPTH_VS = `${HEAD}layout(location=0) in vec3 aPos; layout(location=4) in vec3 aPosB; uniform float uMix; uniform vec3 uFly; uniform mat4 uShadow; void main(){ gl_Position=uShadow*vec4(mix(aPos,aPosB,uMix)+uFly,1.); }`;
 const DEPTH_FS = `${HEAD}void main(){}`;
 
 type M4 = Float32Array;
@@ -336,8 +336,13 @@ export interface SceneInput {
 export interface Scene {
   /** The hand opened up, for `draw`'s `open`. */
   opened(hold: Hold): void;
-  /** Turn: around the upright axis and up or down, radians, from the usual view. `open`: 0 folded … 1 open. */
-  draw(turn: number, tip: number, open: number): void;
+  /**
+   * Turn: around the upright axis and up or down, radians, from the usual view. `open`: 0 folded … 1 open.
+   * `flown`: how far the dart has left the hand, mm along its point.
+   */
+  draw(turn: number, tip: number, open: number, flown?: number): void;
+  /** Where a place is in the last picture: shares of its width and height, from the top left. */
+  at(p: V3): [number, number];
   dispose(): void;
 }
 
@@ -473,7 +478,10 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   theDart.to(D.pos, D.nor);
 
   const skinTone = linear(input.tone);
-  const draw = (turn: number, tip: number, k: number) => {
+  let seen: M4 | null = null;
+  const axes = { folded: input.hold.pose.axis, open: input.hold.pose.axis };
+  const draw = (turn: number, tip: number, k: number, flown = 0) => {
+    const fly = mul(unit(between(axes.folded, axes.open, k)), flown);
     const { grip, show, sticks, barrel } = now(k);
     // From the player's other side: the point to the left, the palm and thumb towards us, the arm down.
     // Folded, you see it best a little from the side of the thumb.
@@ -512,6 +520,7 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
       [0, 0, -(f + n) / (f - n), (-2 * f * n) / (f - n)],
       [0, 0, -1, 0],
     ]);
+    seen = times(proj, view.m);
     const lamp = unit(add(add(mul(view.u, 0.86), mul(view.f, 0.62)), mul(view.s, -0.42)));
     const shade = lookAt(add(centre, mul(lamp, 300)), centre, view.s);
     const box = 125;
@@ -532,7 +541,9 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     gl.useProgram(depthP.p);
     gl.uniformMatrix4fv(depthP.u('uShadow'), false, shadow);
     gl.uniform1f(depthP.u('uMix'), k);
+    gl.uniform3fv(depthP.u('uFly'), [0, 0, 0]);
     handMesh.draw();
+    gl.uniform3fv(depthP.u('uFly'), fly);
     theDart.draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -572,12 +583,13 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
     gl.uniform3fv(skinP.u('uTipDir'), dirs.flat());
     gl.uniform3fv(skinP.u('uTipUp'), ups.flat());
     gl.uniform3fv(skinP.u('uJoint'), creases.flat());
-    gl.uniform3fv(skinP.u('uBarrelA'), barrel[0]);
-    gl.uniform3fv(skinP.u('uBarrelB'), barrel[1]);
+    gl.uniform3fv(skinP.u('uBarrelA'), add(barrel[0], fly));
+    gl.uniform3fv(skinP.u('uBarrelB'), add(barrel[1], fly));
     gl.uniform1f(skinP.u('uBarrelR'), input.dart.diameterMm / 2);
     gl.uniform1f(skinP.u('uFadeY'), -40);
     gl.uniform1f(skinP.u('uFadeH'), 45);
     gl.useProgram(dartP.p);
+    gl.uniform3fv(dartP.u('uFly'), fly);
     theDart.draw();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -586,8 +598,15 @@ export function handScene(canvas: HTMLCanvasElement, input: SceneInput): Scene |
   };
   return {
     draw,
+    at: ([x, y, z]) => {
+      const m = seen;
+      if (!m) return [0.5, 0.5];
+      const c = (r: number) => m[r]! * x + m[4 + r]! * y + m[8 + r]! * z + m[12 + r]!;
+      return [(1 + c(0) / c(3)) / 2, (1 - c(1) / c(3)) / 2];
+    },
     opened: (hold) => {
       open = facts(hold);
+      axes.open = hold.pose.axis;
       handMesh.to(hold.skin.position, hold.skin.normal);
       const d = dartOf(hold);
       theDart.to(d.pos, d.nor);

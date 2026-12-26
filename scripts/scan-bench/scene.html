@@ -28,9 +28,42 @@
     if (o.isSkinnedMesh) skin = o;
   });
   skin.material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
+  // Real skin isn't even: blotches, fine hairs across the fingers and dark creases (`rough`, 0 to 1).
+  const rough = { value: 0 };
+  skin.material.onBeforeCompile = (sh) => {
+    sh.uniforms.rough = rough;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOwn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwn = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vOwn; uniform float rough;
+        float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float blotch = n3(vOwn * 90.) * .6 + n3(vOwn * 260.) * .4;
+        float hair = smoothstep(.72, .8, n3(vOwn * vec3(1500., 260., 700.)));
+        float crease = smoothstep(.74, .84, n3(vOwn * vec3(120., 900., 120.) + 7.));
+        diffuseColor.rgb *= 1. + rough * (.5 * (blotch - .5));
+        diffuseColor.rgb *= 1. - rough * (.45 * hair + .4 * crease);
+        diffuseColor.r *= 1. + rough * .12 * (n3(vOwn * 45. + 3.) - .5);`,
+      );
+  };
   skin.frustumCulled = false;
   skin.castShadow = skin.receiveShadow = true;
-  const rest = Object.entries(J).map(([k, o]) => [k, o.quaternion.clone(), o.position.clone()]);
+  const rest = Object.entries(J).map(([k, o]) => [
+    k,
+    o.quaternion.clone(),
+    o.position.clone(),
+    o.scale.clone(),
+  ]);
   const at = (k) => J[k].getWorldPosition(new THREE.Vector3());
   const FINGERS = ['index', 'middle', 'ring', 'pinky'];
   const chain = (f) =>
@@ -52,8 +85,18 @@
   }
 
   /** The hand in its own frame: fingers up (+y), back (or palm) towards the camera (+z). */
-  function poseHand({ spread = 0, curl = 0, palm = false, color = 0xd9a07c, fingers = 1 }) {
-    for (const [k, q, p] of rest) {
+  function poseHand({
+    spread = 0,
+    curl = 0,
+    palm = false,
+    color = 0xd9a07c,
+    fingers = 1,
+    thick = 1,
+    rough: uneven = 0,
+  }) {
+    rough.value = uneven;
+    for (const [k, q, p, s] of rest) {
+      J[k].scale.copy(s);
       J[k].quaternion.copy(q);
       J[k].position.copy(p);
     }
@@ -78,12 +121,47 @@
       bend(chain(f), normal, (i - 1.5) * spread * RAD);
       if (curl) for (let j = 0; j < 3; j++) bend(chain(f).slice(j), side, -curl * RAD);
     });
+    // Thicker or thinner fingers: the skin moves away from the bone (a joint's own z runs along it).
+    if (thick !== 1)
+      for (const f of FINGERS)
+        for (const k of chain(f)) J[k].scale.multiply(new THREE.Vector3(thick, thick, 1));
     const face = new THREE.Matrix4().makeRotationY(palm ? Math.PI : 0);
     const own = new THREE.Matrix4().makeBasis(side, up, normal).invert();
     holder.quaternion.setFromRotationMatrix(face.multiply(own));
     holder.updateMatrixWorld(true);
     skin.material.color.set(color);
     return holder;
+  }
+
+  /** How wide each finger really is at its last joint: mm, and pixels in the picture as it was shot. */
+  function widths(cam, w, h, mirror) {
+    const pos = skin.geometry.attributes.position;
+    const all = Array.from({ length: pos.count }, (_, i) =>
+      skin.localToWorld(skin.getVertexPosition(i, new THREE.Vector3())),
+    );
+    const px = (v) => {
+      const p = v.clone().project(cam);
+      return [((mirror ? 1 - p.x : p.x + 1) / 2) * w, ((1 - p.y) / 2) * h];
+    };
+    return Object.fromEntries(
+      ['index', 'middle', 'ring', 'pinky'].map((f) => {
+        const [, , joint, tip] = chain(f).map(at);
+        const a = tip.clone().sub(joint).normalize();
+        const [p, q] = [px(joint), px(tip)];
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l];
+        const near = all.filter((v) => {
+          const d = v.clone().sub(joint);
+          const t = d.dot(a);
+          return Math.abs(t) < 0.005 && d.addScaledVector(a, -t).length() < 0.017;
+        });
+        const across = near.map((v) => px(v)).map((v) => (v[0] - p[0]) * n[0] + (v[1] - p[1]) * n[1]);
+        const width = Math.max(...across) - Math.min(...across);
+        // From pixels back to mm at the depth of the joint.
+        const mm = (joint.distanceTo(tip) * 1000) / l;
+        return [f, { px: width, mm: width * mm, joint: p }];
+      }),
+    );
   }
 
   function lights(scene, { sun = [0.4, 0.6, 1], sunI = 1.8, amb = 1.5 }) {
@@ -168,11 +246,23 @@
     );
     root.position.set(x, y, -dist);
     root.updateMatrixWorld(true);
+    if (c.behind) {
+      const wall = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 3.2),
+        new THREE.MeshStandardMaterial({ map: tableTexture(c.behind, c.mm), roughness: 0.8 }),
+      );
+      wall.position.z = -dist - (c.room ?? 0.3);
+      scene.add(wall);
+    }
     shoot(scene, cam, { ...c, w, h });
+    const wide = widths(cam, w, h, c.mirror);
+    const span = at('wrist').distanceTo(at('middle-finger-tip')) * 1000;
     which = null;
     const lm = c.look === false ? null : await landmarks();
     return {
       lm,
+      wide,
+      span,
       which: which && { label: which.label, score: which.score },
       world: lm && world && world.map(({ x, y, z }) => ({ x, y, z })),
     };
@@ -352,7 +442,7 @@
       const v = card.localToWorld(new THREE.Vector3((a * CARD.w) / 2, (b * CARD.h) / 2, 0.0004)).project(cam);
       return { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
     });
-    return { corners, lm: c.look === false ? null : await landmarks() };
+    return { corners, wide: widths(cam, w, h, c.mirror), lm: c.look === false ? null : await landmarks() };
   };
   window.lastPicture = (type = 'image/png') => picture.toDataURL(type, 0.85);
   window.lastPixels = async () => {

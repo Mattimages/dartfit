@@ -2,6 +2,7 @@
  * Talks to the DartFit API, or — in the demo build (`vite build --mode demo`) — runs the very same
  * engine in the browser against the bundled catalogue. Both return the same shapes.
  */
+import { session } from './store';
 import {
   fit as runFit,
   proTwin,
@@ -201,7 +202,13 @@ export async function createFit(m: Measurements | undefined, answers: Answers): 
   try {
     const r = await json<FitResult>('/api/fit', {
       method: 'POST',
-      body: JSON.stringify({ measurements: m, answers, lang: apiLang(), country: getCountry() }),
+      body: JSON.stringify({
+        measurements: m,
+        ...((m?.scans ?? 1) > 1 ? { lastScan: session().scans?.at(-1) } : {}),
+        answers,
+        lang: apiLang(),
+        country: getCountry(),
+      }),
     });
     const full = { ...r, measurements: m ?? null, answers };
     if (full.id) seen.set(full.id, full);

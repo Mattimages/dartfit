@@ -35,6 +35,7 @@ import { variantArt } from '../score';
 import { dartName } from './words';
 import { quizDart } from './quiz-dart';
 import { proPortrait } from '../draw/pro-photo';
+import type { GripShot } from './grip-shot';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const s = (tag: string, attrs: Record<string, string | number> = {}, text?: string) => {
@@ -523,13 +524,18 @@ export function heroScan(pool: Variant[]): HTMLElement | null {
 
 /**
  * The fitting screen's film: the same story as the hero, told once with the player's own hand,
- * answers and result. Resolves when the price cards have stacked. `onCard` hears a tap on a dart.
+ * answers and result. Resolves when the price cards have stacked. `onCard` hears a tap on a dart. `grip`: their
+ * hand around their best dart, being worked out while the film starts; without it the film leaves that out.
  */
-export function fitFilm(c: Cast, onCard?: (tier: Tier) => void): { el: HTMLElement; done: Promise<void> } {
+export function fitFilm(
+  c: Cast,
+  onCard?: (tier: Tier) => void,
+  grip?: Promise<GripShot | null>,
+): { el: HTMLElement; done: Promise<void> } {
   const root = h('div', { class: 'hs hs-fit', 'aria-hidden': 'true' });
   const done = (async () => {
     await new Promise((r) => requestAnimationFrame(r));
-    await play(root, c, 'fit', false, onCard);
+    await play(root, c, 'fit', false, onCard, grip);
   })();
   return { el: root, done };
 }
@@ -647,6 +653,9 @@ function layoutEnd(root: HTMLElement, box: HTMLElement) {
   root.style.setProperty('--hs-dart-shift', `${Math.round(2 * gap + proH - 34 * k - mbox.offsetTop)}px`);
 }
 
+/** How long the film waits for the hand, on top of the seconds it has been playing. */
+const GRIP_PATIENCE_MS = 1200;
+
 /** One round of the film. Resolves true when it reached the shop card, false when it should stop. */
 async function play(
   root: HTMLElement,
@@ -655,6 +664,7 @@ async function play(
   /** Open on "Tik hier om je eigen hand te meten" over the first frame before the round runs. */
   intro = false,
   onCard?: (tier: Tier) => void,
+  grip?: Promise<GripShot | null>,
 ): Promise<boolean> {
   // The fitting screen tells the same story about you: "your hand", "your answers", "your best match".
   const label = (k: 'scan' | 'measure' | 'ask' | 'model' | 'best') =>
@@ -715,7 +725,7 @@ async function play(
       await new Promise((r) => requestAnimationFrame(r));
     }
   };
-  root.classList.remove('hs-build', 'hs-end', 'hs-stack', 'hs-twin-on');
+  root.classList.remove('hs-build', 'hs-end', 'hs-stack', 'hs-twin-on', 'hs-gripped');
 
   if (still) {
     // Reduced motion: the end state, no film.
@@ -772,12 +782,15 @@ async function play(
     const g = model.cands[i]!;
     g.classList.add('on');
     setName(i);
+    // How well your own best dart fits, the darts on the board will say.
+    const secret = fast && i === last;
+    if (secret) chip.classList.remove('on');
     await g.animate([{ transform: 'translateX(320px)' }, { transform: 'translateX(0)' }], {
       duration: fast ? 420 : 520,
       easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
     }).finished;
     if (!alive()) return false;
-    await count(c.barrels[i]!.m, fast ? 420 : 520);
+    if (!secret) await count(c.barrels[i]!.m, fast ? 420 : 520);
     await wait(i === last ? 500 : fast ? 650 : 900);
     if (!alive()) return false;
     if (i < last) {
@@ -792,10 +805,24 @@ async function play(
   setStep(label('best'));
   await wait(900);
   if (!alive()) return false;
-  // Your own fit gets a moment: the dart thunks into the bull.
+  // Your own fit gets a moment: your hand closes around the dart and throws it, and the darts on the board say
+  // how well it fits.
   if (mode === 'fit') {
+    const stage = root.querySelector<HTMLElement>('.hs-stage')!;
+    // On a slow phone the hand isn't ready yet: a moment's patience, then on without it.
+    const shot = grip ? await Promise.race([grip, wait(GRIP_PATIENCE_MS).then(() => null)]) : null;
+    if (!alive()) return false;
+    const thrown = shot?.build(stage) ?? false;
+    if (thrown) {
+      setStep(t('fit.s.grip'));
+      root.classList.add('hs-gripped');
+      await shot!.play(alive);
+      if (!alive()) return (shot!.end(), false);
+    }
     const { el: win, ms } = checkoutWin(c.barrels[last]!.m.total);
-    root.querySelector('.hs-stage')!.append(win);
+    stage.append(win);
+    if (thrown) shot!.end();
+    setStep(label('best'));
     await wait(ms);
     win.classList.add('out');
     await wait(350);
@@ -805,6 +832,7 @@ async function play(
   // 5. Into the shop card, then the other price classes push up beneath it.
   // The final layout from the start, so nothing travels: your dart's card where it stays (the
   // other price classes keep their room below it), the ideal dart above it.
+  root.classList.remove('hs-gripped');
   root.classList.add('hs-end', 'hs-stack');
   layoutEnd(root, cards.box);
   await wait(1000);

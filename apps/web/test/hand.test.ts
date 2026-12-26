@@ -18,17 +18,28 @@ import {
   type V3,
 } from '../src/hand/pose';
 import { toneFrom } from '../src/scan/tone';
-import { holdAt, realHand } from '../src/hand/size';
+import { holdOf } from '../src/hand/hold';
+import { holdAt } from '../src/hand/place';
+import { realHand } from '../src/hand/size';
 
 const bin = readFileSync(join(__dirname, '..', 'public', 'hand', 'hand.bin'));
 const hand = readHand(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer);
-const size = (k: number, fingers = 1, palm = 1) => ({
+const size = (k: number, fingers = 1, palm = 1, thick = 1) => ({
   handLengthMm: 185 * k,
   palmWidthMm: 78 * k * palm,
   indexLengthMm: 78 * k * fingers,
   middleLengthMm: 85 * k * fingers,
+  indexWidthMm: 18.45 * k * palm * thick,
 });
-const HANDS = [size(1), size(0.88), size(1.15), size(1, 1.12, 0.92), size(1, 0.88, 1.1)];
+const HANDS = [
+  size(1),
+  size(0.88),
+  size(1.15),
+  size(1, 1.12, 0.92),
+  size(1, 0.88, 1.1),
+  size(1, 1, 1, 0.82),
+  size(1, 1, 1, 1.2),
+];
 
 describe('the hand that holds the dart', () => {
   it('reads the model: 25 joints, a closed skin, the thumb on the left of the back', () => {
@@ -132,7 +143,7 @@ describe('the hand that holds the dart', () => {
     for (const s of HANDS)
       for (const fingers of [2, 3, 4] as const) {
         const { touch } = grasp(hand, s, { diameterMm: 7, fingers, fold: 1 });
-        const engine = playerHold(s, fingers, 'middle', 38).at;
+        const engine = playerHold({ palmWidthMm: (78 * s.indexWidthMm) / 18.45 }, fingers, 'middle', 38).at;
         const mine = (['index', 'middle', 'ring'] as const).slice(0, fingers - 1).map((f) => -touch[f]!);
         const thumb = -touch.thumb!;
         mine.forEach((x, i) => expect(Math.abs(x - thumb - engine[i]!), `${fingers} ${i}`).toBeLessThan(1.5));
@@ -176,9 +187,37 @@ describe('the hand that holds the dart', () => {
     expect(holdAt(fit(40, 50), { lengthMm: 50 }, touch)).toBe(31);
   });
 
+  it('works out both grips of a real dart from plain data, as the film’s worker does', () => {
+    const profile = shapeProfile('torpedo', 'front');
+    const dart: DartLook = {
+      lengthMm: 48,
+      diameterMm: 7.2,
+      profile,
+      grip: 3,
+      metal: metalOf({ tungstenPct: 90, model: 'X' } as never),
+      soft: false,
+      tone: 0,
+    };
+    const what = {
+      size: size(1),
+      fingers: 3 as const,
+      barrel: { gripZone: [12, 36] as [number, number], lengthMm: 48 },
+      dart,
+    };
+    const [folded, open] = [1, 0].map((fold) => holdOf(hand, structuredClone(what), fold));
+    for (const x of [folded!, open!]) {
+      expect(Object.keys(x.pose.touch).sort()).toEqual(['index', 'middle', 'thumb']);
+      expect(x.holdAtMm).toBeGreaterThan(12);
+      expect(x.holdAtMm).toBeLessThan(36);
+    }
+    // One hand in two poses: point for point the same skin, so the film can move from one to the other.
+    expect(folded!.skin.position.length).toBe(open!.skin.position.length);
+  });
+
   it('takes the size of a hand scanned without a card from the height', () => {
-    const m = { ...size(1), thumbIndexSpanMm: 120, spreadMm: 1, samples: 18, calibrated: false };
-    expect(realHand(m, { heightCm: 200 } as never)).toEqual(m);
+    const { indexWidthMm: _, ...sizes } = size(1);
+    const m = { ...sizes, thumbIndexSpanMm: 120, spreadMm: 1, samples: 18, calibrated: false };
+    expect(realHand(m, { heightCm: 200 } as never)).toEqual({ ...sizes, indexWidthMm: 18.4 });
     const tall = realHand({ ...m, unscaled: true }, { heightCm: 200 } as never);
     const short = realHand({ ...m, unscaled: true }, { heightCm: 160 } as never);
     expect(tall.handLengthMm).toBeGreaterThan(short.handLengthMm * 1.2);

@@ -112,9 +112,13 @@ export const de: Partial<Record<Key, string>> = {
   'analyse.indexLength': 'Zeigefinger',
   'analyse.longer': 'Finger länger als bei etwa',
   'analyse.shorter': 'Finger kürzer als bei etwa',
+  'analyse.thicker': 'Dickere Finger als etwa',
+  'analyse.thinner': 'Schlankere Finger als etwa',
+  'analyse.fingerWidth': 'Dicke des Zeigefingers',
   'analyse.of10': 'von 10 Leuten',
   'analyse.ofHand': 'deiner Hand',
   'analyse.points': 'Gemessene Punkte',
+  'analyse.scans': 'Du hast deine Hand jetzt {n} Mal gescannt, und wir nehmen, was dazwischen liegt.',
   'analyse.spread':
     'Wir haben deine Hand {n} Mal gemessen, und die Messungen lagen ungefähr {s} mm auseinander.',
   'analyse.next': 'Weiter',
@@ -163,6 +167,7 @@ export const de: Partial<Record<Key, string>> = {
   'fit.s.measure': 'Deine Maße',
   'fit.s.ask': 'Deine Antworten',
   'fit.s.model': 'Dein idealer Dart',
+  'fit.s.grip': 'So liegt er in der Hand',
   'fit.s.best': 'Dein bestes Match',
   'fit.win': 'Bullseye!',
   'hs.twin': 'Du wirfst wie: {name}',
@@ -433,18 +438,26 @@ export const de: Partial<Record<Key, string>> = {
   'r.note.shape.same.gift': 'Und die Form ist genau die, die wir auch für diesen Griff wählen würden.',
   'r.note.shape.diff.gift':
     'Die Form ist etwas anders, als wir sie gezeichnet hätten, aber das muss kein Problem sein.',
+  'r.note.fingers.thick':
+    'Du hast kräftige Finger, deshalb haben wir einen Dart gesucht, an dem du richtig was in der Hand hast.',
+  'r.note.fingers.thin': 'Du hast schlanke Finger, und darin liegt ein schlanker Dart am besten.',
+  'r.note.feel.thicker':
+    'Unter deinen Fingern ist er etwas dicker, als wir ihn für dich gezeichnet hätten, du hast also schön viel in der Hand.',
+  'r.note.feel.thicker.gift':
+    'Unter den Fingern des Spielers ist er etwas dicker, als wir ihn gezeichnet hätten, es gibt also schön viel zum Festhalten.',
+  'r.note.feel.thinner':
+    'Unter deinen Fingern ist er etwas dünner, als wir ihn für dich gezeichnet hätten, er liegt also schön schlank in deiner Hand.',
+  'r.note.feel.thinner.gift':
+    'Unter den Fingern des Spielers ist er etwas dünner, als wir ihn gezeichnet hätten, er liegt also schön schlank in der Hand.',
+  'r.note.feel.both': 'Genau da, wo deine Finger liegen, ist er so dick und so griffig, wie du es magst.',
+  'r.note.feel.both.gift':
+    'Genau da, wo die Finger des Spielers liegen, ist er so dick und so griffig, wie er sein soll.',
+  'r.note.feel.thick': 'Genau da, wo deine Finger liegen, ist er so dick, wie er für dich sein soll.',
+  'r.note.feel.thick.gift': 'Genau da, wo die Finger des Spielers liegen, ist er so dick, wie er sein soll.',
   'r.note.hold.between':
     'Der Schwerpunkt liegt schön zwischen deinen Fingern, er verlässt deine Hand also ganz ruhig.',
-  'r.note.hold.behind':
-    'Der Schwerpunkt liegt allerdings hinter deinen Fingern. Flattert er in der Luft, dann fass ihn etwas weiter hinten an.',
-  'r.note.hold.ahead':
-    'Der Schwerpunkt liegt allerdings vor deinen Fingern. Flattert er in der Luft, dann fass ihn etwas weiter vorne an.',
   'r.note.hold.between.gift':
     'Der Schwerpunkt liegt schön zwischen den Fingern, er verlässt die Hand also ganz ruhig.',
-  'r.note.hold.behind.gift':
-    'Der Schwerpunkt liegt allerdings hinter den Fingern. Flattert er in der Luft, dann hilft es, ihn etwas weiter hinten anzufassen.',
-  'r.note.hold.ahead.gift':
-    'Der Schwerpunkt liegt allerdings vor den Fingern. Flattert er in der Luft, dann hilft es, ihn etwas weiter vorne anzufassen.',
   'r.note.match': '{n}% Match',
   'meta.title': 'DartFit: Steeldarts finden, die gut in deiner Hand liegen',
   'meta.desc':

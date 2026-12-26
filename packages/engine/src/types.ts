@@ -1,4 +1,4 @@
-import type { PlayerHold } from './hold.js';
+import type { Fingers, PlayerHold } from './hold.js';
 
 export type TipType = 'steel' | 'soft';
 export type HoldPosition = 'front' | 'middle' | 'rear';
@@ -18,10 +18,16 @@ export interface Measurements {
   indexLengthMm: number;
   middleLengthMm: number;
   thumbIndexSpanMm: number;
+  /** How wide the fingers are at their last joint, for those the scan could see clearly. */
+  fingerMm?: { index?: number; middle?: number; ring?: number };
   /** Robust spread (median absolute deviation) of hand length across captured frames, mm. */
   spreadMm: number;
   /** Number of frames that passed the quality gates. */
   samples: number;
+  /** How many scans of this hand these numbers come from, when there was more than one. */
+  scans?: number;
+  /** And in how many of those the fingers could be seen. */
+  fingerScans?: number;
   /** True when a tape-measure calibration has been applied (see scripts/calibrate.ts). */
   calibrated: boolean;
   /** Set when these numbers were estimated (from height, or the reference hand) rather than measured. */
@@ -164,6 +170,8 @@ export interface Fit {
   setup: Setup;
   /** Where this hand's fingers lie on a barrel (engine 3.6 and later). */
   hold?: PlayerHold;
+  /** How thick this hand's fingers are (engine 3.8 and later). */
+  fingers?: Fingers;
   /** The throw's geometry from body size, when the height is known. */
   trajectory: Trajectory | null;
   /** Throw style used for weight and setup: the answer, or what the geometry suggests. */
@@ -201,6 +209,12 @@ export interface Variant {
   sourceUrl: string;
   /** Date the specs were checked against the source page (YYYY-MM-DD). */
   verifiedAt?: string;
+  /**
+   * What its product photo shows, 40 letters from front to back (scripts/photo-shapes): `o` how thick it is,
+   * `g` where it is smooth (A) and where it is cut (/). Null: there is no photo to look at. Left out: not looked
+   * at yet (a dart that was just added), so its listed sizes count until it is.
+   */
+  photo?: { o: string; g: string } | null;
   /** The barrel's balance point as a share of its length from the front, measured from its product photo. */
   cogFrac?: number;
   /**

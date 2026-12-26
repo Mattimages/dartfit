@@ -20,7 +20,9 @@ const shops = retailers
 const outlines = JSON.parse(
   readFileSync(new URL('../data/outlines.json', import.meta.url), 'utf8'),
 ) as Record<string, unknown>;
+// The browser puts each dart's outline and grooves back on it from `outlines` (apps/web/vite.config.ts).
+const slim = variants.map(({ photo: _photo, ...v }) => v);
 const photoMap = Object.fromEntries(photos.map((p) => [p.modelId, { url: p.url, cleared: p.cleared }]));
 process.stdout.write(
-  JSON.stringify({ variants, pros, shops, photos: photoMap, outlines, pages, pageFallback }),
+  JSON.stringify({ variants: slim, pros, shops, photos: photoMap, outlines, pages, pageFallback }),
 );

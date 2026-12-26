@@ -12,7 +12,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-23';
+export const WC_UPDATED = '2026-12-27';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -299,47 +299,101 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-23', slot: 'eve', round: 'R2',
     matches: [
-      m('Wessel Nijman', 'Max Hopp'),
-      m('Ryan Searle', 'Cam Crabtree'),
-      m('Michael van Gerwen', 'Keane Barry'),
-      m('Damon Heta', 'Dave Chisnall'),
+      m('Wessel Nijman', 'Max Hopp', [0, 3]),
+      m('Ryan Searle', 'Cam Crabtree', [1, 3]),
+      m('Michael van Gerwen', 'Keane Barry', [3, 1]),
+      m('Damon Heta', 'Dave Chisnall', [1, 3]),
+    ],
+  },
+  {
+    date: '2026-12-27', slot: 'aft', round: 'R3',
+    matches: [
+      m('Adam Gawlas', 'Jermaine Wattimena'),
+      m('Cor Dekker', 'Kevin Doets'),
+      m('Callan Rydz', 'Rob Cross'),
+    ],
+  },
+  {
+    date: '2026-12-27', slot: 'eve', round: 'R3',
+    matches: [
+      m('Martin Schindler', 'Krzysztof Ratajski'),
+      m('Beau Greaves', 'Jack Drayton'),
+      m('Luke Littler', 'Scott Williams'),
+    ],
+  },
+  {
+    date: '2026-12-28', slot: 'aft', round: 'R3',
+    matches: [
+      m('Alan Soutar', 'Niko Springer'),
+      m('Archie Self', 'Andrew Gilding'),
+      m('Justin Hood', 'Gary Anderson'),
+    ],
+  },
+  {
+    date: '2026-12-28', slot: 'eve', round: 'R3',
+    matches: [
+      m('Ross Smith', 'Niels Zonneveld'),
+      m('Luke Humphries', 'Ritchie Edhouse'),
+      m('Gian van Veen', 'Daryl Gurney'),
+    ],
+  },
+  {
+    date: '2026-12-29', slot: 'aft', round: 'R3',
+    matches: [
+      m('Cam Crabtree', 'Man Lok Leung'),
+      m('Max Hopp', 'Dave Chisnall'),
+      m('Stephen Bunting', 'Raymond van Barneveld'),
+    ],
+  },
+  {
+    date: '2026-12-29', slot: 'eve', round: 'R3',
+    matches: [
+      m('Michael van Gerwen', 'Ryan Joyce'),
     ],
   },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round two ends tonight. This afternoon Hong Kong’s Man Lok Leung knocked out Luke Woodhouse in five sets, and Alan Soutar edged Raymond Smith in a final-set thriller. Niko Springer and Ryan Joyce are through too. Tonight Wessel Nijman faces Max Hopp, Ryan Searle plays Cam Crabtree and Michael van Gerwen meets Keane Barry.',
-  nl: 'Vanavond eindigt de tweede ronde. Vanmiddag schakelde Man Lok Leung uit Hongkong Luke Woodhouse uit in vijf sets, en Alan Soutar won een zinderende beslissende set van Raymond Smith. Ook Niko Springer en Ryan Joyce zijn door. Vanavond treft Wessel Nijman Max Hopp, speelt Ryan Searle tegen Cam Crabtree en neemt Michael van Gerwen het op tegen Keane Barry.',
-  de: 'Heute Abend endet die zweite Runde. Am Nachmittag warf Man Lok Leung aus Hongkong Luke Woodhouse in fünf Sätzen raus, und Alan Soutar gewann einen packenden Entscheidungssatz gegen Raymond Smith. Auch Niko Springer und Ryan Joyce sind weiter. Heute Abend trifft Wessel Nijman auf Max Hopp, Ryan Searle auf Cam Crabtree und Michael van Gerwen auf Keane Barry.',
+  en: 'Round three starts today, and nine of the top sixteen seeds are already gone. Before Christmas Max Hopp swept Wessel Nijman aside, Cam Crabtree beat Ryan Searle and Dave Chisnall came from behind against Damon Heta, while Michael van Gerwen got past Keane Barry. Tonight Luke Littler plays Scott Williams and Beau Greaves meets Jack Drayton.',
+  nl: 'Vandaag begint de derde ronde, en negen van de top zestien zijn al weg. Voor de kerst veegde Max Hopp Wessel Nijman van de baan, won Cam Crabtree van Ryan Searle en kwam Dave Chisnall terug tegen Damon Heta, terwijl Michael van Gerwen langs Keane Barry ging. Vanavond speelt Luke Littler tegen Scott Williams en treft Beau Greaves Jack Drayton.',
+  de: 'Heute beginnt die dritte Runde, und neun der sechzehn bestgesetzten Spieler sind schon raus. Vor Weihnachten fegte Max Hopp Wessel Nijman vom Board, Cam Crabtree schlug Ryan Searle und Dave Chisnall drehte das Match gegen Damon Heta, während Michael van Gerwen an Keane Barry vorbeikam. Heute Abend spielt Luke Littler gegen Scott Williams und Beau Greaves trifft auf Jack Drayton.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Max Hopp gave the German fans a night to remember: he beat Wessel Nijman without dropping a set and is in round three for the first time since 2020. For Nijman it’s the third year in a row that round two is the end. Hopp plays Dave Chisnall next, who came back from a set down against Damon Heta and only got there after missing four match darts.',
+    'Michael van Gerwen went two sets up against Keane Barry, saw the Irishman fight back with four ton-plus finishes and closed it out on double 16. Cam Crabtree knocked out Ryan Searle and finished on the bull. With Searle, Nijman and Heta gone, nine of the top sixteen seeds are out before round three.',
     'Man Lok Leung from Hong Kong keeps surprising people. After knocking out Richard Veenstra in round one, he came back from a set down against Luke Woodhouse and took the deciding set. After Christmas he plays Ryan Searle or Cam Crabtree.',
     'Raymond Smith, who sent Gerwyn Price home, missed his darts for the match against Alan Soutar, and Soutar closed it out with a 120. Soutar now meets Niko Springer, who finished with a 135 on the bull to reach round three for the first time.',
     'Raymond van Barneveld rolled back the years against Dirk van Duijvenbode. Van Duijvenbode threw far more maximums and even missed the final double of a nine-darter, but Barney took his chances and won 3-1. After Christmas he plays Stephen Bunting.',
-    'Gary Anderson turned 56 on Tuesday and celebrated with a clean win over Michael Smith, who hardly found a double all night. Anderson now meets Justin Hood. Gian van Veen also won in straight sets against Henry Coates, though every set went to the last leg; Daryl Gurney is next for him.',
-    'Justin Hood is playing his first World Championship, and he’s already in the third round. He beat Danny Noppert, who now hasn’t got past the second round four years in a row. Hood meets the winner of Gary Anderson and Michael Smith next.',
   ],
   nl: [
+    'Max Hopp bezorgde de Duitse fans een avond om nooit te vergeten: hij won zonder setverlies van Wessel Nijman en staat voor het eerst sinds 2020 in de derde ronde. Voor Nijman is de tweede ronde voor het derde jaar op rij het eindstation. Hopp treft nu Dave Chisnall, die tegen Damon Heta terugkwam van een set achter en pas won na vier gemiste matchdarts.',
+    'Michael van Gerwen stond met 2-0 voor tegen Keane Barry, zag de Ier terugvechten met vier finishes boven de honderd en maakte het af op dubbel 16. Cam Crabtree schakelde Ryan Searle uit en finishte op de bull. Met Searle, Nijman en Heta weg zijn negen van de zestien hoogste geplaatsten al voor de derde ronde uitgeschakeld.',
     'Man Lok Leung uit Hongkong blijft verrassen. Na Richard Veenstra in de eerste ronde kwam hij tegen Luke Woodhouse terug van een set achter en won hij de beslissende set. Na de kerst speelt hij tegen Ryan Searle of Cam Crabtree.',
     'Raymond Smith, die Gerwyn Price naar huis stuurde, miste zijn matchdarts tegen Alan Soutar, en Soutar maakte het af met 120. Soutar treft nu Niko Springer, die met 135 op de bull voor het eerst de derde ronde haalde.',
     'Raymond van Barneveld liet tegen Dirk van Duijvenbode zien dat hij het nog kan. Van Duijvenbode gooide veel meer maximums en miste zelfs de laatste dubbel van een negendarter, maar Barney pakte zijn kansen en won met 3-1. Na de kerst speelt hij tegen Stephen Bunting.',
-    'Gary Anderson werd dinsdag 56 en vierde dat met een strakke zege op Michael Smith, die de hele avond nauwelijks een dubbel vond. Anderson treft nu Justin Hood. Ook Gian van Veen won zonder setverlies, van Henry Coates, al ging elke set naar de laatste leg; Daryl Gurney is zijn volgende tegenstander.',
-    'Justin Hood speelt zijn eerste WK en staat nu al in de derde ronde. Hij won van Danny Noppert, die voor het vierde jaar op rij niet verder komt dan de tweede ronde. Hood treft nu de winnaar van Gary Anderson tegen Michael Smith.',
   ],
   de: [
+    'Max Hopp bescherte den deutschen Fans einen unvergesslichen Abend: Er schlug Wessel Nijman ohne Satzverlust und steht zum ersten Mal seit 2020 in der dritten Runde. Für Nijman ist die zweite Runde zum dritten Mal in Folge Endstation. Hopp trifft jetzt auf Dave Chisnall, der gegen Damon Heta einen Satzrückstand drehte und erst nach vier vergebenen Matchdarts gewann.',
+    'Michael van Gerwen führte gegen Keane Barry mit 2:0, sah den Iren mit vier Finishes über hundert zurückkommen und machte es auf der Doppel-16 zu. Cam Crabtree warf Ryan Searle raus und checkte über das Bull. Mit Searle, Nijman und Heta sind schon vor der dritten Runde neun der sechzehn bestgesetzten Spieler ausgeschieden.',
     'Man Lok Leung aus Hongkong sorgt weiter für Überraschungen. Nach Richard Veenstra in der ersten Runde drehte er gegen Luke Woodhouse einen Satzrückstand und gewann den Entscheidungssatz. Nach Weihnachten spielt er gegen Ryan Searle oder Cam Crabtree.',
     'Raymond Smith, der Gerwyn Price rausgeworfen hatte, vergab seine Matchdarts gegen Alan Soutar, und Soutar machte es mit einer 120 zu. Soutar trifft jetzt auf Niko Springer, der mit einer 135 über das Bull zum ersten Mal die dritte Runde erreichte.',
     'Raymond van Barneveld zeigte gegen Dirk van Duijvenbode, dass er es noch kann. Van Duijvenbode warf viel mehr 180er und verpasste sogar das letzte Doppel eines Neun-Darters, aber Barney nutzte seine Chancen und gewann 3:1. Nach Weihnachten spielt er gegen Stephen Bunting.',
-    'Gary Anderson wurde am Dienstag 56 und feierte mit einem klaren Sieg gegen Michael Smith, der den ganzen Abend kaum ein Doppel traf. Anderson trifft jetzt auf Justin Hood. Auch Gian van Veen gewann ohne Satzverlust, gegen Henry Coates, obwohl jeder Satz ins letzte Leg ging; als Nächstes wartet Daryl Gurney.',
-    'Justin Hood spielt seine erste WM und steht schon in der dritten Runde. Er schlug Danny Noppert, der damit zum vierten Mal in Folge in der zweiten Runde scheitert. Als Nächstes wartet der Sieger aus Gary Anderson gegen Michael Smith.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Sky Sports: Van Gerwen battles past Keane Barry as more seeds make shock exits',
+    'https://skysports.com/darts/news/13627120/world-darts-championship-michael-van-gerwen-battles-past-keane-barry-as-more-seeds-make-shock-exits-at-alexandra-palace',
+  ],
+  [
+    'Sky Sports: schedule, results and order of play',
+    'https://www.skysports.com/darts/news/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title6',
+  ],
   [
     'Darts News: Man-Lok Leung dumps Luke Woodhouse out, Soutar beats Raymond Smith',
     'https://dartsnews.com/pdc/live-world-darts-championship-raymond-smith-and-nitin-kumar-return-to-ally-pally-as-niko-springer-and-luke-woodhouse-headline',

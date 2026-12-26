@@ -597,6 +597,7 @@ export function giftChoiceView(root: HTMLElement) {
       gift: true,
       giftRequest: undefined,
       measurements: undefined,
+      scans: undefined,
       landmarksMm: undefined,
       answers: undefined,
     });

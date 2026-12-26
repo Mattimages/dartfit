@@ -3,19 +3,23 @@ import { num, t, type Key } from '../i18n';
 import { go } from '../router';
 import { session } from '../store';
 import { handArt } from '../draw/art';
-import { config, trustedProportions, type Measurements } from '@dartfit/engine';
+import { config, fingersOf, trustedProportions, type Measurements } from '@dartfit/engine';
 
 /**
- * Out of ten people, how many have shorter fingers for their palm (a bell curve, `ratioCv` wide). In tens and
- * not in hundreds: a scan is good for a few percent, and near the average that already moves the hundreds by
+ * Out of ten people, how many have less of something, when people differ by `cv` (a bell curve): shorter
+ * fingers for their palm, or thinner ones for their hand. In tens and not in hundreds: a scan is good for a few percent, and near the average that already moves the hundreds by
  * fifteen (owner's four scans, 22 Dec: 88, 88, 74, 80).
  */
-export function outOf10(off: number): number {
-  const z = Math.log(1 + off) / config.handShape.ratioCv;
+export function outOf10(off: number, cv: number = config.handShape.ratioCv): number {
+  const z = Math.log(1 + off) / cv;
   // The logistic curve that lies within 1% of the bell curve.
   const share = 1 / (1 + Math.exp(-(0.07056 * z ** 3 + 1.5976 * z)));
   return Math.min(9, Math.max(1, Math.round(10 * share)));
 }
+
+/** Finger thickness for a hand of this length, 1 being usual. */
+const relativeThickness = (m: Measurements) =>
+  (fingersOf(m).thick * config.reference.handLength.mu) / m.handLengthMm;
 
 /** The model finds 21 points on a hand; a photo is measured once, and counts as three (`STILL`). */
 const POINTS = 21;
@@ -34,6 +38,10 @@ function unscaledNote(scan: Measurements, readout: Readout) {
   const ref = config.handShape.ratioRef;
   const off = ratio / ref - 1;
   const pct = Math.round(off * 100);
+  // How thick they are for a hand of this length, when the camera could see it.
+  const fingers = fingersOf(m);
+  const thick = relativeThickness(m) - 1;
+  const cv = config.fingers.lengthCv;
   const share = (mm: number) => `${num((100 * mm) / m.handLengthMm, 0)}%`;
   const line =
     Math.abs(pct) < 3
@@ -52,9 +60,16 @@ function unscaledNote(scan: Measurements, readout: Readout) {
         t('analyse.of10'),
       ),
       readout('analyse.middleLength', share(m.middleLengthMm), t('analyse.ofHand')),
-      readout('analyse.palmWidth', share(m.palmWidthMm), t('analyse.ofHand')),
+      fingers.seen
+        ? readout(
+            thick < 0 ? 'analyse.thinner' : 'analyse.thicker',
+            String(thick < 0 ? 10 - outOf10(thick, cv) : outOf10(thick, cv)),
+            t('analyse.of10'),
+          )
+        : readout('analyse.palmWidth', share(m.palmWidthMm), t('analyse.ofHand')),
       m.samples >= LIVE_FROM ? readout('analyse.points', num(m.samples * POINTS, 0)) : null,
     ),
+    m.scans ? h('p', { class: 'small' }, t('analyse.scans', { n: m.scans })) : null,
     h('p', { class: 'unscaled-hint', role: 'note' }, t('analyse.unscaled')),
   );
 }
@@ -81,6 +96,8 @@ export function handView(root: HTMLElement) {
         handArt({
           points: landmarksMm?.length === 21 ? landmarksMm : undefined,
           lengthMm: m.handLengthMm,
+          // Their own fingers, when the scan could see how thick they are.
+          thick: fingersOf(m).seen ? relativeThickness(m) : 1,
           dots: true,
           className: 'scan',
         }),
@@ -94,7 +111,9 @@ export function handView(root: HTMLElement) {
             mm('analyse.handLength', m.handLengthMm),
             mm('analyse.palmWidth', m.palmWidthMm),
             mm('analyse.middleLength', m.middleLengthMm),
-            mm('analyse.indexLength', m.indexLengthMm),
+            fingersOf(m).seen
+              ? mm('analyse.fingerWidth', fingersOf(m).index)
+              : mm('analyse.indexLength', m.indexLengthMm),
           ),
       m.unscaled
         ? null
