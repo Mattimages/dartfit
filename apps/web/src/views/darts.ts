@@ -70,7 +70,7 @@ export function dartsView(root: HTMLElement) {
           h(
             'a',
             { href: shopFor(v)?.url, target: '_blank', rel: 'noopener sponsored' },
-            dartMedia(v),
+            dartMedia(v, { switched: true }),
             h('h2', null, dartName(v)),
           ),
           h(

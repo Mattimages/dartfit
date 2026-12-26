@@ -282,15 +282,17 @@ export function recommend(
   const best = ranked[0];
   add(best, 'best');
   if (best) {
-    const value = ranked
+    // The others are there to look around: only darts there is a photo of.
+    const others = ranked.filter((s) => s.variant.photo !== null);
+    const value = others
       .filter((s) => !used.has(s.variant.modelId) && s.variant.priceUsd !== null)
       .filter((s) => s.cost <= best.cost + cfg.match.valueSlack)
       .filter((s) => best.variant.priceUsd === null || (s.variant.priceUsd as number) < best.variant.priceUsd)
       .sort((a, b) => (a.variant.priceUsd as number) - (b.variant.priceUsd as number))[0];
-    const alternative = ranked.find((s) => !used.has(s.variant.modelId) && s !== value);
+    const alternative = others.find((s) => !used.has(s.variant.modelId) && s !== value);
     add(alternative, 'alternative');
     add(value, 'value');
-    const branch = ranked.find(
+    const branch = others.find(
       (s) =>
         !used.has(s.variant.modelId) &&
         s.cost <= best.cost + cfg.match.branchOutSlack &&

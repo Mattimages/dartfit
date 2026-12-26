@@ -1,6 +1,7 @@
 /**
  * A dart shown two ways: the modelled shape (drawn from its real profile, with its length) or the
- * shop's product photo. One choice for the whole site, remembered per visitor.
+ * shop's product photo. The choice is remembered per visitor and counts where the switch is: the big
+ * product view and the list of all darts. Every other card always shows the photo.
  *
  * Photos load from our own origin (/img/<model>, proxied and cached by the API), so a visitor's
  * browser never contacts an image CDN. The camera-free preview build has no API and uses the
@@ -85,6 +86,8 @@ export interface MediaOptions {
   width?: 400 | 800;
   /** Show the Photo | Model switch in the box. */
   toggle?: boolean;
+  /** The page has the switch elsewhere: go along with it. Without a switch a card shows its photo. */
+  switched?: boolean;
   /** Replaces the plain drawing: e.g. this dart drawn over the player's ideal barrel. */
   model?: Node;
   /** Name of the drawing on the switch (default "Model"). */
@@ -99,6 +102,7 @@ export interface MediaOptions {
  */
 export function dartMedia(v: Variant, o: MediaOptions = {}) {
   const src = photoUrl(v.modelId, o.width ?? 400);
+  const shown = () => (o.toggle || o.switched ? view : 'photo');
   const box = h(
     'div',
     { class: `stage-box media${o.model ? ' has-match' : ''}` },
@@ -106,7 +110,7 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
   );
   if (!src) {
     // Same box shape as its neighbours in photo view, showing the drawing.
-    follow(box, () => (box.dataset.view = view));
+    follow(box, () => (box.dataset.view = shown()));
     return box;
   }
   // No src until the photo is wanted: the drawing view costs no image downloads.
@@ -150,8 +154,8 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
   });
   if (o.toggle) box.append(viewToggle(o.modelLabel));
   follow(box, () => {
-    box.dataset.view = view;
-    if (view === 'photo' && !img.getAttribute('src')) {
+    box.dataset.view = shown();
+    if (shown() === 'photo' && !img.getAttribute('src')) {
       box.classList.add('ph-wait');
       img.src = src;
       if (img.complete && img.naturalWidth) loaded();
@@ -160,7 +164,7 @@ export function dartMedia(v: Variant, o: MediaOptions = {}) {
   return box;
 }
 
-/** Photo | Model switch. Shared state: flipping one flips every dart on the page. */
+/** Photo | Model switch. Shared state: flipping one flips every dart that goes along with it. */
 export function viewToggle(modelLabel = t('media.model')): HTMLElement {
   const btn = (v: View, label: string) =>
     h('button', { type: 'button', 'data-v': v, onclick: () => setView(v) }, label);
