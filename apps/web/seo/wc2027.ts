@@ -308,9 +308,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-27', slot: 'aft', round: 'R3',
     matches: [
-      m('Adam Gawlas', 'Jermaine Wattimena'),
-      m('Cor Dekker', 'Kevin Doets'),
-      m('Callan Rydz', 'Rob Cross'),
+      m('Adam Gawlas', 'Jermaine Wattimena', [2, 4], [88.79, 93.58]),
+      m('Cor Dekker', 'Kevin Doets', [4, 1], [97.34, 96.56]),
+      m('Callan Rydz', 'Rob Cross', [0, 4], [100.98, 102.18]),
     ],
   },
   {
@@ -355,37 +355,61 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round three starts today, and nine of the top sixteen seeds are already gone. Before Christmas Max Hopp swept Wessel Nijman aside, Cam Crabtree beat Ryan Searle and Dave Chisnall came from behind against Damon Heta, while Michael van Gerwen got past Keane Barry. Tonight Luke Littler plays Scott Williams and Beau Greaves meets Jack Drayton.',
-  nl: 'Vandaag begint de derde ronde, en negen van de top zestien zijn al weg. Voor de kerst veegde Max Hopp Wessel Nijman van de baan, won Cam Crabtree van Ryan Searle en kwam Dave Chisnall terug tegen Damon Heta, terwijl Michael van Gerwen langs Keane Barry ging. Vanavond speelt Luke Littler tegen Scott Williams en treft Beau Greaves Jack Drayton.',
-  de: 'Heute beginnt die dritte Runde, und neun der sechzehn bestgesetzten Spieler sind schon raus. Vor Weihnachten fegte Max Hopp Wessel Nijman vom Board, Cam Crabtree schlug Ryan Searle und Dave Chisnall drehte das Match gegen Damon Heta, während Michael van Gerwen an Keane Barry vorbeikam. Heute Abend spielt Luke Littler gegen Scott Williams und Beau Greaves trifft auf Jack Drayton.',
+  en: 'Round three is under way. Jermaine Wattimena ended Adam Gawlas’s run to reach the last sixteen for the first time, Cor Dekker knocked out Kevin Doets and Rob Cross whitewashed Callan Rydz. Seven of the top sixteen seeds are still in. Tonight Luke Littler plays Scott Williams, with Dekker waiting for the winner.',
+  nl: 'De derde ronde is begonnen. Jermaine Wattimena maakte een eind aan de mooie reeks van Adam Gawlas en staat voor het eerst bij de laatste zestien, Cor Dekker schakelde Kevin Doets uit en Rob Cross won met 4-0 van Callan Rydz. Vanavond speelt Luke Littler tegen Scott Williams, en de winnaar treft Dekker.',
+  de: 'Die dritte Runde läuft. Jermaine Wattimena beendete den Lauf von Adam Gawlas und steht zum ersten Mal im Achtelfinale, Cor Dekker warf Kevin Doets raus und Rob Cross ließ Callan Rydz beim 4:0 keinen Satz. Heute Abend spielt Luke Littler gegen Scott Williams, und der Sieger trifft auf Dekker.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Rob Cross and Callan Rydz both played at a level that would win most matches, but Cross took nine of the first eleven legs and never let go. Rydz had a 164 finish and a twelve-darter to show for it and still lost 4-0.',
+    'Cor Dekker beat Kevin Doets 4-1 and is the first Norwegian ever in the last sixteen. Doets threw far more maximums, but Dekker hit his doubles and Doets didn’t. Earlier Jermaine Wattimena came from 2-1 down in sets to end Adam Gawlas’s run, the best a Czech player has ever had here, and reached the last sixteen for the first time.',
     'Max Hopp gave the German fans a night to remember: he beat Wessel Nijman without dropping a set and is in round three for the first time since 2020. For Nijman it’s the third year in a row that round two is the end. Hopp plays Dave Chisnall next, who came back from a set down against Damon Heta and only got there after missing four match darts.',
     'Michael van Gerwen went two sets up against Keane Barry, saw the Irishman fight back with four ton-plus finishes and closed it out on double 16. Cam Crabtree knocked out Ryan Searle and finished on the bull. With Searle, Nijman and Heta gone, nine of the top sixteen seeds are out before round three.',
     'Man Lok Leung from Hong Kong keeps surprising people. After knocking out Richard Veenstra in round one, he came back from a set down against Luke Woodhouse and took the deciding set. After Christmas he plays Ryan Searle or Cam Crabtree.',
-    'Raymond Smith, who sent Gerwyn Price home, missed his darts for the match against Alan Soutar, and Soutar closed it out with a 120. Soutar now meets Niko Springer, who finished with a 135 on the bull to reach round three for the first time.',
-    'Raymond van Barneveld rolled back the years against Dirk van Duijvenbode. Van Duijvenbode threw far more maximums and even missed the final double of a nine-darter, but Barney took his chances and won 3-1. After Christmas he plays Stephen Bunting.',
   ],
   nl: [
+    'Rob Cross en Callan Rydz speelden allebei op een niveau waarmee je de meeste partijen wint, maar Cross pakte negen van de eerste elf legs en liet niet meer los. Rydz had een finish van 164 en een twaalfdarter, en verloor toch met 4-0.',
+    'Cor Dekker won met 4-1 van Kevin Doets en is de eerste Noor ooit bij de laatste zestien. Doets gooide veel meer maximums, maar Dekker raakte zijn dubbels en Doets niet. Eerder kwam Jermaine Wattimena terug van 2-1 in sets achter tegen Adam Gawlas, die als eerste Tsjech zo ver kwam, en staat hij voor het eerst bij de laatste zestien.',
     'Max Hopp bezorgde de Duitse fans een avond om nooit te vergeten: hij won zonder setverlies van Wessel Nijman en staat voor het eerst sinds 2020 in de derde ronde. Voor Nijman is de tweede ronde voor het derde jaar op rij het eindstation. Hopp treft nu Dave Chisnall, die tegen Damon Heta terugkwam van een set achter en pas won na vier gemiste matchdarts.',
     'Michael van Gerwen stond met 2-0 voor tegen Keane Barry, zag de Ier terugvechten met vier finishes boven de honderd en maakte het af op dubbel 16. Cam Crabtree schakelde Ryan Searle uit en finishte op de bull. Met Searle, Nijman en Heta weg zijn negen van de zestien hoogste geplaatsten al voor de derde ronde uitgeschakeld.',
     'Man Lok Leung uit Hongkong blijft verrassen. Na Richard Veenstra in de eerste ronde kwam hij tegen Luke Woodhouse terug van een set achter en won hij de beslissende set. Na de kerst speelt hij tegen Ryan Searle of Cam Crabtree.',
-    'Raymond Smith, die Gerwyn Price naar huis stuurde, miste zijn matchdarts tegen Alan Soutar, en Soutar maakte het af met 120. Soutar treft nu Niko Springer, die met 135 op de bull voor het eerst de derde ronde haalde.',
-    'Raymond van Barneveld liet tegen Dirk van Duijvenbode zien dat hij het nog kan. Van Duijvenbode gooide veel meer maximums en miste zelfs de laatste dubbel van een negendarter, maar Barney pakte zijn kansen en won met 3-1. Na de kerst speelt hij tegen Stephen Bunting.',
   ],
   de: [
+    'Rob Cross und Callan Rydz spielten beide auf einem Niveau, mit dem man die meisten Matches gewinnt, aber Cross holte neun der ersten elf Legs und ließ nicht mehr los. Rydz hatte ein 164er-Finish und einen Zwölf-Darter, und verlor trotzdem 4:0.',
+    'Cor Dekker schlug Kevin Doets 4:1 und ist der erste Norweger überhaupt im Achtelfinale. Doets warf viel mehr 180er, aber Dekker traf seine Doppel und Doets nicht. Vorher drehte Jermaine Wattimena gegen Adam Gawlas, der als erster Tscheche so weit kam, einen 1:2-Satzrückstand und steht zum ersten Mal im Achtelfinale.',
     'Max Hopp bescherte den deutschen Fans einen unvergesslichen Abend: Er schlug Wessel Nijman ohne Satzverlust und steht zum ersten Mal seit 2020 in der dritten Runde. Für Nijman ist die zweite Runde zum dritten Mal in Folge Endstation. Hopp trifft jetzt auf Dave Chisnall, der gegen Damon Heta einen Satzrückstand drehte und erst nach vier vergebenen Matchdarts gewann.',
     'Michael van Gerwen führte gegen Keane Barry mit 2:0, sah den Iren mit vier Finishes über hundert zurückkommen und machte es auf der Doppel-16 zu. Cam Crabtree warf Ryan Searle raus und checkte über das Bull. Mit Searle, Nijman und Heta sind schon vor der dritten Runde neun der sechzehn bestgesetzten Spieler ausgeschieden.',
     'Man Lok Leung aus Hongkong sorgt weiter für Überraschungen. Nach Richard Veenstra in der ersten Runde drehte er gegen Luke Woodhouse einen Satzrückstand und gewann den Entscheidungssatz. Nach Weihnachten spielt er gegen Ryan Searle oder Cam Crabtree.',
-    'Raymond Smith, der Gerwyn Price rausgeworfen hatte, vergab seine Matchdarts gegen Alan Soutar, und Soutar machte es mit einer 120 zu. Soutar trifft jetzt auf Niko Springer, der mit einer 135 über das Bull zum ersten Mal die dritte Runde erreichte.',
-    'Raymond van Barneveld zeigte gegen Dirk van Duijvenbode, dass er es noch kann. Van Duijvenbode warf viel mehr 180er und verpasste sogar das letzte Doppel eines Neun-Darters, aber Barney nutzte seine Chancen und gewann 3:1. Nach Weihnachten spielt er gegen Stephen Bunting.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Darts News: Rob Cross dazzles as Doets stunned by history-making Dekker',
+    'https://dartsnews.com/pdc/live-world-darts-championship-rob-cross-and-kevin-doets-headline-as-third-round-action-begins',
+  ],
+  [
+    'dartn.de: Doets scheitert an Dekker, Cross exzellent',
+    'https://www.dartn.de/news/dart-wm-2027-doets-scheitert-an-dekker-cross-exzellent/',
+  ],
+  [
+    'Sport1: Wattimena stoppt historischen Lauf und feiert Premiere',
+    'https://www.sport1.de/news/darts-sport/pdc-darts-wm/2026/12/darts-wm-wattimena-stoppt-historischen-lauf-und-feiert-premiere',
+  ],
+  [
+    'NOS: Wattimena voor het eerst naar achtste finales WK darts',
+    'https://nos.nl/artikel/2645504-wattimena-voor-het-eerst-naar-achtste-finales-wk-darts-na-zege-op-gawlas',
+  ],
+  [
+    'ran: Cor Dekker haut Kevin Doets raus, Cross macht kurzen Prozess',
+    'https://ran.joyn.de/sports/darts/darts-wm/darts-wm-naechste-sensation-cor-dekker-haut-kevin-doets-raus-rob-cross-macht-kurzen-prozess-mit-callan-rydz-237941',
+  ],
+  [
+    'Łączy Nas Dart: Dekker wyrzucił Doetsa z MŚ',
+    'https://laczynasdart.pl/sensacja-w-ally-pally-dekker-wyrzucil-doetsa-z-ms',
+  ],
   [
     'Sky Sports: Van Gerwen battles past Keane Barry as more seeds make shock exits',
     'https://skysports.com/darts/news/13627120/world-darts-championship-michael-van-gerwen-battles-past-keane-barry-as-more-seeds-make-shock-exits-at-alexandra-palace',
