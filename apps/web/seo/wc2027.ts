@@ -12,7 +12,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-27';
+export const WC_UPDATED = '2026-12-28';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -316,9 +316,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-27', slot: 'eve', round: 'R3',
     matches: [
-      m('Martin Schindler', 'Krzysztof Ratajski'),
-      m('Beau Greaves', 'Jack Drayton'),
-      m('Luke Littler', 'Scott Williams'),
+      m('Martin Schindler', 'Krzysztof Ratajski', [4, 2], [98.72, 101.96]),
+      m('Beau Greaves', 'Jack Drayton', [4, 2]),
+      m('Luke Littler', 'Scott Williams', [4, 2]),
     ],
   },
   {
@@ -355,37 +355,61 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round three is under way. Jermaine Wattimena ended Adam Gawlas’s run to reach the last sixteen for the first time, Cor Dekker knocked out Kevin Doets and Rob Cross whitewashed Callan Rydz. Seven of the top sixteen seeds are still in. Tonight Luke Littler plays Scott Williams, with Dekker waiting for the winner.',
-  nl: 'De derde ronde is begonnen. Jermaine Wattimena maakte een eind aan de mooie reeks van Adam Gawlas en staat voor het eerst bij de laatste zestien, Cor Dekker schakelde Kevin Doets uit en Rob Cross won met 4-0 van Callan Rydz. Vanavond speelt Luke Littler tegen Scott Williams, en de winnaar treft Dekker.',
-  de: 'Die dritte Runde läuft. Jermaine Wattimena beendete den Lauf von Adam Gawlas und steht zum ersten Mal im Achtelfinale, Cor Dekker warf Kevin Doets raus und Rob Cross ließ Callan Rydz beim 4:0 keinen Satz. Heute Abend spielt Luke Littler gegen Scott Williams, und der Sieger trifft auf Dekker.',
+  en: 'Round three is well under way. Beau Greaves beat Jack Drayton and is the first woman ever in the last sixteen, Martin Schindler threw a nine-darter on his way past Krzysztof Ratajski, and Luke Littler came from a set down to beat Scott Williams. Today Luke Humphries and Gian van Veen play their third-round matches.',
+  nl: 'De derde ronde is in volle gang. Beau Greaves won van Jack Drayton en is de eerste vrouw ooit bij de laatste zestien, Martin Schindler gooide een negendarter op weg naar zijn zege op Krzysztof Ratajski en Luke Littler kwam tegen Scott Williams terug van een set achter. Vandaag spelen Luke Humphries en Gian van Veen hun derde ronde.',
+  de: 'Die dritte Runde ist in vollem Gang. Beau Greaves schlug Jack Drayton und steht als erste Frau überhaupt im Achtelfinale, Martin Schindler warf beim Sieg über Krzysztof Ratajski einen Neun-Darter und Luke Littler drehte gegen Scott Williams einen Satzrückstand. Heute spielen Luke Humphries und Gian van Veen ihre Drittrundenmatches.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Beau Greaves is the first woman ever in the last sixteen. Jack Drayton led 2-1 in sets and had chances to pull further ahead, but she won the last three sets, the final one without dropping a leg. Next she plays Rob Cross, whom she has already beaten once this year.',
+    'Martin Schindler threw the first nine-darter by a German at the World Championship. It won him the fifth set against Krzysztof Ratajski, and he finished the job in the sixth. Luke Littler lost the first set to Scott Williams, won 4-2 in the end and plays Cor Dekker next.',
     'Rob Cross and Callan Rydz both played at a level that would win most matches, but Cross took nine of the first eleven legs and never let go. Rydz had a 164 finish and a twelve-darter to show for it and still lost 4-0.',
     'Cor Dekker beat Kevin Doets 4-1 and is the first Norwegian ever in the last sixteen. Doets threw far more maximums, but Dekker hit his doubles and Doets didn’t. Earlier Jermaine Wattimena came from 2-1 down in sets to end Adam Gawlas’s run, the best a Czech player has ever had here, and reached the last sixteen for the first time.',
     'Max Hopp gave the German fans a night to remember: he beat Wessel Nijman without dropping a set and is in round three for the first time since 2020. For Nijman it’s the third year in a row that round two is the end. Hopp plays Dave Chisnall next, who came back from a set down against Damon Heta and only got there after missing four match darts.',
-    'Michael van Gerwen went two sets up against Keane Barry, saw the Irishman fight back with four ton-plus finishes and closed it out on double 16. Cam Crabtree knocked out Ryan Searle and finished on the bull. With Searle, Nijman and Heta gone, nine of the top sixteen seeds are out before round three.',
-    'Man Lok Leung from Hong Kong keeps surprising people. After knocking out Richard Veenstra in round one, he came back from a set down against Luke Woodhouse and took the deciding set. After Christmas he plays Ryan Searle or Cam Crabtree.',
   ],
   nl: [
+    'Beau Greaves is de eerste vrouw ooit bij de laatste zestien. Jack Drayton stond met 2-1 in sets voor en had kansen om verder uit te lopen, maar zij won de laatste drie sets, de laatste zonder een leg weg te geven. Nu treft ze Rob Cross, van wie ze dit jaar al een keer won.',
+    'Martin Schindler gooide de eerste negendarter van een Duitser op het WK. Daarmee won hij de vijfde set tegen Krzysztof Ratajski, en in de zesde maakte hij het af. Luke Littler verloor de eerste set van Scott Williams, won uiteindelijk met 4-2 en speelt nu tegen Cor Dekker.',
     'Rob Cross en Callan Rydz speelden allebei op een niveau waarmee je de meeste partijen wint, maar Cross pakte negen van de eerste elf legs en liet niet meer los. Rydz had een finish van 164 en een twaalfdarter, en verloor toch met 4-0.',
     'Cor Dekker won met 4-1 van Kevin Doets en is de eerste Noor ooit bij de laatste zestien. Doets gooide veel meer maximums, maar Dekker raakte zijn dubbels en Doets niet. Eerder kwam Jermaine Wattimena terug van 2-1 in sets achter tegen Adam Gawlas, die als eerste Tsjech zo ver kwam, en staat hij voor het eerst bij de laatste zestien.',
     'Max Hopp bezorgde de Duitse fans een avond om nooit te vergeten: hij won zonder setverlies van Wessel Nijman en staat voor het eerst sinds 2020 in de derde ronde. Voor Nijman is de tweede ronde voor het derde jaar op rij het eindstation. Hopp treft nu Dave Chisnall, die tegen Damon Heta terugkwam van een set achter en pas won na vier gemiste matchdarts.',
-    'Michael van Gerwen stond met 2-0 voor tegen Keane Barry, zag de Ier terugvechten met vier finishes boven de honderd en maakte het af op dubbel 16. Cam Crabtree schakelde Ryan Searle uit en finishte op de bull. Met Searle, Nijman en Heta weg zijn negen van de zestien hoogste geplaatsten al voor de derde ronde uitgeschakeld.',
-    'Man Lok Leung uit Hongkong blijft verrassen. Na Richard Veenstra in de eerste ronde kwam hij tegen Luke Woodhouse terug van een set achter en won hij de beslissende set. Na de kerst speelt hij tegen Ryan Searle of Cam Crabtree.',
   ],
   de: [
+    'Beau Greaves ist die erste Frau überhaupt im Achtelfinale. Jack Drayton führte 2:1 in Sätzen und hatte Chancen, weiter wegzuziehen, aber sie gewann die letzten drei Sätze, den letzten ohne ein Leg abzugeben. Jetzt trifft sie auf Rob Cross, den sie dieses Jahr schon einmal geschlagen hat.',
+    'Martin Schindler warf den ersten Neun-Darter eines Deutschen bei der WM. Damit gewann er den fünften Satz gegen Krzysztof Ratajski, und im sechsten machte er alles klar. Luke Littler verlor den ersten Satz gegen Scott Williams, gewann am Ende 4:2 und spielt jetzt gegen Cor Dekker.',
     'Rob Cross und Callan Rydz spielten beide auf einem Niveau, mit dem man die meisten Matches gewinnt, aber Cross holte neun der ersten elf Legs und ließ nicht mehr los. Rydz hatte ein 164er-Finish und einen Zwölf-Darter, und verlor trotzdem 4:0.',
     'Cor Dekker schlug Kevin Doets 4:1 und ist der erste Norweger überhaupt im Achtelfinale. Doets warf viel mehr 180er, aber Dekker traf seine Doppel und Doets nicht. Vorher drehte Jermaine Wattimena gegen Adam Gawlas, der als erster Tscheche so weit kam, einen 1:2-Satzrückstand und steht zum ersten Mal im Achtelfinale.',
     'Max Hopp bescherte den deutschen Fans einen unvergesslichen Abend: Er schlug Wessel Nijman ohne Satzverlust und steht zum ersten Mal seit 2020 in der dritten Runde. Für Nijman ist die zweite Runde zum dritten Mal in Folge Endstation. Hopp trifft jetzt auf Dave Chisnall, der gegen Damon Heta einen Satzrückstand drehte und erst nach vier vergebenen Matchdarts gewann.',
-    'Michael van Gerwen führte gegen Keane Barry mit 2:0, sah den Iren mit vier Finishes über hundert zurückkommen und machte es auf der Doppel-16 zu. Cam Crabtree warf Ryan Searle raus und checkte über das Bull. Mit Searle, Nijman und Heta sind schon vor der dritten Runde neun der sechzehn bestgesetzten Spieler ausgeschieden.',
-    'Man Lok Leung aus Hongkong sorgt weiter für Überraschungen. Nach Richard Veenstra in der ersten Runde drehte er gegen Luke Woodhouse einen Satzrückstand und gewann den Entscheidungssatz. Nach Weihnachten spielt er gegen Ryan Searle oder Cam Crabtree.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Sky Sports: Greaves becomes first woman to reach fourth round',
+    'https://www.skysports.com/darts/news/13627845/world-darts-championship-beau-greaves-continues-historic-run-and-becomes-first-woman-to-reach-fourth-round-at-alexandra-palace',
+  ],
+  [
+    'Darts World: Greaves makes more history, Schindler nails the nine',
+    'https://dartsworld.com/2026/12/greaves-makes-more-history-schindler-nails-the-nine-littlers-defence-goes-on/',
+  ],
+  [
+    'Dartscores: Schindler beats Ratajski 4–2',
+    'https://dartscores.co.uk/match-post/2026/pdc-world-darts-championship/last-32/martin-schindler-vs-krzysztof-ratajski-104620',
+  ],
+  [
+    'Sport1: 9-Darter! Schindler schreibt deutsche WM-Geschichte',
+    'https://www.sport1.de/news/darts-sport/pdc-darts-wm/2026/12/darts-wm-9-darter-schindler-schreibt-deutsche-wm-geschichte',
+  ],
+  [
+    'ESPN: Schindler hits first World Championship nine-darter for two years',
+    'https://www.espn.co.uk/darts/story/_/id/50893639/martin-schindler-nine-darter',
+  ],
+  [
+    'PinkNews: Beau Greaves makes history in the last 16',
+    'https://www.thepinknews.com/2026/12/27/beau-greaves-world-darts-championship-last-16/',
+  ],
   [
     'Darts News: Rob Cross dazzles as Doets stunned by history-making Dekker',
     'https://dartsnews.com/pdc/live-world-darts-championship-rob-cross-and-kevin-doets-headline-as-third-round-action-begins',
