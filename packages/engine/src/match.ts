@@ -390,6 +390,7 @@ export function priceTiers(
   bounds: { budgetMaxUsd: number; standardMaxUsd: number },
   allowed: (v: Variant) => boolean = () => true,
   cfg: EngineConfig = defaultConfig,
+  score: (v: Variant) => ScoredVariant = (v) => scoreVariant(f, v, cfg),
 ): Record<PriceTier, ScoredVariant | null> {
   const out: Record<PriceTier, ScoredVariant | null> = { budget: null, standard: null, premium: null };
   for (const v of variants) {
@@ -400,7 +401,7 @@ export function priceTiers(
         : v.priceUsd <= bounds.standardMaxUsd
           ? 'standard'
           : 'premium';
-    const s = scoreVariant(f, v, cfg);
+    const s = score(v);
     const cur = out[tier];
     if (!cur || s.cost < cur.cost || (s.cost === cur.cost && v.priceUsd < (cur.variant.priceUsd ?? Infinity)))
       out[tier] = s;
@@ -424,9 +425,16 @@ export function shopTiers(
   inShop: (v: Variant) => boolean,
   cfg: EngineConfig = defaultConfig,
 ): Record<PriceTier, ScoredVariant | null> {
-  const any = priceTiers(f, variants, bounds, undefined, cfg);
-  const pretty = priceTiers(f, variants, bounds, hasPhoto, cfg);
-  const easy = priceTiers(f, variants, bounds, (v) => hasPhoto(v) && inShop(v), cfg);
+  // Three rounds over the same darts: score each of them once.
+  const scores = new Map<Variant, ScoredVariant>();
+  const score = (v: Variant) => {
+    let s = scores.get(v);
+    if (!s) scores.set(v, (s = scoreVariant(f, v, cfg)));
+    return s;
+  };
+  const any = priceTiers(f, variants, bounds, undefined, cfg, score);
+  const pretty = priceTiers(f, variants, bounds, hasPhoto, cfg, score);
+  const easy = priceTiers(f, variants, bounds, (v) => hasPhoto(v) && inShop(v), cfg, score);
   const pct = (s: ScoredVariant) => matchPctOf(s.cost, cfg.match.displayScale);
   const pick = (tier: PriceTier) => {
     const best = pretty[tier] ?? any[tier];

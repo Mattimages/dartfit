@@ -3,7 +3,7 @@ import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../src/app.js';
 import { loadCatalogue } from '@dartfit/catalogue';
-import { activeVariants, syncCatalogue } from '../src/catalogue.js';
+import { activeVariants, restock, shelf, syncCatalogue } from '../src/catalogue.js';
 import { lazyDb, migrate, openDb, verifiedSsl, type Db } from '../src/db.js';
 import { loadEnv, type Env } from '../src/env.js';
 import type { ExplainClient } from '../src/explain.js';
@@ -723,6 +723,31 @@ describe('starting up', () => {
     };
     return { spy, seen };
   };
+
+  it('reads the list of darts once for many visitors, and again after a new dart or a failure', async () => {
+    const fresh = await openDb({});
+    await migrate(fresh);
+    await syncCatalogue(fresh);
+    const { spy, seen } = counted(fresh);
+    const lists = await Promise.all([shelf(spy), shelf(spy), shelf(spy)]);
+    expect(lists[0]!.length).toBe(loadCatalogue().variants.length);
+    expect(seen).toHaveLength(1);
+    restock(spy);
+    await shelf(spy);
+    expect(seen).toHaveLength(2);
+    let down = true;
+    const shaky = {
+      ...fresh,
+      query: (async (sql: string, params?: unknown[]) => {
+        if (down) throw new Error('asleep');
+        return fresh.query(sql, params);
+      }) as typeof fresh.query,
+    };
+    await expect(shelf(shaky)).rejects.toThrow('asleep');
+    down = false;
+    expect((await shelf(shaky)).length).toBeGreaterThan(100);
+    await fresh.close();
+  });
 
   it('copies the catalogue in only when it changed', async () => {
     const fresh = await openDb({});

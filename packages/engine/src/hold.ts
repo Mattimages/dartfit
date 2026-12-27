@@ -13,7 +13,7 @@
  * more so the further it is from the balance point, and less the more the dart's weight is spread out.
  */
 import { config as defaultConfig, type EngineConfig } from './config.js';
-import { grooveMap, outlineRadii, radiusAt, variantBarrel } from './barrel.js';
+import { grooveMap, outlineRadii, radiusAt, shapeProfile, variantBarrel } from './barrel.js';
 import type { HoldPosition, Measurements, Profile, Variant } from './types.js';
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
@@ -244,7 +244,7 @@ function under(row: (t: number) => number, x: number, half: number): number {
   }
   return all ? sum / all : row(clamp(x, 0, 1));
 }
-const along = (row: number[]) => (t: number) => {
+const along = (row: readonly number[]) => (t: number) => {
   const at = clamp(t * row.length - 0.5, 0, row.length - 1);
   const [a, b] = [row[Math.floor(at)]!, row[Math.ceil(at)]!];
   return a + (b - a) * (at % 1);
@@ -257,7 +257,7 @@ const along = (row: number[]) => (t: number) => {
 export function fingersOn(
   hold: PlayerHold,
   b: { lengthMm: number; diameterMm: number; profile: Profile },
-  grooves: number[] | null,
+  grooves: readonly number[] | null,
   cfg: EngineConfig = defaultConfig,
 ): Underfoot[] {
   const L = b.lengthMm;
@@ -281,7 +281,8 @@ export function fingersOnVariant(
   v: Variant,
   cfg: EngineConfig = defaultConfig,
 ): Underfoot[] {
-  const { lengthMm, diameterMm, profile } = variantBarrel(v, cfg);
+  const { lengthMm, diameterMm } = v;
+  const profile = shapeProfile(v.shape, v.balance, cfg);
   const seen = v.photo ? { ...profile, outline: outlineRadii(v.photo.o) } : profile;
   return fingersOn(hold, { lengthMm, diameterMm, profile: seen }, v.photo ? grooveMap(v.photo.g) : null, cfg);
 }

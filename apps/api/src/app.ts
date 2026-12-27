@@ -19,7 +19,7 @@ import {
   type Fit,
   type Measurements,
 } from '@dartfit/engine';
-import { activeVariants, inShop, offersFor, pros, resolveOffer, specCheckFor } from './catalogue.js';
+import { inShop, offersFor, pros, resolveOffer, restock, shelf, specCheckFor } from './catalogue.js';
 import { checkSigned, randomToken, sha256 } from './crypto.js';
 import type { Db } from './db.js';
 import { adminEmails, type Env } from './env.js';
@@ -265,7 +265,7 @@ export function createApp(deps: AppDeps) {
       res.setHeader('Vercel-CDN-Cache-Control', 'max-age=3600, stale-while-revalidate=604800');
       res.json({
         engineVersion: ENGINE_VERSION,
-        variants: await activeVariants(db),
+        variants: await shelf(db),
         pros: pros(),
         photos: photoModels,
       });
@@ -274,7 +274,7 @@ export function createApp(deps: AppDeps) {
 
   // ── Fit ──────────────────────────────────────────────────────────────
   async function buildResult(f: Fit, answers: Answers, cty: string) {
-    const variants = await activeVariants(db);
+    const variants = await shelf(db);
     const rec = recommend(f, variants, { budgetUsd: answers.budgetUsd });
     // Each price class shows a dart with a real photo when one fits (the drawing is the fallback),
     // and one the shop really sells when it fits about as well.
@@ -302,7 +302,7 @@ export function createApp(deps: AppDeps) {
       // A current dart picked from the catalogue gets its specs from our data, not the client.
       const cur = body.answers.current;
       if (cur?.variantId) {
-        const v = (await activeVariants(db)).find((x) => x.id === cur.variantId);
+        const v = (await shelf(db)).find((x) => x.id === cur.variantId);
         if (v) {
           body.answers.current = {
             ...cur,
@@ -401,7 +401,7 @@ export function createApp(deps: AppDeps) {
       )[0];
       if (!row || hidden(row, req)) return res.status(404).json({ error: 'not_found' });
       const lang = body.lang ?? row.lang;
-      const variants = await activeVariants(db);
+      const variants = await shelf(db);
       const hand = storedHand(row.measurements, row.engine_version);
       const f = runFit(hand, row.answers);
       const rec = recommend(f, variants, { budgetUsd: row.answers.budgetUsd });
@@ -892,6 +892,7 @@ export function createApp(deps: AppDeps) {
         `INSERT INTO offers(id, variant_id, retailer, country, url, price, currency) VALUES ($1,$2,'source','*',$3,$4,'USD') ON CONFLICT DO NOTHING`,
         [`source:${v.id}`, v.id, v.sourceUrl, v.priceUsd],
       );
+      restock(db);
       // A listing the physics model cannot reconcile is stored but never alerted until re-checked.
       if (!check)
         await enqueue(db, 'new_variant_alerts', { variantId: v.id }, { dedupeKey: `alerts:${v.id}` });

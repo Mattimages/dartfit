@@ -84,6 +84,8 @@ export function enforcePhysics(
     const dMax = Math.min(limits.diameter[1], d.mu + 3 * d.sigma);
     for (let L = lMin; L <= lMax + 1e-9; L += P.grid.lengthStep) {
       for (let D = dMin; D <= dMax + 1e-9; D += P.grid.diameterStep) {
+        // Already further off than the best so far, whatever it weighs: no need to work the barrel out.
+        if (((L - l.mu) / l.sigma) ** 2 + ((D - d.mu) / d.sigma) ** 2 >= best.cost) continue;
         const [a, b] = massRange(L, D, pct, cfg);
         const W = clamp(clamp(w.mu, a, b), limits.weight[0], limits.weight[1]);
         if (W < a - 1e-6 || W > b + 1e-6) continue;
