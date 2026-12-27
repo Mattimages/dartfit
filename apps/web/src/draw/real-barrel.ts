@@ -8,7 +8,7 @@ import { catalogue } from 'virtual:dartfit-catalogue';
 import { lookOf, type DartLook, type Paint, type Rgb } from './barrel-look';
 
 /** The radius from front to back, 1 = the thickest place. */
-const outlineOf = (modelId: string): number[] | undefined => {
+const outlineOf = (modelId: string): readonly number[] | undefined => {
   const o = catalogue.outlines[modelId]?.o;
   return o ? outlineRadii(o) : undefined;
 };

@@ -87,14 +87,31 @@ export function radiusAt(p: Profile, t: number): number {
 }
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** Reads a photo's row of letters once: every fitting looks at the same few hundred. Don't change the rows. */
+function readOnce(value: (letter: string) => number): (letters: string) => readonly number[] {
+  const known = new Map<string, readonly number[]>();
+  return (letters) => {
+    let row = known.get(letters);
+    if (!row) known.set(letters, (row = [...letters].map(value)));
+    return row;
+  };
+}
+
 /** An outline as scripts/photo-shapes writes it, a letter per place, as radii: 1 = the thickest place. */
-export const outlineRadii = (letters: string): number[] =>
-  [...letters].map((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63);
+export const outlineRadii = readOnce((c) => 0.36 + (0.64 * LETTERS.indexOf(c)) / 63);
 
 /** A groove map as radii are: 0 = smooth, 1 = cut. */
-export const grooveMap = (letters: string): number[] => [...letters].map((c) => LETTERS.indexOf(c) / 63);
+export const grooveMap = readOnce((c) => LETTERS.indexOf(c) / 63);
 
 const STEPS = 240;
+
+/** The radii along a barrel, as shares of the thickest: the same for every thickness. */
+function radiiOf(p: Profile, L: number): Float64Array {
+  const dx = L / STEPS;
+  const out = new Float64Array(STEPS);
+  for (let i = 0; i < STEPS; i++) out[i] = radiusAt(p, ((i + 0.5) * dx) / L);
+  return out;
+}
 
 /** A barrel's side silhouette: length, maximum diameter and profile. */
 export interface Silhouette {
@@ -132,6 +149,7 @@ export function barrelMetrics(
   tungstenPct: number,
   cfg: EngineConfig = defaultConfig,
   gripIntensity: number | null = null,
+  radii: Float64Array = radiiOf(g.profile, g.lengthMm),
 ): BarrelMetrics {
   const P = cfg.physics;
   const R = g.diameterMm / 2;
@@ -143,7 +161,7 @@ export function barrelMetrics(
   let moment = 0;
   for (let i = 0; i < STEPS; i++) {
     const x = (i + 0.5) * dx;
-    const r = R * radiusAt(g.profile, x / L);
+    const r = R * radii[i]!;
     let area = Math.PI * r * r;
     if (x < P.bore.frontDepthMm) area -= Math.min(area, boreF);
     if (x > L - P.bore.rearDepthMm) area -= Math.min(area, boreR);
@@ -263,8 +281,15 @@ export function solveIdeal(
     for (let r = S.solver.min; r <= S.solver.max + 1e-9; r += S.solver.step) {
       if (f + r > 0.97) continue;
       const p: Profile = { front: f, rear: r, endFront: S.endRatio, endRear: S.endRatio, waist: 0 };
+      const radii = radiiOf(p, target.lengthMm);
       const geo = (D: number) =>
-        barrelMetrics({ lengthMm: target.lengthMm, diameterMm: D, profile: p }, target.tungstenPct, cfg);
+        barrelMetrics(
+          { lengthMm: target.lengthMm, diameterMm: D, profile: p },
+          target.tungstenPct,
+          cfg,
+          null,
+          radii,
+        );
       let D = target.diameterMm;
       let m = geo(D);
       if (want) {

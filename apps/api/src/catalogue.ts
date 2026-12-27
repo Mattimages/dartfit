@@ -150,6 +150,29 @@ export async function activeVariants(db: Db): Promise<Variant[]> {
   }));
 }
 
+/** How long a server goes on with the list of darts it has read. */
+const KEEP_MS = 60_000;
+const kept = new WeakMap<Db, { at: number; list: Promise<Variant[]> }>();
+
+/**
+ * The same list for visitors: read once a minute per server instead of all of it for every fitting. Requests
+ * that come in together wait for one read; a failed read isn't kept.
+ */
+export function shelf(db: Db): Promise<Variant[]> {
+  const known = kept.get(db);
+  if (known && Date.now() - known.at < KEEP_MS) return known.list;
+  const list = activeVariants(db);
+  const entry = { at: Date.now(), list };
+  kept.set(db, entry);
+  list.catch(() => {
+    if (kept.get(db) === entry) kept.delete(db);
+  });
+  return list;
+}
+
+/** A dart was added: this server reads the list again, the others within a minute. */
+export const restock = (db: Db) => void kept.delete(db);
+
 /** Physics check for a single new listing (admin form). */
 export function specCheckFor(v: Variant): { listedG: number; modelG: number } | null {
   const o = physicsOutliers([v])[0];

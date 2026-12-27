@@ -113,7 +113,7 @@ export interface Profile {
    * The radius from front to back as seen in a photo, evenly spaced, 1 = the thickest place. For drawing,
    * for comparing outlines and for the balance point (`photoCog`): weights are worked out from the numbers above.
    */
-  outline?: number[];
+  outline?: readonly number[];
 }
 
 /** The theoretical ideal barrel: the shape the engine would machine for this player. */
