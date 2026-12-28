@@ -12,7 +12,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2026-12-28';
+export const WC_UPDATED = '2026-12-29';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -332,9 +332,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-28', slot: 'eve', round: 'R3',
     matches: [
-      m('Ross Smith', 'Niels Zonneveld'),
-      m('Luke Humphries', 'Ritchie Edhouse'),
-      m('Gian van Veen', 'Daryl Gurney'),
+      m('Ross Smith', 'Niels Zonneveld', [4, 1], [102.92, 99.94]),
+      m('Luke Humphries', 'Ritchie Edhouse', [4, 0]),
+      m('Gian van Veen', 'Daryl Gurney', [3, 4], [95.36, 96.36]),
     ],
   },
   {
@@ -349,49 +349,70 @@ export const SESSIONS: Session[] = [
     date: '2026-12-29', slot: 'eve', round: 'R3',
     matches: [
       m('Michael van Gerwen', 'Ryan Joyce'),
+      m('Beau Greaves', 'Rob Cross'),
+      m('Luke Littler', 'Cor Dekker'),
     ],
   },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round three goes on. Gary Anderson lost the first set to Justin Hood and then won twelve legs in a row, Andrew Gilding ended 17-year-old Archie Self’s debut and is in the last sixteen for the first time, and Alan Soutar beat Niko Springer. Tonight Luke Humphries and Gian van Veen play.',
-  nl: 'De derde ronde gaat verder. Gary Anderson verloor de eerste set van Justin Hood en won daarna twaalf legs op rij, Andrew Gilding maakte een eind aan het debuut van de 17-jarige Archie Self en staat voor het eerst bij de laatste zestien, en Alan Soutar won van Niko Springer. Vanavond spelen Luke Humphries en Gian van Veen.',
-  de: 'Die dritte Runde geht weiter. Gary Anderson verlor den ersten Satz gegen Justin Hood und gewann danach zwölf Legs in Folge, Andrew Gilding beendete das Debüt des 17-jährigen Archie Self und steht zum ersten Mal im Achtelfinale, und Alan Soutar schlug Niko Springer. Heute Abend spielen Luke Humphries und Gian van Veen.',
+  en: 'Daryl Gurney knocked out second seed Gian van Veen, last year’s finalist, coming back from 3-1 down in sets to win 4-3. Luke Humphries beat Ritchie Edhouse without dropping a set and Ross Smith reached the last sixteen for the first time. Today round three ends and Luke Littler opens round four against Cor Dekker.',
+  nl: 'Daryl Gurney schakelde de als tweede geplaatste Gian van Veen uit, vorig jaar nog finalist: hij kwam terug van 3-1 in sets achter en won met 4-3. Luke Humphries won zonder setverlies van Ritchie Edhouse en Ross Smith staat voor het eerst bij de laatste zestien. Vandaag eindigt de derde ronde en opent Luke Littler de vierde tegen Cor Dekker.',
+  de: 'Daryl Gurney warf den an zwei gesetzten Gian van Veen raus, im Vorjahr noch Finalist: Er drehte einen 1:3-Satzrückstand und gewann 4:3. Luke Humphries schlug Ritchie Edhouse ohne Satzverlust, und Ross Smith steht zum ersten Mal im Achtelfinale. Heute endet die dritte Runde, und Luke Littler eröffnet die vierte gegen Cor Dekker.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Gian van Veen, last year’s finalist and the second seed, led Daryl Gurney 3-1 in sets and looked on his way. Then his doubles went, Gurney won nine of the last ten legs with a 164 finish on the bull along the way, and won 4-3 with 110 on double 18. Next Gurney plays Gary Anderson.',
+    'Luke Humphries started slowly against Ritchie Edhouse and still won 4-0; Edhouse’s 146 to force a deciding leg in the third set was the closest he came. Ross Smith lost the first set to Niels Zonneveld, then won four in a row and is in the last sixteen for the first time in his career.',
     'Gary Anderson lost the first set to Justin Hood and then just stopped missing: he won twelve legs in a row and finished the match with 167, the last dart in the bull. Alan Soutar beat Niko Springer 4-1 and is in the last sixteen for the third time in six years.',
     'Archie Self, 17 and at his first World Championship, took the first set off Andrew Gilding and the fifth as well, but Gilding won 4-2 with a 160 finish along the way. It’s the first time Gilding has reached the last sixteen, and next he plays Martin Schindler.',
     'Beau Greaves is the first woman ever in the last sixteen. Jack Drayton led 2-1 in sets and had chances to pull further ahead, but she won the last three sets, the final one without dropping a leg. Next she plays Rob Cross, whom she has already beaten once this year.',
     'Martin Schindler threw the first nine-darter by a German at the World Championship. It won him the fifth set against Krzysztof Ratajski, and he finished the job in the sixth. Luke Littler lost the first set to Scott Williams, won 4-2 in the end and plays Cor Dekker next.',
     'Rob Cross and Callan Rydz both played at a level that would win most matches, but Cross took nine of the first eleven legs and never let go. Rydz had a 164 finish and a twelve-darter to show for it and still lost 4-0.',
     'Cor Dekker beat Kevin Doets 4-1 and is the first Norwegian ever in the last sixteen. Doets threw far more maximums, but Dekker hit his doubles and Doets didn’t. Earlier Jermaine Wattimena came from 2-1 down in sets to end Adam Gawlas’s run, the best a Czech player has ever had here, and reached the last sixteen for the first time.',
-    'Max Hopp gave the German fans a night to remember: he beat Wessel Nijman without dropping a set and is in round three for the first time since 2020. For Nijman it’s the third year in a row that round two is the end. Hopp plays Dave Chisnall next, who came back from a set down against Damon Heta and only got there after missing four match darts.',
   ],
   nl: [
+    'Gian van Veen, vorig jaar finalist en als tweede geplaatst, stond met 3-1 in sets voor tegen Daryl Gurney en leek op weg naar de volgende ronde. Toen liet hij zijn dubbels liggen, won Gurney negen van de laatste tien legs, met onderweg een finish van 164 op de bull, en maakte hij het af met 110 op dubbel 18: 4-3. Nu treft Gurney Gary Anderson.',
+    'Luke Humphries begon traag tegen Ritchie Edhouse en won toch met 4-0; met 146 dwong Edhouse in de derde set nog een beslissende leg af, maar dichterbij kwam hij niet. Ross Smith verloor de eerste set van Niels Zonneveld, won daarna vier sets op rij en staat voor het eerst in zijn loopbaan bij de laatste zestien.',
     'Gary Anderson verloor de eerste set van Justin Hood en miste daarna gewoon niks meer: hij won twaalf legs op rij en maakte de partij uit met 167, de laatste pijl in de bull. Alan Soutar won met 4-1 van Niko Springer en staat voor de derde keer in zes jaar bij de laatste zestien.',
     'Archie Self, 17 en voor het eerst op het WK, pakte de eerste set van Andrew Gilding en de vijfde ook, maar Gilding won met 4-2, met onderweg een finish van 160. Het is voor het eerst dat Gilding bij de laatste zestien staat, en nu speelt hij tegen Martin Schindler.',
     'Beau Greaves is de eerste vrouw ooit bij de laatste zestien. Jack Drayton stond met 2-1 in sets voor en had kansen om verder uit te lopen, maar zij won de laatste drie sets, de laatste zonder een leg weg te geven. Nu treft ze Rob Cross, van wie ze dit jaar al een keer won.',
     'Martin Schindler gooide de eerste negendarter van een Duitser op het WK. Daarmee won hij de vijfde set tegen Krzysztof Ratajski, en in de zesde maakte hij het af. Luke Littler verloor de eerste set van Scott Williams, won uiteindelijk met 4-2 en speelt nu tegen Cor Dekker.',
     'Rob Cross en Callan Rydz speelden allebei op een niveau waarmee je de meeste partijen wint, maar Cross pakte negen van de eerste elf legs en liet niet meer los. Rydz had een finish van 164 en een twaalfdarter, en verloor toch met 4-0.',
     'Cor Dekker won met 4-1 van Kevin Doets en is de eerste Noor ooit bij de laatste zestien. Doets gooide veel meer maximums, maar Dekker raakte zijn dubbels en Doets niet. Eerder kwam Jermaine Wattimena terug van 2-1 in sets achter tegen Adam Gawlas, die als eerste Tsjech zo ver kwam, en staat hij voor het eerst bij de laatste zestien.',
-    'Max Hopp bezorgde de Duitse fans een avond om nooit te vergeten: hij won zonder setverlies van Wessel Nijman en staat voor het eerst sinds 2020 in de derde ronde. Voor Nijman is de tweede ronde voor het derde jaar op rij het eindstation. Hopp treft nu Dave Chisnall, die tegen Damon Heta terugkwam van een set achter en pas won na vier gemiste matchdarts.',
   ],
   de: [
+    'Gian van Veen, im Vorjahr Finalist und an zwei gesetzt, führte gegen Daryl Gurney 3:1 in Sätzen und schien auf dem Weg in die nächste Runde. Dann verließen ihn die Doppel, Gurney gewann neun der letzten zehn Legs, unterwegs mit einem 164er-Finish aufs Bull, und machte mit 110 auf Doppel 18 das 4:3 perfekt. Jetzt trifft Gurney auf Gary Anderson.',
+    'Luke Humphries kam gegen Ritchie Edhouse langsam ins Spiel und gewann trotzdem 4:0; mit einer 146 erzwang Edhouse im dritten Satz noch ein Entscheidungsleg, näher kam er nicht. Ross Smith verlor den ersten Satz gegen Niels Zonneveld, gewann danach vier Sätze in Folge und steht zum ersten Mal in seiner Karriere im Achtelfinale.',
     'Gary Anderson verlor den ersten Satz gegen Justin Hood und traf danach einfach alles: Er gewann zwölf Legs in Folge und beendete das Match mit 167, den letzten Pfeil ins Bull. Alan Soutar schlug Niko Springer 4:1 und steht zum dritten Mal in sechs Jahren im Achtelfinale.',
     'Archie Self, 17 und zum ersten Mal bei der WM, holte gegen Andrew Gilding den ersten Satz und auch den fünften, aber Gilding gewann 4:2, unterwegs mit einem 160er-Finish. Gilding steht zum ersten Mal im Achtelfinale, und jetzt spielt er gegen Martin Schindler.',
     'Beau Greaves ist die erste Frau überhaupt im Achtelfinale. Jack Drayton führte 2:1 in Sätzen und hatte Chancen, weiter wegzuziehen, aber sie gewann die letzten drei Sätze, den letzten ohne ein Leg abzugeben. Jetzt trifft sie auf Rob Cross, den sie dieses Jahr schon einmal geschlagen hat.',
     'Martin Schindler warf den ersten Neun-Darter eines Deutschen bei der WM. Damit gewann er den fünften Satz gegen Krzysztof Ratajski, und im sechsten machte er alles klar. Luke Littler verlor den ersten Satz gegen Scott Williams, gewann am Ende 4:2 und spielt jetzt gegen Cor Dekker.',
     'Rob Cross und Callan Rydz spielten beide auf einem Niveau, mit dem man die meisten Matches gewinnt, aber Cross holte neun der ersten elf Legs und ließ nicht mehr los. Rydz hatte ein 164er-Finish und einen Zwölf-Darter, und verlor trotzdem 4:0.',
     'Cor Dekker schlug Kevin Doets 4:1 und ist der erste Norweger überhaupt im Achtelfinale. Doets warf viel mehr 180er, aber Dekker traf seine Doppel und Doets nicht. Vorher drehte Jermaine Wattimena gegen Adam Gawlas, der als erster Tscheche so weit kam, einen 1:2-Satzrückstand und steht zum ersten Mal im Achtelfinale.',
-    'Max Hopp bescherte den deutschen Fans einen unvergesslichen Abend: Er schlug Wessel Nijman ohne Satzverlust und steht zum ersten Mal seit 2020 in der dritten Runde. Für Nijman ist die zweite Runde zum dritten Mal in Folge Endstation. Hopp trifft jetzt auf Dave Chisnall, der gegen Damon Heta einen Satzrückstand drehte und erst nach vier vergebenen Matchdarts gewann.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Sky Sports: Daryl Gurney stuns Gian van Veen as Luke Humphries and Ross Smith win in third round',
+    'https://www.skysports.com/darts/news/13628094/world-darts-championship-daryl-gurney-stuns-gian-van-veen-as-luke-humphries-and-ross-smith-win-in-third-round',
+  ],
+  [
+    'Dartscores: Gurney edges van Veen 4–3',
+    'https://dartscores.co.uk/match-post/2026/pdc-world-darts-championship/last-32/gian-van-veen-vs-daryl-gurney-104627',
+  ],
+  [
+    'Dartscores: Ross Smith beats Zonneveld 4–1',
+    'https://dartscores.co.uk/match-post/2026/pdc-world-darts-championship/last-32/ross-smith-vs-niels-zonneveld-104644',
+  ],
+  [
+    'Flashscore: Van Veen dumped out and Humphries sails through',
+    'https://www.flashscoreusa.com/news/darts-pdc-world-championship-van-veen-dumped-out-of-world-darts-championship-and-humphries-sails-through/MVd52LcB/',
+  ],
   [
     'Sky Sports: Archie Self sees debut ended by Andrew Gilding as Gary Anderson eases into last 16',
     'https://www.skysports.com/darts/news/13628042/world-darts-championship-archie-self-sees-debut-ended-by-andrew-gilding-as-gary-anderson-eases-into-last-16-at-alexandra-palace',
