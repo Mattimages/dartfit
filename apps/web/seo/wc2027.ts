@@ -324,9 +324,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-28', slot: 'aft', round: 'R3',
     matches: [
-      m('Alan Soutar', 'Niko Springer'),
-      m('Archie Self', 'Andrew Gilding'),
-      m('Justin Hood', 'Gary Anderson'),
+      m('Alan Soutar', 'Niko Springer', [4, 1], [99.41, 87.54]),
+      m('Archie Self', 'Andrew Gilding', [2, 4]),
+      m('Justin Hood', 'Gary Anderson', [1, 4]),
     ],
   },
   {
@@ -355,14 +355,16 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Round three is well under way. Beau Greaves beat Jack Drayton and is the first woman ever in the last sixteen, Martin Schindler threw a nine-darter on his way past Krzysztof Ratajski, and Luke Littler came from a set down to beat Scott Williams. Today Luke Humphries and Gian van Veen play their third-round matches.',
-  nl: 'De derde ronde is in volle gang. Beau Greaves won van Jack Drayton en is de eerste vrouw ooit bij de laatste zestien, Martin Schindler gooide een negendarter op weg naar zijn zege op Krzysztof Ratajski en Luke Littler kwam tegen Scott Williams terug van een set achter. Vandaag spelen Luke Humphries en Gian van Veen hun derde ronde.',
-  de: 'Die dritte Runde ist in vollem Gang. Beau Greaves schlug Jack Drayton und steht als erste Frau überhaupt im Achtelfinale, Martin Schindler warf beim Sieg über Krzysztof Ratajski einen Neun-Darter und Luke Littler drehte gegen Scott Williams einen Satzrückstand. Heute spielen Luke Humphries und Gian van Veen ihre Drittrundenmatches.',
+  en: 'Round three goes on. Gary Anderson lost the first set to Justin Hood and then won twelve legs in a row, Andrew Gilding ended 17-year-old Archie Self’s debut and is in the last sixteen for the first time, and Alan Soutar beat Niko Springer. Tonight Luke Humphries and Gian van Veen play.',
+  nl: 'De derde ronde gaat verder. Gary Anderson verloor de eerste set van Justin Hood en won daarna twaalf legs op rij, Andrew Gilding maakte een eind aan het debuut van de 17-jarige Archie Self en staat voor het eerst bij de laatste zestien, en Alan Soutar won van Niko Springer. Vanavond spelen Luke Humphries en Gian van Veen.',
+  de: 'Die dritte Runde geht weiter. Gary Anderson verlor den ersten Satz gegen Justin Hood und gewann danach zwölf Legs in Folge, Andrew Gilding beendete das Debüt des 17-jährigen Archie Self und steht zum ersten Mal im Achtelfinale, und Alan Soutar schlug Niko Springer. Heute Abend spielen Luke Humphries und Gian van Veen.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Gary Anderson lost the first set to Justin Hood and then just stopped missing: he won twelve legs in a row and finished the match with 167, the last dart in the bull. Alan Soutar beat Niko Springer 4-1 and is in the last sixteen for the third time in six years.',
+    'Archie Self, 17 and at his first World Championship, took the first set off Andrew Gilding and the fifth as well, but Gilding won 4-2 with a 160 finish along the way. It’s the first time Gilding has reached the last sixteen, and next he plays Martin Schindler.',
     'Beau Greaves is the first woman ever in the last sixteen. Jack Drayton led 2-1 in sets and had chances to pull further ahead, but she won the last three sets, the final one without dropping a leg. Next she plays Rob Cross, whom she has already beaten once this year.',
     'Martin Schindler threw the first nine-darter by a German at the World Championship. It won him the fifth set against Krzysztof Ratajski, and he finished the job in the sixth. Luke Littler lost the first set to Scott Williams, won 4-2 in the end and plays Cor Dekker next.',
     'Rob Cross and Callan Rydz both played at a level that would win most matches, but Cross took nine of the first eleven legs and never let go. Rydz had a 164 finish and a twelve-darter to show for it and still lost 4-0.',
@@ -370,6 +372,8 @@ export const STORIES: Record<Lang, string[]> = {
     'Max Hopp gave the German fans a night to remember: he beat Wessel Nijman without dropping a set and is in round three for the first time since 2020. For Nijman it’s the third year in a row that round two is the end. Hopp plays Dave Chisnall next, who came back from a set down against Damon Heta and only got there after missing four match darts.',
   ],
   nl: [
+    'Gary Anderson verloor de eerste set van Justin Hood en miste daarna gewoon niks meer: hij won twaalf legs op rij en maakte de partij uit met 167, de laatste pijl in de bull. Alan Soutar won met 4-1 van Niko Springer en staat voor de derde keer in zes jaar bij de laatste zestien.',
+    'Archie Self, 17 en voor het eerst op het WK, pakte de eerste set van Andrew Gilding en de vijfde ook, maar Gilding won met 4-2, met onderweg een finish van 160. Het is voor het eerst dat Gilding bij de laatste zestien staat, en nu speelt hij tegen Martin Schindler.',
     'Beau Greaves is de eerste vrouw ooit bij de laatste zestien. Jack Drayton stond met 2-1 in sets voor en had kansen om verder uit te lopen, maar zij won de laatste drie sets, de laatste zonder een leg weg te geven. Nu treft ze Rob Cross, van wie ze dit jaar al een keer won.',
     'Martin Schindler gooide de eerste negendarter van een Duitser op het WK. Daarmee won hij de vijfde set tegen Krzysztof Ratajski, en in de zesde maakte hij het af. Luke Littler verloor de eerste set van Scott Williams, won uiteindelijk met 4-2 en speelt nu tegen Cor Dekker.',
     'Rob Cross en Callan Rydz speelden allebei op een niveau waarmee je de meeste partijen wint, maar Cross pakte negen van de eerste elf legs en liet niet meer los. Rydz had een finish van 164 en een twaalfdarter, en verloor toch met 4-0.',
@@ -377,6 +381,8 @@ export const STORIES: Record<Lang, string[]> = {
     'Max Hopp bezorgde de Duitse fans een avond om nooit te vergeten: hij won zonder setverlies van Wessel Nijman en staat voor het eerst sinds 2020 in de derde ronde. Voor Nijman is de tweede ronde voor het derde jaar op rij het eindstation. Hopp treft nu Dave Chisnall, die tegen Damon Heta terugkwam van een set achter en pas won na vier gemiste matchdarts.',
   ],
   de: [
+    'Gary Anderson verlor den ersten Satz gegen Justin Hood und traf danach einfach alles: Er gewann zwölf Legs in Folge und beendete das Match mit 167, den letzten Pfeil ins Bull. Alan Soutar schlug Niko Springer 4:1 und steht zum dritten Mal in sechs Jahren im Achtelfinale.',
+    'Archie Self, 17 und zum ersten Mal bei der WM, holte gegen Andrew Gilding den ersten Satz und auch den fünften, aber Gilding gewann 4:2, unterwegs mit einem 160er-Finish. Gilding steht zum ersten Mal im Achtelfinale, und jetzt spielt er gegen Martin Schindler.',
     'Beau Greaves ist die erste Frau überhaupt im Achtelfinale. Jack Drayton führte 2:1 in Sätzen und hatte Chancen, weiter wegzuziehen, aber sie gewann die letzten drei Sätze, den letzten ohne ein Leg abzugeben. Jetzt trifft sie auf Rob Cross, den sie dieses Jahr schon einmal geschlagen hat.',
     'Martin Schindler warf den ersten Neun-Darter eines Deutschen bei der WM. Damit gewann er den fünften Satz gegen Krzysztof Ratajski, und im sechsten machte er alles klar. Luke Littler verlor den ersten Satz gegen Scott Williams, gewann am Ende 4:2 und spielt jetzt gegen Cor Dekker.',
     'Rob Cross und Callan Rydz spielten beide auf einem Niveau, mit dem man die meisten Matches gewinnt, aber Cross holte neun der ersten elf Legs und ließ nicht mehr los. Rydz hatte ein 164er-Finish und einen Zwölf-Darter, und verlor trotzdem 4:0.',
@@ -386,6 +392,22 @@ export const STORIES: Record<Lang, string[]> = {
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Sky Sports: Archie Self sees debut ended by Andrew Gilding as Gary Anderson eases into last 16',
+    'https://www.skysports.com/darts/news/13628042/world-darts-championship-archie-self-sees-debut-ended-by-andrew-gilding-as-gary-anderson-eases-into-last-16-at-alexandra-palace',
+  ],
+  [
+    'Darts News: Gary Anderson recovers to thrash Justin Hood as Archie Self’s dream ends',
+    'https://dartsnews.com/pdc/live-world-darts-championship-gary-anderson-v-justin-hood-and-17-year-old-archie-self-headline-monday-afternoon',
+  ],
+  [
+    'Dartscores: Soutar beats Springer 4–1',
+    'https://dartscores.co.uk/match-post/2026/pdc-world-darts-championship/last-32/alan-soutar-vs-niko-springer-104659',
+  ],
+  [
+    'ESPN: Andrew Gilding ends Archie Self’s run with 4-2 win',
+    'https://www.espn.com/darts/story/_/id/50900921/archie-self-world-darts-championship',
+  ],
   [
     'Sky Sports: Greaves becomes first woman to reach fourth round',
     'https://www.skysports.com/darts/news/13627845/world-darts-championship-beau-greaves-continues-historic-run-and-becomes-first-woman-to-reach-fourth-round-at-alexandra-palace',
