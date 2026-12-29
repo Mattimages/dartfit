@@ -340,9 +340,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-29', slot: 'aft', round: 'R3',
     matches: [
-      m('Cam Crabtree', 'Man Lok Leung'),
-      m('Max Hopp', 'Dave Chisnall'),
-      m('Stephen Bunting', 'Raymond van Barneveld'),
+      m('Cam Crabtree', 'Man Lok Leung', [4, 2]),
+      m('Max Hopp', 'Dave Chisnall', [2, 4], [88.19, 93.52]),
+      m('Stephen Bunting', 'Raymond van Barneveld', [4, 1]),
     ],
   },
   {
@@ -353,18 +353,34 @@ export const SESSIONS: Session[] = [
       m('Luke Littler', 'Cor Dekker'),
     ],
   },
+  {
+    date: '2026-12-30', slot: 'aft', round: 'R4',
+    matches: [
+      m('Alan Soutar', 'Cam Crabtree'),
+      m('Andrew Gilding', 'Martin Schindler'),
+      m('Daryl Gurney', 'Gary Anderson'),
+    ],
+  },
+  {
+    date: '2026-12-30', slot: 'eve', round: 'R4',
+    matches: [
+      m('Luke Humphries', 'Jermaine Wattimena'),
+      m('Ross Smith', 'Stephen Bunting'),
+    ],
+  },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Daryl Gurney knocked out second seed Gian van Veen, last year’s finalist, coming back from 3-1 down in sets to win 4-3. Luke Humphries beat Ritchie Edhouse without dropping a set and Ross Smith reached the last sixteen for the first time. Today round three ends and Luke Littler opens round four against Cor Dekker.',
-  nl: 'Daryl Gurney schakelde de als tweede geplaatste Gian van Veen uit, vorig jaar nog finalist: hij kwam terug van 3-1 in sets achter en won met 4-3. Luke Humphries won zonder setverlies van Ritchie Edhouse en Ross Smith staat voor het eerst bij de laatste zestien. Vandaag eindigt de derde ronde en opent Luke Littler de vierde tegen Cor Dekker.',
-  de: 'Daryl Gurney warf den an zwei gesetzten Gian van Veen raus, im Vorjahr noch Finalist: Er drehte einen 1:3-Satzrückstand und gewann 4:3. Luke Humphries schlug Ritchie Edhouse ohne Satzverlust, und Ross Smith steht zum ersten Mal im Achtelfinale. Heute endet die dritte Runde, und Luke Littler eröffnet die vierte gegen Cor Dekker.',
+  en: 'Round three ends tonight. This afternoon Stephen Bunting beat Raymond van Barneveld 4-1, Dave Chisnall knocked out Max Hopp and Cam Crabtree, the World Youth champion, got past Man Lok Leung. Earlier Daryl Gurney stunned second seed Gian van Veen. Tonight Luke Littler opens round four against Cor Dekker, and Beau Greaves meets Rob Cross.',
+  nl: 'Vanavond eindigt de derde ronde. Vanmiddag won Stephen Bunting met 4-1 van Raymond van Barneveld, schakelde Dave Chisnall Max Hopp uit en won jeugdwereldkampioen Cam Crabtree van Man Lok Leung. Eerder verraste Daryl Gurney de als tweede geplaatste Gian van Veen. Vanavond opent Luke Littler de vierde ronde tegen Cor Dekker, en treft Beau Greaves Rob Cross.',
+  de: 'Heute Abend endet die dritte Runde. Am Nachmittag schlug Stephen Bunting Raymond van Barneveld 4:1, Dave Chisnall warf Max Hopp raus, und Jugendweltmeister Cam Crabtree setzte sich gegen Man Lok Leung durch. Vorher überraschte Daryl Gurney den Vorjahresfinalisten Gian van Veen. Heute Abend eröffnet Luke Littler die vierte Runde gegen Cor Dekker, und Beau Greaves trifft auf Rob Cross.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Stephen Bunting won the first three sets against Raymond van Barneveld, his old Ally Pally rival, and missed a match dart at tops in the fourth, which Van Barneveld then took. Bunting broke straight back and finished it 4-1 with 130 on the bull. Dave Chisnall beat Max Hopp 4-2, and Cam Crabtree beat Man Lok Leung 4-2 after Leung kept missing doubles.',
     'Gian van Veen, last year’s finalist and the second seed, led Daryl Gurney 3-1 in sets and looked on his way. Then his doubles went, Gurney won nine of the last ten legs with a 164 finish on the bull along the way, and won 4-3 with 110 on double 18. Next Gurney plays Gary Anderson.',
     'Luke Humphries started slowly against Ritchie Edhouse and still won 4-0; Edhouse’s 146 to force a deciding leg in the third set was the closest he came. Ross Smith lost the first set to Niels Zonneveld, then won four in a row and is in the last sixteen for the first time in his career.',
     'Gary Anderson lost the first set to Justin Hood and then just stopped missing: he won twelve legs in a row and finished the match with 167, the last dart in the bull. Alan Soutar beat Niko Springer 4-1 and is in the last sixteen for the third time in six years.',
@@ -372,9 +388,9 @@ export const STORIES: Record<Lang, string[]> = {
     'Beau Greaves is the first woman ever in the last sixteen. Jack Drayton led 2-1 in sets and had chances to pull further ahead, but she won the last three sets, the final one without dropping a leg. Next she plays Rob Cross, whom she has already beaten once this year.',
     'Martin Schindler threw the first nine-darter by a German at the World Championship. It won him the fifth set against Krzysztof Ratajski, and he finished the job in the sixth. Luke Littler lost the first set to Scott Williams, won 4-2 in the end and plays Cor Dekker next.',
     'Rob Cross and Callan Rydz both played at a level that would win most matches, but Cross took nine of the first eleven legs and never let go. Rydz had a 164 finish and a twelve-darter to show for it and still lost 4-0.',
-    'Cor Dekker beat Kevin Doets 4-1 and is the first Norwegian ever in the last sixteen. Doets threw far more maximums, but Dekker hit his doubles and Doets didn’t. Earlier Jermaine Wattimena came from 2-1 down in sets to end Adam Gawlas’s run, the best a Czech player has ever had here, and reached the last sixteen for the first time.',
   ],
   nl: [
+    'Stephen Bunting won de eerste drie sets tegen Raymond van Barneveld, zijn oude rivaal op Ally Pally, en miste in de vierde een matchdart op dubbel 20, waarna Van Barneveld die set pakte. Bunting brak meteen terug en maakte het af met 130 op de bull: 4-1. Dave Chisnall won met 4-2 van Max Hopp, en Cam Crabtree won met 4-2 van Man Lok Leung, die steeds zijn dubbels miste.',
     'Gian van Veen, vorig jaar finalist en als tweede geplaatst, stond met 3-1 in sets voor tegen Daryl Gurney en leek op weg naar de volgende ronde. Toen liet hij zijn dubbels liggen, won Gurney negen van de laatste tien legs, met onderweg een finish van 164 op de bull, en maakte hij het af met 110 op dubbel 18: 4-3. Nu treft Gurney Gary Anderson.',
     'Luke Humphries begon traag tegen Ritchie Edhouse en won toch met 4-0; met 146 dwong Edhouse in de derde set nog een beslissende leg af, maar dichterbij kwam hij niet. Ross Smith verloor de eerste set van Niels Zonneveld, won daarna vier sets op rij en staat voor het eerst in zijn loopbaan bij de laatste zestien.',
     'Gary Anderson verloor de eerste set van Justin Hood en miste daarna gewoon niks meer: hij won twaalf legs op rij en maakte de partij uit met 167, de laatste pijl in de bull. Alan Soutar won met 4-1 van Niko Springer en staat voor de derde keer in zes jaar bij de laatste zestien.',
@@ -382,9 +398,9 @@ export const STORIES: Record<Lang, string[]> = {
     'Beau Greaves is de eerste vrouw ooit bij de laatste zestien. Jack Drayton stond met 2-1 in sets voor en had kansen om verder uit te lopen, maar zij won de laatste drie sets, de laatste zonder een leg weg te geven. Nu treft ze Rob Cross, van wie ze dit jaar al een keer won.',
     'Martin Schindler gooide de eerste negendarter van een Duitser op het WK. Daarmee won hij de vijfde set tegen Krzysztof Ratajski, en in de zesde maakte hij het af. Luke Littler verloor de eerste set van Scott Williams, won uiteindelijk met 4-2 en speelt nu tegen Cor Dekker.',
     'Rob Cross en Callan Rydz speelden allebei op een niveau waarmee je de meeste partijen wint, maar Cross pakte negen van de eerste elf legs en liet niet meer los. Rydz had een finish van 164 en een twaalfdarter, en verloor toch met 4-0.',
-    'Cor Dekker won met 4-1 van Kevin Doets en is de eerste Noor ooit bij de laatste zestien. Doets gooide veel meer maximums, maar Dekker raakte zijn dubbels en Doets niet. Eerder kwam Jermaine Wattimena terug van 2-1 in sets achter tegen Adam Gawlas, die als eerste Tsjech zo ver kwam, en staat hij voor het eerst bij de laatste zestien.',
   ],
   de: [
+    'Stephen Bunting gewann die ersten drei Sätze gegen Raymond van Barneveld, seinen alten Rivalen im Ally Pally, und vergab im vierten einen Matchdart auf Doppel 20, woraufhin Van Barneveld den Satz holte. Bunting breakte sofort zurück und machte mit 130 aufs Bull das 4:1 perfekt. Dave Chisnall schlug Max Hopp 4:2, und Cam Crabtree gewann 4:2 gegen Man Lok Leung, der immer wieder seine Doppel verpasste.',
     'Gian van Veen, im Vorjahr Finalist und an zwei gesetzt, führte gegen Daryl Gurney 3:1 in Sätzen und schien auf dem Weg in die nächste Runde. Dann verließen ihn die Doppel, Gurney gewann neun der letzten zehn Legs, unterwegs mit einem 164er-Finish aufs Bull, und machte mit 110 auf Doppel 18 das 4:3 perfekt. Jetzt trifft Gurney auf Gary Anderson.',
     'Luke Humphries kam gegen Ritchie Edhouse langsam ins Spiel und gewann trotzdem 4:0; mit einer 146 erzwang Edhouse im dritten Satz noch ein Entscheidungsleg, näher kam er nicht. Ross Smith verlor den ersten Satz gegen Niels Zonneveld, gewann danach vier Sätze in Folge und steht zum ersten Mal in seiner Karriere im Achtelfinale.',
     'Gary Anderson verlor den ersten Satz gegen Justin Hood und traf danach einfach alles: Er gewann zwölf Legs in Folge und beendete das Match mit 167, den letzten Pfeil ins Bull. Alan Soutar schlug Niko Springer 4:1 und steht zum dritten Mal in sechs Jahren im Achtelfinale.',
@@ -392,11 +408,26 @@ export const STORIES: Record<Lang, string[]> = {
     'Beau Greaves ist die erste Frau überhaupt im Achtelfinale. Jack Drayton führte 2:1 in Sätzen und hatte Chancen, weiter wegzuziehen, aber sie gewann die letzten drei Sätze, den letzten ohne ein Leg abzugeben. Jetzt trifft sie auf Rob Cross, den sie dieses Jahr schon einmal geschlagen hat.',
     'Martin Schindler warf den ersten Neun-Darter eines Deutschen bei der WM. Damit gewann er den fünften Satz gegen Krzysztof Ratajski, und im sechsten machte er alles klar. Luke Littler verlor den ersten Satz gegen Scott Williams, gewann am Ende 4:2 und spielt jetzt gegen Cor Dekker.',
     'Rob Cross und Callan Rydz spielten beide auf einem Niveau, mit dem man die meisten Matches gewinnt, aber Cross holte neun der ersten elf Legs und ließ nicht mehr los. Rydz hatte ein 164er-Finish und einen Zwölf-Darter, und verlor trotzdem 4:0.',
-    'Cor Dekker schlug Kevin Doets 4:1 und ist der erste Norweger überhaupt im Achtelfinale. Doets warf viel mehr 180er, aber Dekker traf seine Doppel und Doets nicht. Vorher drehte Jermaine Wattimena gegen Adam Gawlas, der als erster Tscheche so weit kam, einen 1:2-Satzrückstand und steht zum ersten Mal im Achtelfinale.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Yahoo Sports (PA): Bunting sends Barney packing as Chisnall wins again',
+    'https://sports.yahoo.com/general/articles/bunting-sends-barney-packing-chisnall-170400789.html',
+  ],
+  [
+    'Head Topics: Bunting beats Van Barneveld 4-1 to reach the last 16',
+    'https://uk.headtopics.com/news/world-darts-championship-stephen-bunting-dominates-raymond-91124921',
+  ],
+  [
+    'bet365 News: Max Hopp 2-4 Dave Chisnall stats',
+    'https://news.bet365.com/en-gb/article/max-hopp-2-4-dave-chisnall-stats/2026122915133437510',
+  ],
+  [
+    'Flashscore: World Darts Championship day 16 live',
+    'https://www.flashscore.co.uk/news/pdc-world-darts-championship-day-16-live-scores-highlights-updates/W2DwDXRE/',
+  ],
   [
     'Sky Sports: Daryl Gurney stuns Gian van Veen as Luke Humphries and Ross Smith win in third round',
     'https://www.skysports.com/darts/news/13628094/world-darts-championship-daryl-gurney-stuns-gian-van-veen-as-luke-humphries-and-ross-smith-win-in-third-round',
