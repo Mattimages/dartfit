@@ -356,9 +356,9 @@ export const SESSIONS: Session[] = [
   {
     date: '2026-12-30', slot: 'aft', round: 'R4',
     matches: [
-      m('Alan Soutar', 'Cam Crabtree'),
-      m('Andrew Gilding', 'Martin Schindler'),
-      m('Daryl Gurney', 'Gary Anderson'),
+      m('Alan Soutar', 'Cam Crabtree', [4, 3], [91.04, 96.92]),
+      m('Andrew Gilding', 'Martin Schindler', [4, 3], [92.92, 94.82]),
+      m('Daryl Gurney', 'Gary Anderson', [0, 4], [93.98, 100.82]),
     ],
   },
   {
@@ -373,46 +373,58 @@ export const SESSIONS: Session[] = [
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'We’re in the last sixteen. Last night Ryan Joyce knocked out Michael van Gerwen, Rob Cross ended Beau Greaves’ historic run and Luke Littler beat Cor Dekker, so Littler meets Cross on New Year’s Day. Earlier Daryl Gurney stunned second seed Gian van Veen. Today Gary Anderson plays Gurney, and tonight Luke Humphries faces Jermaine Wattimena.',
-  nl: 'We zitten in de laatste zestien. Gisteravond schakelde Ryan Joyce Michael van Gerwen uit, maakte Rob Cross een eind aan de historische run van Beau Greaves en won Luke Littler van Cor Dekker, dus op nieuwjaarsdag treft Littler Cross. Eerder verraste Daryl Gurney Gian van Veen. Vandaag speelt Gary Anderson tegen Gurney, en vanavond Luke Humphries tegen Jermaine Wattimena.',
-  de: 'Wir sind im Achtelfinale. Gestern Abend warf Ryan Joyce Michael van Gerwen raus, Rob Cross beendete den historischen Lauf von Beau Greaves und Luke Littler schlug Cor Dekker, also trifft Littler an Neujahr auf Cross. Vorher überraschte Daryl Gurney Gian van Veen. Heute spielt Gary Anderson gegen Gurney, und heute Abend Luke Humphries gegen Jermaine Wattimena.',
+  en: 'We’re in the last sixteen. This afternoon Gary Anderson swept Daryl Gurney aside, Andrew Gilding beat Martin Schindler in a deciding set and Alan Soutar came back from 3-1 down against Cam Crabtree. Tonight Luke Humphries plays Jermaine Wattimena, Ross Smith meets Stephen Bunting and Ryan Joyce faces Dave Chisnall. Littler against Cross waits on New Year’s Day.',
+  nl: 'We zitten in de laatste zestien. Vanmiddag veegde Gary Anderson Daryl Gurney van de baan, won Andrew Gilding in een beslissende set van Martin Schindler en kwam Alan Soutar terug van 3-1 achter tegen Cam Crabtree. Vanavond speelt Luke Humphries tegen Jermaine Wattimena, Ross Smith tegen Stephen Bunting en Ryan Joyce tegen Dave Chisnall. Op nieuwjaarsdag wacht Littler tegen Cross.',
+  de: 'Wir sind im Achtelfinale. Heute Nachmittag fegte Gary Anderson Daryl Gurney vom Board, Andrew Gilding schlug Martin Schindler im Entscheidungssatz und Alan Soutar drehte gegen Cam Crabtree einen 1:3-Rückstand. Heute Abend spielt Luke Humphries gegen Jermaine Wattimena, Ross Smith gegen Stephen Bunting und Ryan Joyce gegen Dave Chisnall. An Neujahr wartet Littler gegen Cross.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Andrew Gilding and Martin Schindler swapped sets all afternoon. Gilding missed match darts in the sixth, Schindler took it to force a decider, and then Gilding won the last set without dropping a leg. It’s his first quarter-final at Alexandra Palace.',
+    'Alan Soutar trailed Cam Crabtree 3-1 in sets while Crabtree was flying, then won the last three, breaking with 111 in the deciding set, and is in his first quarter-final. Gary Anderson beat Daryl Gurney 4-0 and lost only three legs; Gurney’s 170 was all he had to show for it.',
     'Ryan Joyce led Michael van Gerwen 3-0 in sets, and then Van Gerwen came back to 3-2. Joyce missed four match darts in the sixth set, kept his nerve and won 4-2 with 88 in two darts. Van Gerwen is out, and Joyce plays Dave Chisnall in the last sixteen.',
     'Rob Cross won his first ten legs against Beau Greaves and led 3-0 in sets. She fought back with a 100 finish and then 108 in a deciding leg after Cross missed a match dart at the bull, but he won the sixth set without dropping a leg. Luke Littler beat Cor Dekker 4-1, so on New Year’s Day it’s Littler against Cross.',
     'Stephen Bunting won the first three sets against Raymond van Barneveld, his old Ally Pally rival, and missed a match dart at tops in the fourth, which Van Barneveld then took. Bunting broke straight back and finished it 4-1 with 130 on the bull. Dave Chisnall beat Max Hopp 4-2, and Cam Crabtree beat Man Lok Leung 4-2 after Leung kept missing doubles.',
     'Gian van Veen, last year’s finalist and the second seed, led Daryl Gurney 3-1 in sets and looked on his way. Then his doubles went, Gurney won nine of the last ten legs with a 164 finish on the bull along the way, and won 4-3 with 110 on double 18. Next Gurney plays Gary Anderson.',
     'Luke Humphries started slowly against Ritchie Edhouse and still won 4-0; Edhouse’s 146 to force a deciding leg in the third set was the closest he came. Ross Smith lost the first set to Niels Zonneveld, then won four in a row and is in the last sixteen for the first time in his career.',
     'Gary Anderson lost the first set to Justin Hood and then just stopped missing: he won twelve legs in a row and finished the match with 167, the last dart in the bull. Alan Soutar beat Niko Springer 4-1 and is in the last sixteen for the third time in six years.',
-    'Archie Self, 17 and at his first World Championship, took the first set off Andrew Gilding and the fifth as well, but Gilding won 4-2 with a 160 finish along the way. It’s the first time Gilding has reached the last sixteen, and next he plays Martin Schindler.',
-    'Beau Greaves is the first woman ever in the last sixteen. Jack Drayton led 2-1 in sets and had chances to pull further ahead, but she won the last three sets, the final one without dropping a leg. Next she plays Rob Cross, whom she has already beaten once this year.',
   ],
   nl: [
+    'Andrew Gilding en Martin Schindler pakten de hele middag om en om een set. Gilding miste in de zesde matchdarts, Schindler pakte die set en dwong een beslissende set af, en daarin gaf Gilding geen leg meer weg. Het is zijn eerste kwartfinale op Alexandra Palace.',
+    'Alan Soutar stond met 1-3 in sets achter tegen een sterk gooiende Cam Crabtree, won daarna de laatste drie sets, met een break via 111 in de beslissende set, en staat in zijn eerste kwartfinale. Gary Anderson won met 4-0 van Daryl Gurney en gaf maar drie legs weg; Gurney hield er alleen een finish van 170 aan over.',
     'Ryan Joyce stond met 3-0 in sets voor tegen Michael van Gerwen, waarna Van Gerwen terugkwam tot 3-2. In de zesde set miste Joyce vier matchdarts, maar hij hield zijn hoofd koel en won met 4-2, met 88 in twee pijlen. Van Gerwen ligt eruit, en Joyce speelt bij de laatste zestien tegen Dave Chisnall.',
     'Rob Cross won zijn eerste tien legs tegen Beau Greaves en stond met 3-0 in sets voor. Zij vocht terug met een finish van 100 en daarna 108 in een beslissende leg, nadat Cross een matchdart op de bull had gemist, maar hij won de zesde set zonder een leg weg te geven. Luke Littler won met 4-1 van Cor Dekker, dus op nieuwjaarsdag is het Littler tegen Cross.',
     'Stephen Bunting won de eerste drie sets tegen Raymond van Barneveld, zijn oude rivaal op Ally Pally, en miste in de vierde een matchdart op dubbel 20, waarna Van Barneveld die set pakte. Bunting brak meteen terug en maakte het af met 130 op de bull: 4-1. Dave Chisnall won met 4-2 van Max Hopp, en Cam Crabtree won met 4-2 van Man Lok Leung, die steeds zijn dubbels miste.',
     'Gian van Veen, vorig jaar finalist en als tweede geplaatst, stond met 3-1 in sets voor tegen Daryl Gurney en leek op weg naar de volgende ronde. Toen liet hij zijn dubbels liggen, won Gurney negen van de laatste tien legs, met onderweg een finish van 164 op de bull, en maakte hij het af met 110 op dubbel 18: 4-3. Nu treft Gurney Gary Anderson.',
     'Luke Humphries begon traag tegen Ritchie Edhouse en won toch met 4-0; met 146 dwong Edhouse in de derde set nog een beslissende leg af, maar dichterbij kwam hij niet. Ross Smith verloor de eerste set van Niels Zonneveld, won daarna vier sets op rij en staat voor het eerst in zijn loopbaan bij de laatste zestien.',
     'Gary Anderson verloor de eerste set van Justin Hood en miste daarna gewoon niks meer: hij won twaalf legs op rij en maakte de partij uit met 167, de laatste pijl in de bull. Alan Soutar won met 4-1 van Niko Springer en staat voor de derde keer in zes jaar bij de laatste zestien.',
-    'Archie Self, 17 en voor het eerst op het WK, pakte de eerste set van Andrew Gilding en de vijfde ook, maar Gilding won met 4-2, met onderweg een finish van 160. Het is voor het eerst dat Gilding bij de laatste zestien staat, en nu speelt hij tegen Martin Schindler.',
-    'Beau Greaves is de eerste vrouw ooit bij de laatste zestien. Jack Drayton stond met 2-1 in sets voor en had kansen om verder uit te lopen, maar zij won de laatste drie sets, de laatste zonder een leg weg te geven. Nu treft ze Rob Cross, van wie ze dit jaar al een keer won.',
   ],
   de: [
+    'Andrew Gilding und Martin Schindler teilten sich den ganzen Nachmittag die Sätze. Gilding vergab im sechsten Matchdarts, Schindler holte den Satz und erzwang einen Entscheidungssatz, in dem Gilding kein Leg mehr abgab. Es ist sein erstes Viertelfinale im Alexandra Palace.',
+    'Alan Soutar lag gegen einen stark werfenden Cam Crabtree 1:3 in Sätzen zurück, gewann dann die letzten drei, mit einem Break per 111 im Entscheidungssatz, und steht in seinem ersten Viertelfinale. Gary Anderson schlug Daryl Gurney 4:0 und gab nur drei Legs ab; Gurney blieb nur ein 170er-Finish.',
     'Ryan Joyce führte gegen Michael van Gerwen 3:0 in Sätzen, dann kam Van Gerwen auf 3:2 heran. Im sechsten Satz vergab Joyce vier Matchdarts, behielt aber die Nerven und gewann 4:2, mit 88 in zwei Pfeilen. Van Gerwen ist raus, und Joyce spielt im Achtelfinale gegen Dave Chisnall.',
     'Rob Cross gewann seine ersten zehn Legs gegen Beau Greaves und führte 3:0 in Sätzen. Sie kämpfte sich mit einem 100er-Finish und dann 108 im Entscheidungsleg zurück, nachdem Cross einen Matchdart aufs Bull vergeben hatte, aber er gewann den sechsten Satz, ohne ein Leg abzugeben. Luke Littler schlug Cor Dekker 4:1, also heißt es an Neujahr Littler gegen Cross.',
     'Stephen Bunting gewann die ersten drei Sätze gegen Raymond van Barneveld, seinen alten Rivalen im Ally Pally, und vergab im vierten einen Matchdart auf Doppel 20, woraufhin Van Barneveld den Satz holte. Bunting breakte sofort zurück und machte mit 130 aufs Bull das 4:1 perfekt. Dave Chisnall schlug Max Hopp 4:2, und Cam Crabtree gewann 4:2 gegen Man Lok Leung, der immer wieder seine Doppel verpasste.',
     'Gian van Veen, im Vorjahr Finalist und an zwei gesetzt, führte gegen Daryl Gurney 3:1 in Sätzen und schien auf dem Weg in die nächste Runde. Dann verließen ihn die Doppel, Gurney gewann neun der letzten zehn Legs, unterwegs mit einem 164er-Finish aufs Bull, und machte mit 110 auf Doppel 18 das 4:3 perfekt. Jetzt trifft Gurney auf Gary Anderson.',
     'Luke Humphries kam gegen Ritchie Edhouse langsam ins Spiel und gewann trotzdem 4:0; mit einer 146 erzwang Edhouse im dritten Satz noch ein Entscheidungsleg, näher kam er nicht. Ross Smith verlor den ersten Satz gegen Niels Zonneveld, gewann danach vier Sätze in Folge und steht zum ersten Mal in seiner Karriere im Achtelfinale.',
     'Gary Anderson verlor den ersten Satz gegen Justin Hood und traf danach einfach alles: Er gewann zwölf Legs in Folge und beendete das Match mit 167, den letzten Pfeil ins Bull. Alan Soutar schlug Niko Springer 4:1 und steht zum dritten Mal in sechs Jahren im Achtelfinale.',
-    'Archie Self, 17 und zum ersten Mal bei der WM, holte gegen Andrew Gilding den ersten Satz und auch den fünften, aber Gilding gewann 4:2, unterwegs mit einem 160er-Finish. Gilding steht zum ersten Mal im Achtelfinale, und jetzt spielt er gegen Martin Schindler.',
-    'Beau Greaves ist die erste Frau überhaupt im Achtelfinale. Jack Drayton führte 2:1 in Sätzen und hatte Chancen, weiter wegzuziehen, aber sie gewann die letzten drei Sätze, den letzten ohne ein Leg abzugeben. Jetzt trifft sie auf Rob Cross, den sie dieses Jahr schon einmal geschlagen hat.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Flashscore: Anderson romps into Ally Pally quarters after Gilding and Soutar win marathons',
+    'https://www.flashscore.co.uk/news/darts-pdc-world-championship-anderson-romps-into-ally-pally-quarters-after-gilding-and-soutar-win-marathons/2yFn0nqI/',
+  ],
+  [
+    'dartn.de: Schindler unterliegt Gilding, Anderson erbarmungslos',
+    'https://dartn.de/news/dart-wm-2027-schindler-unterliegt-gilding-anderson-erbarmungslos',
+  ],
+  [
+    'Darts World: Anderson crushes Gurney to march into Ally Pally last eight',
+    'https://dartsworld.com/2026/12/anderson-crushes-gurney-to-march-into-ally-pally-last-eight/',
+  ],
   [
     'Sky Sports: Rob Cross ends Beau Greaves’ historic run and sets up Luke Littler quarter-final',
     'https://www.skysports.com/darts/news/13628352/world-darts-championship-rob-cross-ends-beau-greaves-historic-run-and-sets-up-luke-littler-quarter-final-at-alexandra-palace',
