@@ -12,7 +12,7 @@
  */
 import type { Lang } from './types';
 
-export const WC_UPDATED = '2027-01-01';
+export const WC_UPDATED = '2027-01-02';
 
 export type Round = 'R1' | 'R2' | 'R3' | 'R4' | 'QF' | 'SF' | 'F';
 export type Slot = 'aft' | 'eve';
@@ -379,22 +379,30 @@ export const SESSIONS: Session[] = [
   {
     date: '2027-01-01', slot: 'eve', round: 'QF',
     matches: [
-      m('Luke Humphries', 'Andrew Gilding'),
-      m('Luke Littler', 'Rob Cross'),
+      m('Luke Humphries', 'Andrew Gilding', [5, 1], [101.84, 93.79]),
+      m('Luke Littler', 'Rob Cross', [5, 3], [105.97, 103.64]),
+    ],
+  },
+  {
+    date: '2027-01-02', slot: 'eve', round: 'SF',
+    matches: [
+      m('Ryan Joyce', 'Ross Smith'),
+      m('Luke Littler', 'Luke Humphries'),
     ],
   },
 ];
 
 /** The latest news, 40–60 words per language: the answer the "so far" section opens with. */
 export const LATEST: Record<Lang, string> = {
-  en: 'Ross Smith and Ryan Joyce are in their first World Championship semi-final, and they play each other tomorrow. Smith beat Gary Anderson 5-2 and finished it with 152; Joyce beat Alan Soutar 5-1. Tonight Luke Humphries plays Andrew Gilding, and defending champion Luke Littler takes on Rob Cross for the other place.',
-  nl: 'Ross Smith en Ryan Joyce staan voor het eerst in een halve finale van het WK, en morgen spelen ze tegen elkaar. Smith won met 5-2 van Gary Anderson en maakte het af met 152; Joyce won met 5-1 van Alan Soutar. Vanavond speelt Luke Humphries tegen Andrew Gilding en neemt titelhouder Luke Littler het op tegen Rob Cross.',
-  de: 'Ross Smith und Ryan Joyce stehen zum ersten Mal in einem WM-Halbfinale, und morgen spielen sie gegeneinander. Smith schlug Gary Anderson 5:2 und machte es mit 152 perfekt; Joyce schlug Alan Soutar 5:1. Heute Abend spielt Luke Humphries gegen Andrew Gilding, und Titelverteidiger Luke Littler trifft auf Rob Cross.',
+  en: 'The semi-finals are tonight. Ryan Joyce and Ross Smith, both in their first World Championship semi-final, open the evening, and then comes the big one: Luke Littler against Luke Humphries, a repeat of the 2024 final. Littler beat Rob Cross 5-3 in a high-scoring thriller, and Humphries beat Andrew Gilding 5-1.',
+  nl: 'Vanavond zijn de halve finales. Ryan Joyce en Ross Smith, allebei voor het eerst in een halve finale van het WK, openen de avond, en daarna komt de kraker: Luke Littler tegen Luke Humphries, een herhaling van de finale van 2024. Littler won met 5-3 van Rob Cross in een spektakelstuk, Humphries met 5-1 van Andrew Gilding.',
+  de: 'Heute Abend stehen die Halbfinals an. Ryan Joyce und Ross Smith, beide zum ersten Mal in einem WM-Halbfinale, eröffnen den Abend, und danach kommt der Kracher: Luke Littler gegen Luke Humphries, eine Neuauflage des Finales von 2024. Littler schlug Rob Cross 5:3 in einem Spiel voller hoher Scores, und Humphries schlug Andrew Gilding 5:1.',
 };
 
 /** The stories of the tournament so far, newest first. */
 export const STORIES: Record<Lang, string[]> = {
   en: [
+    'Rob Cross took the first set against Luke Littler with 137, and Littler then won four sets in a row. Cross fought back to 4-3 with a string of maximums, but Littler closed it out on double 3. Luke Humphries lost the second set to Andrew Gilding after a 156 finish, then won the next four and came within two darts of a nine-darter in the last leg.',
     'Ross Smith beat Gary Anderson 5-2. Anderson started with a flurry of maximums, but Smith took the lead with a 127 on double 8, Anderson then missed five set darts, and Smith finished it with 152. Ryan Joyce lost the first set to Alan Soutar and then won the next five, so two first-timers meet in the semi-final.',
     'Ryan Joyce led Dave Chisnall 3-0 in sets and had won nine of the first eleven legs. Then Chisnall won three sets in a row and went ahead in the decider, but Joyce held on, won it on double 10 and is in his first quarter-final since 2019.',
     'Ross Smith, the European champion, beat Stephen Bunting 4-2, finished it with 170 and is in his first quarter-final. Luke Humphries beat Jermaine Wattimena 4-1; both of them hit a 167 along the way.',
@@ -402,9 +410,9 @@ export const STORIES: Record<Lang, string[]> = {
     'Alan Soutar trailed Cam Crabtree 3-1 in sets while Crabtree was flying, then won the last three, breaking with 111 in the deciding set, and is in his first quarter-final. Gary Anderson beat Daryl Gurney 4-0 and lost only three legs; Gurney’s 170 was all he had to show for it.',
     'Ryan Joyce led Michael van Gerwen 3-0 in sets, and then Van Gerwen came back to 3-2. Joyce missed four match darts in the sixth set, kept his nerve and won 4-2 with 88 in two darts. Van Gerwen is out, and Joyce plays Dave Chisnall in the last sixteen.',
     'Rob Cross won his first ten legs against Beau Greaves and led 3-0 in sets. She fought back with a 100 finish and then 108 in a deciding leg after Cross missed a match dart at the bull, but he won the sixth set without dropping a leg. Luke Littler beat Cor Dekker 4-1, so on New Year’s Day it’s Littler against Cross.',
-    'Stephen Bunting won the first three sets against Raymond van Barneveld, his old Ally Pally rival, and missed a match dart at tops in the fourth, which Van Barneveld then took. Bunting broke straight back and finished it 4-1 with 130 on the bull. Dave Chisnall beat Max Hopp 4-2, and Cam Crabtree beat Man Lok Leung 4-2 after Leung kept missing doubles.',
   ],
   nl: [
+    'Rob Cross pakte de eerste set tegen Luke Littler met 137, waarna Littler vier sets op rij won. Cross vocht met een reeks 180’s terug tot 3-4, maar Littler maakte het af op dubbel 3. Luke Humphries verloor de tweede set van Andrew Gilding na een finish van 156, won daarna de volgende vier en kwam in de laatste leg twee pijlen van een nine-darter.',
     'Ross Smith won met 5-2 van Gary Anderson. Anderson begon met een reeks 180’s, maar Smith kwam op voorsprong met 127 op dubbel 8, Anderson miste daarna vijf setdarts en Smith maakte het af met 152. Ryan Joyce verloor de eerste set van Alan Soutar en won daarna de volgende vijf, dus in de halve finale staan twee debutanten tegenover elkaar.',
     'Ryan Joyce stond met 3-0 in sets voor tegen Dave Chisnall en had negen van de eerste elf legs gewonnen. Toen won Chisnall drie sets op rij en kwam hij in de beslissende set op voorsprong, maar Joyce hield stand, won op dubbel 10 en staat voor het eerst sinds 2019 in de kwartfinale.',
     'Ross Smith, de Europese kampioen, won met 4-2 van Stephen Bunting, maakte het af met 170 en staat in zijn eerste kwartfinale. Luke Humphries won met 4-1 van Jermaine Wattimena; allebei gooiden ze onderweg een finish van 167.',
@@ -412,9 +420,9 @@ export const STORIES: Record<Lang, string[]> = {
     'Alan Soutar stond met 1-3 in sets achter tegen een sterk gooiende Cam Crabtree, won daarna de laatste drie sets, met een break via 111 in de beslissende set, en staat in zijn eerste kwartfinale. Gary Anderson won met 4-0 van Daryl Gurney en gaf maar drie legs weg; Gurney hield er alleen een finish van 170 aan over.',
     'Ryan Joyce stond met 3-0 in sets voor tegen Michael van Gerwen, waarna Van Gerwen terugkwam tot 3-2. In de zesde set miste Joyce vier matchdarts, maar hij hield zijn hoofd koel en won met 4-2, met 88 in twee pijlen. Van Gerwen ligt eruit, en Joyce speelt bij de laatste zestien tegen Dave Chisnall.',
     'Rob Cross won zijn eerste tien legs tegen Beau Greaves en stond met 3-0 in sets voor. Zij vocht terug met een finish van 100 en daarna 108 in een beslissende leg, nadat Cross een matchdart op de bull had gemist, maar hij won de zesde set zonder een leg weg te geven. Luke Littler won met 4-1 van Cor Dekker, dus op nieuwjaarsdag is het Littler tegen Cross.',
-    'Stephen Bunting won de eerste drie sets tegen Raymond van Barneveld, zijn oude rivaal op Ally Pally, en miste in de vierde een matchdart op dubbel 20, waarna Van Barneveld die set pakte. Bunting brak meteen terug en maakte het af met 130 op de bull: 4-1. Dave Chisnall won met 4-2 van Max Hopp, en Cam Crabtree won met 4-2 van Man Lok Leung, die steeds zijn dubbels miste.',
   ],
   de: [
+    'Rob Cross holte den ersten Satz gegen Luke Littler mit 137, danach gewann Littler vier Sätze in Folge. Cross kämpfte sich mit einer Reihe von 180ern auf 3:4 heran, aber Littler machte es auf Doppel 3 perfekt. Luke Humphries verlor den zweiten Satz nach einem 156er-Finish von Andrew Gilding, gewann dann die nächsten vier und war im letzten Leg zwei Pfeile von einem Neun-Darter entfernt.',
     'Ross Smith schlug Gary Anderson 5:2. Anderson begann mit einer Reihe von 180ern, aber Smith ging mit 127 auf Doppel 8 in Führung, Anderson vergab danach fünf Satzdarts, und Smith machte es mit 152 perfekt. Ryan Joyce verlor den ersten Satz gegen Alan Soutar und gewann dann die nächsten fünf, also treffen im Halbfinale zwei Neulinge aufeinander.',
     'Ryan Joyce führte gegen Dave Chisnall 3:0 in Sätzen und hatte neun der ersten elf Legs gewonnen. Dann holte Chisnall drei Sätze in Folge und ging im Entscheidungssatz in Führung, aber Joyce hielt dagegen, gewann auf Doppel 10 und steht zum ersten Mal seit 2019 im Viertelfinale.',
     'Ross Smith, der Europameister, schlug Stephen Bunting 4:2, machte es mit 170 perfekt und steht in seinem ersten Viertelfinale. Luke Humphries schlug Jermaine Wattimena 4:1; beide warfen unterwegs ein 167er-Finish.',
@@ -422,11 +430,22 @@ export const STORIES: Record<Lang, string[]> = {
     'Alan Soutar lag gegen einen stark werfenden Cam Crabtree 1:3 in Sätzen zurück, gewann dann die letzten drei, mit einem Break per 111 im Entscheidungssatz, und steht in seinem ersten Viertelfinale. Gary Anderson schlug Daryl Gurney 4:0 und gab nur drei Legs ab; Gurney blieb nur ein 170er-Finish.',
     'Ryan Joyce führte gegen Michael van Gerwen 3:0 in Sätzen, dann kam Van Gerwen auf 3:2 heran. Im sechsten Satz vergab Joyce vier Matchdarts, behielt aber die Nerven und gewann 4:2, mit 88 in zwei Pfeilen. Van Gerwen ist raus, und Joyce spielt im Achtelfinale gegen Dave Chisnall.',
     'Rob Cross gewann seine ersten zehn Legs gegen Beau Greaves und führte 3:0 in Sätzen. Sie kämpfte sich mit einem 100er-Finish und dann 108 im Entscheidungsleg zurück, nachdem Cross einen Matchdart aufs Bull vergeben hatte, aber er gewann den sechsten Satz, ohne ein Leg abzugeben. Luke Littler schlug Cor Dekker 4:1, also heißt es an Neujahr Littler gegen Cross.',
-    'Stephen Bunting gewann die ersten drei Sätze gegen Raymond van Barneveld, seinen alten Rivalen im Ally Pally, und vergab im vierten einen Matchdart auf Doppel 20, woraufhin Van Barneveld den Satz holte. Bunting breakte sofort zurück und machte mit 130 aufs Bull das 4:1 perfekt. Dave Chisnall schlug Max Hopp 4:2, und Cam Crabtree gewann 4:2 gegen Man Lok Leung, der immer wieder seine Doppel verpasste.',
   ],
 };
 
 export const WC_SOURCES: Array<[string, string]> = [
+  [
+    'Sky Sports: Luke Littler books Luke Humphries semi-final after beating Rob Cross in Alexandra Palace thriller',
+    'https://www.skysports.com/darts/news/13629113/world-darts-championship-luke-littler-books-luke-humphries-semi-final-after-beating-rob-cross-in-alexandra-palace-thriller',
+  ],
+  [
+    'Irish Examiner: Luke Humphries flies through Andrew Gilding challenge to reach semi-finals',
+    'https://www.irishexaminer.com/sport/othersport/arid-41956339.html',
+  ],
+  [
+    'Nacionale: Humphries won their world darts quarter-final 5-1',
+    'https://www.nacionale.com/en/articles/andrew-gilding-luke-humphries-result-world-darts-championship-quarter-final',
+  ],
   [
     'Sky Sports: Ross Smith hammers Gary Anderson as Ryan Joyce defeats Alan Soutar to reach semi-finals',
     'https://www.skysports.com/darts/news/13629061/world-darts-championship-ross-smith-hammers-gary-anderson-as-ryan-joyce-defeats-alan-soutar-to-reach-semi-finals',
